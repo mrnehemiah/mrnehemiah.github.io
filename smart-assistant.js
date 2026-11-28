@@ -1,6 +1,7 @@
 import { answerZuneKnowledge } from "./zune-knowledge.js?v=20261125-knowledge-7";
 import { normalizeSwahiliQuery, getSwahiliSearchTokens, expandSwahiliTokens } from "./swahili-language.js?v=20261125-sw2";
 import { countLoadedBrands, getLoadedBrandNames, getRecommendationTokens, rankRecommendationProducts, resolveRecommendationQuery } from "./assistant-recommendations.js?v=20261127-recommendations-1";
+import { buildAssistantProductSearchFilter, getAssistantProductSearchGroups, rankAssistantProductSearchResults } from "./assistant-search.js?v=20261128-universal-search-1";
 import { initializePremiumAssistant } from "./smart-assistant-premium.js?v=20261126-chatgpt-composer-1";
 
 /**
@@ -437,6 +438,8 @@ export async function openZuneAssistant({
   if(minBudgetMatch){minBudget=parseBudgetValue(minBudgetMatch[1],minBudgetMatch[2]);searchText=searchText.replace(minBudgetMatch[0]," ");}
   searchText=searchText.replace(/\b(?:tsh|tzs|shilingi|shs|bei nafuu|cheap|cheapest|lowest price|bei ndogo|ghali zaidi|most expensive|highest price|bei kubwa|zilizopo|in stock|available now|bidhaa zilizopo|bado zipo|punguzo|discount|sale|oferta|deals|nataka|tafuta|kutafuta|nunua|kununua|agiza|kuagiza|naomba|onyesha|nionyeshe|nipatie|tafadhali|bidhaa|please|find|show|search|the|for|with|za|zaidi|ya|wa|wao|ni|na|je|gani|kwenye|marketplace|chini|hadi|under|below|above|over|price|bei)\b/gi," ").replace(/\s+/g," ").trim();
   const stop=new Set(["nataka","tafuta","kutafuta","nunua","kununua","agiza","kuagiza","naomba","onyesha","nionyeshe","nipatie","tafadhali","bidhaa","duka","maduka","please","find","show","search","the","for","with","za","zaidi","ya","wa","wao","ni","na","je","gani","kwenye","marketplace","under","below","chini","above","over","bei","price","punguzo","discount","sale","oferta","deals","in","stock","tsh","tzs","shilingi"]);
+  const productSearchGroups=getAssistantProductSearchGroups(searchText,getSwahiliSearchTokens,expandSwahiliTokens);
+  const productSearchFilter=buildAssistantProductSearchFilter(productSearchGroups);
   let query=getSwahiliSearchTokens(searchText).filter(x=>x.length>1&&!stop.has(x)).slice(0,6).join(" ").trim();
   if(!query&&wantsDeals)query="__deals__";
   if(!query&&!maxBudget&&!minBudget&&!inStockOnly){say(sw?"Taja jina au aina ya bidhaa unayotafuta, au eleza bajeti yako.":"Tell me the product or category you want, or describe your budget.");return;}
@@ -444,7 +447,7 @@ export async function openZuneAssistant({
   try{
    const term=query==="__deals__"?"":query.replace(/[%_,().*]/g," ").replace(/\s+/g," ").trim(),pattern="%"+term+"%";
    let productQuery=supabase.from("products").select("*").is("removed_at",null).is("seller_archived_at",null);
-   if(term)productQuery=productQuery.or("title.ilike."+pattern+",description.ilike."+pattern+",category.ilike."+pattern+",brand.ilike."+pattern);
+   if(term&&productSearchFilter)productQuery=productQuery.or(productSearchFilter);
    if(maxBudget)productQuery=productQuery.lte("price",maxBudget);
    if(minBudget)productQuery=productQuery.gte("price",minBudget);
    if(inStockOnly)productQuery=productQuery.gt("stock_quantity",0);
@@ -453,10 +456,12 @@ export async function openZuneAssistant({
     productQuery.limit(wantsDeals?60:20),
     (!term||wantsDeals||wantsComparison)?Promise.resolve({data:[],error:null}):supabase.from("stores").select("id,owner_id,store_name,verification_status,logo_url,description,region,district").eq("is_active",true).or("store_name.ilike."+pattern+",description.ilike."+pattern+",region.ilike."+pattern+",district.ilike."+pattern).limit(8),
     (!term||wantsDeals||wantsComparison)?Promise.resolve({data:[],error:null}):supabase.from("product_categories").select("id,name,parent_id").eq("is_active",true).ilike("name",pattern).limit(10),
-    wantsComparison?Promise.all(comparisonTerms.map(name=>{const safeTerm=name.replace(/[%_,().*]/g," ").replace(/\s+/g," ").trim();const like="%"+safeTerm+"%";return supabase.from("products").select("*").is("removed_at",null).is("seller_archived_at",null).or("title.ilike."+like+",description.ilike."+like+",category.ilike."+like+",brand.ilike."+like).limit(5);})):Promise.resolve([])
+    wantsComparison?Promise.all(comparisonTerms.map(name=>{const groups=getAssistantProductSearchGroups(name,getSwahiliSearchTokens,expandSwahiliTokens);const filter=buildAssistantProductSearchFilter(groups);let comparisonQuery=supabase.from("products").select("*").is("removed_at",null).is("seller_archived_at",null);if(filter)comparisonQuery=comparisonQuery.or(filter);return comparisonQuery.limit(5);})):Promise.resolve([])
    ]);
    const comparisonProducts=wantsComparison?Array.from(new Map(comparisonRes.flatMap(r=>r.error?[]:(r.data||[])).map(p=>[String(p.id),p])).values()):[];
-   const products=pRes.error?[]:(pRes.data||[]),stores=sRes.error?[]:(sRes.data||[]),categories=cRes.error?[]:(cRes.data||[]);
+   const rawProducts=pRes.error?[]:(pRes.data||[]);
+   const products=term&&productSearchGroups.length?rankAssistantProductSearchResults(rawProducts,productSearchGroups,normalizeSwahiliQuery,sortMode!=="recent"):rawProducts;
+   const stores=sRes.error?[]:(sRes.data||[]),categories=cRes.error?[]:(cRes.data||[]);
    assistantStats.productsShown+=products.length;
    const brands=getLoadedBrandNames(products).slice(0,12);
    const deals=products.filter(p=>Number(p.discount_percent||p.discount_percentage||p.discount||0)>0||Number(p.compare_at_price||p.original_price||0)>Number(p.price||0)).slice(0,6);
