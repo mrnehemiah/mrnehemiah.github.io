@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { answerZuneKnowledge, getZuneKnowledgeTopics } from "../zune-knowledge.js";
 import { expandSwahiliTokens, getSwahiliSearchTokens, normalizeSwahiliQuery } from "../swahili-language.js";
 import { countLoadedBrands, getLoadedBrandNames, getRecommendationTokens, rankRecommendationProducts, resolveRecommendationQuery } from "../assistant-recommendations.js";
+import { buildAssistantProductSearchFilter, getAssistantProductSearchGroups, rankAssistantProductSearchResults } from "../assistant-search.js";
 
 test("the knowledge catalogue includes the core Marketplace workflows", () => {
   const topics = new Set(getZuneKnowledgeTopics("sw").map(item => item.topic));
@@ -87,3 +88,37 @@ test("loaded brand names and counts are distinct and support both product field 
   assert.equal(countLoadedBrands(products), 2);
   assert.deepEqual(getLoadedBrandNames(products), ["Apple", "Nike"]);
 });
+
+test("universal product search expands Kiswahili and English phone synonyms", () => {
+  const rununuGroups = getAssistantProductSearchGroups("rununu", getSwahiliSearchTokens, expandSwahiliTokens);
+  const rununuTokens = new Set(rununuGroups.flat());
+  for (const token of ["rununu", "simu", "phone", "smartphone"]) {
+    assert.ok(rununuTokens.has(token), `missing phone synonym: ${token}`);
+  }
+
+  const pluralGroups = getAssistantProductSearchGroups("smartphones", getSwahiliSearchTokens, expandSwahiliTokens);
+  assert.ok(pluralGroups.flat().includes("simu"));
+});
+
+test("universal product search builds safe filters across supported product fields", () => {
+  const groups = getAssistantProductSearchGroups("rununu", getSwahiliSearchTokens, expandSwahiliTokens);
+  const filter = buildAssistantProductSearchFilter(groups);
+  for (const field of ["title", "description", "category", "brand"]) {
+    assert.ok(filter.includes(`${field}.ilike.%`), `missing searchable field: ${field}`);
+  }
+  assert.equal(buildAssistantProductSearchFilter([]), "");
+});
+
+test("universal product search ranks products matching more query concepts first", () => {
+  const groups = getAssistantProductSearchGroups("Samsung simu", getSwahiliSearchTokens, expandSwahiliTokens);
+  const products = rankAssistantProductSearchResults([
+    { title: "Samsung Smart TV", brand: "Samsung" },
+    { title: "Samsung Galaxy Smartphone", brand: "Samsung" }
+  ], groups, normalizeSwahiliQuery);
+
+  assert.deepEqual(products.map(product => product.title), [
+    "Samsung Galaxy Smartphone",
+    "Samsung Smart TV"
+  ]);
+});
+
