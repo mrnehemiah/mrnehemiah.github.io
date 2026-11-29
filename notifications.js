@@ -300,8 +300,22 @@ function notificationPreferenceEnabled(notification) {
 }
 async function loadNotificationPreferences() {
   const saved = await loadAccountPreferences(supabase, currentUser.id);
-  const section = saved.notifications && typeof saved.notifications === "object" ? saved.notifications : {};
-  notificationPreferences = { orders: true, messages: true, promotions: true, account: true, ...section };
+  let section = saved.notifications && typeof saved.notifications === "object" ? saved.notifications : null;
+  if (!section) {
+    const legacyRaw = localStorage.getItem("zune_notification_preferences:" + currentUser.id) || localStorage.getItem("zune_notification_preferences");
+    if (legacyRaw) {
+      try {
+        const legacy = JSON.parse(legacyRaw);
+        if (legacy && typeof legacy === "object" && !Array.isArray(legacy)) {
+          section = legacy;
+          await saveAccountPreferenceSection(supabase, currentUser.id, "notifications", legacy);
+        }
+      } catch (migrationError) {
+        console.warn("ZUNE legacy notification preferences migration:", migrationError);
+      }
+    }
+  }
+  notificationPreferences = { orders: true, messages: true, promotions: true, account: true, ...(section || {}) };
   document.querySelectorAll("[data-notification-pref]").forEach(input => {
     input.checked = notificationPreferences[input.dataset.notificationPref] !== false;
   });
