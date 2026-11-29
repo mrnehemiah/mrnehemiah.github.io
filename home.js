@@ -547,7 +547,7 @@ function addHomeStyles() {
     .z-quick-access-unread{position:absolute;top:7px;right:7px;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#e04c4c;color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center}
     @media(max-width:380px){.z-quick-access-grid{gap:6px}.z-quick-access-item{min-height:100px;border-radius:13px}.z-quick-access-icon{width:38px;height:38px}}
     .z-home-carousel{position:relative;overflow:hidden;min-height:250px;margin:0 0 25px;border:1px solid rgba(255,255,255,.45);border-radius:24px;isolation:isolate;background:#073d2b;color:#fff;touch-action:pan-y;transform:translateZ(0);box-shadow:0 16px 34px rgba(7,55,36,.22),0 5px 0 rgba(5,70,46,.12),inset 0 1px 0 rgba(255,255,255,.28)}
-    .z-slide-image{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.035);filter:saturate(1.08) contrast(1.04);transition:transform 7s ease}
+    .z-slide-image,.z-slide-video{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.035);filter:saturate(1.08) contrast(1.04);transition:transform 7s ease}
     .z-home-carousel:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,25,17,.88) 0%,rgba(4,25,17,.68) 48%,rgba(4,25,17,.12) 100%),linear-gradient(0deg,rgba(0,0,0,.28),transparent 45%);pointer-events:none}.z-home-carousel:hover .z-slide-image{transform:scale(1.09)}
     .z-slide-copy{position:relative;z-index:1;min-height:250px;max-width:560px;padding:29px 23px 54px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;transform:translateZ(24px);text-shadow:0 2px 12px rgba(0,0,0,.3)}
     .z-slide-kicker{display:inline-flex;align-items:center;min-height:25px;margin-bottom:11px;padding:5px 10px;border:1px solid rgba(255,255,255,.38);border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:10px;font-weight:900;letter-spacing:1.4px;color:#fff;box-shadow:0 5px 14px rgba(0,0,0,.16)}
@@ -2595,7 +2595,8 @@ function bindCarouselEvents(){
   const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
  }));
  el.querySelector("[data-slide-action]")?.addEventListener("click",()=>{
-  const a=el.querySelector("[data-slide-action]").dataset.slideAction;
+  const button=el.querySelector("[data-slide-action]"),a=button.dataset.slideAction,target=button.dataset.slideUrl;
+  if(a==="custom"&&target){try{const u=new URL(target,location.origin);if(["https:","http:"].includes(u.protocol))window.location.assign(u.href);}catch(error){console.warn("Invalid ZUNE slide action URL:",error.message);}return;}
   if(a==="delivery")window.location.assign("https://mrnehemiah.github.io/Zune-delivery-/login.html");
   else if(a==="account")window.location.assign("./account.html");
   else if(a==="seller")window.location.assign("https://mrnehemiah.github.io/zuneacts/");
