@@ -106,13 +106,17 @@ document.addEventListener("click",async event=>{
   event.preventDefault();event.stopPropagation();const id=button.dataset.productId;const action=button.dataset.zpcAction;
   if(action==="showQuickView"||action==="showAddToCart"||action==="showBuyNow"){
     const card=button.closest(".z-product-card");card?.click();
-    if(action!=="showQuickView")setTimeout(()=>{
+    if(action!=="showQuickView")setTimeout(async()=>{
       const modal=$("#z-product-detail-overlay");
       const target=action==="showAddToCart"?$(".z-detail-add",modal):$(".z-detail-buy-now",modal);
       const variants=$("#z-detail-variants",modal);
-      if(target&&!target.disabled&&!variants?.querySelector("select"))target.click();
-      else (variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});
-    },650);
+      try{
+        const {data,error}=await supabase.from("product_variants").select("id").eq("product_id",id).eq("is_active",true).limit(1);
+        if(error||data?.length){(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+        if(target&&!target.disabled)target.click();
+        else target?.scrollIntoView({behavior:"smooth",block:"center"});
+      }catch(_){(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});}
+    },500);
     void logEvent(id,action==="showBuyNow"?"buy_now_intent":action==="showAddToCart"?"add_to_cart_intent":"quick_view");return;
   }
   button.disabled=true;
