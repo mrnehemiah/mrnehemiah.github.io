@@ -46,9 +46,11 @@ function render(){
  app.querySelectorAll("[data-confirm-delivery]").forEach(b=>b.addEventListener("click",async()=>{
   if(!window.confirm("Unathibitisha kuwa umepokea bidhaa? Hatua hii itakamilisha delivery."))return;
   b.disabled=true;
-  const {error}=await supabase.rpc("zune_delivery_buyer_confirm_received",{p_delivery_id:b.dataset.confirmDelivery,p_note:"Mnunuzi amethibitisha kupokea bidhaa."});
-  if(error){b.disabled=false;window.alert(error.message);return;}
-  window.alert("Umethibitisha kupokea bidhaa. Delivery imekamilika.");await load();
+  try{
+   const {error}=await supabase.rpc("zune_delivery_buyer_confirm_received",{p_delivery_id:b.dataset.confirmDelivery,p_note:"Mnunuzi amethibitisha kupokea bidhaa."});
+   if(error)throw error;
+   window.alert("Umethibitisha kupokea bidhaa. Delivery imekamilika.");await load();
+  }catch(error){b.disabled=false;window.alert(error.message||"Imeshindikana kuthibitisha kupokea bidhaa.");}
  }));
 }
 function deliveryEventLabel(type){
@@ -95,7 +97,7 @@ async function loadData(){
  if(authError)throw authError;
  if(!session?.user){app.innerHTML='<div class="orders-empty"><h2>'+ (lang==="en"?"Sign in required":"Ingia kwanza")+'</h2><p>'+t("emptyText")+'</p><a class="orders-primary" href="./index.html">'+(lang==="en"?"Go to marketplace":"Rudi sokoni")+'</a></div>';return;}
  const uid=session.user.id;
- const {data:rows,error}=await supabase.from("orders").select("id,buyer_id,product_id,quantity,total_price,status,created_at,recipient_name,recipient_phone,delivery_address,delivery_region,delivery_district,payment_method,payment_status,payment_reference,delivery_method,delivery_time,checkout_id,order_number,public_order_id,vendor_id,products!orders_product_id_fkey(title,image_url,vendor_id)").eq("buyer_id",uid).order("created_at",{ascending:false});
+ const {data:rows,error}=await supabase.from("orders").select("id,buyer_id,product_id,quantity,total_price,status,created_at,recipient_name,recipient_phone,delivery_address,delivery_region,delivery_district,payment_method,payment_status,payment_reference,delivery_method,delivery_time,checkout_id,order_number,public_order_id,products!orders_product_id_fkey(title,image_url,vendor_id)").eq("buyer_id",uid).order("created_at",{ascending:false});
  if(error)throw error;
  orders=rows||[];
  const checkoutIds=[...new Set(orders.map(o=>o.checkout_id).filter(Boolean))];
