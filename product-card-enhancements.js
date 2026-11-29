@@ -36,11 +36,14 @@ async function share(id){
   void logEvent(id,"share");
 }
 async function follow(id,button){
-  const user=await signedUser();const p=await getProduct(id);if(!p.vendor_id)throw new Error(t("Duka halijatambuliwa.","Store is unavailable."));
-  const {data,error}=await supabase.from("zune_store_follows").select("id").eq("user_id",user.id).eq("store_owner_id",p.vendor_id).maybeSingle();
+  const user=await signedUser();const p=await getProduct(id);
+  if(!p.vendor_id)throw new Error(t("Duka halijatambuliwa.","Store is unavailable."));
+  const {data:store,error:storeError}=await supabase.from("stores").select("id").eq("owner_id",p.vendor_id).eq("is_active",true).maybeSingle();
+  if(storeError)throw storeError;if(!store?.id)throw new Error(t("Duka halipatikani kwa sasa.","Store is not currently available."));
+  const {data,error}=await supabase.from("zune_store_follows").select("id").eq("follower_id",user.id).eq("store_id",store.id).maybeSingle();
   if(error)throw error;
   if(data){const r=await supabase.from("zune_store_follows").delete().eq("id",data.id);if(r.error)throw r.error;button.textContent=t("Fuata duka","Follow store");}
-  else{const r=await supabase.from("zune_store_follows").insert({user_id:user.id,store_owner_id:p.vendor_id});if(r.error&&r.error.code!=="23505")throw r.error;button.textContent=t("Unafuatilia","Following");}
+  else{const r=await supabase.from("zune_store_follows").insert({follower_id:user.id,store_id:store.id});if(r.error&&r.error.code!=="23505")throw r.error;button.textContent=t("Unafuatilia","Following");}
 }
 async function report(id){
   const user=await signedUser();const reason=window.prompt(t("Eleza sababu ya kuripoti bidhaa:","Why are you reporting this product?"));
