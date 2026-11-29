@@ -1,0 +1,142 @@
+import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
+
+const DEFAULTS = {
+  enabled:true, showWishlist:true, showQuickView:true, showAddToCart:true, showBuyNow:true,
+  showShare:true, showCopyLink:true, showReport:true, showFollowStore:true, showStock:true, showBackInStock:true,
+  showPriceAlert:true, showCompare:true, lowStockThreshold:5, animations:true,
+  mobileCompact:true, desktopPremium:true
+};
+let config={...DEFAULTS};
+const cache=new Map();
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const sw=()=>document.documentElement.lang==="sw" || (localStorage.getItem("zune_language")||"sw")==="sw";
+const t=(a,b)=>sw()?a:b;
+const say=(message)=>{if(typeof window.ZUNE_TOAST==="function")window.ZUNE_TOAST(message);else alert(message);};
+const signedUser=async()=>{const {data,error}=await supabase.auth.getUser();if(error)throw error;if(!data.user)throw new Error(t("Ingia kwanza kuendelea.","Please sign in to continue."));return data.user;};
+async function getProduct(id){
+  if(cache.has(String(id)))return cache.get(String(id));
+  const {data,error}=await supabase.from("products").select("id,title,price,stock_quantity,vendor_id,image_url").eq("id",id).maybeSingle();
+  if(error)throw error;if(!data)throw new Error(t("Bidhaa haipatikani.","Product not found."));
+  cache.set(String(id),data);return data;
+}
+async function logEvent(id,type){
+  const user=await supabase.auth.getUser().catch(()=>({data:{user:null}}));
+  const {error}=await supabase.from("zune_product_card_events").insert({product_id:id,user_id:user.data?.user?.id||null,event_type:type,metadata:{source:"product_card"}});
+  if(error&&error.code!=="42P01")console.debug("Product Card event log:",error.message);
+}
+async function copyLink(id){
+  const url=new URL("./index.html?product="+encodeURIComponent(id),location.href).href;
+  try{await navigator.clipboard.writeText(url);say(t("Kiungo kimenakiliwa.","Link copied."));}
+  catch(_){window.prompt(t("Nakili kiungo hiki:","Copy this link:"),url);}
+}
+async function share(id){
+  const p=await getProduct(id);const url=new URL("./index.html?product="+encodeURIComponent(id),location.href).href;
+  if(navigator.share)await navigator.share({title:p.title,text:p.title,url});else await copyLink(id);
+  
+}
+async function follow(id,button){
+  const user=await signedUser();const p=await getProduct(id);
+  if(!p.vendor_id)throw new Error(t("Duka halijatambuliwa.","Store is unavailable."));
+  const {data:store,error:storeError}=await supabase.from("stores").select("id").eq("owner_id",p.vendor_id).eq("is_active",true).maybeSingle();
+  if(storeError)throw storeError;if(!store?.id)throw new Error(t("Duka halipatikani kwa sasa.","Store is not currently available."));
+  const {data,error}=await supabase.from("zune_store_follows").select("id").eq("follower_id",user.id).eq("store_id",store.id).maybeSingle();
+  if(error)throw error;
+  if(data){const r=await supabase.from("zune_store_follows").delete().eq("id",data.id);if(r.error)throw r.error;button.textContent=t("Fuata duka","Follow store");}
+  else{const r=await supabase.from("zune_store_follows").insert({follower_id:user.id,store_id:store.id});if(r.error&&r.error.code!=="23505")throw r.error;button.textContent=t("Unafuatilia","Following");}
+}
+async function report(id){
+  const user=await signedUser();const reason=window.prompt(t("Eleza sababu ya kuripoti bidhaa:","Why are you reporting this product?"));
+  if(!reason||reason.trim().length<4)return;
+  const {error}=await supabase.from("zune_product_reports").insert({product_id:id,reporter_id:user.id,reason:reason.trim().slice(0,500)});
+  if(error)throw error;say(t("Ripoti imetumwa kwa ukaguzi.","Report submitted for review."));
+}
+async function backInStock(id){
+  const user=await signedUser();
+  const {error}=await supabase.from("zune_back_in_stock_alerts").upsert({user_id:user.id,product_id:id,active:true},{onConflict:"user_id,product_id"});
+  if(error)throw error;say(t("Tutakujulisha bidhaa ikipatikana.","We'll notify you when this product is available."));
+}
+async function priceAlert(id){
+  const user=await signedUser();const value=window.prompt(t("Weka bei unayotaka kupata arifa (acha wazi kwa bei yoyote):","Target price for alert (leave blank for any price):"));
+  if(value===null)return;const target=value.trim()===""?null:Number(value);
+  if(target!==null&&(!Number.isFinite(target)||target<0))throw new Error(t("Bei si sahihi.","Invalid target price."));
+  const {error}=await supabase.from("price_drop_alerts").upsert({user_id:user.id,product_id:id,target_price:target,active:true},{onConflict:"user_id,product_id"});
+  if(error)throw error;say(t("Arifa ya bei imehifadhiwa.","Price alert saved."));
+}
+async function compare(id){
+  const user=await signedUser();const {error}=await supabase.from("zune_comparison_items").insert({user_id:user.id,product_id:id});
+  if(error&&error.code!=="23505")throw error;say(t("Bidhaa imeongezwa kwenye ulinganisho.","Product added to comparison."));
+}
+function actionButton(action,label,id,extra=""){
+  const b=document.createElement("button");b.type="button";b.className="zpc-action";b.dataset.zpcAction=action;b.dataset.productId=id;b.textContent=label;b.setAttribute("aria-label",label);if(extra)b.classList.add(extra);return b;
+}
+function decorate(card){
+  if(!config.enabled){card.querySelector(".zpc-actions")?.remove();card.dataset.zpcReady="";return;}
+  const id=card.dataset.openProduct;if(!id)return;
+  const saved=$(".z-save-product",card);if(saved)saved.hidden=config.showWishlist===false;
+  const stock=$(".z-product-stock",card);if(stock)stock.hidden=config.showStock===false;
+  const footer=$(".z-product-card-footer",card);if(footer)footer.hidden=config.showQuickView===false;
+  card.classList.toggle("zpc-no-motion",config.animations===false);
+  card.dataset.zpcDesktopLayout=config.desktopPremium===false?"compact":"premium";
+  card.dataset.zpcMobileLayout=config.mobileCompact===false?"premium":"compact";
+  card.dataset.zpcBadgeMode=config.badgeMode||"smart";
+  if(card.dataset.zpcReady==="1")return;
+  card.dataset.zpcReady="1";
+  void getProduct(id).then(p=>{const node=$(".z-product-stock",card);if(node&&p.stock_quantity!=null&&Number(p.stock_quantity)>0&&config.showStock!==false){const low=Number(p.stock_quantity)<=Number(config.lowStockThreshold||5);node.textContent=low?t("Stock inakaribia kuisha · "+p.stock_quantity,"Low stock · "+p.stock_quantity):t("Inapatikana","In stock");node.classList.toggle("z-product-stock-low",low);}}).catch(()=>{});
+  const host=document.createElement("div");host.className="zpc-actions";host.setAttribute("aria-label","Product actions");
+  const stockText=$(".z-product-stock",card)?.textContent||"";
+  const out=/out of stock|imeisha/i.test(stockText);
+  const add=(key,swLabel,enLabel)=>{if(config[key]!==false)host.append(actionButton(key,t(swLabel,enLabel),id));};
+  add("showQuickView","Angalia","Quick view");
+  if(out&&config.showBackInStock!==false)add("showBackInStock","Nijulishe","Notify me");
+  else{add("showAddToCart","Weka Cart","Add to cart");add("showBuyNow","Nunua sasa","Buy now");}
+  add("showCompare","Linganisha","Compare");
+  add("showPriceAlert","Arifa ya bei","Price alert");
+  add("showShare","Shiriki","Share");
+  add("showCopyLink","Nakili kiungo","Copy link");
+  add("showFollowStore","Fuata duka","Follow store");
+  add("showReport","Ripoti","Report");
+  card.append(host);
+}
+function refresh(){
+  $$(".z-product-card[data-open-product]").forEach(decorate);
+}
+document.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-zpc-action]");if(!button)return;
+  event.preventDefault();event.stopPropagation();const id=button.dataset.productId;const action=button.dataset.zpcAction;
+  if(action==="showQuickView"||action==="showAddToCart"||action==="showBuyNow"){
+    const card=button.closest(".z-product-card");card?.click();
+    if(action!=="showQuickView")setTimeout(async()=>{
+      const modal=$("#z-product-detail-overlay");
+      const target=action==="showAddToCart"?$(".z-detail-add",modal):$(".z-detail-buy-now",modal);
+      const variants=$("#z-detail-variants",modal);
+      try{
+        const {data,error}=await supabase.from("product_variants").select("id").eq("product_id",id).eq("is_active",true).limit(1);
+        if(error||data?.length){(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+        if(target&&!target.disabled)target.click();
+        else target?.scrollIntoView({behavior:"smooth",block:"center"});
+      }catch(_){(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});}
+    },500);
+    void logEvent(id,action==="showBuyNow"?"buy_now_intent":action==="showAddToCart"?"add_to_cart_intent":"quick_view");return;
+  }
+  button.disabled=true;
+  try{
+    if(action==="showBackInStock")await backInStock(id);
+    else if(action==="showCompare")await compare(id);
+    else if(action==="showPriceAlert")await priceAlert(id);
+    else if(action==="showShare")await share(id);
+    else if(action==="showCopyLink")await copyLink(id);
+    else if(action==="showFollowStore")await follow(id,button);
+    else if(action==="showReport")await report(id);
+    void logEvent(id,action==="showShare"?"share":action==="showCopyLink"?"copy_link":action);
+  }catch(error){console.warn("ZUNE Product Card action:",error);say(error.message||t("Kitendo kimeshindwa.","Action failed."));}
+  finally{button.disabled=false;}
+},true);
+async function loadConfig(){
+  try{const {data,error}=await supabase.from("zune_product_card_config").select("config").eq("id",true).maybeSingle();if(error&&error.code!=="42P01")throw error;if(data?.config)config={...DEFAULTS,...data.config};}
+  catch(error){console.warn("Product Card config unavailable; safe defaults used.",error.message||error);}
+  refresh();
+}
+const observer=new MutationObserver(refresh);
+function start(){refresh();observer.observe(document.getElementById("app")||document.body,{childList:true,subtree:true});void loadConfig();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
