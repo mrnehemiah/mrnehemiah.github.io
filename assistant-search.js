@@ -19,7 +19,7 @@ function cleanToken(value) {
   return String(value || "")
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
@@ -27,7 +27,7 @@ function cleanToken(value) {
 export function getAssistantProductSearchGroups(value, getSearchTokens, expandTokens) {
   const rawTokens = typeof getSearchTokens === "function"
     ? getSearchTokens(value)
-    : cleanToken(value).split(/\\s+/);
+    : cleanToken(value).split(/\s+/);
 
   const groups = [];
   for (const raw of rawTokens || []) {
@@ -51,7 +51,7 @@ export function buildAssistantProductSearchFilter(groups, fields = PRODUCT_FIELD
   if (!tokens.length) return "";
 
   const safeFields = fields.filter(field => PRODUCT_FIELDS.includes(field));
-  return safeFields.flatMap(field => tokens.map(token => `${field}.ilike.%${token}%`)).join(",");
+  return safeFields.flatMap(field => tokens.map(token => field + ".ilike.%" + token + "%")).join(",");
 }
 
 export function rankAssistantProductSearchResults(products, groups, normalizeQuery, preserveOrder = false) {
@@ -69,7 +69,7 @@ export function rankAssistantProductSearchResults(products, groups, normalizeQue
       product?.brand,
       product?.brand_name
     ].filter(Boolean).join(" "));
-    const words = new Set(String(searchable || "").split(/\\s+/).filter(Boolean));
+    const words = new Set(String(searchable || "").split(/\s+/).filter(Boolean));
     const matchedGroups = groups.reduce((count, group) =>
       count + (group.some(token => words.has(normalize(token))) ? 1 : 0), 0);
     const matchedRequiredGroups = requiredGroups.reduce((count, group) =>
