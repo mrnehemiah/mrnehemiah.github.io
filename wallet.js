@@ -1,4 +1,4 @@
-if (!document.querySelector("link[data-zune-wallet-css]")) { const link=document.createElement("link"); link.rel="stylesheet"; link.href="./wallet.css?v=20261129-wallet-3d-v2"; link.dataset.zuneWalletCss="true"; document.head.appendChild(link); }
+if (!document.querySelector("link[data-zune-wallet-css]")) { const link=document.createElement("link"); link.rel="stylesheet"; link.href="./wallet.css?v=20261129-wallet-fintech-v3"; link.dataset.zuneWalletCss="true"; document.head.appendChild(link); }
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = value => new Intl.NumberFormat("sw-TZ",{style:"currency",currency:"TZS",maximumFractionDigits:0}).format(Number(value||0));
