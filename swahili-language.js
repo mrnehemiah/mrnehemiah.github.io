@@ -198,14 +198,30 @@ function clean(value) {
 
 function stemVerb(token) {
  const prefixes = ["nilikuwa","utakuwa","atakuwa","tutakuwa","mtakuwa","watakuwa","nime","tume","meme","wame","yame","kime","vime","lime","nili","tuli","mli","wali","nita","tuta","mta","wata","uta","ata","na","ni","u","a","tu","m","wa"];
+ const aspectPattern = /^(?:kuwa|kwisha|weza|pata|leta|fanya|sema|ona|enda|ku|li|ta|me|na|ki|ka|nge|ngali)/;
+ const subjectPrefixes = new Set(["a","u","ni","tu","m","wa"]);
+
  for (const prefix of prefixes.sort((a,b)=>b.length-a.length)) {
   if (!token.startsWith(prefix) || token.length-prefix.length < 4) continue;
   let rest=token.slice(prefix.length);
-  rest=rest.replace(/^(?:kuwa|kwisha|weza|pata|leta|fanya|sema|ona|enda|ku|li|ta|me|na|ki|ka|nge|ngali)/,"");
-  if (rest.length>=3) return rest;
+  const aspect=rest.match(aspectPattern);
+
+  // Short subject prefixes are ambiguous in English words (Apple, mobile,
+  // wallet, Nintendo). Only strip them when a Swahili tense/aspect marker
+  // follows, then accept the result only when it is a known lexicon form.
+  if (subjectPrefixes.has(prefix) && !aspect) continue;
+  if (aspect) rest=rest.slice(aspect[0].length);
+  if (rest.length>=3 && aliasToGroup.has(rest)) return rest;
  }
- if (token.startsWith("ku") && token.length>5) return token.slice(2);
- if (token.startsWith("kw") && token.length>5) return token.slice(2);
+
+ if (token.startsWith("ku") && token.length>5) {
+  const root=token.slice(2);
+  if (root.length>=3 && aliasToGroup.has(root)) return root;
+ }
+ if (token.startsWith("kw") && token.length>5) {
+  const root=token.slice(2);
+  if (root.length>=3 && aliasToGroup.has(root)) return root;
+ }
  return token;
 }
 
