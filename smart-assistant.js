@@ -1,5 +1,5 @@
-import { answerZuneKnowledge } from "./zune-knowledge.js?v=20261125-knowledge-7";
-import { normalizeSwahiliQuery, getSwahiliSearchTokens } from "./swahili-language.js?v=20261125-sw2";
+import { answerZuneKnowledge } from "./zune-knowledge.js?v=20261129-knowledge-8";
+import { normalizeSwahiliQuery, getSwahiliSearchTokens } from "./swahili-language.js?v=20261129-sw3";
 import { initializePremiumAssistant } from "./smart-assistant-premium.js?v=20261126-chatgpt-composer-1";
 
 /**
