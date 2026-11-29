@@ -15,23 +15,7 @@ CREATE POLICY zune_product_card_config_admin_write ON public.zune_product_card_c
 GRANT SELECT ON public.zune_product_card_config TO anon,authenticated;
 GRANT INSERT,UPDATE,DELETE ON public.zune_product_card_config TO authenticated;
 
-CREATE TABLE IF NOT EXISTS public.zune_store_follows (
- id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
- user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
- store_owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
- created_at timestamptz NOT NULL DEFAULT now(),
- UNIQUE(user_id,store_owner_id),
- CHECK(user_id<>store_owner_id)
-);
-ALTER TABLE public.zune_store_follows ENABLE ROW LEVEL SECURITY;
-DROP POLICY IF EXISTS zune_store_follows_own_select ON public.zune_store_follows;
-CREATE POLICY zune_store_follows_own_select ON public.zune_store_follows FOR SELECT TO authenticated USING(user_id=auth.uid());
-DROP POLICY IF EXISTS zune_store_follows_own_insert ON public.zune_store_follows;
-CREATE POLICY zune_store_follows_own_insert ON public.zune_store_follows FOR INSERT TO authenticated WITH CHECK(user_id=auth.uid());
-DROP POLICY IF EXISTS zune_store_follows_own_delete ON public.zune_store_follows;
-CREATE POLICY zune_store_follows_own_delete ON public.zune_store_follows FOR DELETE TO authenticated USING(user_id=auth.uid());
-GRANT SELECT,INSERT,DELETE ON public.zune_store_follows TO authenticated;
-
+-- Reuse the existing zune_store_follows table and its follower_id/store_id RLS policies.\n
 CREATE TABLE IF NOT EXISTS public.zune_product_reports (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  product_id uuid NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
