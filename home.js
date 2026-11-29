@@ -2561,9 +2561,9 @@ const ZUNE_VALID_HOME_SLIDES = ZUNE_HOME_SLIDES.filter(slide =>
 let ZUNE_ACTIVE_HOME_SLIDES = ZUNE_VALID_HOME_SLIDES;
 async function loadPublishedHomeSlides(){
  try{
-  const {data,error}=await supabase.from("zune_home_slides").select("id,title,kicker,subtitle_sw,subtitle_en,description_sw,description_en,button_label_sw,button_label_en,button_url,media_type,media_url,poster_url,duration_seconds,sort_order").eq("status","published").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(20);
+  const {data,error}=await supabase.from("zune_home_slides").select("id,title,kicker,subtitle_sw,subtitle_en,description_sw,description_en,button_label_sw,button_label_en,button_action,media_type,media_url,poster_url,duration_seconds,sort_order").eq("status","published").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(20);
   if(error)throw error;
-  ZUNE_ACTIVE_HOME_SLIDES=(data||[]).map(row=>({k:row.kicker||"ZUNE",sw:row.subtitle_sw||row.title||"",en:row.subtitle_en||row.title||"",sd:row.description_sw||"",ed:row.description_en||"",sc:row.button_label_sw||"Gundua sasa",ec:row.button_label_en||"Explore now",a:"custom",url:row.button_url||"",img:row.media_url||"",mediaType:row.media_type||"image",poster:row.poster_url||"",duration:Number(row.duration_seconds)||5}));
+  ZUNE_ACTIVE_HOME_SLIDES=(data||[]).map(row=>({k:row.kicker||"ZUNE",sw:row.subtitle_sw||row.title||"",en:row.subtitle_en||row.title||"",sd:row.description_sw||"",ed:row.description_en||"",sc:row.button_label_sw||"Gundua sasa",ec:row.button_label_en||"Explore now",a:row.button_action||"products",img:row.media_url||"",mediaType:row.media_type||"image",poster:row.poster_url||"",duration:Number(row.duration_seconds)||5}));
   homeState.carouselIndex=0;
   const old=document.getElementById("z-home-carousel");
   if(old){const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();startCarouselAutoplay();}
@@ -2577,7 +2577,7 @@ function renderHomeCarousel(){
  const slide=slides[index],sw=language()==="sw";
  return `<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions">
  ${slide.mediaType==="video"?`<video class="z-slide-video" autoplay muted loop playsinline poster="${safe(slide.poster||"")}"><source src="${safe(slide.img)}"></video>`:`<img class="z-slide-image" src="${safe(slide.img)}" alt="${safe(sw?slide.sw:slide.en)}" loading="${index===0?"eager":"lazy"}" fetchpriority="${index===0?"high":"auto"}">`}
- <div class="z-slide-copy"><span class="z-slide-kicker">${slide.k}</span><h2>${sw?slide.sw:slide.en}</h2><p>${sw?slide.sd:slide.ed}</p><button type="button" class="z-slide-cta" data-slide-action="${slide.a}" data-slide-url="${safe(slide.url||"")}">${sw?slide.sc:slide.ec} →</button></div>
+ <div class="z-slide-copy"><span class="z-slide-kicker">${slide.k}</span><h2>${sw?slide.sw:slide.en}</h2><p>${sw?slide.sd:slide.ed}</p><button type="button" class="z-slide-cta" data-slide-action="${slide.a}">${sw?slide.sc:slide.ec} →</button></div>
  <div class="z-slide-controls"><div class="z-slide-dots">${slides.map((x,i)=>`<button type="button" class="z-slide-dot ${i===index?"active":""}" data-slide-index="${i}" aria-label="Slide ${i+1}"></button>`).join("")}</div>
  <div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></section>`;
 }
@@ -2595,13 +2595,16 @@ function bindCarouselEvents(){
   const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
  }));
  el.querySelector("[data-slide-action]")?.addEventListener("click",()=>{
-  const button=el.querySelector("[data-slide-action]"),a=button.dataset.slideAction,target=button.dataset.slideUrl;
-  if(a==="custom"&&target){try{const u=new URL(target,location.origin);if(["https:","http:"].includes(u.protocol))window.location.assign(u.href);}catch(error){console.warn("Invalid ZUNE slide action URL:",error.message);}return;}
-  if(a==="delivery")window.location.assign("https://mrnehemiah.github.io/Zune-delivery-/login.html");
-  else if(a==="account")window.location.assign("./account.html");
-  else if(a==="seller")window.location.assign("https://mrnehemiah.github.io/zuneacts/");
+  const a=el.querySelector("[data-slide-action]").dataset.slideAction;
+  if(a==="none")return;
+  if(a==="delivery_portal")window.location.assign("https://mrnehemiah.github.io/Zune-delivery-/login.html");
+  else if(a==="seller_dashboard")window.location.assign("https://mrnehemiah.github.io/zuneacts/");
+  else if(a==="account")renderMarketplacePage("me");
+  else if(a==="orders")window.location.assign("./orders.html");
+  else if(a==="cart")renderMarketplacePage("cart");
   else if(a==="categories")renderMarketplacePage("explore");
-  else if(a==="stores")document.getElementById("z-featured-stores")?.scrollIntoView({behavior:"smooth"});
+  else if(a==="stores")document.getElementById("z-featured-stores")?.scrollIntoView({behavior:"smooth",block:"start"});
+  else if(a==="flash_deals")document.getElementById("z-flash-deals-section")?.scrollIntoView({behavior:"smooth",block:"start"});
   else if(a==="search")document.getElementById("z-home-search")?.focus();
   else document.getElementById("z-product-area")?.scrollIntoView({behavior:"smooth",block:"start"});
  });
