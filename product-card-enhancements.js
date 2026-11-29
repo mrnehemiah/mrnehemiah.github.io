@@ -12,7 +12,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const sw=()=>document.documentElement.lang==="sw" || (localStorage.getItem("zune_language")||"sw")==="sw";
 const t=(a,b)=>sw()?a:b;
-const say=(message)=>window.ZUNE_TOAST?.(message) || alert(message);
+const say=(message)=>{if(typeof window.ZUNE_TOAST==="function")window.ZUNE_TOAST(message);else alert(message);};
 const signedUser=async()=>{const {data,error}=await supabase.auth.getUser();if(error)throw error;if(!data.user)throw new Error(t("Ingia kwanza kuendelea.","Please sign in to continue."));return data.user;};
 async function getProduct(id){
   if(cache.has(String(id)))return cache.get(String(id));
@@ -68,8 +68,16 @@ function actionButton(action,label,id,extra=""){
   const b=document.createElement("button");b.type="button";b.className="zpc-action";b.dataset.zpcAction=action;b.dataset.productId=id;b.textContent=label;b.setAttribute("aria-label",label);if(extra)b.classList.add(extra);return b;
 }
 function decorate(card){
-  if(!config.enabled||card.dataset.zpcReady==="1")return;
+  if(!config.enabled){card.querySelector(".zpc-actions")?.remove();card.dataset.zpcReady="";return;}
+  if(card.dataset.zpcReady==="1")return;
   const id=card.dataset.openProduct;if(!id)return;card.dataset.zpcReady="1";
+  const saved=$(".z-save-product",card);if(saved)saved.hidden=config.showWishlist===false;
+  const stock=$(".z-product-stock",card);if(stock)stock.hidden=config.showStock===false;
+  const footer=$(".z-product-card-footer",card);if(footer)footer.hidden=config.showQuickView===false;
+  card.classList.toggle("zpc-no-motion",config.animations===false);
+  card.dataset.zpcDesktopLayout=config.desktopPremium===false?"compact":"premium";
+  card.dataset.zpcMobileLayout=config.mobileCompact===false?"premium":"compact";
+  void getProduct(id).then(p=>{const node=$(".z-product-stock",card);if(node&&p.stock_quantity!=null&&Number(p.stock_quantity)>0&&config.showStock!==false){const low=Number(p.stock_quantity)<=Number(config.lowStockThreshold||5);node.textContent=low?t("Stock inakaribia kuisha · "+p.stock_quantity,"Low stock · "+p.stock_quantity):t("Inapatikana","In stock");node.classList.toggle("z-product-stock-low",low);}}).catch(()=>{});
   const host=document.createElement("div");host.className="zpc-actions";host.setAttribute("aria-label","Product actions");
   const stockText=$(".z-product-stock",card)?.textContent||"";
   const out=/out of stock|imeisha/i.test(stockText);
