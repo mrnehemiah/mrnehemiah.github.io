@@ -2,3 +2,12 @@
 .zc-address-manage{display:inline-flex;margin:0 0 14px;color:#087a55;font-size:12px;font-weight:800;text-decoration:none}.zc-address-manage:hover{text-decoration:underline}
 
 .zc-payment-coming{margin:14px 0 0;padding:14px;border:1px solid #e2e9e5;border-radius:12px;background:#f8faf9}.zc-payment-coming>strong{display:block;font-size:12px;color:#53665c}.zc-payment-networks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.zc-payment-networks label{display:flex;align-items:center;gap:7px;padding:10px;border:1px solid #e2e9e5;border-radius:9px;background:#fff;font-size:12px;font-weight:700;color:#7b8982}.zc-payment-networks input{accent-color:#087a55}.zc-payment-coming>small{font-size:11px;color:#718078;line-height:1.5;display:block}@media(max-width:420px){.zc-payment-networks{grid-template-columns:1fr}}
+
+.zc-wallet-choice{margin-top:13px;padding:13px;border:1px solid #dbe9e1;border-radius:12px;background:#f7fbf8}
+.zc-wallet-choice:has(input:checked){border-color:#087a55;background:#eef8f2}
+.zc-wallet-choice input{accent-color:#087a55;margin-top:3px}
+.zc-wallet-tools{margin:10px 0 0 25px}
+.zc-wallet-tools>a{display:inline-block;color:#087a55;font-size:11px;font-weight:800;text-decoration:none;margin:3px 0 8px}
+.zc-wallet-tools .zc-field{max-width:320px;margin-top:8px}
+.zc-wallet-tools .zc-hint{margin:4px 0}
+.zc-wallet-tools [hidden]{display:none!important}
