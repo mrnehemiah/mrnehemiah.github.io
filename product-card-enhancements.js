@@ -86,16 +86,32 @@ function decorate(card){
   const host=document.createElement("div");host.className="zpc-actions";host.setAttribute("aria-label","Product actions");
   const stockText=$(".z-product-stock",card)?.textContent||"";
   const out=/out of stock|imeisha/i.test(stockText);
-  const add=(key,swLabel,enLabel)=>{if(config[key]!==false)host.append(actionButton(key,t(swLabel,enLabel),id));};
-  add("showQuickView","Angalia","Quick view");
-  if(out&&config.showBackInStock!==false)add("showBackInStock","Nijulishe","Notify me");
-  else{add("showAddToCart","Weka Cart","Add to cart");add("showBuyNow","Nunua sasa","Buy now");}
-  add("showCompare","Linganisha","Compare");
-  add("showPriceAlert","Arifa ya bei","Price alert");
-  add("showShare","Shiriki","Share");
-  add("showCopyLink","Nakili kiungo","Copy link");
-  add("showFollowStore","Fuata duka","Follow store");
-  add("showReport","Ripoti","Report");
+  const add=(target,key,swLabel,enLabel)=>{if(config[key]!==false)target.append(actionButton(key,t(swLabel,enLabel),id));};
+  add(host,"showQuickView","Angalia","View");
+  if(out){
+    add(host,"showBackInStock","Nijulishe","Notify");
+  }else{
+    add(host,"showAddToCart","Weka Cart","Add to cart");
+  }
+  const more=document.createElement("details");
+  more.className="zpc-more";
+  const summary=document.createElement("summary");
+  summary.textContent=t("Zaidi","More");
+  summary.setAttribute("aria-label",t("Vitendo vingine","More product actions"));
+  more.append(summary);
+  const menu=document.createElement("div");
+  menu.className="zpc-more-menu";
+  menu.setAttribute("role","group");
+  if(!out)add(menu,"showBuyNow","Nunua sasa","Buy now");
+  add(menu,"showCompare","Linganisha","Compare");
+  add(menu,"showPriceAlert","Arifa ya bei","Price alert");
+  add(menu,"showShare","Shiriki","Share");
+  add(menu,"showCopyLink","Nakili kiungo","Copy link");
+  add(menu,"showFollowStore","Fuata duka","Follow store");
+  add(menu,"showReport","Ripoti","Report");
+  if(menu.childElementCount)more.append(menu);
+  else more.hidden=true;
+  host.append(more);
   card.append(host);
 }
 function refresh(){
