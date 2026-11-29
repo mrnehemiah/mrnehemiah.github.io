@@ -84,3 +84,4 @@ $$;
 DROP TRIGGER IF EXISTS zune_products_back_in_stock ON public.products;
 CREATE TRIGGER zune_products_back_in_stock AFTER UPDATE OF stock_quantity ON public.products
 FOR EACH ROW EXECUTE FUNCTION public.zune_notify_back_in_stock();
+REVOKE EXECUTE ON FUNCTION public.zune_notify_back_in_stock() FROM PUBLIC, anon, authenticated;
