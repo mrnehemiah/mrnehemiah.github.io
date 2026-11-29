@@ -1,6 +1,6 @@
 
 import { supabase } from "./supabase.js?v=phase6-push-token-ownership-20261128";
-import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js";
+import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js?v=account-preferences-v1-20261129";
 import { setupZunePushNotifications } from "./push-notifications.js?v=phase6-push-token-ownership-20261128";
 
 /* =========================================
