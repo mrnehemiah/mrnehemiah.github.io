@@ -24,7 +24,20 @@ async function showDeactivation(){const p=$("#security-panel");tab("account");co
 $$("[data-action]").forEach(b=>b.addEventListener("click",()=>({password:showPassword,mfa:showMfa,sessions:showSessions,activity:showActivity,export:exportData,"data-info":()=>modal("<h3>Data permissions</h3><p>ZUNE hutumia taarifa za akaunti kwa uendeshaji wa huduma, usalama, oda na msaada. Mapendeleo ya faragha yanahifadhiwa kwenye akaunti yako. Kwa ombi maalum la data au ruhusa, wasiliana na Support.</p>"),delete:showDelete,deactivate:showDeactivation}[b.dataset.action]||(()=>{}))()));
 async function bindPrivacyPreferences(){
  const saved=await loadAccountPreferences(supabase,user.id);
- privacyPreferences=saved.privacy&&typeof saved.privacy==="object"?saved.privacy:{};
+ let section=saved.privacy&&typeof saved.privacy==="object"?saved.privacy:null;
+ if(!section){
+  const legacyRaw=localStorage.getItem("zune_privacy_preferences:"+user.id);
+  if(legacyRaw){
+   try{
+    const legacy=JSON.parse(legacyRaw);
+    if(legacy&&typeof legacy==="object"&&!Array.isArray(legacy)){
+     section=legacy;
+     await saveAccountPreferenceSection(supabase,user.id,"privacy",legacy);
+    }
+   }catch(migrationError){console.warn("ZUNE legacy privacy preferences migration:",migrationError)}
+  }
+ }
+ privacyPreferences=section||{};
  $(".zps-view [data-pref]").forEach(input=>{
   const key=input.dataset.pref;
   input.checked=privacyPreferences[key]!==false;
