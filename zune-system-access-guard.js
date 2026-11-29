@@ -70,13 +70,24 @@
     } finally { clearTimeout(timeout); }
     if (!response.ok) throw new Error('System status check failed (' + response.status + ').');
     const status = await response.json();
-    if (status?.is_admin === true) return;
-    if (status?.[moduleKey] === false) showLock(moduleKey);
+    const enabled = status?.[moduleKey];
+    if (typeof enabled !== 'boolean') {
+      throw new Error('System access status is incomplete.');
+    }
+    // Admin privilege is for the separate Admin console only. It must not bypass
+    // a service lock on the public Marketplace/Seller/Delivery user-facing apps.
+    if (!enabled) showLock(moduleKey);
+  }
+
+  function showVerificationFailure() {
+    blocked = true;
+    document.documentElement.innerHTML = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#073b2d"><title>Huduma haijathibitishwa · ZUNE</title></head><body style="margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#155b45,#061d17 68%);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f5f8f6;display:grid;place-items:center;padding:22px;box-sizing:border-box"><main style="width:min(100%,460px);text-align:center;padding:34px 25px;border:1px solid #ffffff24;border-radius:26px;background:linear-gradient(145deg,#ffffff13,#ffffff05);box-shadow:0 25px 80px #0007"><h1 style="font-size:25px;margin:0 0 12px">Huduma haijathibitishwa</h1><p style="font-size:13px;line-height:1.8;color:#c3d5ca">Imeshindikana kuthibitisha hali ya huduma kwa usalama. Jaribu tena baada ya muda au wasiliana na Support.</p><button onclick="location.reload()" style="min-height:46px;padding:0 20px;border:0;border-radius:13px;background:linear-gradient(135deg,#e9d18f,#bd9147);color:#183326;font-weight:900">Jaribu tena</button></main></body>`;
+    document.documentElement.style.visibility = 'visible';
   }
 
   check().catch(error => {
-    // Core RLS and RPC guards remain authoritative if this presentation check is unavailable.
-    console.warn('ZUNE system access presentation check:', error.message || error);
+    console.error('ZUNE system access verification failed:', error.message || error);
+    showVerificationFailure();
   }).finally(() => {
     if (!blocked) document.documentElement.style.visibility = 'visible';
   });
