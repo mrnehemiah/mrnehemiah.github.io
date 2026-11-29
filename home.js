@@ -3709,6 +3709,7 @@ function bindExploreEvents() {
   categoryArea?.querySelectorAll("[data-category]").forEach(button => {
     button.addEventListener("click", async () => {
       homeState.selectedCategory = button.dataset.category || "";
+      homeState.selectedCategoryId = button.dataset.categoryId || "";
       homeState.selectedBrand = "";
       homeState.selectedVendor = "";
       homeState.search = "";
