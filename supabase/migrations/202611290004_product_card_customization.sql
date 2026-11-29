@@ -15,7 +15,8 @@ CREATE POLICY zune_product_card_config_admin_write ON public.zune_product_card_c
 GRANT SELECT ON public.zune_product_card_config TO anon,authenticated;
 GRANT INSERT,UPDATE,DELETE ON public.zune_product_card_config TO authenticated;
 
--- Reuse the existing zune_store_follows table and its follower_id/store_id RLS policies.\n
+-- Reuse the existing zune_store_follows table and its follower_id/store_id RLS policies.
+
 CREATE TABLE IF NOT EXISTS public.zune_product_reports (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  product_id uuid NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
