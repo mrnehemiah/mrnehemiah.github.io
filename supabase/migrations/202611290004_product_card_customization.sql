@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS public.zune_back_in_stock_alerts (
 );
 ALTER TABLE public.zune_back_in_stock_alerts ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS zune_back_in_stock_own_all ON public.zune_back_in_stock_alerts;
-CREATE POLICY zune_back_in_stock_own_all ON public.zune_back_in_stock_alerts FOR ALL TO authenticated USING(user_id=auth.uid()) WITH CHECK(user_id=auth.uid() AND public.zune_current_session_valid());
+CREATE POLICY zune_back_in_stock_own_all ON public.zune_back_in_stock_alerts FOR ALL TO authenticated USING(user_id=auth.uid() AND public.zune_current_session_valid()) WITH CHECK(user_id=auth.uid() AND public.zune_current_session_valid());
 GRANT SELECT,INSERT,UPDATE,DELETE ON public.zune_back_in_stock_alerts TO authenticated;
 
 CREATE TABLE IF NOT EXISTS public.zune_product_card_events (
@@ -60,7 +60,7 @@ ALTER TABLE public.zune_product_card_events ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS zune_product_card_events_insert ON public.zune_product_card_events;
 CREATE POLICY zune_product_card_events_insert ON public.zune_product_card_events FOR INSERT TO anon,authenticated WITH CHECK((user_id IS NULL AND auth.uid() IS NULL) OR (user_id=auth.uid() AND public.zune_current_session_valid()));
 DROP POLICY IF EXISTS zune_product_card_events_admin_read ON public.zune_product_card_events;
-CREATE POLICY zune_product_card_events_admin_read ON public.zune_product_card_events FOR SELECT TO authenticated USING(public.zune_is_admin());
+CREATE POLICY zune_product_card_events_admin_read ON public.zune_product_card_events FOR SELECT TO authenticated USING(public.zune_is_admin() AND public.zune_current_session_valid());
 GRANT INSERT ON public.zune_product_card_events TO anon,authenticated;
 GRANT SELECT ON public.zune_product_card_events TO authenticated;
 
