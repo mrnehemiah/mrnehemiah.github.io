@@ -59,6 +59,20 @@
       .z-laptop:after{content:"";position:absolute;left:-9px;right:-9px;bottom:-12px;height:5px;border-radius:5px;background:#c1d5c9}
       .z-laptop i{display:block;width:23px;height:3px;margin:11px auto 0;background:#e2c77e;border-radius:4px;box-shadow:0 7px #4d9e78}
       .z-spark{position:absolute;color:#f0d58c;font-size:15px;animation:z-float 6.5s ease-in-out infinite}.z-spark.s1{left:26%;top:23%}.z-spark.s2{right:24%;top:19%;animation-delay:.8s}.z-spark.s3{right:14%;bottom:29%;animation-delay:1.4s}
+      .z-workshop{width:100%;height:100%;display:block}
+      .z-tech{transform-box:fill-box;transform-origin:center bottom}
+      .z-tech-left{animation:z-breathe 5.8s ease-in-out infinite}
+      .z-tech-mid{animation:z-breathe 6.4s ease-in-out infinite reverse}
+      .z-tech-right{animation:z-breathe 5.2s ease-in-out infinite}
+      .z-arm-a{transform-box:fill-box;transform-origin:left center;animation:z-reach 4.8s ease-in-out infinite}
+      .z-arm-b{transform-box:fill-box;transform-origin:left center;animation:z-point 5.6s ease-in-out infinite}
+      .z-arm-c{transform-box:fill-box;transform-origin:right center;animation:z-repair 4.2s ease-in-out infinite}
+      .z-fan{transform-box:fill-box;transform-origin:center;animation:z-spin 12s linear infinite}
+      .z-gear-svg{transform-box:fill-box;transform-origin:center;animation:z-spin 24s linear infinite}
+      @keyframes z-breathe{0%,100%{translate:0 0}50%{translate:0 -3px}}
+      @keyframes z-reach{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(13deg)}}
+      @keyframes z-point{0%,100%{transform:rotate(4deg)}45%,65%{transform:rotate(-13deg)}}
+      @keyframes z-repair{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-12deg)}}
       @keyframes z-work{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(24deg)}}@keyframes z-spin{to{transform:rotate(360deg)}}@keyframes z-float{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-9px);opacity:1}}
       h1{font-size:clamp(24px,6vw,30px);line-height:1.18;margin:8px 0 10px;letter-spacing:-.5px}.z-desc{font-size:13px;line-height:1.8;color:#c3d5ca;margin:0 auto 18px;max-width:360px}
       .z-note{padding:12px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff09;color:#e3eee7;font-size:11px;line-height:1.6}
@@ -67,12 +81,73 @@
       @media(prefers-reduced-motion:reduce){.z-gear,.z-arm,.z-spark{animation:none!important}}
       @media(max-width:380px){.z-maint{padding:22px 16px}.z-scene{height:170px}.z-person.left{left:24px}.z-person.right{right:24px}}
     </style></head><body><main class="z-maint"><div class="z-brand" aria-label="ZUNE">Z</div><p class="z-kicker">ZUNE · YOUR MARKETPLACE</p><span class="z-status">HUDUMA IMESIMAMISHWA</span>
-      <div class="z-scene" role="img" aria-label="Watu wawili wanafanya matengenezo ya mfumo"><span class="z-spark s1">✦</span><span class="z-spark s2">✧</span><span class="z-spark s3">✦</span>
-        <svg class="z-gear one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12m0-14.14-2.12 2.12m-9.9 9.9-2.12 2.12"/><circle cx="12" cy="12" r="6"/></svg>
-        <svg class="z-gear two" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
-        <div class="z-person left"><span class="z-head"></span><span class="z-body"></span><span class="z-arm"></span><span class="z-leg"></span><span class="z-leg b"></span></div>
-        <div class="z-person right"><span class="z-head"></span><span class="z-body"></span><span class="z-arm"></span><span class="z-leg"></span><span class="z-leg b"></span></div>
-        <div class="z-laptop"><i></i></div>
+      <div class="z-scene" role="img" aria-label="Timu ya mafundi wa ZUNE inafanya matengenezo ya mifumo">
+        <svg class="z-workshop" viewBox="0 0 600 330" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#174d39"/><stop offset="1" stop-color="#09281e"/></linearGradient>
+            <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#f4d995"/><stop offset="1" stop-color="#b47c32"/></linearGradient>
+            <linearGradient id="shirt" x2="1" y2="1"><stop stop-color="#16815a"/><stop offset="1" stop-color="#06412f"/></linearGradient>
+            <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#a96d4c"/><stop offset="1" stop-color="#75432f"/></linearGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <rect width="600" height="330" rx="24" fill="url(#wall)"/>
+          <path d="M0 260H600V330H0Z" fill="#071c15"/>
+          <path d="M28 34H572" stroke="#d9bd79" stroke-opacity=".25" stroke-width="2"/>
+          <rect x="34" y="48" width="145" height="104" rx="9" fill="#08251d" stroke="#b8a06a" stroke-opacity=".55"/>
+          <path d="M48 65H164M48 80H134M48 95H153M48 110H119" stroke="#4dbb8a" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+          <circle cx="155" cy="130" r="5" fill="#e5c77f" filter="url(#glow)"/>
+          <rect x="421" y="42" width="144" height="122" rx="10" fill="#071e19" stroke="#c6a65e" stroke-opacity=".55"/>
+          <g fill="#1b8c65"><rect x="438" y="59" width="16" height="8" rx="2"/><rect x="462" y="59" width="16" height="8" rx="2"/><rect x="486" y="59" width="16" height="8" rx="2"/><rect x="510" y="59" width="16" height="8" rx="2"/></g>
+          <g fill="#e3c77e" opacity=".8"><circle cx="446" cy="91" r="4"/><circle cx="470" cy="91" r="4"/><circle cx="494" cy="91" r="4"/><circle cx="518" cy="91" r="4"/></g>
+          <path d="M18 246H582" stroke="#c9aa65" stroke-opacity=".6" stroke-width="5"/>
+          <path d="M42 250V286M558 250V286" stroke="#8c693c" stroke-width="8"/>
+          <!-- technician at the workstation -->
+          <g class="z-tech z-tech-left">
+            <path d="M83 260Q80 196 115 174Q149 158 180 185L196 260Z" fill="url(#shirt)"/>
+            <path d="M111 179Q139 150 164 177L171 192Q142 205 111 194Z" fill="#10271f"/>
+            <ellipse cx="143" cy="145" rx="29" ry="34" fill="url(#skin)"/>
+            <path d="M114 143Q112 108 145 108Q176 108 173 143L163 128Q140 136 116 126Z" fill="#171b18"/>
+            <path d="M126 150h10m14 0h10" stroke="#241b16" stroke-width="3" stroke-linecap="round"/>
+            <path d="M138 165q8 6 15 0" stroke="#f0c5a4" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M166 194Q190 202 218 215" stroke="url(#skin)" stroke-width="14" stroke-linecap="round" class="z-arm-a"/>
+          </g>
+          <!-- technician explaining the repair -->
+          <g class="z-tech z-tech-mid">
+            <path d="M220 260Q220 178 259 165Q300 153 329 183L345 260Z" fill="url(#shirt)"/>
+            <ellipse cx="284" cy="132" rx="31" ry="36" fill="url(#skin)"/>
+            <path d="M254 128Q250 94 286 96Q318 98 315 132L302 113Q280 122 256 114Z" fill="#171a18"/>
+            <path d="M271 139h9m14 0h9" stroke="#251b16" stroke-width="3" stroke-linecap="round"/>
+            <path d="M281 153q8 6 15 0" stroke="#f0c5a4" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M315 188Q342 164 362 147" stroke="url(#skin)" stroke-width="14" stroke-linecap="round" class="z-arm-b"/>
+            <circle cx="365" cy="143" r="7" fill="url(#skin)"/>
+          </g>
+          <!-- technician repairing the server tower -->
+          <g class="z-tech z-tech-right">
+            <path d="M392 260Q389 185 427 171Q468 158 500 190L515 260Z" fill="#0a513b"/>
+            <ellipse cx="454" cy="139" rx="29" ry="34" fill="url(#skin)"/>
+            <path d="M425 137Q423 104 455 103Q487 103 484 140L474 120Q450 129 427 119Z" fill="#171a18"/>
+            <path d="M440 145h9m13 0h9" stroke="#251b16" stroke-width="3" stroke-linecap="round"/>
+            <path d="M451 159q8 5 15 0" stroke="#f0c5a4" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M425 195Q400 207 385 225" stroke="url(#skin)" stroke-width="14" stroke-linecap="round" class="z-arm-c"/>
+          </g>
+          <!-- monitor and open server -->
+          <g>
+            <rect x="185" y="203" width="119" height="67" rx="7" fill="#071711" stroke="#c7d9ce" stroke-width="4"/>
+            <rect x="194" y="212" width="101" height="48" rx="3" fill="#0b3327"/>
+            <path d="M204 225h54M204 236h72M204 247h42" stroke="#52c391" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+            <path d="M244 271v10m-28 4h57" stroke="#c5d8cb" stroke-width="5" stroke-linecap="round"/>
+            <rect x="356" y="184" width="76" height="91" rx="8" fill="#101e19" stroke="#d1b36d" stroke-width="3"/>
+            <rect x="366" y="195" width="56" height="68" rx="4" fill="#092a20" stroke="#4a9874"/>
+            <circle cx="394" cy="228" r="17" fill="none" stroke="#4ac18b" stroke-width="4" class="z-fan"/>
+            <path d="M394 211v34m-17-17h34m-29-12 24 24m0-24-24 24" stroke="#4ac18b" stroke-width="2" opacity=".7"/>
+            <circle cx="394" cy="228" r="4" fill="#e7ce8a" filter="url(#glow)"/>
+          </g>
+          <g class="z-gear-svg" fill="none" stroke="url(#gold)" stroke-width="5">
+            <circle cx="90" cy="70" r="19"/><circle cx="90" cy="70" r="7"/><path d="M90 42v10m0 36v10M62 70h10m36 0h10M70 50l7 7m26 26 7 7m0-40-7 7m-26 26-7 7"/>
+          </g>
+          <g fill="#f2d58f" filter="url(#glow)"><circle cx="204" cy="70" r="3"/><circle cx="375" cy="54" r="3"/><circle cx="540" cy="195" r="3"/></g>
+          <path d="M35 298H565" stroke="#d7bd80" stroke-opacity=".18" stroke-width="2"/>
+        </svg>
       </div>
       <h1>Tunarudi hivi karibuni!</h1><p class="z-desc">${copy[1]} Tunafanya maboresho ili kukupa uzoefu bora na salama zaidi.</p>
       <div class="z-note">Tafadhali jaribu tena baadaye. Huduma itapatikana tena baada ya Admin kuifungua.</div>
