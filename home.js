@@ -1926,6 +1926,7 @@ function openProductDetails(product) {
           <button type="button" class="z-primary-button z-detail-add" ${stock !== null && stock <= 0 ? "disabled" : ""}>${tx("addCart")}</button>
           <button type="button" class="z-primary-button z-detail-buy-now" disabled>${language()==="sw"?"Nunua Sasa":"Buy Now"}</button>
           <button type="button" class="z-detail-compare" data-detail-compare>${language()==="sw"?"⇄ Linganisha":"⇄ Compare"}</button>
+          <button type="button" class="z-detail-compare" data-detail-alert>${language()==="sw"?"♧ Arifa ya bei":"♧ Price alert"}</button>
         </div>
         <section class="z-detail-reviews" aria-labelledby="z-detail-reviews-title">
           <div class="z-detail-reviews-heading"><h3 id="z-detail-reviews-title">${language()==="sw"?"Tathmini za wanunuzi":"Buyer reviews"}</h3><button type="button" data-detail-all-reviews>${language()==="sw"?"Zote":"See all"}</button></div>
@@ -2059,9 +2060,7 @@ function openProductDetails(product) {
     try{
       const {error}=await supabase.from("zune_comparison_items").insert({user_id:homeState.user.id,product_id:product.id});
       if(error && error.code!=="23505") throw error;
-      close();
-      await renderMarketplacePage("features");
-      requestAnimationFrame(()=>document.getElementById("z-feature-compare")?.scrollIntoView({behavior:"smooth",block:"start"}));
+      window.location.assign("./index.html?tab=features&tool=compare");
     }catch(error){
       console.warn("ZUNE compare product:",error);
       button.disabled=false;
@@ -2069,9 +2068,11 @@ function openProductDetails(product) {
     }
   });
   overlay.querySelector("[data-detail-all-reviews]")?.addEventListener("click",async()=>{
-    close();
-    await renderMarketplacePage("features");
-    requestAnimationFrame(()=>document.getElementById("z-feature-reviews")?.scrollIntoView({behavior:"smooth",block:"start"}));
+    window.location.assign("./index.html?tab=features&tool=reviews");
+  });
+  overlay.querySelector("[data-detail-alert]")?.addEventListener("click",()=>{
+    if(!homeState.user?.id){alert(language()==="sw"?"Ingia kwanza ili kuweka arifa ya bei.":"Please sign in to create a price alert.");return;}
+    window.location.assign("./index.html?tab=features&tool=alerts&productId="+encodeURIComponent(String(product.id)));
   });
   loadProductReviewPreview(overlay,product).catch(error=>console.warn("ZUNE product reviews:",error));
   loadProductQuestions(overlay,product).catch(error=>console.warn("ZUNE product questions:",error));
