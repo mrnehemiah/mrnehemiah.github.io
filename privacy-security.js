@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js";
+import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js?v=account-preferences-v1-20261129";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 let user=null,profile={},securityData=null,privacyPreferences={};
 const toast=(s)=>{const el=$("#zps-toast");el.textContent=s;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)};
