@@ -805,18 +805,17 @@ async function handleLogin(event) {
 
   try {
     await loginCustomer(state.loginIdentity, state.loginPassword);
-    const { data: aal, error: aalError } = await withStartupTimeout(
-        () => supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-        5000,
-        state.language === "sw"
-          ? "Ukaguzi wa usalama umechelewa. Jaribu tena."
-          : "Security verification timed out. Please retry."
-      );
-    if (aalError) throw aalError;
-    if (aal?.nextLevel === "aal2" && aal?.currentLevel !== "aal2") {
-      state.loading = false; state.loginPassword = ""; await renderMfaLoginChallenge(); return;
-    }
-    state.loading = false; state.loginPassword = ""; await renderAccount();
+    const mfaPassed = await withStartupTimeout(
+      () => enforceMandatoryMfa(),
+      10000,
+      state.language === "sw"
+        ? "Usajili wa usalama umechelewa. Jaribu tena."
+        : "Security enrollment timed out. Please retry."
+    );
+    state.loading = false;
+    state.loginPassword = "";
+    if (!mfaPassed) return;
+    await renderAccount();
 
   } catch (error) {
     state.loading = false;
@@ -828,6 +827,111 @@ async function handleLogin(event) {
 /* =========================================
    FORGOT PASSWORD
 ========================================= */
+
+async function enforceMandatoryMfa() {
+  const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+  if (factorsError) throw factorsError;
+  const verified = (factors?.totp || []).filter(f => f.status === "verified");
+
+  if (!verified.length) {
+    await renderMfaEnrollment();
+    return false;
+  }
+
+  const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aalError) throw aalError;
+  if (aal?.currentLevel !== "aal2") {
+    await renderMfaLoginChallenge();
+    return false;
+  }
+  return true;
+}
+
+async function renderMfaEnrollment(errorText = "") {
+  const sw = state.language === "sw";
+  const title = sw ? "Linda akaunti yako kwa 2FA" : "Secure your account with 2FA";
+  const intro = sw
+    ? "ZUNE inahitaji uthibitishaji wa hatua mbili kwa kila akaunti. Scan QR code kwa Authenticator, kisha weka msimbo wa tarakimu 6."
+    : "ZUNE requires two-factor authentication for every account. Scan the QR code with an authenticator app, then enter its 6-digit code.";
+  app.innerHTML = '<section class="page"><div class="panel"><div class="brand-area">' + logo() +
+    '<h1 class="page-title">' + title + '</h1><p class="page-description">' + intro +
+    '</p></div><div id="mfa-enroll-content"><p>' + (sw ? "Inaandaa usajili salama..." : "Preparing secure enrollment...") +
+    '</p></div><p class="form-error" id="mfa-enroll-error" role="alert">' + escapeHTML(errorText) +
+    '</p><p class="form-footer"><button id="mfa-enroll-exit" type="button">' +
+    (sw ? "Toka kwenye akaunti" : "Sign out") + '</button></p></div></section>';
+
+  document.getElementById("mfa-enroll-exit").onclick = async () => {
+    try { await unregisterZunePushToken(); } catch (e) { console.warn("ZUNE push cleanup:", e); }
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) {
+      const target = document.getElementById("mfa-enroll-error");
+      if (target) target.textContent = error.message;
+      return;
+    }
+    state.loginPassword = "";
+    renderLogin();
+  };
+
+  const host = document.getElementById("mfa-enroll-content");
+  try {
+    const { data: factorData, error: listError } = await supabase.auth.mfa.listFactors();
+    if (listError) throw listError;
+    for (const pending of (factorData?.totp || []).filter(f => f.status !== "verified")) {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: pending.id });
+      if (error) throw error;
+    }
+
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "ZUNE Authenticator"
+    });
+    if (error) throw error;
+    const factorId = data.id;
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
+    if (challengeError) throw challengeError;
+
+    host.innerHTML = '<img alt="ZUNE authenticator QR code" style="display:block;width:min(230px,100%);margin:12px auto;background:#fff;padding:12px;border-radius:14px" src="' +
+      escapeHTML(data.totp.qr_code) + '"><p class="page-description">' +
+      (sw ? "Ikiwa huwezi kuscan, tumia secret key hii kwenye Authenticator." : "If you cannot scan, enter this secret key in your authenticator app.") +
+      '</p><p style="text-align:center;overflow-wrap:anywhere"><code>' + escapeHTML(data.totp.secret) +
+      '</code></p><form id="mfa-enroll-form"><div class="form-group"><label>' +
+      (sw ? "Msimbo wa tarakimu 6" : "6-digit authentication code") +
+      '</label><input class="form-control" name="code" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required></div><button class="btn btn-primary full-button" id="mfa-enroll-submit" type="submit">' +
+      (sw ? "Thibitisha na kuwasha 2FA" : "Verify and enable 2FA") + '</button></form>';
+
+    document.getElementById("mfa-enroll-form").onsubmit = async event => {
+      event.preventDefault();
+      const code = String(new FormData(event.currentTarget).get("code") || "").trim();
+      if (!/^\d{6}$/.test(code)) {
+        const error = document.getElementById("mfa-enroll-error");
+        if (error) error.textContent = sw ? "Weka msimbo sahihi wa tarakimu 6." : "Enter a valid 6-digit code.";
+        return;
+      }
+      const submit = document.getElementById("mfa-enroll-submit");
+      if (submit) { submit.disabled = true; submit.textContent = sw ? "Inathibitisha..." : "Verifying..."; }
+      const result = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.id, code });
+      if (result.error) {
+        if (submit) { submit.disabled = false; submit.textContent = sw ? "Thibitisha na kuwasha 2FA" : "Verify and enable 2FA"; }
+        const error = document.getElementById("mfa-enroll-error");
+        if (error) error.textContent = result.error.message;
+        return;
+      }
+      const { data: aalAfter, error: aalAfterError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalAfterError) throw aalAfterError;
+      if (aalAfter?.currentLevel !== "aal2") {
+        await renderMfaLoginChallenge(sw ? "2FA imesajiliwa. Ingiza msimbo tena ili kuthibitisha kuingia." : "2FA is enrolled. Enter a code again to complete sign-in.");
+        return;
+      }
+      state.loginPassword = "";
+      await renderAccount();
+    };
+  } catch (error) {
+    host.innerHTML = '<p class="form-error">' + escapeHTML(error.message || "MFA enrollment failed.") +
+      '</p><button class="btn btn-primary full-button" id="mfa-enroll-retry" type="button">' +
+      (sw ? "Jaribu tena" : "Try again") + '</button>';
+    document.getElementById("mfa-enroll-retry").onclick = () => renderMfaEnrollment();
+  }
+}
 
 async function renderMfaLoginChallenge(errorText = "") {
  const sw=state.language==="sw";
@@ -1512,16 +1616,14 @@ async function startApp() {
       // Password-recovery sessions must reach the reset form before the normal
       // sign-in MFA gate; otherwise an enrolled factor can trap the recovery flow.
       if (passwordRecoveryActive || location.hash.includes("type=recovery")) { passwordRecoveryActive = true; await renderPasswordReset(); return; }
-      const aalResult = await withStartupTimeout(
-        () => supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-        5000,
+      const mfaPassed = await withStartupTimeout(
+        () => enforceMandatoryMfa(),
+        10000,
         state.language === "sw"
-          ? "Ukaguzi wa usalama umechelewa. Jaribu tena."
-          : "Security verification timed out. Please retry."
+          ? "Usajili wa usalama umechelewa. Jaribu tena."
+          : "Security enrollment timed out. Please retry."
       );
-      const { data: aal, error: aalError } = aalResult || {};
-      if (aalError) throw aalError;
-      if (aal?.nextLevel === "aal2" && aal?.currentLevel !== "aal2") { await renderMfaLoginChallenge(); return; }
+      if (!mfaPassed) return;
       await renderAccount(authUser);
       return;
     }
