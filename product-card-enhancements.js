@@ -72,19 +72,21 @@ function actionButton(action,label,id,extra=""){
 }
 function decorate(card){
   if(!config.enabled){card.querySelector(".zpc-actions")?.remove();card.dataset.zpcReady="";return;}
-  if(card.dataset.zpcReady==="1")return;
-  const id=card.dataset.openProduct;if(!id)return;card.dataset.zpcReady="1";
+  const id=card.dataset.openProduct;if(!id)return;
   const saved=$(".z-save-product",card);if(saved)saved.hidden=config.showWishlist===false;
   const stock=$(".z-product-stock",card);if(stock)stock.hidden=config.showStock===false;
   const footer=$(".z-product-card-footer",card);if(footer)footer.hidden=config.showQuickView===false;
   card.classList.toggle("zpc-no-motion",config.animations===false);
   card.dataset.zpcDesktopLayout=config.desktopPremium===false?"compact":"premium";
   card.dataset.zpcMobileLayout=config.mobileCompact===false?"premium":"compact";
+  card.dataset.zpcBadgeMode=config.badgeMode||"smart";
+  if(card.dataset.zpcReady==="1")return;
+  card.dataset.zpcReady="1";
   void getProduct(id).then(p=>{const node=$(".z-product-stock",card);if(node&&p.stock_quantity!=null&&Number(p.stock_quantity)>0&&config.showStock!==false){const low=Number(p.stock_quantity)<=Number(config.lowStockThreshold||5);node.textContent=low?t("Stock inakaribia kuisha · "+p.stock_quantity,"Low stock · "+p.stock_quantity):t("Inapatikana","In stock");node.classList.toggle("z-product-stock-low",low);}}).catch(()=>{});
   const host=document.createElement("div");host.className="zpc-actions";host.setAttribute("aria-label","Product actions");
   const stockText=$(".z-product-stock",card)?.textContent||"";
   const out=/out of stock|imeisha/i.test(stockText);
-  const add=(key,swLabel,enLabel)=>{if(config[key]!==false)host.append(actionButton(key, t(swLabel,enLabel),id));};
+  const add=(key,swLabel,enLabel)=>{if(config[key]!==false)host.append(actionButton(key,t(swLabel,enLabel),id));};
   add("showQuickView","Angalia","Quick view");
   if(out)add("showBackInStock","Nijulishe","Notify me");
   else{add("showAddToCart","Weka Cart","Add to cart");add("showBuyNow","Nunua sasa","Buy now");}
