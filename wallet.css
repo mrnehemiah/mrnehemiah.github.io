@@ -186,3 +186,18 @@
  .zw-stat{padding:12px 9px}
 }
 @media(max-width:360px){.zw-stat-grid{grid-template-columns:1fr}.zw-payment-grid{grid-template-columns:1fr 1fr}}
+
+
+/* PAYMENT METHOD BRAND MARKS — use real provider logos, not letter placeholders */
+.zw-payment-logos article{grid-template-columns:72px minmax(0,1fr);column-gap:10px;row-gap:4px;min-height:78px;padding:12px 11px}
+.zw-payment-logos .zw-payment-logo{grid-row:span 2;display:flex;align-items:center;justify-content:center;width:72px;height:46px;min-width:0;padding:5px 7px;border-radius:11px;background:#fff;box-shadow:0 4px 10px #02081735;overflow:hidden}
+.zw-payment-logos .zw-payment-logo img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.zw-payment-logos .zw-payment-logo img[alt="M-Pesa logo"]{width:100%;height:100%;object-fit:contain}
+.zw-payment-logos .zw-bank-logo{color:#23385d;background:linear-gradient(145deg,#f8fbff,#dce8f7)}
+.zw-payment-logos .zw-bank-logo svg{width:38px;height:34px}
+.zw-payment-logos .zw-card-logos{gap:5px}
+.zw-payment-logos .zw-card-logos img:first-child{width:38%;max-height:27px}
+.zw-payment-logos .zw-card-logos img:last-child{width:35%;max-height:28px}
+.zw-payment-logos b{font-size:11px;line-height:1.25}
+.zw-payment-logos small{font-size:9px}
+@media(max-width:560px){.zw-payment-logos article{grid-template-columns:62px minmax(0,1fr);padding:10px 9px;column-gap:8px}.zw-payment-logos .zw-payment-logo{width:62px;height:42px}}
