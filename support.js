@@ -5,6 +5,7 @@ const form=document.getElementById("support-form");
 const submitButton=document.getElementById("support-submit");
 const messageNode=document.getElementById("support-message");
 const ticketCount=document.getElementById("ticket-count");
+const PAGE_SIZE=3;
 const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const date=value=>value?new Intl.DateTimeFormat("sw-TZ",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"—";
 const categories={order:"Oda",payment:"Malipo",delivery:"Delivery",account:"Akaunti",product:"Bidhaa",other:"Mengineyo"};
@@ -18,30 +19,77 @@ const statuses={
 };
 let user=null;
 let profile=null;
+let nextOffset=0;
+let loadedCount=0;
+let loadingMore=false;
 
 function statusFor(value){
  const key=String(value||"pending").toLowerCase();
  return statuses[key]||{label:key.replaceAll("_"," "),className:"pending"};
 }
 
-async function loadTickets(){
- root.innerHTML='<div class="zhc-loading"><span></span>Inapakia maombi yako...</div>';
+function ticketMarkup(ticket){
+ const status=statusFor(ticket.status);
+ const shortId=String(ticket.id||"").split("-")[0].toUpperCase();
+ return '<article class="zhc-ticket"><div class="zhc-ticket-top"><div><span class="zhc-ticket-ref">OMBI #'+esc(shortId)+'</span><b>'+esc(categories[ticket.category]||ticket.category||"Msaada")+'</b></div><span class="zhc-status '+esc(status.className)+'">'+esc(status.label)+'</span></div><p class="zhc-ticket-message">'+esc(ticket.message)+'</p><div class="zhc-ticket-meta"><span>Imetumwa '+esc(date(ticket.created_at))+'</span><span>Imesasishwa '+esc(date(ticket.updated_at))+'</span></div>'+(ticket.admin_reply?'<div class="zhc-reply"><b><span>Ⓩ</span> Jibu kutoka ZUNE</b><p>'+esc(ticket.admin_reply)+'</p></div>':'<div class="zhc-awaiting">Timu ya ZUNE bado haijaongeza jibu kwenye ombi hili.</div>')+'</article>';
+}
+
+function updatePagination(hasMore){
+ document.getElementById("support-load-more")?.remove();
+ if(!hasMore)return;
+ const button=document.createElement("button");
+ button.type="button";
+ button.id="support-load-more";
+ button.className="zhc-submit zhc-load-more";
+ button.innerHTML='<span>Onyesha maombi mengine</span><b>↓</b>';
+ button.addEventListener("click",loadMore);
+ root.append(button);
+}
+
+async function fetchPage(offset){
  const {data,error}=await supabase.from("support_tickets")
   .select("id,category,message,status,admin_reply,created_at,updated_at")
   .eq("user_id",user.id)
   .order("created_at",{ascending:false})
-  .limit(30);
+  .range(offset,offset+PAGE_SIZE);
  if(error)throw error;
- ticketCount.textContent=String(data?.length||0);
- if(!data?.length){
+ return data||[];
+}
+
+async function loadTickets(){
+ root.innerHTML='<div class="zhc-loading"><span></span>Inapakia maombi yako...</div>';
+ nextOffset=0;
+ loadedCount=0;
+ const data=await fetchPage(0);
+ const visible=data.slice(0,PAGE_SIZE);
+ ticketCount.textContent=String(visible.length)+(data.length>PAGE_SIZE?"+":"");
+ if(!visible.length){
   root.innerHTML='<div class="zhc-empty"><span>✉</span><b>Bado hujatuma ombi</b><p>Ukipata changamoto, tumia fomu iliyo juu kuwasiliana na timu ya ZUNE.</p></div>';
   return;
  }
- root.innerHTML=data.map(ticket=>{
-  const status=statusFor(ticket.status);
-  const shortId=String(ticket.id||"").split("-")[0].toUpperCase();
-  return '<article class="zhc-ticket"><div class="zhc-ticket-top"><div><span class="zhc-ticket-ref">OMBI #'+esc(shortId)+'</span><b>'+esc(categories[ticket.category]||ticket.category||"Msaada")+'</b></div><span class="zhc-status '+esc(status.className)+'">'+esc(status.label)+'</span></div><p class="zhc-ticket-message">'+esc(ticket.message)+'</p><div class="zhc-ticket-meta"><span>Imetumwa '+esc(date(ticket.created_at))+'</span><span>Imesasishwa '+esc(date(ticket.updated_at))+'</span></div>'+(ticket.admin_reply?'<div class="zhc-reply"><b><span>Ⓩ</span> Jibu kutoka ZUNE</b><p>'+esc(ticket.admin_reply)+'</p></div>':'<div class="zhc-awaiting">Timu ya ZUNE bado haijaongeza jibu kwenye ombi hili.</div>')+'</article>';
- }).join("");
+ root.innerHTML=visible.map(ticketMarkup).join("");
+ loadedCount=visible.length;
+ nextOffset=visible.length;
+ updatePagination(data.length>PAGE_SIZE);
+}
+
+async function loadMore(){
+ if(loadingMore)return;
+ const button=document.getElementById("support-load-more");
+ loadingMore=true;
+ if(button){button.disabled=true;button.querySelector("span").textContent="Inapakia...";}
+ try{
+  const data=await fetchPage(nextOffset);
+  const visible=data.slice(0,PAGE_SIZE);
+  visible.forEach(ticket=>root.insertAdjacentHTML("beforeend",ticketMarkup(ticket)));
+  loadedCount+=visible.length;
+  nextOffset+=visible.length;
+  ticketCount.textContent=String(loadedCount)+(data.length>PAGE_SIZE?"+":"");
+  updatePagination(data.length>PAGE_SIZE);
+ }catch(error){
+  console.error("ZUNE support ticket pagination:",error);
+  if(button){button.disabled=false;button.querySelector("span").textContent="Imeshindikana — jaribu tena";}
+ }finally{loadingMore=false;}
 }
 
 async function submitTicket(event){
