@@ -22,6 +22,25 @@ function assertStrongPassword(value) {
   }
 }
 
+
+// Refuse application access when an account has been suspended or soft-deleted.
+// This check complements Supabase Auth bans and database RLS; it is not the
+// only authorization boundary.
+async function assertActiveCustomer(user) {
+  if (!user?.id) return user;
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("account_status, removed_at")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!profile || (profile.account_status && profile.account_status !== "active") || profile.removed_at) {
+    await supabase.auth.signOut({ scope: "local" });
+    throw new Error("Akaunti hii imesimamishwa au imeondolewa kwa muda. Wasiliana na ZUNE Support au Admin.");
+  }
+  return user;
+}
+
 // SIGN UP
 
 export async function registerCustomer(customer) {
@@ -86,6 +105,7 @@ export async function loginCustomer(email, password) {
   }
 
   await verifyOptionalMfa(supabase);
+  await assertActiveCustomer(data.user);
   return data;
 }
 
@@ -124,7 +144,10 @@ export async function getCustomerSession() {
     throw error;
   }
 
-  if (data.session) await verifyOptionalMfa(supabase);
+  if (data.session) {
+    await verifyOptionalMfa(supabase);
+    await assertActiveCustomer(data.session.user);
+  }
   return data.session;
 }
 
@@ -139,6 +162,7 @@ export async function getCurrentCustomer() {
     throw error;
   }
 
+  await assertActiveCustomer(data.user);
   return data.user;
 }
 
