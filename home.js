@@ -4425,26 +4425,6 @@ function bindSavedEvents() {
 // 31. ACCOUNT PAGE
 // --------------------------------------------
 
-function renderSellerApplicationForm() {
-  const sw = language() === "sw";
-  const label = (a,b) => sw ? a : b;
-  return `<form class="z-seller-form" id="z-seller-application-form">
-    <label>${label("Jina la duka *","Store name *")}<input name="store_name" required maxlength="120"></label>
-    <label>${label("Jina kamili la mmiliki *","Owner's full name *")}<input name="owner_name" required maxlength="120"></label>
-    <label>${label("Namba ya simu *","Phone number *")}<input name="phone" type="tel" required maxlength="30"></label>
-    <label>${label("Nchi *","Country *")}<input name="country" required maxlength="80" value="Tanzania"></label>
-    <label>${label("Jiji *","City *")}<input name="city" required maxlength="100"></label>
-    <label>${label("Aina ya biashara","Business category")}<input name="category" maxlength="100"></label>
-    <label>${label("Mkoa","Region")}<input name="region" maxlength="100"></label>
-    <label>${label("Wilaya","District")}<input name="district" maxlength="100"></label>
-    <label>${label("Anwani ya biashara","Business address")}<textarea name="address" rows="2" maxlength="500"></textarea></label>
-    <label>${label("Namba ya TIN (si lazima)","TIN number (optional)")}<input name="tin_number" maxlength="80" autocomplete="off" placeholder="${label("Unaweza kuacha wazi","You may leave this blank")}"></label>
-    <p class="z-account-message">${label("TIN si sharti. Unaweza kutuma maombi ya kuwa Seller hata kama huna TIN.","TIN is not required. You can submit your Seller application even if you do not have a TIN.")}</p>
-    <button type="submit" class="z-primary-button" id="z-seller-submit">${label("Tuma maombi","Submit application")}</button>
-    <p class="z-account-message" id="z-seller-form-message" aria-live="polite"></p>
-  </form>`;
-}
-
 const ZUNE_THEMES = [
   { id: "emerald", sw: "Emerald", en: "Emerald Green", color: "#087A55" },
   { id: "luxury", sw: "Luxury Dark", en: "Luxury Dark", color: "#C69B36" },
@@ -4504,9 +4484,9 @@ function renderAccountPage() {
     if (status === "approved") { title = label("Maombi yameidhinishwa","Application approved"); detail = label("Akaunti yako inasubiri kusasishwa kuwa muuzaji.","Your account is awaiting seller-role update."); statusClass = "approved"; }
     if (status === "rejected") { title = label("Maombi yamekataliwa","Application rejected"); detail = application.admin_note || label("Wasiliana na msaada kwa maelezo zaidi.","Contact support for more information."); statusClass = "rejected"; }
     if (["more_info_required","needs_information","more_information"].includes(status)) { title = label("Tunahitaji maelezo zaidi","More information required"); detail = application.admin_note || label("Tafadhali wasiliana na msaada.","Please contact support."); statusClass = "review"; }
-    sellerContent = `<section class="z-account-seller z-account-section"><span class="z-account-eyebrow">${label("OMBI LA MUUZAJI","SELLER APPLICATION")}</span><h2>${title}</h2><p>${safe(detail)}</p><div class="z-seller-status ${statusClass}"><strong>${label("Hali ya maombi","Application status")}: ${safe(status.replace(/_/g," "))}</strong></div>${status === "rejected" ? renderSellerApplicationForm() : ""}</section>`;
+    sellerContent = `<section class="z-account-seller z-account-section"><span class="z-account-eyebrow">${label("OMBI LA MUUZAJI","SELLER APPLICATION")}</span><h2>${title}</h2><p>${safe(detail)}</p><div class="z-seller-status ${statusClass}"><strong>${label("Hali ya maombi","Application status")}: ${safe(status.replace(/_/g," "))}</strong></div>${["rejected","more_info_required","needs_information","more_information"].includes(status) ? `<a class="z-primary-button" href="./seller-application.html">${label("Endelea na maombi","Continue application")} →</a>` : ""}</section>`;
   } else {
-    sellerContent = `<section class="z-account-seller z-account-section"><span class="z-account-eyebrow">${label("BIASHARA YANGU","MY BUSINESS")}</span><h2>${label("Fungua duka lako ZUNE","Open your ZUNE store")}</h2><p>${label("Omba kuwa Seller na uanze kuuza bidhaa zako kwenye Marketplace.","Apply to become a Seller and start selling on ZUNE Marketplace.")}</p>${renderSellerApplicationForm()}</section>`;
+    sellerContent = `<section class="z-account-seller z-account-section"><span class="z-account-eyebrow">${label("BIASHARA YANGU","MY BUSINESS")}</span><h2>${label("Fungua duka lako ZUNE","Open your ZUNE store")}</h2><p>${label("Omba kuwa Seller na uanze kuuza bidhaa zako kwenye Marketplace.","Apply to become a Seller and start selling on ZUNE Marketplace.")}</p><a class="z-primary-button" href="./seller-application.html">${label("Anza maombi ya Seller","Start Seller application")} →</a></section>`;
   }
   let customerVerificationContent = "";
   if (role === "buyer") {
@@ -4664,28 +4644,7 @@ function bindAccountEvents() {
       if (submit) { submit.disabled = false; submit.textContent = language()==="sw" ? "Omba Verified Account" : "Apply for Verified Account"; }
     }
   });
-  document.getElementById("z-seller-application-form")?.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const user = homeState.user;
-    const form = event.currentTarget;
-    const message = document.getElementById("z-seller-form-message");
-    const submit = document.getElementById("z-seller-submit");
-    if (!user?.id) { if(message) message.textContent = language()==="sw" ? "Ingia kwanza ili kutuma maombi." : "Please sign in before applying."; return; }
-    const data = new FormData(form);
-    const store = String(data.get("store_name")||"").trim();
-    const payload = {user_id:user.id,store_name:store,business_name:store,owner_name:String(data.get("owner_name")||"").trim(),phone:String(data.get("phone")||"").trim(),country:String(data.get("country")||"").trim(),city:String(data.get("city")||"").trim(),email:user.email||null,category:String(data.get("category")||"").trim()||null,region:String(data.get("region")||"").trim()||null,district:String(data.get("district")||"").trim()||null,address:String(data.get("address")||"").trim()||null,tin_number:String(data.get("tin_number")||"").trim()||null,status:"pending"};
-    if(submit) submit.disabled = true;
-    if(message) message.textContent = language()==="sw" ? "Inatuma maombi..." : "Submitting application...";
-    try {
-      const {data:inserted,error} = await supabase.from("seller_applications").insert(payload).select("id,store_name,status,admin_note,created_at").single();
-      if(error) throw error;
-      homeState.sellerApplication = inserted; homeState.accountLoadedFor = user.id; renderMarketplacePage("me");
-    } catch(error) {
-      console.error("ZUNE seller application error:",error);
-      if(message) message.textContent = error.message || (language()==="sw" ? "Imeshindikana kutuma maombi. Jaribu tena." : "Could not submit application. Please try again.");
-      if(submit) submit.disabled = false;
-    }
-  });
+
   if(homeState.accountLoadedFor !== homeState.user?.id && !homeState.accountLoading) loadAccountDetails();
 }
 
