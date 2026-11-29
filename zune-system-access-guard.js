@@ -30,21 +30,28 @@
   const publishableKey = 'sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf';
   const storageKey = 'sb-rpkogiieegqgxqbzwxwo-auth-token';
   let blocked = false;
+  let isAdmin = null;
+  let consecutiveFailures = 0;
+  let checking = false;
   document.documentElement.style.visibility = 'hidden';
 
-  function showLock(key) {
+  function showLock(key, unavailable = false) {
     blocked = true;
-    const copy = {
-      marketplace: ['Marketplace imefungwa kwa muda','Huduma za soko zimesitishwa kwa muda na Admin. Jaribu tena baadaye.'],
-      accounts: ['Huduma za Akaunti zimesitishwa','Huduma za akaunti hazipatikani kwa sasa. Taarifa zako hazijafutwa.'],
-      seller_dashboard: ['Seller Dashboard imefungwa','Huduma za Seller zimesitishwa kwa muda na Admin.'],
-      delivery: ['ZUNE Delivery imefungwa','Huduma za madereva na ufuatiliaji wa delivery zimesitishwa kwa muda.']
-    }[key];
+    const copy = unavailable
+      ? ['Hali ya huduma haijathibitishwa','Imeshindikana kuthibitisha hali ya mfumo baada ya majaribio kadhaa. Kwa usalama, huduma imesitishwa kwa muda. Hakuna taarifa zilizofutwa. Jaribu tena baada ya muda au wasiliana na Support.']
+      : ({
+          marketplace: ['Marketplace imefungwa kwa muda','Huduma za soko zimesitishwa kwa muda na Admin. Jaribu tena baadaye.'],
+          accounts: ['Huduma za Akaunti zimesitishwa','Huduma za akaunti hazipatikani kwa sasa. Taarifa zako hazijafutwa.'],
+          seller_dashboard: ['Seller Dashboard imefungwa','Huduma za Seller zimesitishwa kwa muda na Admin.'],
+          delivery: ['ZUNE Delivery imefungwa','Huduma za madereva na ufuatiliaji wa delivery zimesitishwa kwa muda.']
+        })[key];
     document.documentElement.innerHTML = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#073b2d"><title>Huduma imesitishwa · ZUNE</title></head><body style="margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#155b45,#061d17 68%);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f5f8f6;display:grid;place-items:center;padding:22px;box-sizing:border-box"><main style="width:min(100%,460px);text-align:center;padding:34px 25px;border:1px solid #ffffff24;border-radius:26px;background:linear-gradient(145deg,#ffffff13,#ffffff05);box-shadow:0 25px 80px #0007;backdrop-filter:blur(18px)"><div style="width:64px;height:64px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#f0d89b,#b98738);color:#163326;font-size:28px;font-weight:900">Z</div><p style="font-size:10px;letter-spacing:2px;font-weight:900;color:#d7bd80;margin:0 0 10px">ZUNE MARKETPLACE</p><h1 style="font-size:clamp(23px,6vw,30px);line-height:1.2;margin:0 0 12px">${copy[0]}</h1><p style="font-size:13px;line-height:1.8;color:#c3d5ca;margin:0 0 23px">${copy[1]}</p><a href="https://wa.me/255691067855" style="display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:0 20px;border-radius:13px;background:linear-gradient(135deg,#e9d18f,#bd9147);color:#183326;text-decoration:none;font-size:12px;font-weight:900">Wasiliana na Support</a><p style="font-size:10px;color:#8ba69a;margin:22px 0 0">Huduma zitarudi baada ya Admin kufungua mfumo.</p></main></body>`;
     document.documentElement.style.visibility = 'visible';
   }
 
   async function check() {
+    if (checking || blocked || document.hidden) return;
+    checking = true;
     let token = publishableKey;
     try {
       const raw = localStorage.getItem(storageKey);
@@ -54,30 +61,50 @@
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 4500);
-    let response;
     try {
-      response = await fetch(projectUrl + '/rest/v1/rpc/zune_system_access_status', {
-      method: 'POST',
-      headers: {
-        apikey: publishableKey,
-        Authorization: 'Bearer ' + token,
-        'Content-Type': 'application/json'
-      },
-      body: '{}',
-      cache: 'no-store',
-      signal: controller.signal
+      const response = await fetch(projectUrl + '/rest/v1/rpc/zune_system_access_status', {
+        method: 'POST',
+        headers: {
+          apikey: publishableKey,
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        body: '{}',
+        cache: 'no-store',
+        signal: controller.signal
       });
-    } finally { clearTimeout(timeout); }
-    if (!response.ok) throw new Error('System status check failed (' + response.status + ').');
-    const status = await response.json();
-    if (status?.is_admin === true) return;
-    if (status?.[moduleKey] === false) showLock(moduleKey);
+      if (!response.ok) throw new Error('System status check failed (' + response.status + ').');
+      const status = await response.json();
+      consecutiveFailures = 0;
+      isAdmin = status?.is_admin === true;
+      if (isAdmin) {
+        document.documentElement.style.visibility = 'visible';
+        return;
+      }
+      if (status?.[moduleKey] === false) {
+        showLock(moduleKey);
+        return;
+      }
+      document.documentElement.style.visibility = 'visible';
+    } catch (error) {
+      consecutiveFailures += 1;
+      console.warn('ZUNE system access check failed:', error.message || error);
+      // Do not leave a protected service open indefinitely when its central
+      // access state cannot be verified. A known Admin is never auto-locked.
+      if (consecutiveFailures >= 2 && isAdmin !== true) showLock(moduleKey, true);
+    } finally {
+      clearTimeout(timeout);
+      checking = false;
+    }
   }
 
-  check().catch(error => {
-    // Core RLS and RPC guards remain authoritative if this presentation check is unavailable.
-    console.warn('ZUNE system access presentation check:', error.message || error);
-  }).finally(() => {
-    if (!blocked) document.documentElement.style.visibility = 'visible';
+  // Re-check while the page is open so an Admin lock takes effect without
+  // requiring customers to navigate away or manually refresh.
+  check();
+  window.setInterval(check, 8000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) check();
   });
+  window.addEventListener('focus', check);
+  window.addEventListener('pageshow', check);
 })();
