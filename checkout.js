@@ -79,7 +79,7 @@ async function placeOrder(){
   const {data:createdOrderRefs}=await supabase.from("orders").select("public_order_id,order_number").eq("checkout_id",data.checkout_id);
   const visibleOrderRefs=[...new Set((createdOrderRefs||[]).map(x=>x.public_order_id||x.order_number).filter(Boolean))];
   const orderReferenceText=visibleOrderRefs.length?visibleOrderRefs.join(" · "):data.checkout_id;
-  root.innerHTML='<section class="zc-success"><div class="zc-success-icon">✓</div><h1>'+t("success")+'</h1><p>Order ID: '+esc(orderReferenceText)+'</p><p>'+money(data.grand_total)+'</p>'+(paymentMethod==="wallet"?'<p>'+t("walletPaid")+'</p>':"")<a class="zc-primary" href="./orders.html">'+t("orders")+'</a><a class="zc-back" href="./index.html">'+t("back")+'</a></section>';
+  root.innerHTML='<section class="zc-success"><div class="zc-success-icon">✓</div><h1>'+t("success")+'</h1><p>Order ID: '+esc(orderReferenceText)+'</p><p>'+money(data.grand_total)+'</p>'+(paymentMethod==="wallet"?'<p>'+t("walletPaid")+'</p>':"")+'<a class="zc-primary" href="./orders.html">'+t("orders")+'</a><a class="zc-back" href="./index.html">'+t("back")+'</a></section>';
  }catch(e){busy=false;button.disabled=false;button.textContent=t("place");root.querySelector("#zc-hint").textContent=e.message||t("error");}
 }
 async function start(){
