@@ -35,4 +35,5 @@ $$;
 DROP TRIGGER IF EXISTS zune_product_card_config_audit_trigger ON public.zune_product_card_config;
 CREATE TRIGGER zune_product_card_config_audit_trigger
   AFTER UPDATE OF config ON public.zune_product_card_config
-  FOR EACH ROW EXECUTE FUNCTION public.zune_audit_product_card_config();\nREVOKE EXECUTE ON FUNCTION public.zune_audit_product_card_config() FROM PUBLIC, anon, authenticated;
+  FOR EACH ROW EXECUTE FUNCTION public.zune_audit_product_card_config();
+REVOKE EXECUTE ON FUNCTION public.zune_audit_product_card_config() FROM PUBLIC, anon, authenticated;
