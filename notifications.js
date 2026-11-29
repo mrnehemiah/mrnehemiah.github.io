@@ -649,7 +649,7 @@ function setupSettings() {
   if (!settingsButton) return;
 
   settingsButton.addEventListener("click", () => {
-    window.location.assign("./settings.html?section=notifications");
+    window.location.assign("./privacy-security.html");
   });
 }
 
