@@ -24,7 +24,7 @@
   else if (sellerPages.has(file) || (/^seller-/.test(file) && file !== 'seller-application.html')) moduleKey = 'seller_dashboard';
   else if (accountPages.has(file)) moduleKey = 'accounts';
   else if (marketplacePages.has(file)) moduleKey = 'marketplace';
-  if (!moduleKey) return;
+  if (!moduleKey) moduleKey = 'marketplace';
 
   const projectUrl = 'https://rpkogiieegqgxqbzwxwo.supabase.co';
   const publishableKey = 'sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf';
