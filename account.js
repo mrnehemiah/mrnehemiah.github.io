@@ -102,7 +102,7 @@ async function init(){
       row("⛨",t("privacy"),lang==="sw"?"Faragha, usalama na taarifa zako":"Privacy, security and your data","./privacy-security.html")
     ],"account-settings-section")+
     group(t("support"),[
-      row("?",t("support"),lang==="sw"?"Pata msaada kutoka ZUNE":"Get help from ZUNE","./support.html"),
+      row("?",t("support"),lang==="sw"?"Pata majibu, tuma ombi na fuatilia msaada":"Find answers, submit a request and track support","./support.html"),
       row("Ⓩ",t("about"),lang==="sw"?"Taarifa rasmi za ZUNE":"Official ZUNE information","./about-zune.html"),
       '<button class="account-list-row account-action-row account-logout-row" type="button" data-account-action="logout">'+icon("↗")+'<span class="account-row-copy"><b>'+t("logout")+'</b></span><span class="account-row-arrow">›</span></button>'
     ],"account-support-section");
