@@ -4470,8 +4470,8 @@ function renderAccountPage() {
   const email = user?.email || "";
   const name = homeState.accountProfile?.full_name || user?.user_metadata?.full_name || user?.user_metadata?.name || email.split("@")[0] || "ZUNE Customer";
   const role = homeState.accountProfile?.role || "buyer";
-  const isSeller = role === "vendor" && String(homeState.accountProfile?.account_status || "active") === "active" && !homeState.accountProfile?.removed_at && application?.status === "approved" && homeState.sellerStore?.is_active === true;
   const application = homeState.sellerApplication;
+  const isSeller = role === "vendor" && String(homeState.accountProfile?.account_status || "active") === "active" && !homeState.accountProfile?.removed_at && application?.status === "approved" && homeState.sellerStore?.is_active === true;
   const initials = name.trim().split(/\s+/).slice(0,2).map(part => part.charAt(0)).join("").toUpperCase();
   let sellerContent = "";
   if (isSeller) {
