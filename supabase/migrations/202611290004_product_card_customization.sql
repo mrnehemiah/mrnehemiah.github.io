@@ -11,7 +11,7 @@ ALTER TABLE public.zune_product_card_config ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS zune_product_card_config_public_read ON public.zune_product_card_config;
 CREATE POLICY zune_product_card_config_public_read ON public.zune_product_card_config FOR SELECT TO anon,authenticated USING(true);
 DROP POLICY IF EXISTS zune_product_card_config_admin_write ON public.zune_product_card_config;
-CREATE POLICY zune_product_card_config_admin_write ON public.zune_product_card_config FOR ALL TO authenticated USING(public.zune_is_admin()) WITH CHECK(public.zune_is_admin());
+CREATE POLICY zune_product_card_config_admin_write ON public.zune_product_card_config FOR ALL TO authenticated USING(public.zune_is_admin() AND public.zune_current_session_valid()) WITH CHECK(public.zune_is_admin() AND public.zune_current_session_valid());
 GRANT SELECT ON public.zune_product_card_config TO anon,authenticated;
 GRANT INSERT,UPDATE,DELETE ON public.zune_product_card_config TO authenticated;
 
@@ -27,11 +27,11 @@ CREATE TABLE IF NOT EXISTS public.zune_product_reports (
 );
 ALTER TABLE public.zune_product_reports ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS zune_product_reports_own_insert ON public.zune_product_reports;
-CREATE POLICY zune_product_reports_own_insert ON public.zune_product_reports FOR INSERT TO authenticated WITH CHECK(reporter_id=auth.uid());
+CREATE POLICY zune_product_reports_own_insert ON public.zune_product_reports FOR INSERT TO authenticated WITH CHECK(reporter_id=auth.uid() AND public.zune_current_session_valid());
 DROP POLICY IF EXISTS zune_product_reports_own_read ON public.zune_product_reports;
-CREATE POLICY zune_product_reports_own_read ON public.zune_product_reports FOR SELECT TO authenticated USING(reporter_id=auth.uid() OR public.zune_is_admin());
+CREATE POLICY zune_product_reports_own_read ON public.zune_product_reports FOR SELECT TO authenticated USING((reporter_id=auth.uid() AND public.zune_current_session_valid()) OR (public.zune_is_admin() AND public.zune_current_session_valid()));
 DROP POLICY IF EXISTS zune_product_reports_admin_update ON public.zune_product_reports;
-CREATE POLICY zune_product_reports_admin_update ON public.zune_product_reports FOR UPDATE TO authenticated USING(public.zune_is_admin()) WITH CHECK(public.zune_is_admin());
+CREATE POLICY zune_product_reports_admin_update ON public.zune_product_reports FOR UPDATE TO authenticated USING(public.zune_is_admin() AND public.zune_current_session_valid()) WITH CHECK(public.zune_is_admin() AND public.zune_current_session_valid());
 GRANT SELECT,INSERT,UPDATE ON public.zune_product_reports TO authenticated;
 
 CREATE TABLE IF NOT EXISTS public.zune_back_in_stock_alerts (
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS public.zune_back_in_stock_alerts (
 );
 ALTER TABLE public.zune_back_in_stock_alerts ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS zune_back_in_stock_own_all ON public.zune_back_in_stock_alerts;
-CREATE POLICY zune_back_in_stock_own_all ON public.zune_back_in_stock_alerts FOR ALL TO authenticated USING(user_id=auth.uid()) WITH CHECK(user_id=auth.uid());
+CREATE POLICY zune_back_in_stock_own_all ON public.zune_back_in_stock_alerts FOR ALL TO authenticated USING(user_id=auth.uid()) WITH CHECK(user_id=auth.uid() AND public.zune_current_session_valid());
 GRANT SELECT,INSERT,UPDATE,DELETE ON public.zune_back_in_stock_alerts TO authenticated;
 
 CREATE TABLE IF NOT EXISTS public.zune_product_card_events (
@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS public.zune_product_card_events (
 CREATE INDEX IF NOT EXISTS zune_product_card_events_product_created_idx ON public.zune_product_card_events(product_id,created_at DESC);
 ALTER TABLE public.zune_product_card_events ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS zune_product_card_events_insert ON public.zune_product_card_events;
-CREATE POLICY zune_product_card_events_insert ON public.zune_product_card_events FOR INSERT TO anon,authenticated WITH CHECK(user_id IS NULL OR user_id=auth.uid());
+CREATE POLICY zune_product_card_events_insert ON public.zune_product_card_events FOR INSERT TO anon,authenticated WITH CHECK((user_id IS NULL AND auth.uid() IS NULL) OR (user_id=auth.uid() AND public.zune_current_session_valid()));
 DROP POLICY IF EXISTS zune_product_card_events_admin_read ON public.zune_product_card_events;
 CREATE POLICY zune_product_card_events_admin_read ON public.zune_product_card_events FOR SELECT TO authenticated USING(public.zune_is_admin());
 GRANT INSERT ON public.zune_product_card_events TO anon,authenticated;
