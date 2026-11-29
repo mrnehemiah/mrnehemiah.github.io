@@ -121,8 +121,12 @@ function renderBell() {
   if (bellMount.matches("[data-open-notifications]")) {
     const badge = bellMount.querySelector("[data-notification-count]");
     if (badge) {
-      badge.hidden = unreadCount === 0;
-      badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+      const shouldHide = unreadCount === 0;
+      const label = unreadCount > 99 ? "99+" : String(unreadCount);
+
+      // Avoid creating MutationObserver records when the badge is unchanged.
+      if (badge.hidden !== shouldHide) badge.hidden = shouldHide;
+      if (badge.textContent !== label) badge.textContent = label;
     }
     return;
   }
@@ -250,10 +254,16 @@ async function setUser(user) {
 function watchHomeHeader() {
   if (observer) observer.disconnect();
 
-  observer = new MutationObserver(() => {
-    if (currentUser) {
-      findHomeActions();
-    }
+  observer = new MutationObserver(records => {
+    if (!currentUser) return;
+
+    // Ignore mutations produced by this notification bell itself. Otherwise
+    // updating its badge can wake the observer and cause repeated DOM work.
+    if (bellMount && records.length && records.every(record =>
+      record.target === bellMount || bellMount.contains(record.target)
+    )) return;
+
+    findHomeActions();
   });
 
   observer.observe(document.body, {
