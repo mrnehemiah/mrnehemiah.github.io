@@ -41,3 +41,16 @@ test("known Marketplace topics route in both languages and unknown text stays un
   assert.equal(answerZuneKnowledge("Oda yangu iko wapi?", "sw")?.topic, "orders");
   assert.equal(answerZuneKnowledge("zxqv blorpt", "sw"), null);
 });
+
+test("English product, brand and Marketplace terms are not mistaken for Swahili prefixes", () => {
+  const terms = ["apple", "android", "mobile", "market", "wallet", "warranty", "nintendo", "account", "under"];
+  assert.deepEqual(getSwahiliSearchTokens(terms.join(" ")), terms);
+  assert.ok(!expandSwahiliTokens("Apple").includes("pple"));
+});
+
+test("common Kiswahili subject and tense prefixes still normalize known verb roots", () => {
+  assert.deepEqual(
+    getSwahiliSearchTokens("anapenda umependa mnapenda watapenda nimenunua"),
+    ["penda", "penda", "penda", "penda", "nunua"]
+  );
+});
