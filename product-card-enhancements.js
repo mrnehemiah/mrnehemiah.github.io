@@ -2,7 +2,7 @@ import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 
 const DEFAULTS = {
   enabled:true, showWishlist:true, showQuickView:true, showAddToCart:true, showBuyNow:true,
-  showShare:true, showCopyLink:true, showReport:true, showFollowStore:true, showStock:true,
+  showShare:true, showCopyLink:true, showReport:true, showFollowStore:true, showStock:true, showBackInStock:true,
   showPriceAlert:true, showCompare:true, lowStockThreshold:5, animations:true,
   mobileCompact:true, desktopPremium:true
 };
@@ -88,7 +88,7 @@ function decorate(card){
   const out=/out of stock|imeisha/i.test(stockText);
   const add=(key,swLabel,enLabel)=>{if(config[key]!==false)host.append(actionButton(key,t(swLabel,enLabel),id));};
   add("showQuickView","Angalia","Quick view");
-  if(out)add("showBackInStock","Nijulishe","Notify me");
+  if(out&&config.showBackInStock!==false)add("showBackInStock","Nijulishe","Notify me");
   else{add("showAddToCart","Weka Cart","Add to cart");add("showBuyNow","Nunua sasa","Buy now");}
   add("showCompare","Linganisha","Compare");
   add("showPriceAlert","Arifa ya bei","Price alert");
