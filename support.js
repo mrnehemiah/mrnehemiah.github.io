@@ -1,8 +1,97 @@
 import { supabase } from "./supabase.js";
-const root=document.getElementById("support-root"),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const date=v=>v?new Date(v).toLocaleString("sw-TZ",{dateStyle:"medium",timeStyle:"short"}):"—";
-const labels={order:"Oda",payment:"Malipo",delivery:"Delivery",account:"Akaunti",product:"Bidhaa",other:"Mengineyo"};let user=null,profile=null;
-async function loadTickets(){const {data,error}=await supabase.from("support_tickets").select("id,category,message,status,admin_reply,created_at,updated_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30);if(error)throw error;const host=document.getElementById("support-tickets");if(!host)return;host.innerHTML=data?.length?data.map(x=>'<article class="pro-ticket"><div class="pro-ticket-head"><b>'+esc(labels[x.category]||x.category||"Msaada")+'</b><span class="pro-ticket-status">'+esc(x.status||"pending")+'</span></div><p>'+esc(x.message)+'</p><small>'+esc(date(x.created_at))+'</small>'+(x.admin_reply?'<div class="pro-ticket-reply"><b>Jibu la ZUNE</b><p>'+esc(x.admin_reply)+'</p></div>':'<small class="pro-muted">Timu ya ZUNE bado haijajibu ombi hili.</small>')+'</article>').join(""):'<div class="pro-empty"><b>Bado hujafungua ticket</b><p>Ukiwa na changamoto, tuma ujumbe kwa timu ya ZUNE hapa.</p></div>';}
-async function init(){const {data:{user:current},error}=await supabase.auth.getUser();if(error)throw error;if(!current){location.replace("./index.html");return;}user=current;const p=await supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle();if(p.error)throw p.error;profile=p.data||{};root.innerHTML='<section class="pro-panel"><span class="pro-eyebrow">ZUNE HELP CENTER</span><h2>Tuambie changamoto yako</h2><p class="pro-muted">Ombi lako litaunganishwa na akaunti hii na kuonekana kwa timu ya msaada ya ZUNE.</p><form id="support-form" class="pro-form"><label>Aina ya msaada<select name="category" required><option value="account">Akaunti</option><option value="order">Oda</option><option value="payment">Malipo</option><option value="delivery">Delivery</option><option value="product">Bidhaa</option><option value="other">Mengineyo</option></select></label><label>Eleza changamoto yako<textarea name="message" rows="5" minlength="10" maxlength="4000" required placeholder="Andika maelezo ya changamoto yako..."></textarea></label><button class="account-button full" id="support-submit" type="submit">Tuma ombi la msaada</button><p class="pro-form-message" id="support-message" role="status" aria-live="polite"></p></form></section><section class="pro-panel"><div class="pro-panel-head"><div><span class="pro-eyebrow">MY SUPPORT</span><h2>Ombi zangu za msaada</h2></div></div><div id="support-tickets"><p class="pro-muted">Inapakia...</p></div></section><section class="pro-panel pro-contact"><h2>Mawasiliano rasmi</h2><p>Jiunge na WhatsApp Channel ya ZUNE kwa matangazo na taarifa rasmi.</p><a class="account-button" href="https://whatsapp.com/channel/0029Vb98cx12v1J0skZQ5K36" target="_blank" rel="noopener noreferrer">Fungua WhatsApp Channel ↗</a></section><a class="pro-back-link" href="./account.html">← Rudi ZUNE Account Pro</a>';document.getElementById("support-form").addEventListener("submit",submitTicket);await loadTickets();}
-async function submitTicket(event){event.preventDefault();const form=event.currentTarget,button=document.getElementById("support-submit"),message=document.getElementById("support-message"),data=new FormData(form),body=String(data.get("message")||"").trim(),category=String(data.get("category")||"other");if(body.length<10){message.textContent="Tafadhali eleza changamoto kwa angalau herufi 10.";return;}button.disabled=true;button.textContent="Inatuma...";try{const {error}=await supabase.from("support_tickets").insert({user_id:user.id,customer_name:profile?.full_name||user.email||"ZUNE Customer",category,message:body});if(error)throw error;form.reset();message.textContent="Ombi lako limetumwa. Timu ya ZUNE italipitia.";await loadTickets();}catch(error){console.error("ZUNE support ticket:",error);message.textContent=error.message||"Imeshindikana kutuma ombi. Jaribu tena.";}finally{button.disabled=false;button.textContent="Tuma ombi la msaada";}}
-init().catch(error=>{console.error("ZUNE support:",error);root.innerHTML='<div class="pro-panel pro-error"><h2>Imeshindikana kupakia Support</h2><p>'+esc(error.message||"Jaribu tena.")+'</p><button class="account-button" id="support-retry" type="button">Jaribu tena</button></div>';document.getElementById("support-retry")?.addEventListener("click",()=>init().catch(()=>{}));});
+
+const root=document.getElementById("support-tickets");
+const form=document.getElementById("support-form");
+const submitButton=document.getElementById("support-submit");
+const messageNode=document.getElementById("support-message");
+const ticketCount=document.getElementById("ticket-count");
+const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const date=value=>value?new Intl.DateTimeFormat("sw-TZ",{dateStyle:"medium",timeStyle:"short"}).format(new Date(value)):"—";
+const categories={order:"Oda",payment:"Malipo",delivery:"Delivery",account:"Akaunti",product:"Bidhaa",other:"Mengineyo"};
+const statuses={
+ pending:{label:"Linasubiri",className:"pending"},
+ open:{label:"Limepokelewa",className:"pending"},
+ in_progress:{label:"Linafanyiwa kazi",className:"progress"},
+ processing:{label:"Linafanyiwa kazi",className:"progress"},
+ resolved:{label:"Limetatuliwa",className:"resolved"},
+ closed:{label:"Limefungwa",className:"closed"}
+};
+let user=null;
+let profile=null;
+
+function statusFor(value){
+ const key=String(value||"pending").toLowerCase();
+ return statuses[key]||{label:key.replaceAll("_"," "),className:"pending"};
+}
+
+async function loadTickets(){
+ root.innerHTML='<div class="zhc-loading"><span></span>Inapakia maombi yako...</div>';
+ const {data,error}=await supabase.from("support_tickets")
+  .select("id,category,message,status,admin_reply,created_at,updated_at")
+  .eq("user_id",user.id)
+  .order("created_at",{ascending:false})
+  .limit(30);
+ if(error)throw error;
+ ticketCount.textContent=String(data?.length||0);
+ if(!data?.length){
+  root.innerHTML='<div class="zhc-empty"><span>✉</span><b>Bado hujatuma ombi</b><p>Ukipata changamoto, tumia fomu iliyo juu kuwasiliana na timu ya ZUNE.</p></div>';
+  return;
+ }
+ root.innerHTML=data.map(ticket=>{
+  const status=statusFor(ticket.status);
+  const shortId=String(ticket.id||"").split("-")[0].toUpperCase();
+  return '<article class="zhc-ticket"><div class="zhc-ticket-top"><div><span class="zhc-ticket-ref">OMBI #'+esc(shortId)+'</span><b>'+esc(categories[ticket.category]||ticket.category||"Msaada")+'</b></div><span class="zhc-status '+esc(status.className)+'">'+esc(status.label)+'</span></div><p class="zhc-ticket-message">'+esc(ticket.message)+'</p><div class="zhc-ticket-meta"><span>Imetumwa '+esc(date(ticket.created_at))+'</span><span>Imesasishwa '+esc(date(ticket.updated_at))+'</span></div>'+(ticket.admin_reply?'<div class="zhc-reply"><b><span>Ⓩ</span> Jibu kutoka ZUNE</b><p>'+esc(ticket.admin_reply)+'</p></div>':'<div class="zhc-awaiting">Timu ya ZUNE bado haijaongeza jibu kwenye ombi hili.</div>')+'</article>';
+ }).join("");
+}
+
+async function submitTicket(event){
+ event.preventDefault();
+ const values=new FormData(form);
+ const category=String(values.get("category")||"other");
+ const body=String(values.get("message")||"").trim();
+ if(body.length<10){messageNode.textContent="Tafadhali eleza changamoto kwa angalau herufi 10.";return;}
+ submitButton.disabled=true;
+ submitButton.querySelector("span").textContent="Inatuma ombi...";
+ messageNode.textContent="";
+ try{
+  const {error}=await supabase.from("support_tickets").insert({
+   user_id:user.id,
+   customer_name:profile?.full_name||user.email||"ZUNE Customer",
+   category,
+   message:body
+  });
+  if(error)throw error;
+  form.reset();
+  messageNode.textContent="Ombi lako limepokelewa na limehifadhiwa kwenye maombi yako.";
+  await loadTickets();
+  document.querySelector(".zhc-ticket-panel")?.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){
+  console.error("ZUNE support ticket submission:",error);
+  messageNode.textContent="Imeshindikana kutuma ombi kwa sasa. Tafadhali jaribu tena au tumia WhatsApp Support.";
+ }finally{
+  submitButton.disabled=false;
+  submitButton.querySelector("span").textContent="Tuma ombi la msaada";
+ }
+}
+
+async function init(){
+ const {data:{user:current},error}=await supabase.auth.getUser();
+ if(error)throw error;
+ if(!current){location.href="./index.html";return;}
+ user=current;
+ const {data,error:profileError}=await supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle();
+ if(profileError)throw profileError;
+ profile=data||{};
+ form.addEventListener("submit",submitTicket);
+ document.querySelectorAll("[data-topic]").forEach(link=>link.addEventListener("click",()=>{
+  const category=document.getElementById("support-category");
+  if(category)category.value=link.dataset.topic||"other";
+ }));
+ await loadTickets();
+}
+
+init().catch(error=>{
+ console.error("ZUNE Help Center:",error);
+ root.innerHTML='<div class="zhc-load-error"><b>Imeshindikana kupakia maombi yako</b><p>Jaribu tena. Unaweza pia kuwasiliana na timu ya ZUNE kupitia WhatsApp Support.</p><button type="button" id="support-retry">Jaribu tena</button></div>';
+ document.getElementById("support-retry")?.addEventListener("click",()=>loadTickets().catch(()=>{root.innerHTML='<p class="zhc-load-error">Bado imeshindikana kupakia. Jaribu tena baadaye.</p>';}));
+});
