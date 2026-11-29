@@ -109,17 +109,14 @@ test("universal product search builds safe filters across supported product fiel
   assert.equal(buildAssistantProductSearchFilter([]), "");
 });
 
-test("universal product search ranks products matching more query concepts first", () => {
+test("universal product search excludes results missing a core query concept", () => {
   const groups = getAssistantProductSearchGroups("Samsung simu", getSwahiliSearchTokens, expandSwahiliTokens);
   const products = rankAssistantProductSearchResults([
     { title: "Samsung Smart TV", brand: "Samsung" },
     { title: "Samsung Galaxy Smartphone", brand: "Samsung" }
   ], groups, normalizeSwahiliQuery);
 
-  assert.deepEqual(products.map(product => product.title), [
-    "Samsung Galaxy Smartphone",
-    "Samsung Smart TV"
-  ]);
+  assert.deepEqual(products.map(product => product.title), ["Samsung Galaxy Smartphone"]);
 });
 
 test("universal search requires each core product concept but ignores generic quality adjectives", () => {
