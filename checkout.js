@@ -47,7 +47,7 @@ async function verifyCheckoutPasskey(purpose){
  if(!window.PublicKeyCredential||!navigator.credentials?.get)throw new Error("Kifaa hiki hakitumii biometric. Tumia kifaa kinachotumia passkey au wasiliana na Support.");
  const {data:challengeData,error:challengeError}=await supabase.functions.invoke("zune-wallet-passkeys",{body:{action:"authentication-options",purpose}});if(challengeError)throw challengeError;
  const decode=v=>{const s=String(v||"").replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));};
- const encode=v=>{const b=new Uint8Array(v);let s="";b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");};
+ const encode=v=>{const b=new Uint8Array(v);let s="";b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");};
  const options=challengeData?.options;if(!options?.challenge||!challengeData?.challenge_id)throw new Error("Passkey challenge haijapatikana.");
  const credential=await navigator.credentials.get({publicKey:{...options,challenge:decode(options.challenge),allowCredentials:(options.allowCredentials||[]).map(c=>({...c,id:decode(c.id)}))}});
  if(!credential)throw new Error("Biometric haikukamilika.");
@@ -67,7 +67,7 @@ async function placeOrder(){
   const {data,error}=await supabase.rpc("zune_create_checkout",{p_items:cart.map(x=>({product_id:x.productId,variant_id:x.variantId||null,quantity:x.quantity})),p_address:address,p_idempotency_key:key,p_coupon_code:couponCode});
   if(error)throw error;
   if(paymentMethod==="wallet"){
-   const pin=String(root.querySelector("#zc-wallet-pin")?.value||"");if(!/^\\d{6}$/.test(pin))throw new Error(t("walletPin")+" — "+t("walletNoPin"));
+   const pin=String(root.querySelector("#zc-wallet-pin")?.value||"");if(!/^\d{6}$/.test(pin))throw new Error(t("walletPin")+" — "+t("walletNoPin"));
    if(Number(walletBalance)<Number(latestQuote.grand_total))throw new Error(t("walletLow"));
    let passkeyChallengeId=null;if(walletSettings.biometric_enabled)passkeyChallengeId=await verifyCheckoutPasskey("payment");
    const {data:walletPayment,error:walletError}=await supabase.rpc("wallet_pay_checkout",{p_checkout_id:data.checkout_id,p_pin:pin,p_idempotency_key:key,p_passkey_challenge_id:passkeyChallengeId});
