@@ -3307,8 +3307,24 @@ function ensureMarketplaceNavigationStyles() {
     .z-explore-block-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
     .z-explore-block-head h2 { font-size:16px; font-weight:900; }
     .z-explore-block-head small { color:var(--text-muted); font-size:11px; }
-    .z-explore-category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
-    .z-explore-category-card { min-height:105px; aspect-ratio: .92 / 1; }
+    .z-explore-categories-layout{display:grid;gap:18px}
+    .z-explore-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .z-explore-category-card{min-height:112px;aspect-ratio:1/1.05;position:relative;overflow:hidden;border:0;border-radius:15px;padding:0;background:var(--surface);color:#fff;text-align:left;cursor:pointer}
+    .z-explore-category-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .z-explore-category-card:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+    .z-explore-category-card strong{position:absolute;z-index:1;left:9px;right:7px;bottom:10px;font-size:12px;line-height:1.2}
+    .z-explore-category-card.active{outline:2px solid var(--primary);outline-offset:2px}
+    .z-explore-all-list{display:grid;gap:9px}
+    .z-explore-category-row-wrap{padding:9px 11px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+    .z-explore-category-row{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:var(--text);text-align:left;padding:0;cursor:pointer}
+    .z-explore-category-row img{width:48px;height:48px;object-fit:cover;border-radius:11px;flex:none}
+    .z-explore-category-row span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+    .z-explore-category-row strong{font-size:13px;font-weight:850}
+    .z-explore-category-row small{font-size:10px;color:var(--text-muted)}
+    .z-explore-row-arrow{font-size:24px;color:var(--text-muted)}
+    .z-explore-subcategory-chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0 59px}
+    .z-explore-subcategory-chips button{border:1px solid var(--border);border-radius:999px;padding:6px 9px;background:var(--background);color:var(--text);font-size:10px;font-weight:750;cursor:pointer}
+    @media(min-width:700px){.z-explore-category-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.z-explore-category-card{min-height:130px}}
     .z-explore-brand-grid { display:flex; flex-wrap:wrap; gap:8px; }
     .z-explore-brand-chip {
       border:1px solid var(--border); border-radius:999px; padding:9px 13px;
@@ -3619,13 +3635,29 @@ function renderExplorePage() {
             <h2>${tx("categories")}</h2>
             <button type="button" class="z-explore-see-all" id="z-explore-see-all">${language()==="sw"?"Makundi yote":"All categories"} →</button>
           </div>
-          <div id="z-explore-category-area" class="z-explore-category-grid">
-            ${categories.slice(0, 12).map((category,index) => `
-              <button type="button" class="z-explore-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}">
-                <img src="${categoryImage(category.name,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
-                <span class="z-explore-category-shade"></span><span class="z-explore-category-icon" aria-hidden="true">${category3DIcon(category.name)}</span><strong>${safe(category.name)}</strong>
-              </button>
-            `).join("")}
+          <div id="z-explore-category-area" class="z-explore-categories-layout">
+            <div class="z-explore-category-grid" aria-label="${language()==="sw"?"Makundi maarufu":"Popular categories"}">
+              ${categories.slice(0, 6).map((category,index) => `
+                <button type="button" class="z-explore-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}">
+                  <img src="${categoryImage(category.name,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
+                  <span class="z-explore-category-shade"></span><strong>${safe(category.name)}</strong>
+                </button>
+              `).join("")}
+            </div>
+            <div class="z-explore-all-list">
+              ${categories.map((category,index) => {
+                const children=(homeState.categoryTree||[]).filter(item=>String(item.parent_id)===String(category.id));
+                return `
+                  <div class="z-explore-category-row-wrap">
+                    <button type="button" class="z-explore-category-row ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}">
+                      <img src="${categoryImage(category.name,index)}" alt="" loading="lazy" decoding="async">
+                      <span><strong>${safe(category.name)}</strong><small>${children.length ? children.length+" "+(language()==="sw"?"makundi madogo":"subcategories") : (language()==="sw"?"Tazama bidhaa":"Browse products")}</small></span>
+                      <span class="z-explore-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                    ${children.length ? `<div class="z-explore-subcategory-chips">${children.map(child=>`<button type="button" data-category="${safe(child.name)}" data-category-id="${safe(child.id)}">${safe(child.name)}</button>`).join("")}</div>` : ""}
+                  </div>`;
+              }).join("")}
+            </div>
           </div>
           ${categories.length ? "" : `<div class="z-empty-state">${language()==="sw"?"Makundi yataonekana hapa baada ya kupakiwa.":"Categories will appear here when loaded."}</div>`}
         </section>
