@@ -1,5 +1,6 @@
 
 import { supabase } from "./supabase.js?v=phase6-push-token-ownership-20261128";
+import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js";
 import { setupZunePushNotifications } from "./push-notifications.js?v=phase6-push-token-ownership-20261128";
 
 /* =========================================
@@ -28,6 +29,7 @@ let notifications = [];
 let currentFilter = "all";
 let realtimeChannel = null;
 let currentLanguage = "sw";
+let notificationPreferences = { orders: true, messages: true, promotions: true, account: true };
 
 const translations = {
   sw: {
@@ -41,7 +43,10 @@ const translations = {
     markError: "Imeshindikana kusoma notifications.",
     delete: "Futa",
     deleteError: "Imeshindikana kufuta notification.",
-    settings: "Mipangilio ya notifications bado inaandaliwa.",
+    settings: "Mipangilio ya arifa",
+    preferencesSaved: "Mapendeleo ya arifa yamehifadhiwa kwenye akaunti yako.",
+    preferencesSaveError: "Imeshindikana kuhifadhi mapendeleo. Jaribu tena.",
+    preferencesLoadError: "Mapendeleo hayajapakiwa; mipangilio ya kawaida inatumika.",
     ago: "iliyopita",
     justNow: "Sasa hivi",
     minute: "dakika",
@@ -63,7 +68,10 @@ const translations = {
     markError: "Could not mark notifications as read.",
     delete: "Delete",
     deleteError: "Could not delete notification.",
-    settings: "Notification settings are being prepared.",
+    settings: "Notification settings",
+    preferencesSaved: "Notification preferences saved to your account.",
+    preferencesSaveError: "Could not save preferences. Please try again.",
+    preferencesLoadError: "Preferences could not be loaded; defaults are active.",
     ago: "ago",
     justNow: "Just now",
     minute: "minute",
@@ -279,15 +287,60 @@ async function loadNotifications() {
   renderNotifications();
 }
 
-function notificationPreferenceEnabled(notification) {
-  const prefs = JSON.parse(localStorage.getItem("zune_notification_preferences:" + currentUser.id) || "{}");
+function notificationGroup(notification) {
   const type = String(notification.type || "").toLowerCase();
-  const group = ["order","payment","refund","wallet","commission"].includes(type)
+  return ["order","payment","refund","wallet","commission"].includes(type)
     ? "orders"
     : type === "message" ? "messages"
     : ["promotion","promotions"].includes(type) ? "promotions"
     : "account";
-  return prefs[group] !== false;
+}
+function notificationPreferenceEnabled(notification) {
+  return notificationPreferences[notificationGroup(notification)] !== false;
+}
+async function loadNotificationPreferences() {
+  const saved = await loadAccountPreferences(supabase, currentUser.id);
+  const section = saved.notifications && typeof saved.notifications === "object" ? saved.notifications : {};
+  notificationPreferences = { orders: true, messages: true, promotions: true, account: true, ...section };
+  document.querySelectorAll("[data-notification-pref]").forEach(input => {
+    input.checked = notificationPreferences[input.dataset.notificationPref] !== false;
+  });
+}
+async function saveNotificationPreferences() {
+  const button = document.getElementById("notification-preferences-save");
+  const status = document.getElementById("notification-preferences-status");
+  const next = Object.fromEntries([...document.querySelectorAll("[data-notification-pref]")].map(input => [input.dataset.notificationPref, input.checked]));
+  if (button) button.disabled = true;
+  if (status) status.textContent = currentLanguage === "sw" ? "Inahifadhi..." : "Saving...";
+  try {
+    await saveAccountPreferenceSection(supabase, currentUser.id, "notifications", next);
+    notificationPreferences = { ...notificationPreferences, ...next };
+    renderNotifications();
+    if (status) status.textContent = t("preferencesSaved");
+  } catch (error) {
+    console.error("ZUNE notification preferences:", error);
+    if (status) status.textContent = t("preferencesSaveError");
+    showMessage(t("preferencesSaveError"));
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+function setupNotificationPreferences() {
+  const panel = document.getElementById("notification-settings-panel");
+  const close = document.getElementById("notification-settings-close");
+  const save = document.getElementById("notification-preferences-save");
+  if (!panel || !settingsButton) return;
+  settingsButton.setAttribute("aria-expanded", "false");
+  settingsButton.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    settingsButton.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  close?.addEventListener("click", () => {
+    panel.hidden = true;
+    settingsButton.setAttribute("aria-expanded", "false");
+  });
+  save?.addEventListener("click", saveNotificationPreferences);
 }
 
 /* =========================================
@@ -645,13 +698,7 @@ function setupFilters() {
    SETTINGS BUTTON
 ========================================= */
 
-function setupSettings() {
-  if (!settingsButton) return;
-
-  settingsButton.addEventListener("click", () => {
-    window.location.assign("./privacy-security.html");
-  });
-}
+function setupSettings() { setupNotificationPreferences(); }
 
 /* =========================================
    REALTIME LISTENER
@@ -724,6 +771,8 @@ async function initializeNotifications() {
   currentUser = data.user;
 
   setupZunePushNotifications(supabase, currentUser);
+  try { await loadNotificationPreferences(); }
+  catch (error) { console.warn("ZUNE notification preferences load:", error); showMessage(t("preferencesLoadError")); }
   setupFilters();
   setupSettings();
   setupNotificationPreview();
