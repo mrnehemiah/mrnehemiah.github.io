@@ -1926,6 +1926,7 @@ function openProductDetails(product) {
           <button type="button" class="z-primary-button z-detail-add" ${stock !== null && stock <= 0 ? "disabled" : ""}>${tx("addCart")}</button>
           <button type="button" class="z-primary-button z-detail-buy-now" disabled>${language()==="sw"?"Nunua Sasa":"Buy Now"}</button>
           <button type="button" class="z-detail-compare" data-detail-compare>${language()==="sw"?"⇄ Linganisha":"⇄ Compare"}</button>
+          <button type="button" class="z-detail-compare" data-detail-alert>${language()==="sw"?"♧ Arifa ya bei":"♧ Price alert"}</button>
         </div>
         <section class="z-detail-reviews" aria-labelledby="z-detail-reviews-title">
           <div class="z-detail-reviews-heading"><h3 id="z-detail-reviews-title">${language()==="sw"?"Tathmini za wanunuzi":"Buyer reviews"}</h3><button type="button" data-detail-all-reviews>${language()==="sw"?"Zote":"See all"}</button></div>
@@ -2059,9 +2060,7 @@ function openProductDetails(product) {
     try{
       const {error}=await supabase.from("zune_comparison_items").insert({user_id:homeState.user.id,product_id:product.id});
       if(error && error.code!=="23505") throw error;
-      close();
-      await renderMarketplacePage("features");
-      requestAnimationFrame(()=>document.getElementById("z-feature-compare")?.scrollIntoView({behavior:"smooth",block:"start"}));
+      window.location.assign("./index.html?tab=features&tool=compare");
     }catch(error){
       console.warn("ZUNE compare product:",error);
       button.disabled=false;
@@ -2069,9 +2068,11 @@ function openProductDetails(product) {
     }
   });
   overlay.querySelector("[data-detail-all-reviews]")?.addEventListener("click",async()=>{
-    close();
-    await renderMarketplacePage("features");
-    requestAnimationFrame(()=>document.getElementById("z-feature-reviews")?.scrollIntoView({behavior:"smooth",block:"start"}));
+    window.location.assign("./index.html?tab=features&tool=reviews");
+  });
+  overlay.querySelector("[data-detail-alert]")?.addEventListener("click",()=>{
+    if(!homeState.user?.id){alert(language()==="sw"?"Ingia kwanza ili kuweka arifa ya bei.":"Please sign in to create a price alert.");return;}
+    window.location.assign("./index.html?tab=features&tool=alerts&productId="+encodeURIComponent(String(product.id)));
   });
   loadProductReviewPreview(overlay,product).catch(error=>console.warn("ZUNE product reviews:",error));
   loadProductQuestions(overlay,product).catch(error=>console.warn("ZUNE product questions:",error));
@@ -4516,8 +4517,9 @@ function renderAccountPage() {
       <button type="button" class="z-account-shortcut" data-account-saved><span class="shortcut-icon saved">♡</span><span><strong>${label("Zilizohifadhiwa","Saved items")}</strong><small>${label("Bidhaa ulizopenda","Your favourites")}</small></span><b>›</b></button>
       <button type="button" class="z-account-shortcut" data-account-cart><span class="shortcut-icon">🛒</span><span><strong>${label("Kikapu changu","My cart")}</strong><small>${label("Bidhaa ulizochagua","Items you selected")}</small></span><b>›</b></button>
     </div></section>
-    <section class="z-account-section"><div class="z-account-section-heading"><div><span class="z-account-eyebrow">${label("ZUNE SHOPPING TOOLS","ZUNE SHOPPING TOOLS")}</span><h2>${label("Zana za ununuzi","Shopping tools")}</h2></div></div>
-      <button type="button" class="z-account-menu-row" data-account-shopping-tools><span class="shortcut-icon">✦</span><span><strong>${label("ZUNE Shopping Tools","ZUNE Shopping Tools")}</strong><small>${label("Wishlist, kulinganisha bidhaa, reviews, alerts, rewards na zaidi","Wishlist, product comparison, reviews, alerts, rewards and more")}</small></span><b>›</b></button>
+    <section class="z-account-section"><div class="z-account-section-heading"><div><span class="z-account-eyebrow">${label("FAIDA ZA MTEJA","CUSTOMER BENEFITS")}</span><h2>${label("Zawadi na mialiko","Rewards & referrals")}</h2></div></div>
+      <a class="z-account-menu-row" href="./index.html?tab=features&tool=rewards"><span class="shortcut-icon">◆</span><span><strong>${label("ZUNE Rewards","ZUNE Rewards")}</strong><small>${label("Angalia pointi na zawadi zako","View your points and rewards")}</small></span><b>›</b></a>
+      <a class="z-account-menu-row" href="./index.html?tab=features&tool=referrals"><span class="shortcut-icon">↗</span><span><strong>${label("Referral Program","Referral Program")}</strong><small>${label("Alika marafiki na pata zawadi","Invite friends and earn rewards")}</small></span><b>›</b></a>
     </section>
     ${customerVerificationContent}
     ${sellerContent}
@@ -4593,7 +4595,6 @@ function bindAccountEvents() {
   document.querySelector("[data-account-orders]")?.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./orders.html")));
   document.querySelector("[data-account-saved]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("saved")));
   document.querySelector("[data-account-cart]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("cart")));
-  document.querySelector("[data-account-shopping-tools]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("features")));
   document.getElementById("z-logout-button")?.addEventListener("click",async()=>{
     try { await unregisterZunePushToken(); }
     catch (error) { console.warn("ZUNE push token cleanup:", error); }

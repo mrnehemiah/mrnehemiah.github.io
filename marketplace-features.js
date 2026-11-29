@@ -90,7 +90,8 @@ function productCard(p,actions=""){
  return `<article class="z-feature-product" data-tilt-card><img loading="lazy" src="${esc(image)}" alt="${esc(p.title)}" onerror="this.style.display='none'"><strong>${esc(p.title)}</strong><small>${money(discountedProductPrice(p))}</small><div class="z-feature-row"><button class="z-feature-secondary" data-feature-open-product="${esc(p.id)}">${tr("Angalia","View",ctx.language)}</button>${actions}</div></article>`;
 }
 function productOptions(){
- return '<option value="">'+tr("Chagua bidhaa","Choose a product",ctx.language)+'</option>'+catalog.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+' — '+money(discountedProductPrice(p))+'</option>').join("");
+ const selectedId=new URLSearchParams(window.location.search).get("productId");
+ return '<option value="">'+tr("Chagua bidhaa","Choose a product",ctx.language)+'</option>'+catalog.map(p=>'<option value="'+esc(p.id)+'" '+(String(p.id)===String(selectedId)?"selected":"")+'>'+esc(p.title)+' — '+money(discountedProductPrice(p))+'</option>').join("");
 }
 function section(id,title,desc,body){
  return '<section class="z-feature-section" id="z-feature-'+id+'"><h2>'+title+'</h2><p class="z-feature-muted">'+desc+'</p>'+body+'</section>';
@@ -204,7 +205,7 @@ function status(id,message){const el=ctx.root.querySelector("#"+id);if(el)el.tex
 async function bind(){
  const root=ctx.root,lang=ctx.language,user=ctx.user;
  root.onclick=event=>{const button=event.target.closest("[data-feature-open-product]");if(!button)return;const product=catalog.find(p=>String(p.id)===button.dataset.featureOpenProduct);if(product)ctx.onOpenProduct?.(product);};
- root.querySelector("[data-features-home]")?.addEventListener("click",()=>selectedTool ? refresh("") : ctx.onHome?.());
+ root.querySelector("[data-features-home]")?.addEventListener("click",()=>ctx.onHome?.());
  root.querySelectorAll("[data-open-tool]").forEach(b=>b.addEventListener("click",()=>refresh(b.dataset.openTool)));
  root.querySelector("#z-feature-compare-form")?.addEventListener("submit",async e=>{
   e.preventDefault();const id=new FormData(e.currentTarget).get("product_id");if(!id)return;
@@ -295,10 +296,14 @@ export async function mountMarketplaceFeatures({root,user,language="sw",onHome,o
  if(!document.getElementById("zune-marketplace-3d-overrides")){const link=document.createElement("link");link.id="zune-marketplace-3d-overrides";link.rel="stylesheet";link.href="./marketplace-features.css?v=20261123-3d";document.head.appendChild(link);}
 
  if(!user?.id){root.innerHTML='<div class="z-feature-page"><div class="z-feature-wrap">'+empty(tr("Ingia kwenye akaunti yako ili kutumia vipengele hivi.","Sign in to use these features.",language))+'</div></div>';return;}
- selectedTool="";
+ selectedTool=FEATURE_TOOL_IDS.has(new URLSearchParams(window.location.search).get("tool")) ? new URLSearchParams(window.location.search).get("tool") : "";
  ctx={root,user,language,onHome,onOpenProduct,wishlist:[],ledger:[],referralCode:"",reviews:[]};
- root.innerHTML='<div class="z-feature-page"><div class="z-feature-wrap">'+empty(tr("Inapakia zana zako za ununuzi...","Loading your shopping tools...",language))+'</div></div>';
- await loadData();root.innerHTML=render();await bind();
+ if(!selectedTool){root.innerHTML='<div class="z-feature-page"><div class="z-feature-wrap">'+empty(tr("Fungua zana husika kutoka sehemu inayohitaji huduma hiyo.","Open each tool from the part of the marketplace where you need it.",language))+'</div></div>';return;}
+ root.innerHTML='<div class="z-feature-page"><div class="z-feature-wrap">'+empty(tr("Inapakia...","Loading...",language))+'</div></div>';
+ await loadData();root.innerHTML=render();
+ root.querySelector(".z-feature-hero")?.remove();root.querySelector(".z-feature-grid")?.remove();
+ root.querySelectorAll(".z-feature-section").forEach(node=>{if(node.id!=="z-feature-"+selectedTool)node.remove();});
+ await bind();
  const ledger=root.querySelector("#z-feature-ledger");
  if(ledger)ledger.innerHTML=ctx.ledger.length?'<div class="z-feature-list">'+ctx.ledger.map(x=>'<div class="z-feature-list-item"><div><strong>'+esc(x.description)+'</strong><small>'+new Date(x.created_at).toLocaleDateString()+'</small></div><span class="z-feature-pill">'+(x.points>0?"+":"")+Number(x.points)+'</span></div>').join("")+'</div>':empty(tr("Bado hakuna pointi zilizopatikana.","No reward points earned yet.",language));
 }

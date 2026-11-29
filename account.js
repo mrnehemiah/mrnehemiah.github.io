@@ -87,10 +87,10 @@ async function init(){
     '</div></section>'+
     group(t("shopping"),[
       row("⌖",t("addresses"),lang==="sw"?"Anwani za kupokea bidhaa":"Delivery addresses","./addresses.html"),
+      row("♡",t("wishlist"),lang==="sw"?"Bidhaa ulizohifadhi":"Products you have saved","./index.html?tab=saved"),
+      row("◆",lang==="sw"?"ZUNE Rewards":"ZUNE Rewards",lang==="sw"?"Pointi na zawadi zako":"Your points and rewards","./index.html?tab=features&tool=rewards"),
+      row("↗",lang==="sw"?"Referral Program":"Referral Program",lang==="sw"?"Alika marafiki na pata zawadi":"Invite friends and earn rewards","./index.html?tab=features&tool=referrals")
     ],"account-shopping-section")+
-    group(t("tools"),[
-      row("♧",t("tools"),lang==="sw"?"Wishlist, kulinganisha bidhaa, tathmini, alerts na zawadi":"Wishlist, product comparison, reviews, alerts and rewards","./index.html?tab=features")
-    ],"account-tools-section")+
     '<section class="account-section account-wallet-section account-wallet-glass"><div class="account-section-title"><h2>'+t("wallet")+'</h2><a href="./wallet.html">'+t("transactions")+' →</a></div><a class="account-wallet-card" href="./wallet.html"><span class="account-wallet-mark">Ⓩ</span><span class="account-wallet-label">'+t("available")+'</span>'+walletStatus+'<span class="account-wallet-stats"><span><small>'+t("spending")+'</small><b>'+esc(money(totalOut))+'</b></span><span><small>'+t("transactions")+'</small><b>→</b></span></span></a></section>'+
     '<section class="account-section"><h2>'+t("seller")+'</h2>'+sellerBlock+'</section>'+
     group(t("settings"),[
