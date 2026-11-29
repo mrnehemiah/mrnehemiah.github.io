@@ -29,8 +29,11 @@
   const projectUrl = 'https://rpkogiieegqgxqbzwxwo.supabase.co';
   const publishableKey = 'sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf';
   const storageKey = 'sb-rpkogiieegqgxqbzwxwo-auth-token';
+  let blocked = false;
+  document.documentElement.style.visibility = 'hidden';
 
   function showLock(key) {
+    blocked = true;
     const copy = {
       marketplace: ['Marketplace imefungwa kwa muda','Huduma za soko zimesitishwa kwa muda na Admin. Jaribu tena baadaye.'],
       accounts: ['Huduma za Akaunti zimesitishwa','Huduma za akaunti hazipatikani kwa sasa. Taarifa zako hazijafutwa.'],
@@ -48,7 +51,11 @@
       if (session?.access_token) token = session.access_token;
     } catch (_) { /* anonymous visitor */ }
 
-    const response = await fetch(projectUrl + '/rest/v1/rpc/zune_system_access_status', {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    let response;
+    try {
+      response = await fetch(projectUrl + '/rest/v1/rpc/zune_system_access_status', {
       method: 'POST',
       headers: {
         apikey: publishableKey,
@@ -56,8 +63,10 @@
         'Content-Type': 'application/json'
       },
       body: '{}',
-      cache: 'no-store'
-    });
+      cache: 'no-store',
+      signal: controller.signal
+      });
+    } finally { clearTimeout(timeout); }
     if (!response.ok) throw new Error('System status check failed (' + response.status + ').');
     const status = await response.json();
     if (status?.is_admin === true) return;
@@ -67,5 +76,7 @@
   check().catch(error => {
     // Core RLS and RPC guards remain authoritative if this presentation check is unavailable.
     console.warn('ZUNE system access presentation check:', error.message || error);
+  }).finally(() => {
+    if (!blocked) document.documentElement.style.visibility = 'visible';
   });
 })();
