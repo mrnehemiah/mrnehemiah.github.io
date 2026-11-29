@@ -2561,7 +2561,7 @@ const ZUNE_VALID_HOME_SLIDES = ZUNE_HOME_SLIDES.filter(slide =>
 let ZUNE_ACTIVE_HOME_SLIDES = ZUNE_VALID_HOME_SLIDES;
 async function loadPublishedHomeSlides(){
  try{
-  const {data,error}=await supabase.from("zune_home_slides").select("id,title,kicker,subtitle_sw,subtitle_en,description_sw,description_en,button_label_sw,button_label_en,button_action,media_type,media_url,poster_url,duration_seconds,sort_order").eq("status","published").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(20);
+  const {data,error}=await supabase.from("zune_home_slides").select("id,title,kicker,subtitle_sw,subtitle_en,description_sw,description_en,button_label_sw,button_label_en,button_action,media_type,media_url,poster_url,duration_seconds,sort_order").eq("status","published").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(100);
   if(error)throw error;
   ZUNE_ACTIVE_HOME_SLIDES=(data||[]).map(row=>({k:row.kicker||"ZUNE",sw:row.subtitle_sw||row.title||"",en:row.subtitle_en||row.title||"",sd:row.description_sw||"",ed:row.description_en||"",sc:row.button_label_sw||"Gundua sasa",ec:row.button_label_en||"Explore now",a:row.button_action||"products",img:row.media_url||"",mediaType:row.media_type||"image",poster:row.poster_url||"",duration:Number(row.duration_seconds)||5}));
   homeState.carouselIndex=0;
