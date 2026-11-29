@@ -65,3 +65,60 @@
 @media(max-width:520px){.zw-page{padding:19px 13px 105px}.zw-stat-grid{gap:7px}.zw-stat{padding:11px 9px}.zw-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.zw-balance-card{padding:19px;border-radius:21px}.zw-header h1{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.zw-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media print{.z-bottom-nav,.zw-refresh,.zw-actions,.zw-service-grid,.zw-security,.zw-text-button,.zw-filters{display:none!important}.zw-page{padding:0}.zw-balance-card{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+
+/* FINANCE ENTRY — standalone account destination, no balance banner */
+.account-finance-section .account-list-card{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.88);border-radius:23px;background:linear-gradient(145deg,#f9fffc,#e7f5ed);box-shadow:10px 13px 28px rgba(8,78,49,.10),inset 1px 1px 0 #fff,inset -1px -1px 0 rgba(173,214,188,.48)}
+.account-finance-section .account-list-row{min-height:82px;padding:15px 17px;border:0}
+.account-finance-section .account-row-icon{width:49px;height:49px;flex-basis:49px;border:1px solid #ffffffd9;border-radius:17px;background:linear-gradient(145deg,#b8a7ff,#6652bd 56%,#352b75);color:#fff;box-shadow:0 9px 18px #51439a40,inset 0 1px 0 #ffffff80}
+.account-finance-section .account-row-copy b{font-size:14px;font-weight:950}
+.account-finance-section .account-row-copy small{font-size:11px}
+.account-finance-section .account-row-arrow{font-size:28px;color:#6557ad}
+[data-account-theme="dark"] .account-finance-section .account-list-card{border-color:#8b83c04d;background:linear-gradient(145deg,#252342,#171a32);box-shadow:9px 12px 24px #0005,inset 1px 1px 0 #ffffff12}
+[data-account-theme="dark"] .account-finance-section .account-row-icon{background:linear-gradient(145deg,#7667c8,#3c326f);border-color:#c3b8ff40}
+[data-account-theme="dark"] .account-finance-section .account-row-arrow{color:#c2b7ff}
+
+/* WALLET — premium 3D finance workspace */
+:root{--zw-violet:#8876e8;--zw-cyan:#69dfd2}
+.zw-page{max-width:920px;padding:26px 16px 112px;color:#f4f6ff;background:radial-gradient(ellipse at 85% 0%,#39336b55,transparent 34%),radial-gradient(ellipse at 0% 50%,#145b6250,transparent 38%)}
+.zw-header h1{font-size:clamp(27px,6vw,36px);letter-spacing:-1.2px;color:#f8f8ff}
+.zw-header p{color:#aeb9d8}
+.zw-eyebrow{color:#8de9df}
+.zw-refresh{border:1px solid #a8b9f044;border-radius:14px;background:linear-gradient(145deg,#29365a,#151f3a);color:#d6d4ff;box-shadow:7px 8px 16px #0206118a,inset 0 1px 0 #ffffff22}
+.zw-balance-card{min-height:218px;padding:26px;border:1px solid #c5c0ff55;border-radius:29px;background:radial-gradient(circle at 83% 12%,#9b8cff55,transparent 29%),radial-gradient(circle at 7% 95%,#52d8ca28,transparent 34%),linear-gradient(128deg,#172b50 0%,#34316e 55%,#174f61 100%);box-shadow:0 28px 55px #020611a8,0 8px 20px #0b173c88,inset 0 1px 0 #ffffff42,inset 0 -14px 30px #050a1d66}
+.zw-balance-card:after{border-color:#d9d4ff30;box-shadow:0 0 0 24px #d9d4ff0d,0 0 0 48px #d9d4ff08}
+.zw-balance-top{color:#d1d9f4}.zw-live-dot{border:1px solid #a8f4e44a;background:#8de9df16;color:#cffff8}
+.zw-balance-amount{font-size:clamp(31px,8vw,46px);text-shadow:0 5px 20px #05091d88}
+.zw-balance-foot{color:#bdc9e7}
+.zw-action{border:1px solid #c6c5ff66;border-radius:15px;background:linear-gradient(145deg,#ffffff25,#ffffff0c);box-shadow:0 8px 17px #02061155,inset 0 1px 0 #ffffff32}
+.zw-action-primary{background:linear-gradient(145deg,#e5e1ff,#a8f1e7);color:#172348;border-color:#ffffffaa}
+.zw-stat{border:1px solid #aabaff26;border-radius:19px;background:linear-gradient(145deg,#202e50,#111c35);box-shadow:8px 9px 19px #02061170,inset 0 1px 0 #ffffff19}
+.zw-stat span,.zw-stat small{color:#aab9d9}.zw-stat strong{color:#f7f7ff}
+.zw-section-heading h2{color:#f4f6ff}.zw-section{margin-top:29px}
+.zw-service-grid button{border:1px solid #aabaff25;border-radius:19px;background:linear-gradient(145deg,#202f51,#121d36);color:#f5f6ff;box-shadow:8px 9px 18px #02061170,inset 0 1px 0 #ffffff19;transition:transform .2s,box-shadow .2s}
+.zw-service-icon{border-radius:13px;background:linear-gradient(145deg,#7668c5,#285e75);color:#f4f1ff;box-shadow:inset 0 1px 0 #ffffff38,0 6px 12px #02061155}
+.zw-service-grid small{color:#aab9d9}
+.zw-text-button{color:#a9f2e8}
+.zw-filters button{border:1px solid #aabaff30;background:linear-gradient(145deg,#202e4c,#121c34);color:#aebbd9}
+.zw-filters button.active{background:linear-gradient(145deg,#6c5bc1,#247d89);border-color:#a6e9e5;color:white;box-shadow:0 6px 14px #02061188}
+.zw-transaction-list,.zw-withdraw-list{border:1px solid #aabaff2a;border-radius:20px;background:linear-gradient(145deg,#1c2b49,#101a31);box-shadow:8px 10px 22px #02061166}
+.zw-transaction,.zw-withdraw-list article{border-bottom-color:#aabaff18}
+.zw-transaction-icon.positive{background:linear-gradient(145deg,#2c887c,#174f56);color:#bffff1}
+.zw-transaction-icon.negative{background:linear-gradient(145deg,#80517c,#492d58);color:#ffe0ef}
+.zw-transaction-main b,.zw-transaction>strong,.zw-withdraw-list article b{color:#f5f6ff}
+.zw-transaction-main small,.zw-withdraw-list article small{color:#a8b8d7}
+.zw-transaction .positive{color:#8df0d9}.zw-transaction .negative{color:#ffb5d3}
+.zw-empty-inline,.zw-loading{color:#aab9d9}.zw-empty-inline b{color:#f4f6ff}
+.zw-security{border:1px solid #aabaff2a;border-radius:20px;background:linear-gradient(145deg,#1d2d4c,#111c34);box-shadow:8px 10px 20px #02061166}
+.zw-security-icon{background:linear-gradient(145deg,#6e61ba,#286a79);color:#fff}
+.zw-security b{color:#f4f6ff}.zw-security p{color:#aab9d9}
+.zw-coming{background:#65552c;color:#ffe5a7}
+.zw-footnote{color:#9eaccb}
+.zw-alert{background:#4d283e;color:#ffd7e7;border:1px solid #e99ac455}
+.zw-modal-backdrop{background:#050a19d9;backdrop-filter:blur(10px)}
+.zw-modal-card{border:1px solid #b5baff44;border-radius:25px;background:linear-gradient(145deg,#202f50,#10192e);color:#f5f6ff;box-shadow:0 30px 80px #000b,inset 0 1px 0 #ffffff1e}
+.zw-modal-copy{color:#b5c1df}.zw-modal-note{background:linear-gradient(145deg,#29385a,#17233d);border:1px solid #aabaff25;color:#f5f6ff}.zw-modal-note span{color:#b5c1df}
+.zw-modal-close{background:#344365;color:#fff}
+@media(hover:hover){.zw-service-grid button:hover{transform:translateY(-3px);box-shadow:11px 14px 24px #02061199,inset 0 1px 0 #ffffff22}}
+@media(max-width:520px){.zw-page{padding:20px 13px 105px}.zw-balance-card{padding:20px;border-radius:24px}.zw-stat{padding:12px 10px}}
+@media(prefers-reduced-motion:reduce){.zw-service-grid button{transition:none!important}}

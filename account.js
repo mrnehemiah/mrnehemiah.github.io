@@ -55,14 +55,12 @@ async function init(){
   if(sessionError)throw sessionError;
   if(!session?.user){renderGuest();return;}
   const user=session.user;
-  const [profileResult,applicationResult,storeResult,walletResult,ledgerResult]=await Promise.all([
+  const [profileResult,applicationResult,storeResult]=await Promise.all([
     supabase.from("profiles").select("full_name,is_verified,zune_id,role,avatar_path,account_status,removed_at").eq("id",user.id).maybeSingle(),
     supabase.from("seller_applications").select("id,store_name,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-    supabase.from("stores").select("id,store_name,is_active").eq("owner_id",user.id).maybeSingle(),
-    supabase.from("wallets").select("balance,updated_at").eq("user_id",user.id).maybeSingle(),
-    supabase.from("wallet_ledger").select("amount").eq("user_id",user.id).limit(500)
+    supabase.from("stores").select("id,store_name,is_active").eq("owner_id",user.id).maybeSingle()
   ]);
-  for(const result of [profileResult,applicationResult,storeResult,walletResult,ledgerResult])if(result.error)throw result.error;
+  for(const result of [profileResult,applicationResult,storeResult])if(result.error)throw result.error;
   const profile=profileResult.data||{}, application=applicationResult.data, store=storeResult.data;
   const name=profile.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"ZUNE Customer";
   const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
@@ -72,9 +70,6 @@ async function init(){
   const pending=!!application&&["pending","submitted","under_review"].includes(String(application.status||"").toLowerCase());
   let avatar='<span>'+esc(initials)+'</span>';
   if(profile.avatar_path){try{const {data,error}=await supabase.storage.from("zune-avatars").download(profile.avatar_path);if(!error&&data){const url=URL.createObjectURL(data);avatar='<img src="'+url+'" alt="Profile photo">';}}catch(e){console.warn("ZUNE account avatar:",e);}}
-  const totalOut=(ledgerResult.data||[]).filter(x=>Number(x.amount)<0).reduce((sum,x)=>sum+Math.abs(Number(x.amount)),0);
-  const balance=walletResult.data?money(walletResult.data.balance):"—";
-  const walletStatus=walletResult.data?'<strong>'+esc(balance)+'</strong>':'<strong>—</strong><small>'+t("walletEmpty")+'</small>';
   const sellerBlock=isSeller?'<section class="account-seller-card"><div class="account-seller-top"><span class="account-seller-icon">▣</span><div><b>'+esc(store.store_name||application.store_name||name+"'s Store")+'</b><small>'+t("approved")+'</small></div><span class="account-approved">✓</span></div><p>'+t("sellerText")+'</p><a class="account-primary-button" href="https://mrnehemiah.github.io/zuneacts/">'+t("dashboard")+' →</a></section>':role==="vendor"&&application?.status==="approved"?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">⚠</span><div><b>'+(lang==="sw"?"Duka linahitaji kuhakikiwa":"Store setup needs attention")+'</b><small>'+esc(application.store_name||"ZUNE Store")+'</small></div></div><p>'+(lang==="sw"?"Ombi limeidhinishwa, lakini duka halijathibitishwa kuwa tayari na hai. Wasiliana na Support.":"Your application is approved, but an active store is not available. Contact Support.")+'</p><a class="account-primary-button" href="./support.html">'+t("support")+'</a></section>':application?.status==="approved"?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">◷</span><div><b>'+(lang==="sw"?"Ombi limeidhinishwa":"Application approved")+'</b><small>'+(lang==="sw"?"Akaunti ya muuzaji inasubiri kuwekwa tayari":"Seller account setup is still being completed")+'</small></div></div><p>'+(lang==="sw"?"Usitume ombi jingine. Wasiliana na Support ikiwa hali hii itaendelea.":"Do not submit another application. Contact Support if this continues.")+'</p><a class="account-primary-button" href="./support.html">'+t("support")+'</a></section>':pending?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">◷</span><div><b>'+t("pending")+'</b><small>'+esc(application.store_name||"ZUNE Store")+'</small></div></div><p>'+t("pendingText")+'</p><span class="account-status-pill">'+t("pending")+'</span></section>':'<a class="account-become-seller" href="./seller-application.html"><span class="account-seller-icon">＋</span><span><b>'+t("become")+'</b><small>'+ (lang==="sw"?"Anzisha duka lako ZUNE":"Start your ZUNE store")+'</small></span><span class="account-row-arrow">›</span></a>';
   root.innerHTML=
     '<section class="account-identity-card"><button type="button" class="account-identity-toggle" aria-expanded="false" aria-controls="account-identity-details"><span class="account-avatar">'+avatar+'</span><span class="account-identity-main"><small class="account-eyebrow">'+t("eyebrow")+'</small><span class="account-name">'+esc(name)+(verified?verifiedBadge():"")+'</span><small class="account-identity-hint">'+t("profile")+'</small></span><span class="account-expand-icon" aria-hidden="true">⌄</span></button><div class="account-identity-details" id="account-identity-details" hidden><span><small>'+t("id")+'</small><b>'+esc(profile.zune_id||"—")+'</b><button type="button" class="account-copy-id" data-copy-id="'+esc(profile.zune_id||"")+'" '+(!profile.zune_id?'disabled':'')+'>'+t("copy")+'</button></span><span><small>Email / Phone</small><b>'+esc(user.email||user.phone||"—")+'</b></span><span><small>'+t("active")+'</small><b>'+esc(profile.account_status||"active")+'</b></span><span><small>Account type</small><b>'+ (isSeller?t("sellerRole"):t("customer"))+'</b></span><a href="./profile.html">'+t("profile")+' →</a></div></section>'+
@@ -91,7 +86,8 @@ async function init(){
       row("◆",lang==="sw"?"ZUNE Rewards":"ZUNE Rewards",lang==="sw"?"Pointi na zawadi zako":"Your points and rewards","./index.html?tab=features&tool=rewards"),
       row("↗",lang==="sw"?"Referral Program":"Referral Program",lang==="sw"?"Alika marafiki na pata zawadi":"Invite friends and earn rewards","./index.html?tab=features&tool=referrals")
     ],"account-shopping-section")+
-    '<section class="account-section account-wallet-section account-wallet-glass"><div class="account-section-title"><h2>'+t("wallet")+'</h2><a href="./wallet.html">'+t("transactions")+' →</a></div><a class="account-wallet-card" href="./wallet.html"><span class="account-wallet-mark">Ⓩ</span><span class="account-wallet-label">'+t("available")+'</span>'+walletStatus+'<span class="account-wallet-stats"><span><small>'+t("spending")+'</small><b>'+esc(money(totalOut))+'</b></span><span><small>'+t("transactions")+'</small><b>→</b></span></span></a></section>'+
+    group("FINANCE",[row("▤","Finance",lang==="sw"?"Wallet, malipo na historia ya miamala":"Wallet, payments and transaction history","./wallet.html")],"account-finance-section")+
+
     '<section class="account-section"><h2>'+t("seller")+'</h2>'+sellerBlock+'</section>'+
     group(t("settings"),[
       row("♙",t("personal"),lang==="sw"?"Jina, simu na picha ya wasifu":"Name, phone and profile photo","./profile.html"),
