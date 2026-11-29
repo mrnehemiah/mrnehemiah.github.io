@@ -762,3 +762,52 @@
 .z-category-tree-node{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;width:100%}
 .z-category-tree-children{width:100%;margin-left:10px;padding-left:10px;border-left:1px solid var(--border,#dce7df)}
 .z-category-tree-children .z-category-subcategory{max-width:100%;white-space:normal;text-align:left}
+
+/* 2026-11-29 compact premium product-card visual refinement */
+#app .z-home .z-product-card{
+  border:1px solid #e2ebe5!important;
+  border-radius:15px!important;
+  background:#fff!important;
+  box-shadow:0 3px 12px rgba(25,65,43,.065)!important;
+  animation:none!important;
+  transition:transform .18s ease,box-shadow .18s ease!important;
+}
+#app .z-home .z-product-media,
+#app .z-home .z-home-content #z-new-arrivals .z-product-media,
+#app .z-home .z-home-content #z-trending-products .z-product-media,
+#app .z-home .z-home-content #z-smart-recommended-products .z-product-media,
+#app .z-home .z-home-content #z-product-area .z-product-media{
+  aspect-ratio:1/1!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:hidden;
+  background:#f6f9f7;
+}
+#app .z-home .z-product-gallery{height:100%;min-height:0}
+#app .z-home .z-product-gallery .z-product-image,
+#app .z-home .z-product-media>img{
+  object-fit:contain!important;
+  padding:8px!important;
+  mix-blend-mode:normal!important;
+}
+#app .z-home .z-product-info{gap:0;padding:9px 10px 10px!important}
+#app .z-home .z-product-name{
+  min-height:34px!important;
+  margin:0 0 5px!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  -webkit-line-clamp:2;
+}
+#app .z-home .z-product-price-line{gap:4px 6px;margin:0 0 4px}
+#app .z-home .z-product-price{font-size:14px!important;line-height:1.25}
+#app .z-home .z-product-old-price{font-size:9px}
+#app .z-home .z-product-rating{min-height:13px;margin:0 0 4px;font-size:9px}
+#app .z-home .z-product-store{margin-top:5px;padding-top:5px;font-size:9px}
+#app .z-home .z-product-location{margin-top:3px;font-size:8px}
+#app .z-home .z-product-stock{margin-top:4px;font-size:8px}
+#app .z-home .z-product-card-footer{display:none!important}
+#app .z-home .z-product-flag{min-height:19px;padding:3px 6px;border-radius:6px;font-size:8px}
+@media(hover:hover) and (pointer:fine){
+ #app .z-home .z-product-card:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,65,43,.11)!important}
+}
+@media(prefers-reduced-motion:reduce){#app .z-home .z-product-card{transition:none!important}}
