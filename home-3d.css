@@ -758,3 +758,7 @@
   }
 }
 
+/* Recursive category tree: nested groups remain readable at every depth. */
+.z-category-tree-node{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;width:100%}
+.z-category-tree-children{width:100%;margin-left:10px;padding-left:10px;border-left:1px solid var(--border,#dce7df)}
+.z-category-tree-children .z-category-subcategory{max-width:100%;white-space:normal;text-align:left}

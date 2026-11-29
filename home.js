@@ -35,6 +35,7 @@ const homeState = {
   rankingPoolLoaded: false,
   rankingPoolLoading: false,
   categories: [],
+  categoryTree: [],
   featuredStores: [],
   statusByStore: {},
   statusesLoadedAt: 0,
@@ -49,6 +50,7 @@ const homeState = {
   selectedSearchImage: null,
 
   selectedCategory: "",
+  selectedCategoryId: "",
   selectedBrand: "",
   search: "",
 
@@ -1300,13 +1302,32 @@ async function loadCategories() {
 
     if (error) throw error;
 
-    homeState.categories = (data || []).filter(category => !category.parent_id);
-    homeState.subcategories = (data || []).filter(category => !!category.parent_id);
+    homeState.categoryTree = data || [];
+    homeState.categories = homeState.categoryTree.filter(category => !category.parent_id);
+    homeState.subcategories = homeState.categoryTree.filter(category => !!category.parent_id);
 
   } catch (error) {
     console.error("ZUNE categories error:", error);
     homeState.categories = [];
+    homeState.categoryTree = [];
+    homeState.subcategories = [];
   }
+}
+
+function getCategoryBranchIds(categoryId) {
+  const rows = homeState.categoryTree || [];
+  const ids = new Set([String(categoryId)]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    rows.forEach(row => {
+      if (row.parent_id && ids.has(String(row.parent_id)) && !ids.has(String(row.id))) {
+        ids.add(String(row.id));
+        changed = true;
+      }
+    });
+  }
+  return [...ids];
 }
 
 // --------------------------------------------
@@ -1341,7 +1362,12 @@ async function loadProducts(reset = false) {
         (homeState.page + 1) * PAGE_SIZE - 1
       );
 
-    if (homeState.selectedCategory) {
+    if (homeState.selectedCategoryId) {
+      const categoryIds = getCategoryBranchIds(homeState.selectedCategoryId);
+      query = categoryIds.length
+        ? query.in("category_id", categoryIds)
+        : query.eq("category", homeState.selectedCategory);
+    } else if (homeState.selectedCategory) {
       query = query.eq("category", homeState.selectedCategory);
     }
     if (homeState.selectedBrand) query = query.eq("brand", homeState.selectedBrand);
@@ -1581,7 +1607,7 @@ async function loadStorefrontSponsoredAds(overlay, currentSellerId) {
 
 function openSponsoredStore(sellerId){
   if(!sellerId)return;
-  homeState.selectedVendor=String(sellerId);homeState.selectedCategory="";homeState.search="";
+  homeState.selectedVendor=String(sellerId);homeState.selectedCategory="";homeState.selectedCategoryId="";homeState.search="";
   renderMarketplacePage("explore");loadProducts(true);
 }
 
@@ -2707,7 +2733,7 @@ function renderCategories() {
   return `
     <div class="z-category-directory z-home-category-images">
       ${categories.slice(0,8).map((category,index) => `
-        <button type="button" class="z-home-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" aria-label="${safe(category.name)}">
+        <button type="button" class="z-home-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}" aria-label="${safe(category.name)}">
           <img src="${categoryImage(category.name,index)}" alt="" loading="lazy" decoding="async">
           <span class="z-home-category-shade"></span><span class="z-home-category-icon" aria-hidden="true">${category3DIcon(category.name)}</span><strong>${safe(category.name)}</strong><span class="z-home-category-arrow" aria-hidden="true">↗</span>
         </button>
@@ -2925,6 +2951,7 @@ function bindCategoryEvents() {
   area.querySelectorAll("[data-category]").forEach(button => {
     button.addEventListener("click", async () => {
       homeState.selectedCategory = button.dataset.category || "";
+      homeState.selectedCategoryId = button.dataset.categoryId || "";
       homeState.selectedBrand = "";
 
       homeState.page = 0;
@@ -3098,7 +3125,7 @@ function bindSearchEvents() {
  const closeSuggestions=()=>{suggestionBox?.classList.remove("open");input.setAttribute("aria-expanded","false");};
  const runSearch=async value=>{
   const q=String(value||"").trim();if(!q)return;
-  clearTimeout(searchTimeout);input.value=q;homeState.search=q;homeState.selectedVendor="";homeState.selectedCategory="";homeState.selectedBrand="";homeState.page=0;homeState.products=[];homeState.hasMore=true;saveHistory(q);closeSuggestions();input.blur();await loadProducts(true);
+  clearTimeout(searchTimeout);input.value=q;homeState.search=q;homeState.selectedVendor="";homeState.selectedCategory="";homeState.selectedCategoryId="";homeState.selectedBrand="";homeState.page=0;homeState.products=[];homeState.hasMore=true;saveHistory(q);closeSuggestions();input.blur();await loadProducts(true);
  };
  const renderSuggestions=async()=>{
   if(!suggestionBox)return;const q=input.value.trim();const request=++suggestionRequest;
@@ -3126,7 +3153,7 @@ function bindSearchEvents() {
  };
  input.addEventListener("input",()=>{
   renderSuggestions();clearTimeout(searchTimeout);
-  searchTimeout=setTimeout(async()=>{const q=input.value.trim();if(q.length<2)return;homeState.search=q;homeState.selectedVendor="";homeState.selectedCategory="";homeState.products=[];homeState.page=0;homeState.hasMore=true;await loadProducts(true);},450);
+  searchTimeout=setTimeout(async()=>{const q=input.value.trim();if(q.length<2)return;homeState.search=q;homeState.selectedVendor="";homeState.selectedCategory="";homeState.selectedCategoryId="";homeState.products=[];homeState.page=0;homeState.hasMore=true;await loadProducts(true);},450);
  });
  suggestionBox?.addEventListener("click",event=>{
   const all=event.target.closest("[data-search-all]");if(all){runSearch(all.dataset.searchAll);return;}
@@ -3476,6 +3503,17 @@ function bindReelsEvents() {
   });
 }
 
+function renderCategoryChildren(parentId) {
+  const children = (homeState.categoryTree || []).filter(item => String(item.parent_id) === String(parentId));
+  if (!children.length) return "";
+  return `<div class="z-category-subcategory-list z-category-tree-children">${children.map(child => `
+    <div class="z-category-tree-node">
+      <button type="button" class="z-category-subcategory" data-category-page="${safe(child.name)}" data-category-page-id="${safe(child.id)}" data-category-name="${safe(child.name.toLowerCase())}">${safe(child.name)}</button>
+      ${renderCategoryChildren(child.id)}
+    </div>
+  `).join("")}</div>`;
+}
+
 function renderCategoriesPage() {
   const categories = homeState.categories || [];
   return `
@@ -3502,7 +3540,7 @@ function renderCategoriesPage() {
         <div class="z-categories-image-grid" id="z-all-categories-grid">
           ${categories.map((category,index) => `
             <div class="z-category-group">
-              <button type="button" class="z-category-image-card" data-category-page="${safe(category.name)}" data-category-name="${safe(category.name.toLowerCase())}">
+              <button type="button" class="z-category-image-card" data-category-page="${safe(category.name)}" data-category-page-id="${safe(category.id)}" data-category-name="${safe(category.name.toLowerCase())}">
                 <img src="${categoryImage(category.name,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
                 <span class="z-category-image-shade"></span>
                 <span class="z-category-image-icon" aria-hidden="true">${category3DIcon(category.name)}</span>
@@ -3510,7 +3548,7 @@ function renderCategoriesPage() {
                 <span class="z-category-image-arrow">↗</span>
               </button>
               <div class="z-category-subcategory-list">
-                ${(homeState.subcategories||[]).filter(sub=>String(sub.parent_id)===String(category.id)).map(sub=>`<button type="button" class="z-category-subcategory" data-category-page="${safe(sub.name)}" data-category-name="${safe(sub.name.toLowerCase())}">${safe(sub.name)}</button>`).join("")}
+                ${renderCategoryChildren(category.id)}
               </div>
             </div>
           `).join("")}
@@ -3525,6 +3563,7 @@ function bindCategoriesPage() {
   document.querySelectorAll("[data-category-page]").forEach(button => {
     button.addEventListener("click", async () => {
       homeState.selectedCategory = button.dataset.categoryPage || "";
+      homeState.selectedCategoryId = button.dataset.categoryPageId || "";
       homeState.selectedVendor = "";
       homeState.search = "";
       homeState.page = 0;
@@ -3582,7 +3621,7 @@ function renderExplorePage() {
           </div>
           <div id="z-explore-category-area" class="z-explore-category-grid">
             ${categories.slice(0, 12).map((category,index) => `
-              <button type="button" class="z-explore-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}">
+              <button type="button" class="z-explore-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}">
                 <img src="${categoryImage(category.name,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
                 <span class="z-explore-category-shade"></span><span class="z-explore-category-icon" aria-hidden="true">${category3DIcon(category.name)}</span><strong>${safe(category.name)}</strong>
               </button>
@@ -3670,6 +3709,7 @@ function bindExploreEvents() {
   categoryArea?.querySelectorAll("[data-category]").forEach(button => {
     button.addEventListener("click", async () => {
       homeState.selectedCategory = button.dataset.category || "";
+      homeState.selectedCategoryId = button.dataset.categoryId || "";
       homeState.selectedBrand = "";
       homeState.selectedVendor = "";
       homeState.search = "";
@@ -3689,6 +3729,7 @@ function bindExploreEvents() {
     button.addEventListener("click", async () => {
       homeState.selectedBrand = button.dataset.brand || "";
       homeState.selectedCategory = "";
+      homeState.selectedCategoryId = "";
       homeState.selectedVendor = "";
       homeState.search = "";
       homeState.products = [];
@@ -3707,6 +3748,7 @@ function bindExploreEvents() {
   document.querySelector("[data-open-cart]")?.addEventListener("click", () => renderMarketplacePage("cart"));
   document.getElementById("z-explore-clear")?.addEventListener("click", async () => {
     homeState.selectedCategory = "";
+      homeState.selectedCategoryId = "";
     homeState.selectedBrand = "";
     homeState.selectedVendor = "";
     homeState.search = "";
@@ -3727,6 +3769,7 @@ function bindExploreEvents() {
       clearTimeout(searchTimeout);
       homeState.search = input.value.trim();
       homeState.selectedCategory = "";
+      homeState.selectedCategoryId = "";
       homeState.selectedBrand = "";
       if (homeState.search) revealResults();
       else if (results) results.hidden = true;
