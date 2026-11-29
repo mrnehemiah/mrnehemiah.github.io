@@ -693,3 +693,22 @@
   .z-notifications-page #zune-enable-push{width:100%;min-height:48px;}
 }
 @media(prefers-reduced-motion:reduce){.z-notifications-page #zune-enable-push{transition:none;}}
+
+/* Account-backed notification preferences */
+.z-notification-preferences{margin:0 0 18px;padding:18px;border:1px solid var(--notification-border);border-radius:20px;background:linear-gradient(145deg,var(--notification-card),var(--notification-bg));box-shadow:0 12px 28px rgba(15,45,30,.08)}
+.z-notification-preferences[hidden]{display:none!important}
+.z-notification-preferences-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.z-notification-preferences-kicker{font-size:9px;letter-spacing:1.7px;font-weight:900;color:var(--notification-primary)}
+.z-notification-preferences-heading h2{margin:4px 0;font-size:17px;letter-spacing:-.4px}
+.z-notification-preferences-heading p{margin:0;color:var(--notification-muted);font-size:11px;line-height:1.5}
+#notification-settings-close{width:32px;height:32px;border:1px solid var(--notification-border);border-radius:10px;background:var(--notification-bg);color:var(--notification-text);font-size:20px;cursor:pointer}
+.z-notification-preference{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 2px;border-top:1px solid var(--notification-border);cursor:pointer}
+.z-notification-preference span{display:grid;gap:4px;min-width:0}
+.z-notification-preference b{font-size:12px}
+.z-notification-preference small{font-size:10px;color:var(--notification-muted);line-height:1.4}
+.z-notification-preference input{width:19px;height:19px;flex:none;accent-color:var(--notification-primary)}
+.z-notification-preferences-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:13px;border-top:1px solid var(--notification-border)}
+#notification-preferences-status{font-size:10px;color:var(--notification-muted)}
+#notification-preferences-save{border:0;border-radius:11px;padding:10px 15px;background:var(--notification-primary);color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+#notification-preferences-save:disabled{opacity:.55;cursor:wait}
+
