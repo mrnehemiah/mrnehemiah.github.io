@@ -1,6 +1,6 @@
 
 import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
-import { loadAccountPreferences } from "./account-preferences.js";
+import { loadAccountPreferences } from "./account-preferences.js?v=account-preferences-v1-20261129";
 
 /* =====================================
    ZUNE NOTIFICATION BELL
