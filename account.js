@@ -127,6 +127,7 @@ root.addEventListener("click", async event => {
     const details = document.getElementById(toggle.getAttribute("aria-controls"));
     const expanded = toggle.getAttribute("aria-expanded") === "true";
     toggle.setAttribute("aria-expanded", String(!expanded));
+    toggle.closest(".account-identity-card")?.classList.toggle("is-expanded", !expanded);
     if (details) details.hidden = expanded;
     return;
   }
