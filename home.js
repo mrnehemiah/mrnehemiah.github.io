@@ -1297,7 +1297,7 @@ async function loadCategories() {
     // selected subcategory ID and the matching main category name.
     const { data, error } = await supabase
       .from("product_categories")
-      .select("id,name,parent_id,sort_order")
+      .select("id,name,parent_id,image_url,sort_order")
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
 
@@ -2735,7 +2735,7 @@ function renderCategories() {
     <div class="z-category-directory z-home-category-images">
       ${categories.slice(0,8).map((category,index) => `
         <button type="button" class="z-home-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}" aria-label="${safe(category.name)}">
-          <img src="${categoryImage(category.name,index)}" alt="" loading="lazy" decoding="async">
+          <img src="${categoryImage(category,index)}" alt="" loading="lazy" decoding="async">
           <span class="z-home-category-shade"></span><span class="z-home-category-icon" aria-hidden="true">${category3DIcon(category.name)}</span><strong>${safe(category.name)}</strong><span class="z-home-category-arrow" aria-hidden="true">↗</span>
         </button>
       `).join("")}
@@ -3324,6 +3324,8 @@ function ensureMarketplaceNavigationStyles() {
     .z-explore-category-row small{font-size:10px;color:var(--text-muted)}
     .z-explore-row-arrow{font-size:24px;color:var(--text-muted)}
     .z-explore-subcategory-chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0 59px}
+    .z-explore-subcategory-node{display:grid;justify-items:start;gap:5px;min-width:0}
+    .z-explore-subcategory-node>.z-explore-subcategory-chips{margin:2px 0 0 12px;padding-left:8px;border-left:1px solid var(--border)}
     .z-explore-subcategory-chips button{border:1px solid var(--border);border-radius:999px;padding:6px 9px;background:var(--background);color:var(--text);font-size:10px;font-weight:750;cursor:pointer}
     @media(min-width:700px){.z-explore-category-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.z-explore-category-card{min-height:130px}}
     .z-explore-brand-grid { display:flex; flex-wrap:wrap; gap:8px; }
@@ -3470,8 +3472,10 @@ function observeInfiniteScroll() {
 // 25. EXPLORE PAGE
 // --------------------------------------------
 
-function categoryImage(categoryName, index = 0) {
-  const name = String(categoryName || "").toLowerCase();
+function categoryImage(category, index = 0) {
+  const storedImage = String(category?.image_url || "").trim();
+  if (/^https?:\/\//i.test(storedImage)) return storedImage;
+  const name = String(category?.name || category || "").toLowerCase();
   const photoRules = [
     [/fashion|clothing|apparel|nguo|mavazi/i, "photo-1483985988355-763728e1935b"],
     [/electronic|simu|phone|computer|kompyuta|gadget|tv/i, "photo-1511707171634-5f897ff02aa9"],
@@ -3522,6 +3526,21 @@ function bindReelsEvents() {
   });
 }
 
+function renderExploreCategoryChildren(parentId, ancestors = new Set()) {
+  const parentKey = String(parentId);
+  if (ancestors.has(parentKey)) return "";
+  const nextAncestors = new Set(ancestors);
+  nextAncestors.add(parentKey);
+  const children = (homeState.categoryTree || []).filter(item => String(item.parent_id) === parentKey);
+  if (!children.length) return "";
+  return `<div class="z-explore-subcategory-chips">${children.map(child => `
+    <div class="z-explore-subcategory-node">
+      <button type="button" data-category="${safe(child.name)}" data-category-id="${safe(child.id)}">${safe(child.name)}</button>
+      ${renderExploreCategoryChildren(child.id, nextAncestors)}
+    </div>
+  `).join("")}</div>`;
+}
+
 function renderCategoryChildren(parentId) {
   const children = (homeState.categoryTree || []).filter(item => String(item.parent_id) === String(parentId));
   if (!children.length) return "";
@@ -3560,7 +3579,7 @@ function renderCategoriesPage() {
           ${categories.map((category,index) => `
             <div class="z-category-group">
               <button type="button" class="z-category-image-card" data-category-page="${safe(category.name)}" data-category-page-id="${safe(category.id)}" data-category-name="${safe(category.name.toLowerCase())}">
-                <img src="${categoryImage(category.name,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
+                <img src="${categoryImage(category,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
                 <span class="z-category-image-shade"></span>
                 <span class="z-category-image-icon" aria-hidden="true">${category3DIcon(category.name)}</span>
                 <strong>${safe(category.name)}</strong>
@@ -3595,8 +3614,8 @@ function bindCategoriesPage() {
   const search = document.getElementById("z-all-categories-search");
   search?.addEventListener("input", () => {
     const query = search.value.trim().toLowerCase();
-    document.querySelectorAll("[data-category-name]").forEach(card => {
-      card.hidden = !card.dataset.categoryName.includes(query);
+    document.querySelectorAll(".z-category-group").forEach(group => {
+      group.hidden = !group.textContent.toLowerCase().includes(query);
     });
   });
   document.querySelector("[data-back-home]")?.addEventListener("click", () => {
@@ -3642,22 +3661,21 @@ function renderExplorePage() {
             <div class="z-explore-category-grid" aria-label="${language()==="sw"?"Makundi maarufu":"Popular categories"}">
               ${categories.slice(0, 6).map((category,index) => `
                 <button type="button" class="z-explore-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}">
-                  <img src="${categoryImage(category.name,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
+                  <img src="${categoryImage(category,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
                   <span class="z-explore-category-shade"></span><strong>${safe(category.name)}</strong>
                 </button>
               `).join("")}
             </div>
             <div class="z-explore-all-list">
               ${categories.map((category,index) => {
-                const children=(homeState.categoryTree||[]).filter(item=>String(item.parent_id)===String(category.id));
                 return `
                   <div class="z-explore-category-row-wrap">
                     <button type="button" class="z-explore-category-row ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}">
-                      <img src="${categoryImage(category.name,index)}" alt="" loading="lazy" decoding="async">
-                      <span><strong>${safe(category.name)}</strong><small>${children.length ? children.length+" "+(language()==="sw"?"makundi madogo":"subcategories") : (language()==="sw"?"Tazama bidhaa":"Browse products")}</small></span>
+                      <img src="${categoryImage(category,index)}" alt="" loading="lazy" decoding="async">
+                      <span><strong>${safe(category.name)}</strong><small>${(homeState.categoryTree||[]).some(item=>String(item.parent_id)===String(category.id)) ? (language()==="sw"?"Ina makundi madogo":"Has subcategories") : (language()==="sw"?"Tazama bidhaa":"Browse products")}</small></span>
                       <span class="z-explore-row-arrow" aria-hidden="true">›</span>
                     </button>
-                    ${children.length ? `<div class="z-explore-subcategory-chips">${children.map(child=>`<button type="button" data-category="${safe(child.name)}" data-category-id="${safe(child.id)}">${safe(child.name)}</button>`).join("")}</div>` : ""}
+                    ${renderExploreCategoryChildren(category.id)}
                   </div>`;
               }).join("")}
             </div>
