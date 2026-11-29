@@ -48,17 +48,17 @@
       .z-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#e5c777;box-shadow:0 0 0 4px #e5c77720}
       .z-scene{position:relative;width:min(100%,340px);height:190px;margin:12px auto 8px;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 100%,#1d6048 0%,#103b2c 54%,#0a2b20 100%);border:1px solid #ffffff15}
       .z-scene:after{content:"";position:absolute;left:12%;right:12%;bottom:21px;height:1px;background:#d7bd8048}
-      .z-gear{position:absolute;color:#e4c77e;opacity:.85;animation:z-spin 12s linear infinite}.z-gear.one{width:31px;right:37px;top:24px}.z-gear.two{width:19px;left:39px;top:52px;animation-direction:reverse;animation-duration:9s}
+      .z-gear{position:absolute;color:#e4c77e;opacity:.85;animation:z-spin 24s linear infinite}.z-gear.one{width:31px;right:37px;top:24px}.z-gear.two{width:19px;left:39px;top:52px;animation-direction:reverse;animation-duration:18s}
       .z-person{position:absolute;bottom:22px;width:102px;height:145px}.z-person.left{left:42px}.z-person.right{right:42px;transform:scaleX(-1)}
       .z-head{position:absolute;left:34px;top:3px;width:35px;height:39px;border-radius:48% 48% 45% 45%;background:#8d573e;box-shadow:inset 0 8px #211b18}
       .z-body{position:absolute;left:20px;top:42px;width:62px;height:69px;border-radius:19px 19px 9px 9px;background:linear-gradient(145deg,#e1bd72,#a87839)}
-      .z-arm{position:absolute;left:66px;top:50px;width:43px;height:13px;border-radius:12px;background:#8d573e;transform-origin:7px 7px;animation:z-work 1.5s ease-in-out infinite}
+      .z-arm{position:absolute;left:66px;top:50px;width:43px;height:13px;border-radius:12px;background:#8d573e;transform-origin:7px 7px;animation:z-work 4.8s ease-in-out infinite}
       .z-person.right .z-arm{animation-delay:.45s}
       .z-leg{position:absolute;top:102px;left:30px;width:15px;height:37px;border-radius:9px;background:#243b32;transform:rotate(7deg)}.z-leg.b{left:53px;transform:rotate(-7deg)}
       .z-laptop{position:absolute;z-index:2;left:calc(50% - 32px);bottom:37px;width:65px;height:45px;border:4px solid #b9d1c2;border-bottom-width:7px;border-radius:7px 7px 3px 3px;background:#173c30;box-shadow:0 0 22px #72d6a42a}
       .z-laptop:after{content:"";position:absolute;left:-9px;right:-9px;bottom:-12px;height:5px;border-radius:5px;background:#c1d5c9}
       .z-laptop i{display:block;width:23px;height:3px;margin:11px auto 0;background:#e2c77e;border-radius:4px;box-shadow:0 7px #4d9e78}
-      .z-spark{position:absolute;color:#f0d58c;font-size:15px;animation:z-float 2.8s ease-in-out infinite}.z-spark.s1{left:26%;top:23%}.z-spark.s2{right:24%;top:19%;animation-delay:.8s}.z-spark.s3{right:14%;bottom:29%;animation-delay:1.4s}
+      .z-spark{position:absolute;color:#f0d58c;font-size:15px;animation:z-float 6.5s ease-in-out infinite}.z-spark.s1{left:26%;top:23%}.z-spark.s2{right:24%;top:19%;animation-delay:.8s}.z-spark.s3{right:14%;bottom:29%;animation-delay:1.4s}
       @keyframes z-work{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(24deg)}}@keyframes z-spin{to{transform:rotate(360deg)}}@keyframes z-float{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(-9px);opacity:1}}
       h1{font-size:clamp(24px,6vw,30px);line-height:1.18;margin:8px 0 10px;letter-spacing:-.5px}.z-desc{font-size:13px;line-height:1.8;color:#c3d5ca;margin:0 auto 18px;max-width:360px}
       .z-note{padding:12px;border:1px solid #ffffff12;border-radius:13px;background:#ffffff09;color:#e3eee7;font-size:11px;line-height:1.6}
