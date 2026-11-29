@@ -33,7 +33,7 @@ async function copyLink(id){
 async function share(id){
   const p=await getProduct(id);const url=new URL("./index.html?product="+encodeURIComponent(id),location.href).href;
   if(navigator.share)await navigator.share({title:p.title,text:p.title,url});else await copyLink(id);
-  void logEvent(id,"share");
+  
 }
 async function follow(id,button){
   const user=await signedUser();const p=await getProduct(id);
@@ -116,7 +116,7 @@ document.addEventListener("click",async event=>{
     else if(action==="showCopyLink")await copyLink(id);
     else if(action==="showFollowStore")await follow(id,button);
     else if(action==="showReport")await report(id);
-    void logEvent(id,action);
+    void logEvent(id,action==="showShare"?"share":action==="showCopyLink"?"copy_link":action);
   }catch(error){console.warn("ZUNE Product Card action:",error);say(error.message||t("Kitendo kimeshindwa.","Action failed."));}
   finally{button.disabled=false;}
 },true);
