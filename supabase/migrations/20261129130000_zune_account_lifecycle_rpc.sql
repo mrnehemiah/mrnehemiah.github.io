@@ -104,3 +104,64 @@ $$;
 
 REVOKE ALL ON FUNCTION public.zune_set_my_account_lifecycle(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.zune_set_my_account_lifecycle(text) TO authenticated;
+
+
+-- Admin identities are protected at the database boundary, not only in the UI.
+CREATE OR REPLACE FUNCTION public.zune_block_admin_account_deletion()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, auth, pg_temp
+AS $$
+DECLARE
+  v_user_id uuid;
+  v_is_admin boolean := false;
+BEGIN
+  IF TG_TABLE_SCHEMA = 'auth' AND TG_TABLE_NAME = 'users' THEN
+    v_user_id := OLD.id;
+    v_is_admin := COALESCE(OLD.raw_app_meta_data ->> 'role', '') = 'admin';
+  ELSIF TG_TABLE_NAME = 'profiles' THEN
+    v_user_id := OLD.id;
+    v_is_admin := COALESCE(OLD.role, '') = 'admin';
+  ELSIF TG_TABLE_NAME = 'account_deletion_requests' THEN
+    IF TG_OP = 'DELETE' THEN
+      v_user_id := OLD.user_id;
+    ELSE
+      v_user_id := NEW.user_id;
+    END IF;
+  ELSE
+    RAISE EXCEPTION 'Unsupported table for admin deletion guard';
+  END IF;
+
+  IF NOT v_is_admin AND v_user_id IS NOT NULL THEN
+    SELECT EXISTS (
+      SELECT 1 FROM public.profiles p
+      WHERE p.id = v_user_id AND p.role = 'admin'
+    ) INTO v_is_admin;
+  END IF;
+
+  IF v_is_admin THEN
+    RAISE EXCEPTION 'ZUNE_ADMIN_ACCOUNT_PROTECTED: Admin accounts cannot be deleted or scheduled for deletion.';
+  END IF;
+
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS zune_block_admin_profile_delete ON public.profiles;
+CREATE TRIGGER zune_block_admin_profile_delete
+BEFORE DELETE ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.zune_block_admin_account_deletion();
+
+DROP TRIGGER IF EXISTS zune_block_admin_auth_user_delete ON auth.users;
+CREATE TRIGGER zune_block_admin_auth_user_delete
+BEFORE DELETE ON auth.users
+FOR EACH ROW EXECUTE FUNCTION public.zune_block_admin_account_deletion();
+
+DROP TRIGGER IF EXISTS zune_block_admin_deletion_requests ON public.account_deletion_requests;
+CREATE TRIGGER zune_block_admin_deletion_requests
+BEFORE INSERT OR UPDATE OR DELETE ON public.account_deletion_requests
+FOR EACH ROW EXECUTE FUNCTION public.zune_block_admin_account_deletion();
