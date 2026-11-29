@@ -106,7 +106,13 @@ document.addEventListener("click",async event=>{
   event.preventDefault();event.stopPropagation();const id=button.dataset.productId;const action=button.dataset.zpcAction;
   if(action==="showQuickView"||action==="showAddToCart"||action==="showBuyNow"){
     const card=button.closest(".z-product-card");card?.click();
-    if(action!=="showQuickView")setTimeout(()=>{const target=$("#z-product-detail-overlay [data-detail-add],#z-product-detail-overlay [data-detail-buy-now]");target?.scrollIntoView({behavior:"smooth",block:"center"});},250);
+    if(action!=="showQuickView")setTimeout(()=>{
+      const modal=$("#z-product-detail-overlay");
+      const target=action==="showAddToCart"?$(".z-detail-add",modal):$(".z-detail-buy-now",modal);
+      const variants=$("#z-detail-variants",modal);
+      if(target&&!target.disabled&&!variants?.querySelector("select"))target.click();
+      else (variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});
+    },650);
     void logEvent(id,action==="showBuyNow"?"buy_now_intent":action==="showAddToCart"?"add_to_cart_intent":"quick_view");return;
   }
   button.disabled=true;
