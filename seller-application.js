@@ -70,13 +70,15 @@ async function init(){
   const {data:{user},error}=await supabase.auth.getUser();
   if(error)throw error;
   if(!user){root.innerHTML='<h2>'+text("Ingia ili kuendelea","Sign in to continue")+'</h2><p class="seller-muted">'+text("Unahitaji kuingia kwenye akaunti yako kabla ya kutuma maombi.","You need to sign in before submitting an application.")+'</p><a class="seller-submit" style="display:grid;place-items:center;text-decoration:none" href="./index.html">'+text("Ingia ZUNE","Sign in to ZUNE")+'</a>';return;}
-  const [application,profile]=await Promise.all([
+  const [application,profile,store]=await Promise.all([
     supabase.from("seller_applications").select("id,store_name,status,admin_note,owner_name,phone,country,city,category,region,district,address,tin_number,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-    supabase.from("profiles").select("role,account_status,removed_at").eq("id",user.id).maybeSingle()
+    supabase.from("profiles").select("role,account_status,removed_at").eq("id",user.id).maybeSingle(),
+    supabase.from("stores").select("id,is_active").eq("owner_id",user.id).maybeSingle()
   ]);
   if(application.error)throw application.error;
   if(profile.error)throw profile.error;
-  if(profile.data?.role==="vendor"&&String(profile.data?.account_status||"active")==="active"&&!profile.data?.removed_at){
+  if(store.error)throw store.error;
+  if(profile.data?.role==="vendor"&&String(profile.data?.account_status||"active")==="active"&&!profile.data?.removed_at&&store.data?.is_active===true){
     root.innerHTML='<h2>'+text("Akaunti yako ya Seller","Your Seller account")+'</h2><div class="seller-status approved">'+text("Akaunti yako tayari imewezeshwa. Fungua Seller Dashboard kusimamia duka lako.","Your Seller account is already active. Open Seller Dashboard to manage your store.")+'</div><a class="seller-submit" style="display:grid;place-items:center;text-decoration:none;margin-top:16px" href="https://mrnehemiah.github.io/zuneacts/">'+text("Fungua Seller Dashboard","Open Seller Dashboard")+'</a>';return;
   }
   if(application.data&&["pending","submitted","under_review","approved"].includes(String(application.data.status||"").toLowerCase())){showStatus(application.data);return;}
