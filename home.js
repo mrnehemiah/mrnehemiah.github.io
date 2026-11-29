@@ -3324,6 +3324,8 @@ function ensureMarketplaceNavigationStyles() {
     .z-explore-category-row small{font-size:10px;color:var(--text-muted)}
     .z-explore-row-arrow{font-size:24px;color:var(--text-muted)}
     .z-explore-subcategory-chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0 59px}
+    .z-explore-subcategory-node{display:grid;justify-items:start;gap:5px;min-width:0}
+    .z-explore-subcategory-node>.z-explore-subcategory-chips{margin:2px 0 0 12px;padding-left:8px;border-left:1px solid var(--border)}
     .z-explore-subcategory-chips button{border:1px solid var(--border);border-radius:999px;padding:6px 9px;background:var(--background);color:var(--text);font-size:10px;font-weight:750;cursor:pointer}
     @media(min-width:700px){.z-explore-category-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.z-explore-category-card{min-height:130px}}
     .z-explore-brand-grid { display:flex; flex-wrap:wrap; gap:8px; }
@@ -3524,13 +3526,17 @@ function bindReelsEvents() {
   });
 }
 
-function renderExploreCategoryChildren(parentId) {
-  const children = (homeState.categoryTree || []).filter(item => String(item.parent_id) === String(parentId));
+function renderExploreCategoryChildren(parentId, ancestors = new Set()) {
+  const parentKey = String(parentId);
+  if (ancestors.has(parentKey)) return "";
+  const nextAncestors = new Set(ancestors);
+  nextAncestors.add(parentKey);
+  const children = (homeState.categoryTree || []).filter(item => String(item.parent_id) === parentKey);
   if (!children.length) return "";
   return `<div class="z-explore-subcategory-chips">${children.map(child => `
     <div class="z-explore-subcategory-node">
       <button type="button" data-category="${safe(child.name)}" data-category-id="${safe(child.id)}">${safe(child.name)}</button>
-      ${renderExploreCategoryChildren(child.id)}
+      ${renderExploreCategoryChildren(child.id, nextAncestors)}
     </div>
   `).join("")}</div>`;
 }
