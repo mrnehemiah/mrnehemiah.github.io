@@ -2558,27 +2558,38 @@ const ZUNE_VALID_HOME_SLIDES = ZUNE_HOME_SLIDES.filter(slide =>
  slide && typeof slide.img === "string" && slide.img.trim() &&
  typeof slide.sw === "string" && typeof slide.en === "string"
 );
+let ZUNE_ACTIVE_HOME_SLIDES = ZUNE_VALID_HOME_SLIDES;
+async function loadPublishedHomeSlides(){
+ try{
+  const {data,error}=await supabase.from("zune_home_slides").select("id,title,kicker,subtitle_sw,subtitle_en,description_sw,description_en,button_label_sw,button_label_en,button_url,media_type,media_url,poster_url,duration_seconds,sort_order").eq("status","published").order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(20);
+  if(error)throw error;
+  ZUNE_ACTIVE_HOME_SLIDES=(data||[]).map(row=>({k:row.kicker||"ZUNE",sw:row.subtitle_sw||row.title||"",en:row.subtitle_en||row.title||"",sd:row.description_sw||"",ed:row.description_en||"",sc:row.button_label_sw||"Gundua sasa",ec:row.button_label_en||"Explore now",a:"custom",url:row.button_url||"",img:row.media_url||"",mediaType:row.media_type||"image",poster:row.poster_url||"",duration:Number(row.duration_seconds)||5}));
+  homeState.carouselIndex=0;
+  const old=document.getElementById("z-home-carousel");
+  if(old){const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();startCarouselAutoplay();}
+ }catch(error){console.warn("ZUNE Admin Slides not available; using built-in slides:",error.message);}
+}
 function renderHomeCarousel(){
- const slides=ZUNE_VALID_HOME_SLIDES;
+ const slides=ZUNE_ACTIVE_HOME_SLIDES;
  if(!slides.length)return '<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions"></section>';
  const index=((Number(homeState.carouselIndex)||0)%slides.length+slides.length)%slides.length;
  homeState.carouselIndex=index;
  const slide=slides[index],sw=language()==="sw";
  return `<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions">
- <img class="z-slide-image" src="${safe(slide.img)}" alt="${safe(sw?slide.sw:slide.en)}" loading="${index===0?"eager":"lazy"}" fetchpriority="${index===0?"high":"auto"}">
- <div class="z-slide-copy"><span class="z-slide-kicker">${slide.k}</span><h2>${sw?slide.sw:slide.en}</h2><p>${sw?slide.sd:slide.ed}</p><button type="button" class="z-slide-cta" data-slide-action="${slide.a}">${sw?slide.sc:slide.ec} →</button></div>
+ ${slide.mediaType==="video"?`<video class="z-slide-video" autoplay muted loop playsinline poster="${safe(slide.poster||"")}"><source src="${safe(slide.img)}"></video>`:`<img class="z-slide-image" src="${safe(slide.img)}" alt="${safe(sw?slide.sw:slide.en)}" loading="${index===0?"eager":"lazy"}" fetchpriority="${index===0?"high":"auto"}">`}
+ <div class="z-slide-copy"><span class="z-slide-kicker">${slide.k}</span><h2>${sw?slide.sw:slide.en}</h2><p>${sw?slide.sd:slide.ed}</p><button type="button" class="z-slide-cta" data-slide-action="${slide.a}" data-slide-url="${safe(slide.url||"")}">${sw?slide.sc:slide.ec} →</button></div>
  <div class="z-slide-controls"><div class="z-slide-dots">${slides.map((x,i)=>`<button type="button" class="z-slide-dot ${i===index?"active":""}" data-slide-index="${i}" aria-label="Slide ${i+1}"></button>`).join("")}</div>
  <div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></section>`;
 }
 function moveHomeSlide(step){
- const count=ZUNE_VALID_HOME_SLIDES.length;if(!count)return;homeState.carouselIndex=((Number(homeState.carouselIndex)||0)+step+count)%count;
+ const count=ZUNE_ACTIVE_HOME_SLIDES.length;if(!count)return;homeState.carouselIndex=((Number(homeState.carouselIndex)||0)+step+count)%count;
  const old=document.getElementById("z-home-carousel");if(!old)return;
  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
 }
 function bindCarouselEvents(){
  const el=document.getElementById("z-home-carousel");if(!el)return;
- el.querySelector("[data-slide-prev]")?.addEventListener("click",()=>moveHomeSlide(-1));
- el.querySelector("[data-slide-next]")?.addEventListener("click",()=>moveHomeSlide(1));
+ el.querySelector("[data-slide-prev]")?.addEventListener("click",()=>{moveHomeSlide(-1);startCarouselAutoplay();});
+ el.querySelector("[data-slide-next]")?.addEventListener("click",()=>{moveHomeSlide(1);startCarouselAutoplay();});
  el.querySelectorAll("[data-slide-index]").forEach(dot=>dot.addEventListener("click",()=>{
   homeState.carouselIndex=Number(dot.dataset.slideIndex)||0;const old=document.getElementById("z-home-carousel");if(!old)return;
   const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
@@ -2596,7 +2607,7 @@ function bindCarouselEvents(){
  let x=0;el.addEventListener("touchstart",e=>{x=e.changedTouches[0]?.clientX||0;},{passive:true});
  el.addEventListener("touchend",e=>{const d=(e.changedTouches[0]?.clientX||0)-x;if(Math.abs(d)>45)moveHomeSlide(d<0?1:-1);},{passive:true});
 }
-function startCarouselAutoplay(){if(homeState.carouselTimer)clearInterval(homeState.carouselTimer);homeState.carouselTimer=setInterval(()=>moveHomeSlide(1),5000);}
+function startCarouselAutoplay(){if(homeState.carouselTimer)clearTimeout(homeState.carouselTimer);if(!ZUNE_ACTIVE_HOME_SLIDES.length)return;const slide=ZUNE_ACTIVE_HOME_SLIDES[homeState.carouselIndex]||{};const delay=Math.max(3,Math.min(30,Number(slide.duration)||5))*1000;homeState.carouselTimer=setTimeout(()=>{moveHomeSlide(1);startCarouselAutoplay();},delay);}
 
 
 async function loadLiveStoreStatuses(force=false){
@@ -3204,6 +3215,7 @@ function bindHomeEvents() {
   bindSearchEvents();
   bindCarouselEvents();
   startCarouselAutoplay();
+  loadPublishedHomeSlides();
   loadLiveStoreStatuses();
   document.querySelector("[data-open-categories]")?.addEventListener("click", () => renderMarketplacePage("categories"));
   document.querySelector("[data-view-all-products]")?.addEventListener("click",()=>renderMarketplacePage("explore"));
