@@ -548,6 +548,14 @@ function addHomeStyles() {
     @media(max-width:380px){.z-quick-access-grid{gap:6px}.z-quick-access-item{min-height:100px;border-radius:13px}.z-quick-access-icon{width:38px;height:38px}}
     .z-home-carousel{position:relative;overflow:hidden;min-height:250px;margin:0 0 25px;border:1px solid rgba(255,255,255,.45);border-radius:24px;isolation:isolate;background:#073d2b;color:#fff;touch-action:pan-y;transform:translateZ(0);box-shadow:0 16px 34px rgba(7,55,36,.22),0 5px 0 rgba(5,70,46,.12),inset 0 1px 0 rgba(255,255,255,.28)}
     .z-slide-image{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.035);filter:saturate(1.08) contrast(1.04);transition:transform 7s ease}
+    .z-slide-video{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;background:#03170f}
+    .z-home-carousel:after{background:linear-gradient(90deg,rgba(4,25,17,var(--z-slide-overlay,.88)) 0%,rgba(4,25,17,calc(var(--z-slide-overlay,.88)*.72)) 48%,rgba(4,25,17,.12) 100%),linear-gradient(0deg,rgba(0,0,0,.28),transparent 45%)}
+    .z-slide-copy.align-center{align-items:center;text-align:center;margin-left:auto;margin-right:auto}
+    .z-slide-copy.align-right{align-items:flex-end;text-align:right;margin-left:auto}
+    .z-slide-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+    .z-slide-cta.secondary{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.7);color:#fff;backdrop-filter:blur(8px)}
+    .z-slide-audio{position:absolute;right:14px;top:14px;z-index:4;width:38px;height:38px;border:1px solid #ffffff66;border-radius:50%;background:#061710aa;color:#fff;font-size:16px}
+
     .z-home-carousel:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,25,17,.88) 0%,rgba(4,25,17,.68) 48%,rgba(4,25,17,.12) 100%),linear-gradient(0deg,rgba(0,0,0,.28),transparent 45%);pointer-events:none}.z-home-carousel:hover .z-slide-image{transform:scale(1.09)}
     .z-slide-copy{position:relative;z-index:1;min-height:250px;max-width:560px;padding:29px 23px 54px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;transform:translateZ(24px);text-shadow:0 2px 12px rgba(0,0,0,.3)}
     .z-slide-kicker{display:inline-flex;align-items:center;min-height:25px;margin-bottom:11px;padding:5px 10px;border:1px solid rgba(255,255,255,.38);border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:10px;font-weight:900;letter-spacing:1.4px;color:#fff;box-shadow:0 5px 14px rgba(0,0,0,.16)}
@@ -2554,26 +2562,68 @@ const ZUNE_HOME_SLIDES = [
  {k:"DISCOVER ZUNE",sw:"Kuna mengi zaidi ya kugundua!",en:"There is more to discover!",sd:"Tembelea ZUNE na ugundue bidhaa, maduka na fursa mbalimbali.",ed:"Explore products, stores and opportunities across ZUNE.",sc:"Anza sasa",ec:"Start exploring",a:"explore",img:"https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1600&q=85"}
 ];
 // Ignore malformed/empty entries so a missing slide cannot break Marketplace startup.
-const ZUNE_VALID_HOME_SLIDES = ZUNE_HOME_SLIDES.filter(slide =>
+let ZUNE_VALID_HOME_SLIDES = ZUNE_HOME_SLIDES.filter(slide =>
  slide && typeof slide.img === "string" && slide.img.trim() &&
  typeof slide.sw === "string" && typeof slide.en === "string"
 );
+function mapManagedHomeSlide(row){
+ const mediaUrl = path => /^https:\/\//i.test(String(path||"")) ? path : supabase.storage.from("zune-home-slides").getPublicUrl(path).data.publicUrl;
+ return {
+  id:row.id,k:row.kicker_sw||"ZUNE",kEn:row.kicker_en||"ZUNE",
+  sw:row.title_sw||"",en:row.title_en||"",sd:row.description_sw||"",ed:row.description_en||"",
+  sc:row.cta_primary_label_sw||"",ec:row.cta_primary_label_en||"",a:row.cta_primary_action||"marketplace",url:row.cta_primary_url||"",
+  sc2:row.cta_secondary_label_sw||"",ec2:row.cta_secondary_label_en||"",a2:row.cta_secondary_action||"",url2:row.cta_secondary_url||"",
+  img:mediaUrl(row.media_path),mediaType:row.media_type||"image",poster:row.poster_path?mediaUrl(row.poster_path):"",
+  overlay:Number(row.overlay_opacity??.48),textPosition:row.text_position||"left",duration:Number(row.duration_seconds||5)
+ };
+}
+async function loadManagedHomeSlides(){
+ try{
+  const {data,error}=await supabase.from("zune_home_slides")
+   .select("id,media_type,media_path,poster_path,kicker_sw,kicker_en,title_sw,title_en,description_sw,description_en,cta_primary_label_sw,cta_primary_label_en,cta_primary_action,cta_primary_url,cta_secondary_label_sw,cta_secondary_label_en,cta_secondary_action,cta_secondary_url,overlay_opacity,text_position,duration_seconds,sort_order")
+   .order("sort_order",{ascending:true}).limit(20);
+  if(error)throw error;
+  ZUNE_VALID_HOME_SLIDES=(data||[]).map(mapManagedHomeSlide);
+  homeState.carouselIndex=0;
+  const old=document.getElementById("z-home-carousel");
+  if(old){const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();startCarouselAutoplay();}
+ }catch(error){console.warn("ZUNE managed homepage slides unavailable; using built-in fallback:",error.message);}
+}
 function renderHomeCarousel(){
  const slides=ZUNE_VALID_HOME_SLIDES;
  if(!slides.length)return '<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions"></section>';
  const index=((Number(homeState.carouselIndex)||0)%slides.length+slides.length)%slides.length;
  homeState.carouselIndex=index;
  const slide=slides[index],sw=language()==="sw";
- return `<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions">
- <img class="z-slide-image" src="${safe(slide.img)}" alt="${safe(sw?slide.sw:slide.en)}" loading="${index===0?"eager":"lazy"}" fetchpriority="${index===0?"high":"auto"}">
- <div class="z-slide-copy"><span class="z-slide-kicker">${slide.k}</span><h2>${sw?slide.sw:slide.en}</h2><p>${sw?slide.sd:slide.ed}</p><button type="button" class="z-slide-cta" data-slide-action="${slide.a}">${sw?slide.sc:slide.ec} →</button></div>
- <div class="z-slide-controls"><div class="z-slide-dots">${slides.map((x,i)=>`<button type="button" class="z-slide-dot ${i===index?"active":""}" data-slide-index="${i}" aria-label="Slide ${i+1}"></button>`).join("")}</div>
- <div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></section>`;
+ const title=sw?slide.sw:slide.en,description=sw?slide.sd:slide.ed;
+ const kicker=sw?(slide.k||"ZUNE"):(slide.kEn||slide.k||"ZUNE");
+ const media=slide.mediaType==="video"
+  ? '<video class="z-slide-video" muted autoplay loop playsinline preload="metadata" poster="'+safe(slide.poster||"")+'"><source src="'+safe(slide.img)+'"></video>'
+  : '<img class="z-slide-image" src="'+safe(slide.img)+'" alt="'+safe(title)+'" loading="'+(index===0?"eager":"lazy")+'" fetchpriority="'+(index===0?"high":"auto")+'">';
+ const primary=slide.sc||slide.ec ? '<button type="button" class="z-slide-cta" data-slide-action="'+safe(slide.a||"marketplace")+'" data-slide-url="'+safe(slide.url||"")+'">'+safe(sw?slide.sc:slide.ec)+' →</button>' : '';
+ const secondary=slide.sc2||slide.ec2 ? '<button type="button" class="z-slide-cta secondary" data-slide-action-secondary="'+safe(slide.a2||"marketplace")+'" data-slide-url-secondary="'+safe(slide.url2||"")+'">'+safe(sw?slide.sc2:slide.ec2)+' →</button>' : '';
+ const pos=slide.textPosition==="center"?"center":slide.textPosition==="right"?"right":"left";
+ const overlay=Math.max(0,Math.min(.85,Number(slide.overlay??.48)));
+ return '<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions" data-slide-type="'+safe(slide.mediaType||"image")+'" style="--z-slide-overlay:'+overlay+'">'+media+
+ '<div class="z-slide-copy align-'+pos+'"><span class="z-slide-kicker">'+safe(kicker)+'</span><h2>'+safe(title)+'</h2><p>'+safe(description)+'</p><div class="z-slide-actions">'+primary+secondary+'</div></div>'+
+ (slide.mediaType==="video"?'<button type="button" class="z-slide-audio" data-slide-audio aria-label="Washa sauti">🔇</button>':'')+
+ '<div class="z-slide-controls"><div class="z-slide-dots">'+slides.map((x,i)=>'<button type="button" class="z-slide-dot '+(i===index?"active":"")+'" data-slide-index="'+i+'" aria-label="Slide '+(i+1)+'"></button>').join("")+'</div>'+
+ '<div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></section>';
+}
+function runHomeSlideAction(action,url){
+ if(action==="url"&&/^https:\/\//i.test(String(url||""))){window.location.assign(url);return;}
+ if(action==="delivery")window.location.assign("https://mrnehemiah.github.io/Zune-delivery-/login.html");
+ else if(action==="account")window.location.assign("./account.html");
+ else if(action==="seller")window.location.assign("https://mrnehemiah.github.io/zuneacts/");
+ else if(action==="categories")renderMarketplacePage("explore");
+ else if(action==="stores")document.getElementById("z-featured-stores")?.scrollIntoView({behavior:"smooth"});
+ else if(action==="search")document.getElementById("z-home-search")?.focus();
+ else document.getElementById("z-product-area")?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function moveHomeSlide(step){
  const count=ZUNE_VALID_HOME_SLIDES.length;if(!count)return;homeState.carouselIndex=((Number(homeState.carouselIndex)||0)+step+count)%count;
  const old=document.getElementById("z-home-carousel");if(!old)return;
- const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
+ const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();startCarouselAutoplay();
 }
 function bindCarouselEvents(){
  const el=document.getElementById("z-home-carousel");if(!el)return;
@@ -2581,23 +2631,23 @@ function bindCarouselEvents(){
  el.querySelector("[data-slide-next]")?.addEventListener("click",()=>moveHomeSlide(1));
  el.querySelectorAll("[data-slide-index]").forEach(dot=>dot.addEventListener("click",()=>{
   homeState.carouselIndex=Number(dot.dataset.slideIndex)||0;const old=document.getElementById("z-home-carousel");if(!old)return;
-  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
+  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();startCarouselAutoplay();
  }));
- el.querySelector("[data-slide-action]")?.addEventListener("click",()=>{
-  const a=el.querySelector("[data-slide-action]").dataset.slideAction;
-  if(a==="delivery")window.location.assign("https://mrnehemiah.github.io/Zune-delivery-/login.html");
-  else if(a==="account")window.location.assign("./account.html");
-  else if(a==="seller")window.location.assign("https://mrnehemiah.github.io/zuneacts/");
-  else if(a==="categories")renderMarketplacePage("explore");
-  else if(a==="stores")document.getElementById("z-featured-stores")?.scrollIntoView({behavior:"smooth"});
-  else if(a==="search")document.getElementById("z-home-search")?.focus();
-  else document.getElementById("z-product-area")?.scrollIntoView({behavior:"smooth",block:"start"});
+ el.querySelector("[data-slide-action]")?.addEventListener("click",event=>runHomeSlideAction(event.currentTarget.dataset.slideAction,event.currentTarget.dataset.slideUrl));
+ el.querySelector("[data-slide-action-secondary]")?.addEventListener("click",event=>runHomeSlideAction(event.currentTarget.dataset.slideActionSecondary,event.currentTarget.dataset.slideUrlSecondary));
+ el.querySelector("[data-slide-audio]")?.addEventListener("click",event=>{
+  const video=el.querySelector("video");if(!video)return;video.muted=!video.muted;
+  event.currentTarget.textContent=video.muted?"🔇":"🔊";event.currentTarget.setAttribute("aria-label",video.muted?"Washa sauti":"Zima sauti");
  });
  let x=0;el.addEventListener("touchstart",e=>{x=e.changedTouches[0]?.clientX||0;},{passive:true});
  el.addEventListener("touchend",e=>{const d=(e.changedTouches[0]?.clientX||0)-x;if(Math.abs(d)>45)moveHomeSlide(d<0?1:-1);},{passive:true});
 }
-function startCarouselAutoplay(){if(homeState.carouselTimer)clearInterval(homeState.carouselTimer);homeState.carouselTimer=setInterval(()=>moveHomeSlide(1),5000);}
-
+function startCarouselAutoplay(){
+ if(homeState.carouselTimer)clearTimeout(homeState.carouselTimer);
+ const slide=ZUNE_VALID_HOME_SLIDES[homeState.carouselIndex]||{};
+ homeState.carouselTimer=setTimeout(()=>{moveHomeSlide(1);},Math.max(5,Math.min(12,Number(slide.duration)||5))*1000);
+}
+loadManagedHomeSlides();
 
 async function loadLiveStoreStatuses(force=false){
  if(!force&&Date.now()-homeState.statusesLoadedAt<45000)return;
