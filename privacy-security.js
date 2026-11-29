@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
+import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js?v=account-preferences-v1-20261129";
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-let user=null,profile={},securityData=null;
+let user=null,profile={},securityData=null,privacyPreferences={};
 const toast=(s)=>{const el=$("#zps-toast");el.textContent=s;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function tab(name){$$(".zps-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".zps-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));}
@@ -20,7 +21,39 @@ async function currentAal2(){const {data,error}=await supabase.auth.mfa.getAuthe
 async function showDelete(){const p=$("#security-panel");tab("account");if(String(profile.role||"").toLowerCase()==="admin"){inline('<h3>Admin account protected</h3><p>Akaunti za Admin wa ZUNE haziwezi kuombewa kufutwa kupitia Marketplace. Ulinzi huu unatekelezwa pia kwenye database ili kuzuia ombi la kufuta akaunti hata likitumwa moja kwa moja.</p><p>Rekodi na mamlaka ya Admin zinalindwa. Wasiliana na mfumo wa usimamizi wa usalama kwa mabadiliko ya kiutawala.</p>');return}inline('<h3>Delete my account</h3><p>Chagua aina ya ombi. ZUNE itahifadhi oda, miamala, wallet na audit records zinazotakiwa; hakuna kufutwa papo hapo.</p><div id="zps-delete-state">Inakagua maombi yaliyopo...</div><label>Deletion type<select id="zps-delete-type"><option value="soft">Soft delete — ombi la kuondoa akaunti kwa utaratibu</option><option value="permanent">Permanent deletion — ukaguzi na retention kabla ya utekelezaji</option></select></label><label>Sababu (hiari)<input id="zps-delete-reason" maxlength="1000" placeholder="Sababu ya ombi"></label><label>Andika DELETE kuthibitisha<input id="zps-delete-confirm" autocomplete="off"></label><button id="zps-delete-submit">Submit secure request</button><p class="zps-note">Ombi linahitaji 2FA iliyothibitishwa (AAL2). Permanent deletion haitatekelezwa moja kwa moja.</p>');const state=$("#zps-delete-state",p);try{const {data,error}=await supabase.from("account_deletion_requests").select("id,deletion_type,status,requested_at,scheduled_for").eq("user_id",user.id).eq("status","pending").order("requested_at",{ascending:false}).limit(1);if(error)throw error;const pending=data?.[0];if(pending){state.innerHTML='<p><b>Ombi linasubiri:</b> '+esc(pending.deletion_type)+' · '+esc(new Date(pending.requested_at).toLocaleString())+'</p><p>Ratiba ya ukaguzi: '+esc(new Date(pending.scheduled_for).toLocaleDateString())+'</p><button id="zps-delete-cancel">Cancel request</button>';$("#zps-delete-submit",p).disabled=true;$("#zps-delete-cancel",p).onclick=async()=>{const {error}=await supabase.from("account_deletion_requests").update({status:"cancelled",cancelled_at:new Date().toISOString()}).eq("id",pending.id).eq("user_id",user.id).eq("status","pending");if(error){toast(error.message);return}toast("Ombi limefutwa.");await showDelete()};}else state.textContent="Hakuna ombi linalosubiri."}catch(e){state.textContent="Imeshindikana kusoma ombi: "+e.message;$("#zps-delete-submit",p).disabled=true;return}$("#zps-delete-submit",p).onclick=async()=>{if($("#zps-delete-confirm",p).value.trim()!=="DELETE"){toast("Andika DELETE ili kuthibitisha.");return}try{if(!(await currentAal2())){toast("Thibitisha 2FA kwanza (AAL2).");return}const now=new Date(),scheduled=new Date(now.getTime()+30*24*60*60*1000);const {error}=await supabase.from("account_deletion_requests").insert({user_id:user.id,deletion_type:$("#zps-delete-type",p).value,reason:$("#zps-delete-reason",p).value.trim()||null,status:"pending",requested_at:now.toISOString(),scheduled_for:scheduled.toISOString()});if(error)throw error;toast("Ombi la kufuta akaunti limewasilishwa kwa ukaguzi.");await showDelete()}catch(e){toast("Ombi halikufaulu: "+e.message)}}}
 async function showDeactivation(){const p=$("#security-panel");tab("account");const suspended=profile.account_status==="suspended";inline('<h3>'+(suspended?'Reactivate account':'Temporarily deactivate')+'</h3><p>'+(suspended?'Akaunti yako imesimamishwa kwa muda. Unaweza kuiwasha tena baada ya kuthibitisha 2FA.':'Kusimamisha akaunti kutazuia matumizi ya Marketplace hadi utakapoirejesha. Oda na rekodi za kifedha hazitafutwa.')+'</p><label>Andika '+(suspended?'REACTIVATE':'DEACTIVATE')+' kuthibitisha<input id="zps-life-confirm" autocomplete="off"></label><button id="zps-life-submit">'+(suspended?'Reactivate account':'Deactivate account')+'</button>');$("#zps-life-submit",p).onclick=async()=>{const word=suspended?'REACTIVATE':'DEACTIVATE';if($("#zps-life-confirm",p).value.trim()!==word){toast('Andika '+word+' ili kuthibitisha.');return}try{if(!(await currentAal2())){toast("Thibitisha 2FA kwanza (AAL2).");return}const {data,error}=await supabase.rpc("zune_set_my_account_lifecycle",{p_action:suspended?"reactivate":"deactivate"});if(error)throw error;if(data?.ok===false)throw new Error(data.message||"Ombi limekataliwa.");const result=await supabase.from("profiles").select("full_name,role,account_status,removed_at").eq("id",user.id).maybeSingle();if(result.error)throw result.error;profile=result.data||profile;$("#account-status").textContent=profile.account_status==="suspended"?"Temporarily deactivated":(profile.account_status||"Active");toast(suspended?"Akaunti imewashwa tena.":"Akaunti imesimamishwa kwa muda.");await showDeactivation()}catch(e){toast("Imeshindikana: "+e.message)}}}
 
-$$("[data-action]").forEach(b=>b.addEventListener("click",()=>({password:showPassword,mfa:showMfa,sessions:showSessions,activity:showActivity,export:exportData,"data-info":()=>modal("<h3>Data permissions</h3><p>ZUNE hutumia taarifa za akaunti kwa uendeshaji wa huduma, usalama, oda na msaada. Udhibiti wa kina wa consent utahitaji privacy preferences table na server-side policies.</p>"),delete:showDelete,deactivate:showDeactivation}[b.dataset.action]||(()=>{}))()));
-function bindPrivacyPreferences(){const key="zune_privacy_preferences:"+user.id;let prefs={};try{prefs=JSON.parse(localStorage.getItem(key)||"{}")}catch{}$("[data-pref]").forEach(input=>{input.checked=prefs[input.dataset.pref]!==false;input.addEventListener("change",()=>{const next=JSON.parse(localStorage.getItem(key)||"{}");next[input.dataset.pref]=input.checked;localStorage.setItem(key,JSON.stringify(next));toast("Mapendeleo yamehifadhiwa kwenye kifaa hiki.")})})}
-async function init(){try{const {data,error}=await supabase.auth.getUser();if(error)throw error;if(!data.user){location.replace("./");return}user=data.user;const result=await supabase.from("profiles").select("full_name,account_status,removed_at").eq("id",user.id).maybeSingle();if(result.error)throw result.error;profile=result.data||{};bindPrivacyPreferences();$("#account-status").textContent=profile.removed_at?"Restricted":(profile.account_status||"Active");$("#email-summary").textContent=user.email_confirmed_at?"Verified":"Pending";await loadSecurity()}catch(e){$("#account-status").textContent="Unable to verify";$("#mfa-summary").textContent="Unavailable";toast(e.message||"Security status haipatikani.")}}
+$$("[data-action]").forEach(b=>b.addEventListener("click",()=>({password:showPassword,mfa:showMfa,sessions:showSessions,activity:showActivity,export:exportData,"data-info":()=>modal("<h3>Data permissions</h3><p>ZUNE hutumia taarifa za akaunti kwa uendeshaji wa huduma, usalama, oda na msaada. Mapendeleo ya faragha yanahifadhiwa kwenye akaunti yako. Kwa ombi maalum la data au ruhusa, wasiliana na Support.</p>"),delete:showDelete,deactivate:showDeactivation}[b.dataset.action]||(()=>{}))()));
+async function bindPrivacyPreferences(){
+ const saved=await loadAccountPreferences(supabase,user.id);
+ let section=saved.privacy&&typeof saved.privacy==="object"?saved.privacy:null;
+ if(!section){
+  const legacyRaw=localStorage.getItem("zune_privacy_preferences:"+user.id);
+  if(legacyRaw){
+   try{
+    const legacy=JSON.parse(legacyRaw);
+    if(legacy&&typeof legacy==="object"&&!Array.isArray(legacy)){
+     section=legacy;
+     await saveAccountPreferenceSection(supabase,user.id,"privacy",legacy);
+    }
+   }catch(migrationError){console.warn("ZUNE legacy privacy preferences migration:",migrationError)}
+  }
+ }
+ privacyPreferences=section||{};
+ $("[data-pref]").forEach(input=>{
+  const key=input.dataset.pref;
+  input.checked=privacyPreferences[key]!==false;
+  input.addEventListener("change",async()=>{
+   const previous=!input.checked;
+   input.disabled=true;
+   try{
+    await saveAccountPreferenceSection(supabase,user.id,"privacy",{[key]:input.checked});
+    privacyPreferences[key]=input.checked;
+    toast("Mapendeleo yamehifadhiwa kwenye akaunti yako.");
+   }catch(error){
+    input.checked=previous;
+    toast("Imeshindikana kuhifadhi: "+(error.message||"Jaribu tena."));
+   }finally{input.disabled=false}
+  });
+ });
+}
+async function init(){try{const {data,error}=await supabase.auth.getUser();if(error)throw error;if(!data.user){location.replace("./");return}user=data.user;const result=await supabase.from("profiles").select("full_name,account_status,removed_at").eq("id",user.id).maybeSingle();if(result.error)throw result.error;profile=result.data||{};await bindPrivacyPreferences();$("#account-status").textContent=profile.removed_at?"Restricted":(profile.account_status||"Active");$("#email-summary").textContent=user.email_confirmed_at?"Verified":"Pending";await loadSecurity()}catch(e){$("#account-status").textContent="Unable to verify";$("#mfa-summary").textContent="Unavailable";toast(e.message||"Security status haipatikani.")}}
 init();

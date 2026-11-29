@@ -1,5 +1,6 @@
 
 import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
+import { loadAccountPreferences } from "./account-preferences.js?v=account-preferences-v1-20261129";
 
 /* =====================================
    ZUNE NOTIFICATION BELL
@@ -11,6 +12,8 @@ let authListener = null;
 let observer = null;
 let bellMount = null;
 let unreadCount = 0;
+let notificationPreferences = { orders: true, messages: true, promotions: true, account: true };
+let notificationPreferencesLoaded = false;
 
 /* =====================================
    STYLES
@@ -179,7 +182,27 @@ async function loadUnreadCount() {
 
   if (currentUser?.id !== userId) return;
 
-  const prefs = JSON.parse(localStorage.getItem("zune_notification_preferences") || "{}");
+  if (!notificationPreferencesLoaded) {
+    try {
+      const saved = await loadAccountPreferences(supabase, userId);
+      let section = saved.notifications && typeof saved.notifications === "object" ? saved.notifications : null;
+      if (!section) {
+        const legacyRaw = localStorage.getItem("zune_notification_preferences:" + userId) || localStorage.getItem("zune_notification_preferences");
+        if (legacyRaw) {
+          try {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && typeof legacy === "object" && !Array.isArray(legacy)) section = legacy;
+          } catch (migrationError) {
+            console.warn("ZUNE legacy notification preferences:", migrationError);
+          }
+        }
+      }
+      notificationPreferences = { ...notificationPreferences, ...(section || {}) };
+    } catch (preferenceError) {
+      console.warn("ZUNE notification preferences:", preferenceError);
+    }
+    notificationPreferencesLoaded = true;
+  }
   unreadCount = (data || []).filter(item => {
     const type = String(item.type || "").toLowerCase();
     const group = ["order","payment","refund","wallet","commission"].includes(type)
@@ -187,7 +210,7 @@ async function loadUnreadCount() {
       : type === "message" ? "messages"
       : ["promotion","promotions"].includes(type) ? "promotions"
       : "account";
-    return prefs[group] !== false;
+    return notificationPreferences[group] !== false;
   }).length;
 
   renderBell();
@@ -236,6 +259,8 @@ async function setUser(user) {
 
   currentUser = user || null;
   unreadCount = 0;
+  notificationPreferences = { orders: true, messages: true, promotions: true, account: true };
+  notificationPreferencesLoaded = false;
   bellMount = null;
 
   if (!currentUser) return;

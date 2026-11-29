@@ -14,9 +14,9 @@
   <title>Notifications | ZUNE Marketplace</title>
 
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./notifications.css?v=notifications-ultra3d-push-20261120-v2">
+  <link rel="stylesheet" href="./notifications.css?v=account-preferences-v1-20261129">
 
-  <script type="module" src="./notifications.js?v=zune-public-order-id-20261125"></script>
+  <script type="module" src="./notifications.js?v=account-preferences-v1-20261129"></script>
 </head>
 
 <body>
@@ -112,6 +112,18 @@
         Soma zote
       </button>
 
+    </section>
+
+    <section class="z-notification-preferences" id="notification-settings-panel" aria-labelledby="notification-settings-title" hidden>
+      <div class="z-notification-preferences-heading">
+        <div><span class="z-notification-preferences-kicker">PREFERENCES</span><h2 id="notification-settings-title">Notification preferences</h2><p>Chagua aina za arifa unazotaka kuonyesha hapa.</p></div>
+        <button type="button" id="notification-settings-close" aria-label="Close notification settings">×</button>
+      </div>
+      <label class="z-notification-preference"><span><b>Orders & payments</b><small>Oda, malipo, marejesho na wallet.</small></span><input type="checkbox" data-notification-pref="orders" checked></label>
+      <label class="z-notification-preference"><span><b>Messages</b><small>Ujumbe na mawasiliano.</small></span><input type="checkbox" data-notification-pref="messages" checked></label>
+      <label class="z-notification-preference"><span><b>Promotions</b><small>Ofa, matangazo na zawadi.</small></span><input type="checkbox" data-notification-pref="promotions" checked></label>
+      <label class="z-notification-preference"><span><b>Account & security</b><small>Taarifa za akaunti, uthibitishaji na usalama.</small></span><input type="checkbox" data-notification-pref="account" checked></label>
+      <div class="z-notification-preferences-footer"><span id="notification-preferences-status" role="status" aria-live="polite"></span><button type="button" id="notification-preferences-save">Save preferences</button></div>
     </section>
 
     <section
