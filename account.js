@@ -3,9 +3,19 @@ import { supabase } from "./supabase.js";
 const root = document.getElementById("account-root");
 const logoutButton = document.getElementById("account-logout");
 const LANG_KEY = "zune_language";
-const THEME_KEY = "zune_account_theme";
+const THEME_KEY = "zune_theme";
+const ZUNE_THEMES = [
+  {id:"emerald",sw:"Emerald Green",en:"Emerald Green",color:"#087A55"},
+  {id:"luxury",sw:"Luxury Dark",en:"Luxury Dark",color:"#C69B36"},
+  {id:"ocean",sw:"Ocean Blue",en:"Ocean Blue",color:"#1676C5"},
+  {id:"royal",sw:"Royal Purple",en:"Royal Purple",color:"#7546B8"},
+  {id:"nature",sw:"Nature",en:"Nature",color:"#426B3D"},
+  {id:"blossom",sw:"Blossom Pink",en:"Blossom Pink",color:"#D94F83"},
+  {id:"sunset",sw:"Sunset",en:"Sunset",color:"#D65B3C"},
+  {id:"minimal",sw:"Minimal Light",en:"Minimal Light",color:"#424B57"}
+];
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "sw";
-let themeMode = ["system","light","dark"].includes(localStorage.getItem(THEME_KEY)) ? localStorage.getItem(THEME_KEY) : "system";
+let themeMode = ZUNE_THEMES.some(theme => theme.id === localStorage.getItem(THEME_KEY)) ? localStorage.getItem(THEME_KEY) : "emerald";
 const copy = {
   sw: {eyebrow:"AKAUNTI YANGU",profile:"Tazama wasifu",quick:"Njia za haraka",myProfile:"Wasifu",verification:"Uthibitishaji",orders:"Oda zangu",wishlist:"Wishlist",shopping:"Delivery na anwani",tools:"Zana za ununuzi",cart:"Kikapu cha manunuzi",addresses:"Anwani zangu",recent:"Bidhaa ulizotazama",reviews:"Maoni na tathmini",wallet:"Payments & Wallet",available:"Salio linalopatikana",spending:"Jumla iliyotoka",transactions:"Historia ya miamala",paymentMethods:"Njia za malipo",seller:"Seller Centre",become:"Kuwa Muuzaji",pending:"Maombi yametumwa",pendingText:"Ombi lako la kufungua duka linasubiri kukaguliwa.",approved:"Duka lako limeidhinishwa",sellerText:"Simamia bidhaa, oda na biashara yako.",dashboard:"Fungua Seller Dashboard",settings:"Mipangilio ya Akaunti",personal:"Taarifa binafsi",security:"Usalama wa akaunti",notifications:"Notifications",language:"Lugha",appearance:"Muonekano",privacy:"Faragha na usalama",support:"Msaada na Support",about:"Kuhusu ZUNE",logout:"Toka kwenye akaunti",system:"Fuata simu",light:"Light Mode",dark:"Dark Mode",save:"Hifadhi",cancel:"Ghairi",close:"Funga",chooseLanguage:"Chagua lugha",chooseTheme:"Chagua muonekano",active:"Inatumika",customer:"Mteja",sellerRole:"Muuzaji",id:"ZUNE ID",copy:"Nakili",copied:"Imenakiliwa",walletEmpty:"Wallet haijawezeshwa bado.",notReady:"Sehemu hii bado haipatikani.",signIn:"Ingia au jisajili",signInText:"Ingia ili kusimamia akaunti yako.",logoutConfirm:"Una uhakika unataka kutoka kwenye akaunti?",totalIn:"Jumla iliyoingia"},
   en: {eyebrow:"MY ACCOUNT",profile:"View profile",quick:"Quick Access",myProfile:"My Profile",verification:"Verification",orders:"My Orders",wishlist:"Wishlist",shopping:"Delivery & Addresses",tools:"Shopping Tools",cart:"Shopping Cart",addresses:"My Addresses",recent:"Recently Viewed",reviews:"Reviews & Ratings",wallet:"Payments & Wallet",available:"Available Balance",spending:"Total Spending",transactions:"Transaction History",paymentMethods:"Payment Methods",seller:"Seller Centre",become:"Become a Seller",pending:"Application submitted",pendingText:"Your seller application is waiting for review.",approved:"Your store is approved",sellerText:"Manage your products, orders and business.",dashboard:"Open Seller Dashboard",settings:"Account Settings",personal:"Personal Information",security:"Account Security",notifications:"Notifications",language:"Language",appearance:"Appearance",privacy:"Privacy & Security",support:"Help & Support",about:"About ZUNE",logout:"Log out",system:"Follow device",light:"Light Mode",dark:"Dark Mode",save:"Save",cancel:"Cancel",close:"Close",chooseLanguage:"Choose language",chooseTheme:"Choose appearance",active:"Active",customer:"Customer",sellerRole:"Seller",id:"ZUNE ID",copy:"Copy",copied:"Copied",walletEmpty:"Wallet is not enabled yet.",notReady:"This feature is not available yet.",signIn:"Sign in or create an account",signInText:"Sign in to manage your account.",logoutConfirm:"Are you sure you want to log out?",totalIn:"Total received"}
@@ -14,12 +24,12 @@ const t = key => copy[lang][key] || key;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = value => new Intl.NumberFormat(lang==="sw"?"sw-TZ":"en-TZ",{style:"currency",currency:"TZS",maximumFractionDigits:0}).format(Number(value)||0);
 function applyTheme(){
-  const dark = themeMode === "dark" || (themeMode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.dataset.accountTheme = dark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#10231c":"#087A55");
+  const selected = ZUNE_THEMES.find(theme => theme.id === themeMode) || ZUNE_THEMES[0];
+  document.documentElement.setAttribute("data-theme", selected.id);
+  document.documentElement.dataset.accountTheme = selected.id === "luxury" ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", selected.color);
 }
 applyTheme();
-matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(themeMode==="system")applyTheme();});
 function verifiedBadge(){return '<span class="account-name-verified" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#F28C28"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';}
 function icon(symbol){
   const paths={
@@ -67,7 +77,7 @@ async function init(){
   const walletStatus=walletResult.data?'<strong>'+esc(balance)+'</strong>':'<strong>—</strong><small>'+t("walletEmpty")+'</small>';
   const sellerBlock=isSeller?'<section class="account-seller-card"><div class="account-seller-top"><span class="account-seller-icon">▣</span><div><b>'+esc(store.store_name||application.store_name||name+"'s Store")+'</b><small>'+t("approved")+'</small></div><span class="account-approved">✓</span></div><p>'+t("sellerText")+'</p><a class="account-primary-button" href="https://mrnehemiah.github.io/zuneacts/">'+t("dashboard")+' →</a></section>':role==="vendor"&&application?.status==="approved"?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">⚠</span><div><b>'+(lang==="sw"?"Duka linahitaji kuhakikiwa":"Store setup needs attention")+'</b><small>'+esc(application.store_name||"ZUNE Store")+'</small></div></div><p>'+(lang==="sw"?"Ombi limeidhinishwa, lakini duka halijathibitishwa kuwa tayari na hai. Wasiliana na Support.":"Your application is approved, but an active store is not available. Contact Support.")+'</p><a class="account-primary-button" href="./support.html">'+t("support")+'</a></section>':application?.status==="approved"?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">◷</span><div><b>'+(lang==="sw"?"Ombi limeidhinishwa":"Application approved")+'</b><small>'+(lang==="sw"?"Akaunti ya muuzaji inasubiri kuwekwa tayari":"Seller account setup is still being completed")+'</small></div></div><p>'+(lang==="sw"?"Usitume ombi jingine. Wasiliana na Support ikiwa hali hii itaendelea.":"Do not submit another application. Contact Support if this continues.")+'</p><a class="account-primary-button" href="./support.html">'+t("support")+'</a></section>':pending?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">◷</span><div><b>'+t("pending")+'</b><small>'+esc(application.store_name||"ZUNE Store")+'</small></div></div><p>'+t("pendingText")+'</p><span class="account-status-pill">'+t("pending")+'</span></section>':'<a class="account-become-seller" href="./seller-application.html"><span class="account-seller-icon">＋</span><span><b>'+t("become")+'</b><small>'+ (lang==="sw"?"Anzisha duka lako ZUNE":"Start your ZUNE store")+'</small></span><span class="account-row-arrow">›</span></a>';
   root.innerHTML=
-    '<section class="account-identity-card" tabindex="0" role="button" aria-expanded="false" aria-controls="account-identity-details"><span class="account-avatar">'+avatar+'</span><span class="account-identity-main"><small class="account-eyebrow">'+t("eyebrow")+'</small><span class="account-name">'+esc(name)+(verified?verifiedBadge():"")+'</span><small class="account-identity-hint">'+t("profile")+'</small></span><span class="account-expand-icon">⌄</span><span class="account-identity-details" id="account-identity-details" hidden><span><small>'+t("id")+'</small><b>'+esc(profile.zune_id||"—")+'</b><button type="button" class="account-copy-id" data-copy-id="'+esc(profile.zune_id||"")+'">'+t("copy")+'</button></span><span><small>Email / Phone</small><b>'+esc(user.email||user.phone||"—")+'</b></span><span><small>'+t("active")+'</small><b>'+esc(profile.account_status||"active")+'</b></span><span><small>Account type</small><b>'+ (isSeller?t("sellerRole"):t("customer"))+'</b></span><a href="./profile.html">'+t("profile")+' →</a></span></section>'+
+    '<section class="account-identity-card"><button type="button" class="account-identity-toggle" aria-expanded="false" aria-controls="account-identity-details"><span class="account-avatar">'+avatar+'</span><span class="account-identity-main"><small class="account-eyebrow">'+t("eyebrow")+'</small><span class="account-name">'+esc(name)+(verified?verifiedBadge():"")+'</span><small class="account-identity-hint">'+t("profile")+'</small></span><span class="account-expand-icon" aria-hidden="true">⌄</span></button><div class="account-identity-details" id="account-identity-details" hidden><span><small>'+t("id")+'</small><b>'+esc(profile.zune_id||"—")+'</b><button type="button" class="account-copy-id" data-copy-id="'+esc(profile.zune_id||"")+'" '+(!profile.zune_id?'disabled':'')+'>'+t("copy")+'</button></span><span><small>Email / Phone</small><b>'+esc(user.email||user.phone||"—")+'</b></span><span><small>'+t("active")+'</small><b>'+esc(profile.account_status||"active")+'</b></span><span><small>Account type</small><b>'+ (isSeller?t("sellerRole"):t("customer"))+'</b></span><a href="./profile.html">'+t("profile")+' →</a></div></section>'+
     '<section class="account-section account-quick-section"><h2>'+t("quick")+'</h2><div class="account-quick-grid">'+
       '<a href="./messages.html" aria-label="Chats">'+icon("▣")+'<small>Chats</small></a>'+
       '<a href="./orders.html">'+icon("⌑")+'<small>'+t("orders")+'</small></a>'+
@@ -96,27 +106,13 @@ async function init(){
       row("Ⓩ",t("about"),lang==="sw"?"Taarifa rasmi za ZUNE":"Official ZUNE information","./about-zune.html"),
       '<button class="account-list-row account-action-row account-logout-row" type="button" data-account-action="logout">'+icon("↗")+'<span class="account-row-copy"><b>'+t("logout")+'</b></span><span class="account-row-arrow">›</span></button>'
     ],"account-support-section");
-  root.querySelector(".account-identity-card")?.addEventListener("click",e=>{
-    if(e.target.closest("[data-copy-id]")||e.target.closest("a"))return;
-    const card=e.currentTarget,details=card.querySelector(".account-identity-details"),open=card.getAttribute("aria-expanded")==="true";
-    card.setAttribute("aria-expanded",String(!open));details.hidden=open;
-  });
-  root.querySelector(".account-identity-card")?.addEventListener("keydown",e=>{
-    if(e.target!==e.currentTarget||!(e.key==="Enter"||e.key===" "))return;
-    e.preventDefault();e.currentTarget.click();
-  });
-  root.querySelector("[data-copy-id]")?.addEventListener("click",async e=>{e.stopPropagation();const id=e.currentTarget.dataset.copyId;if(!id)return;try{await navigator.clipboard.writeText(id);e.currentTarget.textContent=t("copied");}catch{alert(id);}});
-  root.addEventListener("click",e=>{
-    const action=e.target.closest("[data-account-action]")?.dataset.accountAction;
-    if(action==="language")showChoice("language");
-    if(action==="theme")showChoice("theme");
-    if(action==="logout"&&confirm(t("logoutConfirm")))logout();
-  });
+  // Click handling is delegated once on #account-root (outside init) so re-renders
+  // never stack duplicate listeners.
 }
 function showChoice(type){
   const isLang=type==="language";
-  const options=isLang?[["sw","Kiswahili"],["en","English"]]:[["system",t("system")],["light",t("light")],["dark",t("dark")]];
-  const title=isLang?t("chooseLanguage"):t("chooseTheme");
+  const options=isLang?[["sw","Kiswahili"],["en","English"]]:ZUNE_THEMES.map(theme=>[theme.id,lang==="sw"?theme.sw:theme.en]);
+  const title=isLang?t("chooseLanguage"):(lang==="sw"?"Chagua mandhari ya ZUNE":"Choose ZUNE theme");
   const current=isLang?lang:themeMode;
   const dialog=document.createElement("dialog");dialog.className="account-choice-dialog";
   dialog.innerHTML='<form method="dialog"><header><b>'+title+'</b><button value="cancel" aria-label="'+t("close")+'">×</button></header>'+options.map(([value,label])=>'<label><input type="radio" name="choice" value="'+value+'" '+(current===value?"checked":"")+'><span>'+label+'</span></label>').join("")+'<button class="account-primary-button" value="save">'+t("save")+'</button></form>';
@@ -124,4 +120,33 @@ function showChoice(type){
   dialog.addEventListener("close",()=>{const value=dialog.querySelector('input[name="choice"]:checked')?.value;dialog.remove();if(dialog.returnValue!=="save"||!value)return;if(isLang){lang=value;localStorage.setItem(LANG_KEY,value);}else{themeMode=value;localStorage.setItem(THEME_KEY,value);applyTheme();}init().catch(err=>{console.error(err);});});
 }
 async function logout(){const buttons=root.querySelectorAll('[data-account-action="logout"]');buttons.forEach(b=>b.disabled=true);const {error}=await supabase.auth.signOut();if(error){buttons.forEach(b=>b.disabled=false);alert(error.message||"Logout failed");return;}location.replace("./index.html");}
+
+root.addEventListener("click", async event => {
+  const toggle = event.target.closest(".account-identity-toggle");
+  if (toggle && root.contains(toggle)) {
+    const details = document.getElementById(toggle.getAttribute("aria-controls"));
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!expanded));
+    toggle.closest(".account-identity-card")?.classList.toggle("is-expanded", !expanded);
+    if (details) details.hidden = expanded;
+    return;
+  }
+  const copyButton = event.target.closest("[data-copy-id]");
+  if (copyButton && root.contains(copyButton)) {
+    const id = copyButton.dataset.copyId;
+    if (!id) return;
+    try {
+      await navigator.clipboard.writeText(id);
+      copyButton.textContent = t("copied");
+    } catch {
+      alert(id);
+    }
+    return;
+  }
+  const action = event.target.closest("[data-account-action]")?.dataset.accountAction;
+  if (action === "language") showChoice("language");
+  if (action === "theme") showChoice("theme");
+  if (action === "logout" && confirm(t("logoutConfirm"))) logout();
+});
+
 init().catch(error=>{console.error("ZUNE Account:",error);root.innerHTML='<p class="account-error">Imeshindikana kupakia akaunti. Tafadhali jaribu tena.</p>';});
