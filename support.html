@@ -1,1 +1,85 @@
-<!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087a55"><title>Help & Support · ZUNE</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./account-pro.css?v=1"></head><body class="z-account-body"><main class="account-shell"><header class="account-topbar"><div class="account-heading"><a class="account-brand" href="./account.html">ⓏⓊⓃⒺ</a><h1>Help & Support</h1><p>Msaada wa akaunti na huduma za ZUNE</p></div><a class="account-language" href="./account.html" aria-label="Rudi akaunti">←</a></header><div id="support-root" aria-live="polite"><div class="account-loading"><span class="account-spinner"></span><p>Inapakia support...</p></div></div><footer class="account-footer">ⓏⓊⓃⒺ MARKETPLACE · 2.0</footer></main><script type="module" src="./support.js?v=1"></script></body></html>
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#061b14">
+  <meta name="description" content="ZUNE Help Center — pata msaada wa akaunti, oda, malipo na huduma.">
+  <title>Help & Support · ZUNE</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./support.css?v=help-center-3d-20261129">
+</head>
+<body class="zhc-body">
+  <main class="zhc-shell">
+    <header class="zhc-header">
+      <a class="zhc-brand" href="./account.html" aria-label="Rudi kwenye akaunti">ⓏⓊⓃⒺ</a>
+      <div class="zhc-header-copy"><span>ZUNE CUSTOMER CARE</span><h1>Help & Support</h1><p>Msaada wako, sehemu moja.</p></div>
+      <a class="zhc-back" href="./account.html" aria-label="Rudi Account">←</a>
+    </header>
+
+    <section class="zhc-hero">
+      <div class="zhc-hero-orb zhc-orb-one"></div><div class="zhc-hero-orb zhc-orb-two"></div>
+      <div class="zhc-hero-copy">
+        <span class="zhc-eyebrow"><i></i> ZUNE HELP CENTER</span>
+        <h2>Tuko hapa<br><em>kukusaidia.</em></h2>
+        <p>Pata mwongozo kuhusu akaunti, oda, malipo, delivery na matumizi ya ZUNE Marketplace.</p>
+        <a class="zhc-primary-link" href="#support-form-section">Pata msaada sasa <span>↗</span></a>
+      </div>
+      <div class="zhc-hero-art" aria-hidden="true"><div class="zhc-orbit-ring"></div><div class="zhc-help-cube"><span>?</span></div><i class="zhc-spark zhc-spark-a"></i><i class="zhc-spark zhc-spark-b"></i></div>
+      <div class="zhc-hero-foot"><span>SUPPORT CENTER</span><b>Karibu ZUNE Help</b><span class="zhc-online"><i></i> ONLINE CHANNEL</span></div>
+    </section>
+
+    <section class="zhc-quick-section">
+      <div class="zhc-section-heading"><div><span class="zhc-kicker">QUICK HELP</span><h2>Unahitaji msaada gani?</h2><p>Chagua eneo linalohusiana na swali lako.</p></div></div>
+      <div class="zhc-topic-grid">
+        <a class="zhc-topic" href="#support-form-section" data-topic="order"><span class="zhc-topic-icon">▤</span><b>Oda zangu</b><small>Ufuatiliaji na changamoto za oda</small><span class="zhc-topic-arrow">↗</span></a>
+        <a class="zhc-topic" href="#support-form-section" data-topic="payment"><span class="zhc-topic-icon">◈</span><b>Malipo</b><small>Malipo, wallet na miamala</small><span class="zhc-topic-arrow">↗</span></a>
+        <a class="zhc-topic" href="#support-form-section" data-topic="delivery"><span class="zhc-topic-icon">⌖</span><b>Delivery</b><small>Usafirishaji na upokeaji</small><span class="zhc-topic-arrow">↗</span></a>
+        <a class="zhc-topic" href="#support-form-section" data-topic="account"><span class="zhc-topic-icon">♙</span><b>Akaunti</b><small>Wasifu, kuingia na usalama</small><span class="zhc-topic-arrow">↗</span></a>
+        <a class="zhc-topic" href="#support-form-section" data-topic="product"><span class="zhc-topic-icon">◇</span><b>Bidhaa</b><small>Bidhaa, wauzaji na taarifa</small><span class="zhc-topic-arrow">↗</span></a>
+        <a class="zhc-topic" href="#support-form-section" data-topic="other"><span class="zhc-topic-icon">✳</span><b>Mengineyo</b><small>Swali au maoni mengine</small><span class="zhc-topic-arrow">↗</span></a>
+      </div>
+    </section>
+
+    <section class="zhc-contact-strip">
+      <div class="zhc-contact-mark">☏</div>
+      <div class="zhc-contact-copy"><span class="zhc-kicker">DIRECT CONTACT</span><h3>Ungependa kuwasiliana nasi?</h3><p>Wasiliana na timu ya ZUNE kupitia WhatsApp Support.</p><b>0691 067 855</b></div>
+      <a class="zhc-whatsapp" href="https://wa.me/255691067855" target="_blank" rel="noopener noreferrer">WhatsApp <span>↗</span></a>
+    </section>
+
+    <section class="zhc-panel" id="support-form-section">
+      <div class="zhc-panel-heading"><div><span class="zhc-kicker">CREATE A REQUEST</span><h2>Tuma ombi la msaada</h2><p>Eleza changamoto yako kwa ufupi na kwa uwazi.</p></div><span class="zhc-panel-symbol">✉</span></div>
+      <form id="support-form" class="zhc-form">
+        <label>Aina ya msaada
+          <select name="category" id="support-category" required>
+            <option value="account">Akaunti</option><option value="order">Oda</option><option value="payment">Malipo</option><option value="delivery">Delivery</option><option value="product">Bidhaa</option><option value="other">Mengineyo</option>
+          </select>
+        </label>
+        <label>Ujumbe wako
+          <textarea name="message" rows="5" minlength="10" maxlength="4000" required placeholder="Eleza kilichotokea, hatua ulizojaribu na msaada unaohitaji..."></textarea>
+          <small class="zhc-field-hint">Angalau herufi 10. Usitume nenosiri au taarifa za siri za malipo.</small>
+        </label>
+        <button class="zhc-submit" id="support-submit" type="submit"><span>Tuma ombi la msaada</span><b>↗</b></button>
+        <p class="zhc-form-message" id="support-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="zhc-panel zhc-ticket-panel">
+      <div class="zhc-panel-heading"><div><span class="zhc-kicker">MY SUPPORT</span><h2>Maombi yangu</h2><p>Fuatilia maombi uliyowasilisha na majibu ya ZUNE.</p></div><span class="zhc-ticket-count" id="ticket-count">—</span></div>
+      <div id="support-tickets" aria-live="polite"><div class="zhc-loading"><span></span>Inapakia maombi yako...</div></div>
+    </section>
+
+    <section class="zhc-faq">
+      <div class="zhc-section-heading"><div><span class="zhc-kicker">HELP GUIDE</span><h2>Maswali ya kawaida</h2><p>Majibu ya haraka kwa maswali yanayoulizwa mara nyingi.</p></div></div>
+      <details><summary>Ninawezaje kufuatilia oda yangu?</summary><p>Fungua Account, chagua Oda zangu, kisha fungua oda husika ili kuona taarifa za hatua ilipofikia.</p></details>
+      <details><summary>Nifanye nini ikiwa malipo hayajaonekana?</summary><p>Usirudie malipo mara moja. Tuma ombi la msaada ukichagua “Malipo” na eleza muda na hali ya muamala. Usitume PIN au nenosiri.</p></details>
+      <details><summary>Ninawezaje kupata msaada kuhusu akaunti?</summary><p>Chagua “Akaunti” kwenye fomu ya msaada au wasiliana na ZUNE kupitia WhatsApp Support.</p></details>
+      <details><summary>Nitaonaje jibu la ombi langu?</summary><p>Rudi kwenye sehemu ya “Maombi yangu” hapa. Majibu ya timu ya ZUNE yataonekana kwenye ombi husika.</p></details>
+    </section>
+
+    <section class="zhc-channel"><div><span class="zhc-kicker">STAY CONNECTED</span><h3>Fuata taarifa rasmi za ZUNE</h3><p>Jiunge na WhatsApp Channel kwa matangazo na taarifa rasmi.</p></div><a href="https://whatsapp.com/channel/0029Vb98cx12v1J0skZQ5K36" target="_blank" rel="noopener noreferrer">Fungua Channel ↗</a></section>
+    <footer class="zhc-footer"><a href="./account.html">← Rudi Account</a><span>ⓏⓊⓃⒺ MARKETPLACE · 2.0</span></footer>
+  </main>
+  <script type="module" src="./support.js?v=help-center-3d-20261129"></script>
+</body>
+</html>
