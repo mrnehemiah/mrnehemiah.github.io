@@ -83,6 +83,7 @@ const homeState = {
   onLogout: null,
   accountProfile: null,
   sellerApplication: null,
+  sellerStore: null,
   customerVerificationRequest: null,
   accountLoading: false,
   accountLoadedFor: null,
@@ -4469,12 +4470,14 @@ function renderAccountPage() {
   const email = user?.email || "";
   const name = homeState.accountProfile?.full_name || user?.user_metadata?.full_name || user?.user_metadata?.name || email.split("@")[0] || "ZUNE Customer";
   const role = homeState.accountProfile?.role || "buyer";
-  const isSeller = role === "vendor";
   const application = homeState.sellerApplication;
+  const isSeller = role === "vendor" && String(homeState.accountProfile?.account_status || "active") === "active" && !homeState.accountProfile?.removed_at && application?.status === "approved" && homeState.sellerStore?.is_active === true;
   const initials = name.trim().split(/\s+/).slice(0,2).map(part => part.charAt(0)).join("").toUpperCase();
   let sellerContent = "";
   if (isSeller) {
     sellerContent = `<section class="z-account-seller z-account-section"><span class="z-account-eyebrow">${label("BIASHARA YANGU","MY BUSINESS")}</span><h2>${label("Duka lako liko tayari","Your store is ready")}</h2><p>${label("Maombi yako yameidhinishwa.","Your application is approved.")}</p><div class="z-seller-status approved"><strong>✓ ${label("Umeidhinishwa","Approved")}</strong><span>${label("Sasa unaweza kusimamia duka lako kupitia dashboard.","Manage your store from the dashboard.")}</span></div><button type="button" class="z-primary-button" data-open-seller-dashboard>${label("Fungua Seller Dashboard","Open Seller Dashboard")} →</button></section>`;
+  } else if (role === "vendor" && application?.status === "approved") {
+    sellerContent = `<section class="z-account-seller z-account-section"><span class="z-account-eyebrow">${label("BIASHARA YANGU","MY BUSINESS")}</span><h2>${label("Duka linahitaji kuhakikiwa","Store setup needs attention")}</h2><p>${label("Ombi limeidhinishwa, lakini duka halijathibitishwa kuwa tayari na hai. Wasiliana na Support.","Your application is approved, but an active store is not available. Contact Support.")}</p><a class="z-primary-button" href="./support.html">${label("Wasiliana na Support","Contact Support")} →</a></section>`;
   } else if (application) {
     const status = String(application.status || "pending").toLowerCase();
     let title = label("Maombi yametumwa","Application submitted");
@@ -4536,17 +4539,20 @@ async function loadAccountDetails() {
   homeState.accountLoading = true;
   homeState.accountError = "";
   try {
-    const [profile, application, verification] = await Promise.all([
-      supabase.from("profiles").select("id,full_name,role,is_verified,avatar_path").eq("id",user.id).maybeSingle(),
+    const [profile, application, store, verification] = await Promise.all([
+      supabase.from("profiles").select("id,full_name,role,is_verified,avatar_path,account_status,removed_at").eq("id",user.id).maybeSingle(),
       supabase.from("seller_applications").select("id,store_name,status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+      supabase.from("stores").select("id,store_name,is_active").eq("owner_id",user.id).maybeSingle(),
       supabase.from("verified_badge_requests").select("id,status,rejection_reason,document_path,created_at").eq("user_id",user.id).eq("verification_type","customer").order("created_at",{ascending:false}).limit(1).maybeSingle()
     ]);
     if (profile.error) throw profile.error;
     if (application.error) throw application.error;
+    if (store.error) throw store.error;
     if (verification.error) throw verification.error;
     homeState.accountProfile = profile.data || null;
     if (homeState.accountProfile?.avatar_path) { const {data:avatarBlob,error:avatarError}=await supabase.storage.from("zune-avatars").download(homeState.accountProfile.avatar_path); if (!avatarError && avatarBlob) homeState.accountProfile.avatar_display_url=URL.createObjectURL(avatarBlob); }
     homeState.sellerApplication = application.data || null;
+    homeState.sellerStore = store.data || null;
     homeState.customerVerificationRequest = verification.data || null;
     homeState.accountLoadedFor = user.id;
   } catch (error) {
