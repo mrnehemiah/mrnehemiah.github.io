@@ -3370,11 +3370,13 @@ function ensureMarketplaceNavigationStyles() {
 function renderBottomNavigation() {
   if (homeState.activeTab === "reels") return "";
   ensureMarketplaceNavigationStyles();
+  // Keep primary navigation focused on discovery and shopping.
+  // Wallet, orders, saved items and account tools live in Account.
   const items = [
     { id: "home", label: tx("home"), icon: "home" },
     { id: "explore", label: tx("explore"), icon: "explore" },
-    { id: "reels", label: language()==="sw" ? "Reels" : "Reels", icon: "reels" },
-    { id: "wallet", label: "Wallet", icon: "wallet" },
+    { id: "reels", label: "Reels", icon: "reels" },
+    { id: "cart", label: tx("cart"), icon: "cart" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
   return `
@@ -4584,7 +4586,7 @@ function bindAccountEvents() {
   document.querySelector("[data-account-profile]")?.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./settings.html?section=personal")));
   document.querySelector("[data-account-profile]")?.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();navigateWithZuneWave(()=>window.location.assign("./settings.html?section=personal"));}});
   document.querySelectorAll("[data-open-settings]").forEach(button=>button.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./settings.html?section="+encodeURIComponent(button.dataset.openSettings||"personal")))));
-  document.querySelector("[data-account-orders]")?.addEventListener("click",()=>navigateWithZuneWave(()=>{const app=homeState.app;app.innerHTML=`<section class="z-home z-account-page"><main class="z-home-content"><button type="button" class="z-primary-button" id="z-orders-back">← ${language()==="sw"?"Rudi Akaunti":"Back to Account"}</button><h1 class="z-page-title">${language()==="sw"?"Oda zangu":"My Orders"}</h1><section class="z-account-section"><p>${language()==="sw"?"Oda zako zitaonekana hapa baada ya kufanya manunuzi.":"Your orders will appear here after you make a purchase."}</p></section></main></section>`;document.getElementById("z-orders-back")?.addEventListener("click",()=>renderMarketplacePage("me"));}));
+  document.querySelector("[data-account-orders]")?.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./orders.html")));
   document.querySelector("[data-account-saved]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("saved")));
   document.querySelector("[data-account-cart]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("cart")));
   document.querySelector("[data-account-shopping-tools]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("features")));
