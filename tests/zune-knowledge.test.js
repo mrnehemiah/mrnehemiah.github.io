@@ -122,3 +122,19 @@ test("universal product search ranks products matching more query concepts first
   ]);
 });
 
+test("universal search requires each core product concept but ignores generic quality adjectives", () => {
+  const exactGroups = getAssistantProductSearchGroups("Samsung simu", getSwahiliSearchTokens, expandSwahiliTokens);
+  const exactMatches = rankAssistantProductSearchResults([
+    { title: "Samsung Smart TV", brand: "Samsung" },
+    { title: "Samsung Galaxy Smartphone", brand: "Samsung" },
+    { title: "Apple iPhone" }
+  ], exactGroups, normalizeSwahiliQuery);
+  assert.deepEqual(exactMatches.map(product => product.title), ["Samsung Galaxy Smartphone"]);
+
+  const qualityGroups = getAssistantProductSearchGroups("simu nzuri", getSwahiliSearchTokens, expandSwahiliTokens);
+  const qualityMatches = rankAssistantProductSearchResults([
+    { title: "Android Smartphone" },
+    { title: "Leather Shoes" }
+  ], qualityGroups, normalizeSwahiliQuery);
+  assert.deepEqual(qualityMatches.map(product => product.title), ["Android Smartphone"]);
+});
