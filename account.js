@@ -93,11 +93,10 @@ async function init(){
     '<section class="account-section"><h2>'+t("seller")+'</h2>'+sellerBlock+'</section>'+
     group(t("settings"),[
       row("♙",t("personal"),lang==="sw"?"Jina, simu na picha ya wasifu":"Name, phone and profile photo","./profile.html"),
-      row("⌑",t("security"),lang==="sw"?"Password, 2FA na vifaa vilivyounganishwa":"Password, 2FA and connected devices","./privacy-security.html"),
       row("♧",t("notifications"),lang==="sw"?"Taarifa na arifa zako":"Your alerts and updates","./notifications.html"),
       '<button class="account-list-row account-action-row" type="button" data-account-action="language">'+icon("文")+'<span class="account-row-copy"><b>'+t("language")+'</b><small>'+(lang==="sw"?"Kiswahili":"English")+'</small></span><span class="account-row-arrow">›</span></button>',
       '<button class="account-list-row account-action-row" type="button" data-account-action="theme">'+icon("◐")+'<span class="account-row-copy"><b>'+t("appearance")+'</b><small>'+t(themeMode)+'</small></span><span class="account-row-arrow">›</span></button>',
-      row("⛨",t("privacy"),lang==="sw"?"Faragha, usalama na taarifa zako":"Privacy, security and your data","./privacy-security.html")
+      row("⛨",t("privacy"),lang==="sw"?"Password, 2FA, vifaa, faragha na taarifa zako":"Password, 2FA, devices, privacy and your data","./privacy-security.html")
     ],"account-settings-section")+
     group(t("support"),[
       row("?",t("support"),lang==="sw"?"Pata majibu, tuma ombi na fuatilia msaada":"Find answers, submit a request and track support","./support.html"),
