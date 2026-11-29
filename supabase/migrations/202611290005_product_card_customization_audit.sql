@@ -22,9 +22,9 @@ DECLARE changed text[];
 BEGIN
   SELECT coalesce(array_agg(k ORDER BY k),'{}'::text[]) INTO changed
   FROM (
-    SELECT key AS k FROM jsonb_object_keys(coalesce(NEW.config,'{}'::jsonb)) key
+    SELECT new_key AS k FROM jsonb_object_keys(coalesce(NEW.config,'{}'::jsonb)) AS new_keys(new_key)
     UNION
-    SELECT key AS k FROM jsonb_object_keys(coalesce(OLD.config,'{}'::jsonb)) key
+    SELECT old_key AS k FROM jsonb_object_keys(coalesce(OLD.config,'{}'::jsonb)) AS old_keys(old_key)
   ) keys
   WHERE coalesce(NEW.config->k,'null'::jsonb) IS DISTINCT FROM coalesce(OLD.config->k,'null'::jsonb);
   INSERT INTO public.zune_product_card_config_audit(changed_by,reason,changed_keys,old_config,new_config)
