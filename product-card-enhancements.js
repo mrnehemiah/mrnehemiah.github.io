@@ -118,6 +118,7 @@ function refresh(){
   $$(".z-product-card[data-open-product]").forEach(decorate);
 }
 document.addEventListener("click",async event=>{
+  if(event.target.closest(".zpc-more>summary")){event.stopPropagation();return;}
   const button=event.target.closest("[data-zpc-action]");if(!button)return;
   event.preventDefault();event.stopPropagation();const id=button.dataset.productId;const action=button.dataset.zpcAction;
   if(action==="showQuickView"||action==="showAddToCart"||action==="showBuyNow"){
@@ -146,7 +147,7 @@ document.addEventListener("click",async event=>{
     else if(action==="showReport")await report(id);
     void logEvent(id,action==="showShare"?"share":action==="showCopyLink"?"copy_link":action);
   }catch(error){console.warn("ZUNE Product Card action:",error);say(error.message||t("Kitendo kimeshindwa.","Action failed."));}
-  finally{button.disabled=false;}
+  finally{button.disabled=false;button.closest(".zpc-more")?.removeAttribute("open");}
 },true);
 async function loadConfig(){
   try{const {data,error}=await supabase.from("zune_product_card_config").select("config").eq("id",true).maybeSingle();if(error&&error.code!=="42P01")throw error;if(data?.config)config={...DEFAULTS,...data.config};}
