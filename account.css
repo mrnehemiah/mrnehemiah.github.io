@@ -403,3 +403,25 @@
 .account-quick-grid a{gap:9px}
 .account-quick-grid a:focus-visible,.account-bottom-nav a:focus-visible{outline:3px solid #f28c28;outline-offset:3px}
 @media(max-width:420px){.account-quick-grid .account-row-icon{width:42px;height:42px;flex-basis:42px}}
+
+
+/* FINANCE ENTRY — standalone account destination, no wallet balance banner */
+.account-finance-section .account-list-card{
+ position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(142,126,255,.25);
+ border-radius:23px;background:linear-gradient(145deg,rgba(30,35,76,.97),rgba(18,27,52,.96));
+ box-shadow:0 17px 34px rgba(13,20,54,.16),inset 1px 1px 0 rgba(255,255,255,.10);
+}
+.account-finance-section .account-list-row{min-height:76px;padding:13px 16px;border-color:rgba(160,174,230,.13)}
+.account-finance-section .account-row-icon{
+ width:46px;height:46px;flex-basis:46px;border:1px solid rgba(255,255,255,.22);border-radius:16px;
+ background:linear-gradient(145deg,#8068f0,#4637a5);color:#fff;
+ box-shadow:0 9px 17px rgba(73,58,169,.35),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.account-finance-section .account-row-copy b{color:#f6f7ff;font-size:13px;font-weight:950}
+.account-finance-section .account-row-copy small{color:#b4c0df;font-size:10px}
+.account-finance-section .account-row-arrow{color:#9e9aff;font-size:27px}
+[data-account-theme="light"] .account-finance-section .account-list-card{background:linear-gradient(145deg,#f0efff,#e5eaff);border-color:#d6d2ff}
+[data-account-theme="light"] .account-finance-section .account-row-copy b{color:#24234b}
+[data-account-theme="light"] .account-finance-section .account-row-copy small{color:#626b8b}
+[data-account-theme="light"] .account-finance-section .account-list-row{border-color:rgba(93,83,173,.13)}
+@media(max-width:420px){.account-finance-section .account-list-row{min-height:70px;padding:11px 13px}.account-finance-section .account-row-icon{width:43px;height:43px;flex-basis:43px}}
