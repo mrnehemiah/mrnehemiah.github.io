@@ -185,8 +185,19 @@ async function loadUnreadCount() {
   if (!notificationPreferencesLoaded) {
     try {
       const saved = await loadAccountPreferences(supabase, userId);
-      const section = saved.notifications && typeof saved.notifications === "object" ? saved.notifications : {};
-      notificationPreferences = { ...notificationPreferences, ...section };
+      let section = saved.notifications && typeof saved.notifications === "object" ? saved.notifications : null;
+      if (!section) {
+        const legacyRaw = localStorage.getItem("zune_notification_preferences:" + userId) || localStorage.getItem("zune_notification_preferences");
+        if (legacyRaw) {
+          try {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && typeof legacy === "object" && !Array.isArray(legacy)) section = legacy;
+          } catch (migrationError) {
+            console.warn("ZUNE legacy notification preferences:", migrationError);
+          }
+        }
+      }
+      notificationPreferences = { ...notificationPreferences, ...(section || {}) };
     } catch (preferenceError) {
       console.warn("ZUNE notification preferences:", preferenceError);
     }
