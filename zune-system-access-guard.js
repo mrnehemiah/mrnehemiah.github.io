@@ -164,31 +164,57 @@
       if (session?.access_token) token = session.access_token;
     } catch (_) { /* anonymous visitor */ }
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4500);
-    let response;
-    try {
-      response = await fetch(projectUrl + '/rest/v1/rpc/zune_system_access_status', {
-      method: 'POST',
-      headers: {
-        apikey: publishableKey,
-        Authorization: 'Bearer ' + token,
-        'Content-Type': 'application/json'
-      },
-      body: '{}',
-      cache: 'no-store',
-      signal: controller.signal
-      });
-    } finally { clearTimeout(timeout); }
-    if (!response.ok) throw new Error('System status check failed (' + response.status + ').');
-    const status = await response.json();
-    const enabled = status?.[moduleKey];
-    if (typeof enabled !== 'boolean') {
-      throw new Error('System access status is incomplete.');
+    // Mobile connections can be slow even when Supabase is healthy.
+    // Give each attempt enough time, then retry one transient failure.
+    const maxAttempts = 2;
+    const timeoutMs = 15000;
+    let lastError;
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(projectUrl + '/rest/v1/rpc/zune_system_access_status', {
+          method: 'POST',
+          headers: {
+            apikey: publishableKey,
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'application/json'
+          },
+          body: '{}',
+          cache: 'no-store',
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          const error = new Error('System status check failed (' + response.status + ').');
+          error.status = response.status;
+          throw error;
+        }
+
+        const status = await response.json();
+        const enabled = status?.[moduleKey];
+        if (typeof enabled !== 'boolean') {
+          throw new Error('System access status is incomplete.');
+        }
+
+        // Admin privilege is for the separate Admin console only. It must not bypass
+        // a service lock on the public Marketplace/Seller/Delivery user-facing apps.
+        if (!enabled) showLock(moduleKey);
+        return;
+      } catch (error) {
+        lastError = error;
+        const status = error?.status;
+        const retryable = error?.name === 'AbortError' ||
+          !Number.isFinite(status) || status === 408 || status === 429 || status >= 500;
+        if (!retryable || attempt === maxAttempts) throw error;
+        await new Promise(resolve => setTimeout(resolve, 800));
+      } finally {
+        clearTimeout(timeout);
+      }
     }
-    // Admin privilege is for the separate Admin console only. It must not bypass
-    // a service lock on the public Marketplace/Seller/Delivery user-facing apps.
-    if (!enabled) showLock(moduleKey);
+
+    throw lastError || new Error('System status check failed.');
   }
 
   function showVerificationFailure() {
