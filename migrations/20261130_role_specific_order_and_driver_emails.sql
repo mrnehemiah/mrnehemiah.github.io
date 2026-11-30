@@ -208,7 +208,7 @@ BEGIN
       'ward',c.ward,
       'map_url',case when c.latitude is not null and c.longitude is not null
         then 'https://www.google.com/maps?q=' || c.latitude::text || ',' || c.longitude::text else null end,
-      'items',(select string_agg(coalesce(oi.product_name,pr.title,'Bidhaa') || ' × ' || oi.quantity::text, ', ')
+      'items',(select string_agg(coalesce(pr.title,'Bidhaa') || ' × ' || oi.quantity::text, ', ')
                  from public.orders oi
                  left join public.products pr on pr.id=oi.product_id
                 where oi.checkout_id=d.checkout_id and oi.vendor_id=d.vendor_id),
