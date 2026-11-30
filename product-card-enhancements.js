@@ -100,27 +100,31 @@ async function decorate(card){
   const updateTotal=()=>{
     const qty=Math.max(1,Math.min(99,Number(card.dataset.zpcQuantity)||1));
     if(quantityNode)quantityNode.textContent=String(qty);
-    if(totalNode)totalNode.textContent=new Intl.NumberFormat("sw-TZ").format(Number(card.dataset.zpcUnitPrice||base)*qty)+" TSh";
+    if(totalNode)totalNode.textContent=new Intl.NumberFormat(sw()?"sw-TZ":"en-TZ").format(Number(card.dataset.zpcUnitPrice||base)*qty)+" TSh";
+    const priceNode=$(".z-product-price",card);if(priceNode)priceNode.textContent=new Intl.NumberFormat(sw()?"sw-TZ":"en-TZ").format(Number(card.dataset.zpcUnitPrice||base))+" TSh";
   };
   if(variants.length&&variantHost){
     variantHost.hidden=false;
-    const label=document.createElement("label");
+    const label=document.createElement("div");
     label.className="zpc-variant-select-label";
-    label.textContent=t("Chaguo","Option");
-    const select=document.createElement("select");
-    select.className="zpc-variant-select";
-    select.setAttribute("aria-label",t("Chagua aina ya bidhaa","Choose product option"));
-    select.addEventListener("click",event=>event.stopPropagation());
-    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=t("Chagua aina","Choose option");select.append(placeholder);
-    variants.forEach(v=>{const option=document.createElement("option");option.value=String(v.id);option.textContent=v.label+" · "+new Intl.NumberFormat("sw-TZ").format(Number(v.price||base))+" TSh";option.disabled=Number(v.stock_quantity)<=0;select.append(option);});
-    select.addEventListener("change",()=>{
-      const chosen=variants.find(v=>String(v.id)===select.value)||null;
-      card.dataset.zpcVariantId=chosen?String(chosen.id):"";
-      card.dataset.zpcUnitPrice=String(chosen?Number(chosen.price||base):base);
-      card.dataset.zpcVariantStock=chosen?String(chosen.stock_quantity??""):(initialStock==null?"":String(initialStock));
-      updateTotal();
+    const caption=document.createElement("span");caption.textContent=t("Chaguo","Option");label.append(caption);
+    const chips=document.createElement("div");chips.className="zpc-variant-chips";
+    const discountRate=1-Math.max(0,Math.min(100,Number(card.dataset.cardDiscountPercent)||0))/100;
+    variants.forEach(v=>{
+      const choice=document.createElement("button");choice.type="button";choice.className="zpc-variant-chip";
+      choice.textContent=v.label;choice.disabled=Number(v.stock_quantity)<=0;choice.dataset.variantId=String(v.id);
+      choice.addEventListener("click",event=>{
+        event.preventDefault();event.stopPropagation();
+        const chosen=variants.find(item=>String(item.id)===choice.dataset.variantId);if(!chosen)return;
+        card.dataset.zpcVariantId=String(chosen.id);
+        card.dataset.zpcUnitPrice=String(Number(chosen.price||base)*discountRate);
+        card.dataset.zpcVariantStock=String(chosen.stock_quantity??"");
+        chips.querySelectorAll(".zpc-variant-chip").forEach(node=>node.classList.toggle("is-selected",node===choice));
+        updateTotal();
+      });
+      chips.append(choice);
     });
-    label.append(select);variantHost.append(label);
+    label.append(chips);variantHost.append(label);
   }
   card.querySelectorAll("[data-zpc-qty]").forEach(button=>button.addEventListener("click",event=>{
     event.preventDefault();event.stopPropagation();
