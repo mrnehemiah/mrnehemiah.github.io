@@ -332,7 +332,7 @@ function zIcon(name) {
 
     notification: '<path d="M18 8a6 6 0 0 0-12 0c0 4.8-1.6 6.5-2.7 7.8A1 1 0 0 0 4 17.5h16a1 1 0 0 0 .7-1.7C19.6 14.5 18 12.8 18 8Z"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/><path d="M19.5 5.5 21 4M4.5 5.5 3 4"/>',
 
-    saved: '<path d="M20.8 8.6c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5z"/>',
+    saved: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/>',
 
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 
@@ -1771,7 +1771,7 @@ function productCard(product) {
             <span>${language()==="sw"?"Nunua Sasa":"Buy Now"}</span>
           </button>
           <button type="button" class="z-save-product zpc-reference-favorite ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from favorites") : (language()==="sw"?"Ongeza kwenye vipendwa":"Add to favorites")}" aria-pressed="${isSaved}">
-            <span aria-hidden="true">${isSaved ? "♥" : "♡"}</span><span>${language()==="sw"?"Favorite":"Favorite"}</span>
+            <span class="z-favorite-icon" aria-hidden="true">${zIcon("saved")}</span><span>${language()==="sw"?"Favorite":"Favorite"}</span>
           </button>
         </div>
       </div>
@@ -1892,7 +1892,7 @@ async function openStoreDetails(ownerId, product = null) {
     else if(!products.length)message.textContent=language()==="sw"?"Duka hili bado halijaweka bidhaa.":"This store has not listed any products yet.";
     else message.remove();
     overlay.querySelectorAll("[data-open-store]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openStoreDetails(button.dataset.openStore);}));
-    overlay.querySelectorAll("[data-save-product]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();toggleSaved(button.dataset.saveProduct);button.classList.toggle("is-saved");button.textContent=button.classList.contains("is-saved")?"♥":"♡";}));
+    overlay.querySelectorAll("[data-save-product]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const wasSaved=button.classList.contains("is-saved");toggleSaved(button.dataset.saveProduct);const isSaved=!wasSaved;button.classList.toggle("is-saved",isSaved);button.setAttribute("aria-pressed",String(isSaved));button.setAttribute("aria-label",isSaved?(language()==="sw"?"Ondoa kwenye vipendwa":"Remove from favorites"):(language()==="sw"?"Ongeza kwenye vipendwa":"Add to favorites"));button.innerHTML=`<span class="z-favorite-icon" aria-hidden="true">${zIcon("saved")}</span><span>Favorite</span>`;}));
     overlay.querySelectorAll("[data-open-product]").forEach(card=>card.addEventListener("click",event=>{if(event.target.closest("[data-save-product]"))return;const item=products.find(p=>String(p.id)===card.dataset.openProduct);if(item)openProductDetails(item);}));
   }).catch(error=>{
     console.warn("ZUNE storefront:",error);
@@ -4473,7 +4473,7 @@ function renderSavedPage() {
             : `
               <div class="z-empty-state">
 
-                <div class="z-empty-icon">♡</div>
+                <div class="z-empty-icon z-wishlist-empty-icon" aria-hidden="true">${zIcon("saved")}</div>
 
                 <h2>${tx("noSaved")}</h2>
 
@@ -4603,7 +4603,7 @@ function renderAccountPage() {
     ${homeState.accountError ? `<p class="z-account-message" role="alert">${safe(homeState.accountError)}</p>` : ""}
     <section class="z-account-section"><div class="z-account-section-heading"><div><span class="z-account-eyebrow">${label("SHUGHULI ZA MANUNUZI","SHOPPING ACTIVITY")}</span><h2>${label("Manunuzi yangu","My shopping")}</h2></div></div><div class="z-account-shortcuts">
       <button type="button" class="z-account-shortcut" data-account-orders><span class="shortcut-icon">▤</span><span><strong>${label("Oda zangu","My orders")}</strong><small>${label("Angalia na fuatilia oda zako","View and track your orders")}</small></span><b>›</b></button>
-      <button type="button" class="z-account-shortcut" data-account-saved><span class="shortcut-icon saved">♡</span><span><strong>${label("Zilizohifadhiwa","Saved items")}</strong><small>${label("Bidhaa ulizopenda","Your favourites")}</small></span><b>›</b></button>
+      <button type="button" class="z-account-shortcut" data-account-saved><span class="shortcut-icon saved z-wishlist-shortcut-icon" aria-hidden="true">${zIcon("saved")}</span><span><strong>${label("Zilizohifadhiwa","Saved items")}</strong><small>${label("Bidhaa ulizopenda","Your favourites")}</small></span><b>›</b></button>
       <button type="button" class="z-account-shortcut" data-account-cart><span class="shortcut-icon">🛒</span><span><strong>${label("Kikapu changu","My cart")}</strong><small>${label("Bidhaa ulizochagua","Items you selected")}</small></span><b>›</b></button>
     </div></section>
     <section class="z-account-section"><div class="z-account-section-heading"><div><span class="z-account-eyebrow">${label("FAIDA ZA MTEJA","CUSTOMER BENEFITS")}</span><h2>${label("Zawadi na mialiko","Rewards & referrals")}</h2></div></div>
