@@ -109,7 +109,8 @@ async function decorate(card){
     label.textContent=t("Chaguo","Option");
     const select=document.createElement("select");
     select.className="zpc-variant-select";
-    select.setAttribute("aria-label",t("Chagua aina ya bidhaa","Choose product option"));\n    select.addEventListener("click",event=>event.stopPropagation());
+    select.setAttribute("aria-label",t("Chagua aina ya bidhaa","Choose product option"));
+    select.addEventListener("click",event=>event.stopPropagation());
     const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=t("Chagua aina","Choose option");select.append(placeholder);
     variants.forEach(v=>{const option=document.createElement("option");option.value=String(v.id);option.textContent=v.label+" · "+new Intl.NumberFormat("sw-TZ").format(Number(v.price||base))+" TSh";option.disabled=Number(v.stock_quantity)<=0;select.append(option);});
     select.addEventListener("change",()=>{
