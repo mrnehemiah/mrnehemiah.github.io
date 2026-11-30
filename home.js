@@ -3486,7 +3486,6 @@ function renderBottomNavigation() {
     { id: "home", label: tx("home"), icon: "home" },
     { id: "explore", label: tx("explore"), icon: "explore" },
     { id: "reels", label: "Reels", icon: "reels" },
-    { id: "cart", label: tx("cart"), icon: "cart" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
   return `
