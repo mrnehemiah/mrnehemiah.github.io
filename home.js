@@ -326,6 +326,7 @@ function zIcon(name) {
     explore: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M14 8l-2 5-5 2 2-5z"/>',
 
     live: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/><path d="M3 7h2M19 7h2M3 17h2M19 17h2"/>',
+    tracking: '<path d="M3 6.5 9 3l6 3.5 6-3.5v14L15 20.5 9 17l-6 3.5z"/><path d="M9 3v14M15 6.5v14"/><circle cx="15" cy="10" r="2"/><path d="M15 12v2"/>',
     reels: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/><path d="M9 5h.01M15 19h.01"/>',
 
     cart: '<path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
@@ -3486,6 +3487,7 @@ function renderBottomNavigation() {
     { id: "home", label: tx("home"), icon: "home" },
     { id: "explore", label: tx("explore"), icon: "explore" },
     { id: "reels", label: "Reels", icon: "reels" },
+    { id: "live", label: "Delivery", icon: "tracking" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
   return `
