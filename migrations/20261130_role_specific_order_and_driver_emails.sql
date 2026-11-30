@@ -252,7 +252,7 @@ BEGIN
           '. Open Driver Dashboard for customer, store and pickup details.',
         './jobs.html',
         coalesce(v_data,jsonb_build_object('delivery_id',NEW.id,'status',NEW.status))
-  
+      );
     END IF;
 
     IF TG_OP = 'UPDATE' AND OLD.assigned_driver_id IS NOT NULL
