@@ -2367,12 +2367,21 @@ function removeCartItem(cartKey) {
 
 function bindProductCards(root){
   if(!root)return;
-  root.querySelectorAll("[data-save-product]").forEach(button=>button.addEventListener("click",event=>{event.stopPropagation();toggleSaved(button.dataset.saveProduct);}));
+  const findCardProduct=id=>homeState.products.find(item=>String(item.id)===String(id))||homeState.rankingPool.find(item=>String(item.id)===String(id))||homeState.sponsoredProducts.find(item=>String(item.product?.id)===String(id))?.product||null;
+  root.querySelectorAll("[data-save-product]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();toggleSaved(button.dataset.saveProduct);}));
   root.querySelectorAll("[data-open-store]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.openStore;const p=homeState.products.find(x=>String(x.vendor_id)===String(id))||homeState.rankingPool.find(x=>String(x.vendor_id)===String(id))||homeState.sponsoredProducts.find(x=>String(x.product.vendor_id)===String(id))?.product;openStoreDetails(id,p||null);}));
   root.querySelectorAll("[data-open-product]").forEach(card=>{
-    const open=()=>{const product=homeState.products.find(item=>String(item.id)===card.dataset.openProduct)||homeState.rankingPool.find(item=>String(item.id)===card.dataset.openProduct)||homeState.sponsoredProducts.find(item=>String(item.product.id)===card.dataset.openProduct)?.product;if(product)openProductDetails(product);};
-    card.addEventListener("click",event=>{if(event.target.closest("[data-save-product]"))return;open();});
-    card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
+    const open=()=>{const product=findCardProduct(card.dataset.openProduct);if(product)openProductDetails(product);};
+    const buyButton=card.querySelector(".zpc-reference-buy");
+    if(buyButton)buyButton.addEventListener("click",event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      const product=findCardProduct(card.dataset.openProduct);
+      if(product)openProductDetails(product);
+      else alert(language()==="sw"?"Bidhaa haijapatikana kwa sasa. Tafadhali jaribu tena.":"This product is currently unavailable. Please try again.");
+    });
+    card.addEventListener("click",event=>{if(event.target.closest("[data-save-product],.zpc-reference-buy"))return;open();});
+    card.addEventListener("keydown",event=>{if(event.target!==card)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
   });
 }
 function renderProductCards(products,gridClass="z-product-grid"){
