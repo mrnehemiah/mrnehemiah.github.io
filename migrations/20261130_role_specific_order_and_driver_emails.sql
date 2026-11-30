@@ -188,9 +188,8 @@ BEGIN
 
   v_driver := NEW.assigned_driver_id;
 
-  IF v_driver IS NOT NULL AND (
-    TG_OP = 'INSERT' OR NEW.assigned_driver_id IS DISTINCT FROM OLD.assigned_driver_id
-  ) THEN
+  IF TG_OP = 'UPDATE' AND v_driver IS NOT NULL
+     AND NEW.assigned_driver_id IS DISTINCT FROM OLD.assigned_driver_id THEN
     SELECT jsonb_build_object(
       'event_key','driver_delivery_assigned',
       'delivery_id',d.id,
@@ -231,6 +230,10 @@ BEGIN
     ) o ON true
     WHERE d.id=NEW.id
     LIMIT 1;
+
+    v_data := coalesce(v_data,'{}'::jsonb) || jsonb_build_object(
+      'details', coalesce(v_data,'{}'::jsonb) - 'event_key' - 'delivery_id' - 'status' - 'order_uuid'
+    );
 
     PERFORM private.zune_delivery_notify_driver(
       v_driver,'driver_delivery_assigned',
@@ -285,6 +288,75 @@ BEGIN
       './jobs.html',jsonb_build_object('delivery_id',NEW.id,'status',NEW.status)
     );
   END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+
+-- Promote event data into the email renderer and pass a clean detail block so
+-- the existing worker can render role-specific order/delivery information.
+CREATE OR REPLACE FUNCTION private.zune_enqueue_email_from_notification()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_type_id uuid;
+  v_enabled boolean;
+  v_channels text[];
+  v_email_enabled boolean;
+  v_locale text;
+  v_payload jsonb;
+BEGIN
+  SELECT nt.id, nt.enabled, nt.allowed_channels
+    INTO v_type_id, v_enabled, v_channels
+    FROM public.notification_types nt
+   WHERE nt.type_key = NEW.type
+   LIMIT 1;
+
+  IF NOT FOUND OR NOT coalesce(v_enabled,false)
+     OR NOT ('email' = ANY(coalesce(v_channels,array[]::text[]))) THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT coalesce(cs.enabled,false)
+    INTO v_email_enabled
+    FROM public.notification_channel_settings cs
+   WHERE cs.channel='email'
+   LIMIT 1;
+
+  IF NOT coalesce(v_email_enabled,false) THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT coalesce(lower(nul.locale),'en')
+    INTO v_locale
+    FROM public.notification_user_locales nul
+   WHERE nul.user_id=NEW.user_id
+   LIMIT 1;
+  v_locale := coalesce(v_locale,'en');
+
+  v_payload := jsonb_build_object(
+    'event_key',coalesce(NEW.data->>'event_key',NEW.data->>'template_key',NEW.data->>'event_type',NEW.type),
+    'title_sw',NEW.title_sw,
+    'title_en',NEW.title_en,
+    'body_sw',NEW.body_sw,
+    'body_en',NEW.body_en,
+    'action_url',NEW.action_url,
+    'notification_id',NEW.id,
+    'notification_type',NEW.type,
+    'data',coalesce(NEW.data,'{}'::jsonb),
+    'details',coalesce(NEW.data->'details',NEW.data-'event_key'-'order_uuid')
+  ) || (coalesce(NEW.data,'{}'::jsonb)-'details');
+
+  INSERT INTO public.notification_outbox
+    (type_id,user_id,channel,locale,payload,status,dedupe_key)
+  VALUES
+    (v_type_id,NEW.user_id,'email',v_locale,v_payload,'queued',
+     'event-email:' || NEW.id::text)
+  ON CONFLICT (dedupe_key) DO NOTHING;
 
   RETURN NEW;
 END;
