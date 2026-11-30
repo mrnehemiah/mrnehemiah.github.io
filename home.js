@@ -1732,38 +1732,48 @@ function productCard(product) {
       : `<span class="z-product-stock z-product-stock-available">${language()==="sw"?"Inapatikana":"In stock"}</span>`;
 
   return `
-    <article class="z-product-card zpc-card-v3" data-open-product="${safe(id)}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
-      <div class="z-product-media zpc-card-media">
+    <article class="z-product-card zpc-advanced-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" data-card-stock="${stock == null ? "" : stock}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
+      <div class="z-product-media zpc-advanced-media">
         ${productImage(product)}
-        <div class="zpc-card-topline">
+        <div class="zpc-advanced-topline">
           <span class="zpc-store-chip ${verified ? "is-verified" : ""}" title="${verified ? (language()==="sw"?"Duka limethibitishwa":"Verified store") : (language()==="sw"?"Duka la ZUNE":"ZUNE store")}">
             ${verified ? '<span aria-hidden="true">✓</span>' : '<span aria-hidden="true">◆</span>'}
             ${verified ? (language()==="sw"?"Duka limethibitishwa":"Verified store") : "ZUNE"}
           </span>
-          <button type="button" class="z-save-product ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from wishlist") : (language()==="sw"?"Hifadhi bidhaa":"Save product")}" aria-pressed="${isSaved}">
-            ${isSaved ? "♥" : "♡"}
-          </button>
+          <button type="button" class="z-save-product ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from wishlist") : (language()==="sw"?"Hifadhi bidhaa":"Save product")}" aria-pressed="${isSaved}">${isSaved ? "♥" : "♡"}</button>
         </div>
-        <div class="z-product-flags zpc-card-flags">${flags}</div>
+        <div class="z-product-flags zpc-advanced-flags">${flags}</div>
         ${accountVerified ? '<span class="zpc-account-verified" title="Verified account" aria-label="Verified account">✓</span>' : ""}
       </div>
-      <div class="z-product-info zpc-card-content">
-        <h3 class="z-product-name zpc-card-title">${safe(product.title || tx("emptyName"))}</h3>
-        <div class="zpc-card-meta">
+      <div class="z-product-info zpc-advanced-content">
+        <h3 class="z-product-name zpc-advanced-title">${safe(product.title || tx("emptyName"))}</h3>
+        <div class="zpc-advanced-meta">
           ${ratingMarkup}
           <span class="zpc-meta-divider" aria-hidden="true">·</span>
-          <span class="z-product-store zpc-card-store">
+          <span class="z-product-store zpc-advanced-store">
             <span class="z-product-store-name">${safe(storeName)}</span>
             ${verified ? '<span class="z-product-store-verified" aria-label="Verified store">✓</span>' : ""}
           </span>
         </div>
-        <div class="z-product-price-line zpc-card-price">
+        <div class="z-product-price-line zpc-advanced-price">
           <p class="z-product-price">${money(currentPrice)}</p>
           ${oldPrice > currentPrice ? `<span class="z-product-old-price">${money(oldPrice)}</span>` : ""}
         </div>
-        <div class="zpc-card-footline">
+        <div class="zpc-advanced-stockline">
           ${stockMarkup || '<span class="zpc-stock-unknown">'+(language()==="sw"?"Angalia upatikanaji":"Check availability")+'</span>'}
           ${location ? `<span class="zpc-card-location" title="${safe(location)}">⌖ ${safe(location)}</span>` : ""}
+        </div>
+        <div class="zpc-inline-shopping" data-zpc-inline-shopping>
+          <div class="zpc-inline-variant" data-zpc-variant-host hidden></div>
+          <div class="zpc-inline-quantity">
+            <span>${language()==="sw"?"Idadi":"Qty"}</span>
+            <div class="zpc-qty-stepper">
+              <button type="button" data-zpc-qty="-1" aria-label="Decrease quantity">−</button>
+              <output data-zpc-quantity>1</output>
+              <button type="button" data-zpc-qty="1" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+          <div class="zpc-inline-total"><span>${language()==="sw"?"Jumla":"Total"}</span><strong data-zpc-total>${money(currentPrice)}</strong></div>
         </div>
       </div>
     </article>
