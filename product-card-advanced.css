@@ -70,8 +70,26 @@
   color:#858c87!important;font-size:11px!important;font-weight:550!important;line-height:1.5!important
 }
 #app .z-home .z-product-card.zpc-reference-card .zpc-reference-footer{
-  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;
   margin-top:auto!important
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-actions{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;
+  width:100%!important;margin-top:11px!important
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-actions .zpc-reference-buy{
+  width:100%!important;min-height:42px!important;padding:7px 8px!important
+}
+#app .z-home .z-product-card.zpc-reference-card .z-save-product.zpc-reference-favorite{
+  position:static!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:42px!important;
+  margin:0!important;padding:7px 6px!important;border:1px solid #dfe5e0!important;border-radius:999px!important;
+  background:#fff!important;color:#29352e!important;font-family:inherit!important;font-size:11px!important;font-weight:800!important;
+  line-height:1!important;box-shadow:none!important;cursor:pointer!important
+}
+#app .z-home .z-product-card.zpc-reference-card .z-save-product.zpc-reference-favorite>span:first-child{font-size:18px!important}
+#app .z-home .z-product-card.zpc-reference-card .z-save-product.zpc-reference-favorite.is-saved{
+  border-color:#f4c5d0!important;background:#fff5f7!important;color:#e34466!important
 }
 #app .z-home .z-product-card.zpc-reference-card .zpc-reference-price{display:flex;flex-direction:column;gap:2px;min-width:0}
 #app .z-home .z-product-card.zpc-reference-card .zpc-reference-price strong{
@@ -123,9 +141,6 @@
 @media(max-width:380px){
  #app .z-home .z-product-card.zpc-reference-card .zpc-reference-media{aspect-ratio:1/1.14!important}
  #app .z-home .z-product-card.zpc-reference-card .zpc-reference-content{padding:11px 10px!important}
-}
-#app .z-home .z-product-card.zpc-reference-card .z-save-product{
- top:12px!important;right:60px!important;left:auto!important;bottom:auto!important;
 }
 #app .z-home .z-product-card.zpc-reference-card .zpc-reference-store{
  display:block!important;max-width:100%!important;margin:0 0 7px!important;
