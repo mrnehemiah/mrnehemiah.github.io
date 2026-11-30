@@ -14,7 +14,7 @@ DECLARE
   v_buyer_zune_id text;
   v_buyer_phone text;
   v_store_name text;
-  v_store_id uuid;
+  v_store_id text;
   v_product_name text;
   v_order_public_id text;
   v_payment_method text;
@@ -40,7 +40,7 @@ BEGIN
     FROM public.profiles pr
    WHERE pr.id = NEW.buyer_id;
 
-  SELECT s.store_name, s.id
+  SELECT s.store_name, s.store_code
     INTO v_store_name, v_store_id
     FROM public.stores s
    WHERE s.owner_id = coalesce(NEW.vendor_id, v_seller_id)
@@ -188,8 +188,8 @@ BEGIN
 
   v_driver := NEW.assigned_driver_id;
 
-  IF TG_OP = 'UPDATE' AND v_driver IS NOT NULL
-     AND NEW.assigned_driver_id IS DISTINCT FROM OLD.assigned_driver_id THEN
+  IF (TG_OP = 'INSERT' AND v_driver IS NOT NULL)
+     OR (TG_OP = 'UPDATE' AND NEW.assigned_driver_id IS DISTINCT FROM OLD.assigned_driver_id) THEN
     SELECT jsonb_build_object(
       'event_key','driver_delivery_assigned',
       'delivery_id',d.id,
@@ -197,7 +197,7 @@ BEGIN
       'order_id',coalesce(o.public_order_id,nullif(o.order_number::text,''),o.id::text),
       'order_uuid',o.id,
       'store_name',s.store_name,
-      'store_id',s.id,
+      'store_id',s.store_code,
       'pickup_address',concat_ws(', ',s.address,s.district,s.region),
       'buyer_name',coalesce(c.recipient_name,bp.full_name),
       'buyer_zune_id',bp.zune_id,
@@ -242,16 +242,18 @@ BEGIN
       )
     );
 
-    PERFORM private.zune_delivery_notify_driver(
-      v_driver,'driver_delivery_assigned',
-      'Umepangiwa delivery mpya','A new delivery is assigned to you',
-      'Umepewa kazi ya kupeleka oda ' || coalesce(v_data->>'order_id','') ||
-        '. Fungua Driver Dashboard kuona taarifa za mnunuzi, duka na pickup.',
-      'You have been assigned order ' || coalesce(v_data->>'order_id','') ||
-        '. Open Driver Dashboard for customer, store and pickup details.',
-      './jobs.html',
-      coalesce(v_data,jsonb_build_object('delivery_id',NEW.id,'status',NEW.status))
-    );
+    IF v_driver IS NOT NULL THEN
+      PERFORM private.zune_delivery_notify_driver(
+        v_driver,'driver_delivery_assigned',
+        'Umepangiwa delivery mpya','A new delivery is assigned to you',
+        'Umepewa kazi ya kupeleka oda ' || coalesce(v_data->>'order_id','') ||
+          '. Fungua Driver Dashboard kuona taarifa za mnunuzi, duka na pickup.',
+        'You have been assigned order ' || coalesce(v_data->>'order_id','') ||
+          '. Open Driver Dashboard for customer, store and pickup details.',
+        './jobs.html',
+        coalesce(v_data,jsonb_build_object('delivery_id',NEW.id,'status',NEW.status))
+      );
+    END IF;
 
     IF TG_OP = 'UPDATE' AND OLD.assigned_driver_id IS NOT NULL
        AND OLD.assigned_driver_id IS DISTINCT FROM NEW.assigned_driver_id THEN
