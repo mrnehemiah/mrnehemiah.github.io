@@ -1701,19 +1701,30 @@ function productCard(product) {
   const isSaved = homeState.saved.map(String).includes(id);
   const basePrice = Number(product.price || 0);
   const listedOldPrice = Number(product.compare_at_price || product.original_price || 0);
-  const discountPercent = Math.min(100, Math.max(0, Number(product.discount_percent || 0)));
-  const discountBase = basePrice > 0 ? basePrice : listedOldPrice;
-  const currentPrice = discountPercent > 0 ? discountBase * (1 - discountPercent / 100) : (basePrice > 0 ? basePrice : listedOldPrice);
-  const oldPrice = discountPercent > 0 ? discountBase : listedOldPrice;
+  const discountPercent = Math.min(99.99, Math.max(0, Number(product.discount_percent || 0)));
+  // Treat price as the live selling price when present. Never apply a percentage
+  // discount a second time when compare_at_price/original_price already exists.
+  let currentPrice = basePrice > 0 ? basePrice : listedOldPrice;
+  let oldPrice = listedOldPrice > currentPrice ? listedOldPrice : 0;
+  if (!oldPrice && discountPercent > 0 && currentPrice > 0) {
+    oldPrice = currentPrice / (1 - discountPercent / 100);
+  } else if (basePrice <= 0 && listedOldPrice > 0 && discountPercent > 0) {
+    currentPrice = listedOldPrice * (1 - discountPercent / 100);
+    oldPrice = listedOldPrice;
+  }
   const createdAt = product.created_at ? new Date(product.created_at).getTime() : 0;
   const isNew = createdAt > 0 && Date.now() - createdAt < 7 * 24 * 60 * 60 * 1000;
-  const discount = discountPercent > 0 ? Math.round(discountPercent) :
-    (oldPrice > currentPrice && currentPrice > 0 ? Math.round((1 - currentPrice / oldPrice) * 100) : 0);
+  const discount = oldPrice > currentPrice && currentPrice > 0
+    ? Math.max(1, Math.round((1 - currentPrice / oldPrice) * 100))
+    : 0;
+  const savings = discount > 0 ? Math.max(0, oldPrice - currentPrice) : 0;
   const brand = product.brand || product.brand_name || product.brandName || "";
   const brandLogo = product.brand_logo_url || product.brand_logo || product.brandLogoUrl || product.brand?.logo_url || product.brand?.logo || "";
-  const badge = product.is_best_seller || product.best_seller || product.is_featured || product.featured
-    ? (language()==="sw" ? "Inauzwa Sana" : "Best Seller")
-    : discount ? `-${discount}%` : isNew ? (language()==="sw" ? "Mpya" : "New") : "";
+  const badge = discount
+    ? `-${discount}%`
+    : (product.is_best_seller || product.best_seller || product.is_featured || product.featured)
+      ? (language()==="sw" ? "Inauzwa Sana" : "Best Seller")
+      : isNew ? (language()==="sw" ? "Mpya" : "New") : "";
   const subtitle = product.subtitle || product.tagline || "";
   const description = product.short_description || product.description || "";
   const storeName = product.__zuneStore?.store_name || product.store_name || product.seller_name || (language()==="sw" ? "Muuzaji wa ZUNE" : "ZUNE Seller");
@@ -1729,7 +1740,7 @@ function productCard(product) {
     <article class="z-product-card zpc-reference-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
       <div class="z-product-media zpc-reference-media">
         ${productImage(product)}
-        ${badge ? `<span class="zpc-reference-badge">${safe(badge)}</span>` : ""}
+        ${badge ? `<span class="zpc-reference-badge ${discount ? "is-discount" : ""}">${safe(badge)}</span>` : ""}
         ${brandMarkup ? `<span class="zpc-reference-brand">${brandMarkup}</span>` : ""}
         ${dots}
       </div>
@@ -1744,6 +1755,7 @@ function productCard(product) {
             ${oldPrice > currentPrice ? `<del>${money(oldPrice)}</del>` : ""}
           </div>
         </div>
+        ${savings > 0 ? `<p class="zpc-reference-savings">${language()==="sw" ? "Unaokoa" : "You save"} <strong>${money(savings)}</strong></p>` : ""}
         <div class="zpc-reference-actions">
           <button type="button" class="zpc-reference-buy" aria-label="${language()==="sw"?"Nunua sasa":"Buy Now"}">
             <span>${language()==="sw"?"Nunua Sasa":"Buy Now"}</span>
