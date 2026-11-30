@@ -452,3 +452,35 @@ body {
   }
 }
 
+
+
+/* ZUNE NEON PREMIUM — unified light brand system */
+:root{
+  --primary:#246BFD;--primary-dark:#174BC4;--secondary:#00BFEA;
+  --background:#F5F7FC;--surface:#FFFFFF;--text:#101C35;--text-muted:#65738B;
+  --border:#DCE5F2;--danger:#F05B78;--shadow:0 10px 32px rgba(16,28,53,.09);
+  --verified-account:#FF2BD6;--verified-store:#00AFCB;--admin-badge:#13A878;
+  --zune-neon-cyan:#00E5FF;--zune-neon-purple:#8B5CFF;--zune-neon-pink:#FF2BD6;
+  --zune-neon-green:#39FF88;--zune-neon-lime:#B8FF00;--zune-neon-orange:#FF9D00;
+}
+[data-theme]:not([data-theme="dark-neon"]){
+  --primary:#246BFD;--primary-dark:#174BC4;--secondary:#00BFEA;
+  --background:#F5F7FC;--surface:#FFFFFF;--text:#101C35;--text-muted:#65738B;--border:#DCE5F2;
+}
+[data-theme="dark-neon"]{
+  color-scheme:dark;--primary:#00E5FF;--primary-dark:#00B8D4;--secondary:#8B5CFF;
+  --background:#101C35;--surface:#182844;--text:#F5F7FC;--text-muted:#B7C5DA;--border:#2B4164;
+  --shadow:0 12px 34px rgba(0,0,0,.28);
+}
+body{background:var(--background);color:var(--text)}
+.btn-primary,.z3-primary,.zc-primary{background:linear-gradient(110deg,#246BFD,#00BFEA);color:#fff;box-shadow:0 7px 20px #246bfd2b}
+.btn-primary:hover,.z3-primary:hover,.zc-primary:hover{filter:brightness(1.06);box-shadow:0 9px 24px #00bfeA35}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #00BFEA;outline-offset:2px}
+.z-letter{color:#246BFD}.u-letter{color:#FF2BD6}.n-letter{color:#8B5CFF}.e-letter{color:#00BFEA}
+.badge-verified-account{background:#FF2BD6}.badge-verified-store{background:#00AFCB}.badge-admin{background:#13A878}
+:where(.card,.product-card,.category-card,.panel,.surface,.modal,.dialog,.z3-product-card,.z3-store,.zc-card){border-color:var(--border)}
+:where(.product-card,.category-card,.z3-product-card) .favorite,:where(.product-card,.z3-product-card) .wishlist{color:#FF2BD6}
+:where(.success,.status-success,.is-success){--status-accent:#13A878}
+:where(.warning,.status-warning,.is-warning){--status-accent:#FF9D00}
+:where(.danger,.error,.status-error,.is-error){--status-accent:#F05B78}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
