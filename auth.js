@@ -1,6 +1,5 @@
 
 import { supabase, unregisterZunePushToken } from "./supabase.js?v=jsdelivr-sdk-20261128";
-import { verifyOptionalMfa } from "./mfa-optional.js";
 
 /* =================================
    ZUNE AUTHENTICATION
@@ -104,7 +103,6 @@ export async function loginCustomer(email, password) {
     throw error;
   }
 
-  await verifyOptionalMfa(supabase);
   await assertActiveCustomer(data.user);
   return data;
 }
@@ -145,7 +143,6 @@ export async function getCustomerSession() {
   }
 
   if (data.session) {
-    await verifyOptionalMfa(supabase);
     await assertActiveCustomer(data.session.user);
   }
   return data.session;
