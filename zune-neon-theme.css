@@ -1,12 +1,12 @@
 /* ZUNE NEON PREMIUM — Marketplace global identity */
 :root {
   color-scheme: light;
-  --primary:#246BFD; --primary-dark:#1552D8; --secondary:#00BFEA;
-  --background:#F5F7FC; --surface:#FFFFFF; --text:#101C35;
-  --text-muted:#66748A; --border:#E2EAF5; --danger:#F05B65;
-  --shadow:0 10px 30px rgba(16,28,53,.075);
-  --zune-cyan:#00E5FF; --zune-purple:#8B5CFF; --zune-pink:#FF2BD6;
-  --zune-green:#39D98A; --zune-orange:#FF9D00;
+  --primary:#246BFD !important; --primary-dark:#1552D8 !important; --secondary:#00BFEA !important;
+  --background:#F5F7FC !important; --surface:#FFFFFF !important; --text:#101C35 !important;
+  --text-muted:#66748A !important; --border:#E2EAF5 !important; --danger:#F05B65 !important;
+  --shadow:0 10px 30px rgba(16,28,53,.075) !important;
+  --zune-cyan:#00E5FF !important; --zune-purple:#8B5CFF !important; --zune-pink:#FF2BD6 !important;
+  --zune-green:#39D98A !important; --zune-orange:#FF9D00 !important;
 }
 html[data-zune-mode="light"] { color-scheme:light; }
 body { background:var(--background); color:var(--text); }
