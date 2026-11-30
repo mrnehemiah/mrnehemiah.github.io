@@ -733,10 +733,19 @@ function addHomeStyles() {
       pointer-events: none;
     }
     .z-verified-account-mark {
-      flex: 0 0 auto; width: 17px; height: 17px; display: inline-grid; place-items: center;
-      vertical-align: middle;
+      flex: 0 0 auto; width: 18px; height: 18px; display: inline-grid; place-items: center;
+      vertical-align: middle; margin-left: 4px; border-radius: 50%;
+      filter: drop-shadow(0 0 2px #22f3ff) drop-shadow(0 0 4px #8b5cff);
+      animation: zuneVerifiedNeonPulse 2.8s ease-in-out infinite;
     }
-    .z-verified-account-mark svg { display: block; width: 100%; height: 100%; }
+    .z-verified-account-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    @keyframes zuneVerifiedNeonPulse {
+      0%,100% { filter: drop-shadow(0 0 2px #22f3ff) drop-shadow(0 0 4px #8b5cff); }
+      50% { filter: drop-shadow(0 0 4px #22f3ff) drop-shadow(0 0 8px #ff4fd8); }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .z-verified-account-mark { animation: none; }
+    }
     .z-product-image,
     .z-product-placeholder {
       width: 100%;
@@ -1715,7 +1724,7 @@ function productImage(product) {
 
 function verifiedAccountBadge(product) {
   if (product.__zuneOwnerProfile?.is_verified !== true) return "";
-  return `<span class="z-verified-account-mark" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#F28C28"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  return `<span class="z-verified-account-mark" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><defs><linearGradient id="zuneVerifiedNeon" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22f3ff"/><stop offset="52%" stop-color="#8b5cff"/><stop offset="100%" stop-color="#ff4fd8"/></linearGradient></defs><g fill="url(#zuneVerifiedNeon)"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 }
 
 function productCard(product) {
