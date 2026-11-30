@@ -3487,7 +3487,7 @@ function renderBottomNavigation() {
     { id: "home", label: tx("home"), icon: "home" },
     { id: "explore", label: tx("explore"), icon: "explore" },
     { id: "reels", label: "Reels", icon: "reels" },
-    { id: "live", label: "Delivery", icon: "tracking" },
+    { id: "delivery", label: "Delivery", icon: "tracking" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
   return `
@@ -3524,8 +3524,8 @@ function bindNavigation() {
       window.location.assign("./account.html");
       return;
     }
-    if (page === "live" && !window.location.pathname.endsWith("/live.html")) {
-      window.location.assign("./live.html?tab=live");
+    if (page === "delivery") {
+      window.location.assign("./delivery.html");
       return;
     }
     if (page !== "live" && window.location.pathname.endsWith("/live.html")) {
