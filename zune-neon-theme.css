@@ -62,3 +62,10 @@ html[data-zune-mode="dark"] #zune-neon-theme-toggle {
   box-shadow:0 8px 26px rgba(0,0,0,.38);
 }
 @media (prefers-reduced-motion:reduce) { #zune-neon-theme-toggle { transition:none; } }
+
+/* Neon overrides for legacy inline-style storefront pages */
+.seller-brand,.seller-back { color:#246BFD !important; }
+.seller-hero { background:linear-gradient(130deg,#101C35 0%,#246BFD 62%,#00BFEA 100%) !important; }
+.seller-submit { background:linear-gradient(110deg,#246BFD,#00BFEA) !important; box-shadow:0 8px 20px rgba(36,107,253,.22) !important; }
+html[data-zune-mode="dark"] .seller-card { background:#121E33 !important; border-color:#263754 !important; color:#F4F7FF !important; }
+html[data-zune-mode="dark"] .seller-field input,html[data-zune-mode="dark"] .seller-field textarea,html[data-zune-mode="dark"] .seller-field select { background:#0E192C !important; color:#F4F7FF !important; border-color:#263754 !important; }
