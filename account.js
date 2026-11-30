@@ -76,7 +76,7 @@ async function init(){
     '<section class="account-section account-quick-section"><h2>'+t("quick")+'</h2><div class="account-quick-grid">'+
       '<a href="./messages.html" aria-label="Chats">'+icon("▣")+'<small>Chats</small></a>'+
       '<a href="./orders.html">'+icon("⌑")+'<small>'+t("orders")+'</small></a>'+
-      '<a href="./index.html?tab=explore">'+icon("⌖")+'<small>'+(lang==="sw"?"Maduka":"Stores")+'</small></a>'+
+      '<a href="./index.html?tab=stores">'+icon("⌖")+'<small>'+(lang==="sw"?"Maduka":"Stores")+'</small></a>'+
       '<a href="./profile.html">'+icon("♙")+'<small>'+t("myProfile")+'</small></a>'+
       '<a href="./verification.html">'+icon("⛨")+'<small>'+t("verification")+'</small></a>'+
     '</div></section>'+
