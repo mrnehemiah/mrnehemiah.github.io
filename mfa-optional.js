@@ -9,7 +9,7 @@ export async function verifyOptionalMfa(supabase) {
   if (level.data?.currentLevel === "aal2") return { enabled: true };
   const challenge = await supabase.auth.mfa.challenge({ factorId: factor.id });
   if (challenge.error) throw challenge.error;
-  const code = window.prompt("2FA imewashwa. Ingiza msimbo wa tarakimu 6 kutoka Authenticator:");
+  const code = await window.ZUNE_DIALOG.prompt("Ingiza msimbo wa tarakimu 6 kutoka Authenticator.", { title: "Thibitisha kuingia", inputMode: "numeric", maxLength: 6, autocomplete: "one-time-code", placeholder: "000000", confirmText: "Thibitisha" });
   if (!code) { await supabase.auth.signOut({ scope: "local" }); throw new Error("Uthibitishaji wa 2FA umeghairiwa. Ingia tena ili kuendelea."); }
   const verified = await supabase.auth.mfa.verify({ factorId: factor.id, challengeId: challenge.data.id, code: String(code).trim() });
   if (verified.error) throw verified.error;
@@ -40,9 +40,9 @@ export async function mountOptionalMfa(container, supabase) {
       container.querySelector("[data-mfa-cancel]").onclick = async () => { await supabase.auth.mfa.unenroll({ factorId: data.id }); await render(); };
       container.querySelector("[data-mfa-confirm]").onclick = async () => {
         const code = container.querySelector("[data-mfa-code]").value.trim();
-        if (!/^\d{6}$/.test(code)) { alert("Ingiza msimbo sahihi wa tarakimu 6."); return; }
+        if (!/^\d{6}$/.test(code)) { await window.ZUNE_DIALOG.error("Ingiza msimbo sahihi wa tarakimu 6."); return; }
         const result = await supabase.auth.mfa.verify({ factorId: data.id, challengeId: challenge.data.id, code });
-        if (result.error) { alert(result.error.message); return; }
+        if (result.error) { await window.ZUNE_DIALOG.error(result.error.message); return; }
         await render();
       };
     } catch (error) { container.textContent = error.message || "Imeshindikana kuwasha 2FA."; }
@@ -54,16 +54,16 @@ export async function mountOptionalMfa(container, supabase) {
       if (level.data?.currentLevel !== "aal2") {
         const challenge = await supabase.auth.mfa.challenge({ factorId: factor.id });
         if (challenge.error) throw challenge.error;
-        const code = window.prompt("Thibitisha kwa msimbo wa Authenticator kabla ya kuzima 2FA:");
+        const code = await window.ZUNE_DIALOG.prompt("Thibitisha kwa msimbo wa Authenticator kabla ya kuzima 2FA.", { title: "Uthibitishaji wa 2FA", inputMode: "numeric", maxLength: 6, autocomplete: "one-time-code", placeholder: "000000", confirmText: "Thibitisha" });
         if (!code) return;
         const result = await supabase.auth.mfa.verify({ factorId: factor.id, challengeId: challenge.data.id, code: String(code).trim() });
         if (result.error) throw result.error;
       }
-      if (!window.confirm("Una uhakika unataka kuzima 2FA?")) return;
+      if (!(await window.ZUNE_DIALOG.confirm("Una uhakika unataka kuzima 2FA?", { title: "Zima 2FA", danger: true, confirmText: "Ndiyo, zima", cancelText: "Ghairi" }))) return;
       const result = await supabase.auth.mfa.unenroll({ factorId: factor.id });
       if (result.error) throw result.error;
       await render();
-    } catch (error) { alert(error.message || "Imeshindikana kuzima 2FA."); }
+    } catch (error) { await window.ZUNE_DIALOG.error(error.message || "Imeshindikana kuzima 2FA."); }
   }
   try { await render(); } catch (error) { container.textContent = error.message || "Hali ya 2FA haipatikani."; }
 }
