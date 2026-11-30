@@ -28,7 +28,7 @@ async function logEvent(id,type){
 async function copyLink(id){
   const url=new URL("./index.html?product="+encodeURIComponent(id),location.href).href;
   try{await navigator.clipboard.writeText(url);say(t("Kiungo kimenakiliwa.","Link copied."));}
-  catch(_){window.prompt(t("Nakili kiungo hiki:","Copy this link:"),url);}
+  catch(_){await window.ZUNE_DIALOG.prompt(t("Nakili kiungo hiki:","Copy this link:"),{title:t("Shiriki kiungo","Share link"),defaultValue:url,selectAll:true,confirmText:t("Nimekili","Done")});}
 }
 async function share(id){
   const p=await getProduct(id);const url=new URL("./index.html?product="+encodeURIComponent(id),location.href).href;
@@ -46,7 +46,7 @@ async function follow(id,button){
   else{const r=await supabase.from("zune_store_follows").insert({follower_id:user.id,store_id:store.id});if(r.error&&r.error.code!=="23505")throw r.error;button.textContent=t("Unafuatilia","Following");}
 }
 async function report(id){
-  const user=await signedUser();const reason=window.prompt(t("Eleza sababu ya kuripoti bidhaa:","Why are you reporting this product?"));
+  const user=await signedUser();const reason=await window.ZUNE_DIALOG.prompt(t("Eleza sababu ya kuripoti bidhaa:","Why are you reporting this product?"),{title:t("Ripoti bidhaa","Report product"),placeholder:t("Andika sababu...","Describe the reason..."),multiline:true,required:true,confirmText:t("Tuma ripoti","Submit report")});
   if(!reason||reason.trim().length<4)return;
   const {error}=await supabase.from("zune_product_reports").insert({product_id:id,reporter_id:user.id,reason:reason.trim().slice(0,500)});
   if(error)throw error;say(t("Ripoti imetumwa kwa ukaguzi.","Report submitted for review."));
@@ -57,7 +57,7 @@ async function backInStock(id){
   if(error)throw error;say(t("Tutakujulisha bidhaa ikipatikana.","We'll notify you when this product is available."));
 }
 async function priceAlert(id){
-  const user=await signedUser();const value=window.prompt(t("Weka bei unayotaka kupata arifa (acha wazi kwa bei yoyote):","Target price for alert (leave blank for any price):"));
+  const user=await signedUser();const value=await window.ZUNE_DIALOG.prompt(t("Weka bei unayotaka kupata arifa (acha wazi kwa bei yoyote):","Target price for alert (leave blank for any price):"),{title:t("Arifa ya bei","Price alert"),placeholder:t("Weka bei kwa TSh","Enter target price in TSh"),inputType:"number",inputMode:"decimal",confirmText:t("Hifadhi","Save")});
   if(value===null)return;const target=value.trim()===""?null:Number(value);
   if(target!==null&&(!Number.isFinite(target)||target<0))throw new Error(t("Bei si sahihi.","Invalid target price."));
   const {error}=await supabase.from("price_drop_alerts").upsert({user_id:user.id,product_id:id,target_price:target,active:true},{onConflict:"user_id,product_id"});
