@@ -2465,7 +2465,7 @@ function updateProductArea() {
     arrivals.innerHTML=newest.length?newest.map(productCard).join(""):'<div class="z-empty-state">'+tx("empty")+'</div>';
   }
   const trending=document.getElementById("z-trending-products");
-  if(trending)trending.innerHTML=renderProductCards(rankHomeProducts(rankingSource,"trending"));
+  if(trending)trending.innerHTML=rankHomeProducts(rankingSource,"trending").map(productCard).join("");
   document.querySelectorAll(".z-home-content #z-product-area,.z-home-content #z-smart-recommended-products,.z-home-content #z-new-arrivals,.z-home-content #z-trending-products").forEach(bindProductCards);
 }
 // --------------------------------------------
