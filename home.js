@@ -1713,6 +1713,11 @@ function productImage(product) {
 // 10. PRODUCT CARD
 // --------------------------------------------
 
+function verifiedAccountBadge(product) {
+  if (product.__zuneOwnerProfile?.is_verified !== true) return "";
+  return `<span class="z-verified-account-mark" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#F28C28"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+}
+
 function productCard(product) {
   const id = String(product.id);
   const isSaved = homeState.saved.map(String).includes(id);
@@ -1756,7 +1761,7 @@ function productCard(product) {
       </div>
       <div class="z-product-info zpc-reference-content">
         <h3 class="z-product-name zpc-reference-title">${safe(product.title || tx("emptyName"))}</h3>
-        <p class="zpc-reference-store">${safe(storeName)}</p>
+        <p class="zpc-reference-store">${safe(storeName)}${verifiedAccountBadge(product)}</p>
         ${subtitle ? `<p class="zpc-reference-subtitle">${safe(subtitle)}</p>` : ""}
         ${description ? `<p class="zpc-reference-description">${safe(description)}</p>` : ""}
         <div class="zpc-reference-footer">
