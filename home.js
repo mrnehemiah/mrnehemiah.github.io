@@ -1703,9 +1703,11 @@ function productCard(product) {
   const ownerProfile = product.__zuneOwnerProfile || null;
   const accountVerified = ownerProfile?.is_verified === true;
   const basePrice = Number(product.price || 0);
+  const listedOldPrice = Number(product.compare_at_price || product.original_price || 0);
   const discountPercent = Math.min(100, Math.max(0, Number(product.discount_percent || 0)));
-  const currentPrice = discountPercent > 0 ? basePrice * (1 - discountPercent / 100) : basePrice;
-  const oldPrice = discountPercent > 0 ? basePrice : Number(product.compare_at_price || product.original_price || 0);
+  const discountBase = basePrice > 0 ? basePrice : listedOldPrice;
+  const currentPrice = discountPercent > 0 ? discountBase * (1 - discountPercent / 100) : (basePrice > 0 ? basePrice : listedOldPrice);
+  const oldPrice = discountPercent > 0 ? discountBase : listedOldPrice;
   const rating = Number(product.average_rating || product.rating_average || product.rating || 0);
   const reviews = Number(product.review_count || product.reviews_count || 0);
   const stock = product.stock_quantity == null ? null : Number(product.stock_quantity);
@@ -1732,7 +1734,7 @@ function productCard(product) {
       : `<span class="z-product-stock z-product-stock-available">${language()==="sw"?"Inapatikana":"In stock"}</span>`;
 
   return `
-    <article class="z-product-card zpc-advanced-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" data-card-stock="${stock == null ? "" : stock}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
+    <article class="z-product-card zpc-advanced-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" data-card-discount-percent="${discountPercent}" data-card-stock="${stock == null ? "" : stock}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
       <div class="z-product-media zpc-advanced-media">
         ${productImage(product)}
         <div class="zpc-advanced-topline">
