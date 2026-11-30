@@ -17,7 +17,7 @@
     'seller-dashboard.html','seller-portal.html','seller-home.html','seller-login.html',
     'seller-products.html','seller-orders.html','seller-settings.html','seller-store.html'
   ]);
-  const marketplacePages = new Set(['index.html','live.html','cart.html','checkout.html']);
+  const marketplacePages = new Set(['index.html','live.html','cart.html','checkout.html','delivery.html']);
 
   let moduleKey = null;
   if (deliveryPages.has(file) || /^(driver|delivery)-/.test(file)) moduleKey = 'delivery';
