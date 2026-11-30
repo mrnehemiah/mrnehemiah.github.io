@@ -109,7 +109,7 @@ async function decorate(card){
     label.textContent=t("Chaguo","Option");
     const select=document.createElement("select");
     select.className="zpc-variant-select";
-    select.setAttribute("aria-label",t("Chagua aina ya bidhaa","Choose product option"));
+    select.setAttribute("aria-label",t("Chagua aina ya bidhaa","Choose product option"));\n    select.addEventListener("click",event=>event.stopPropagation());
     const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=t("Chagua aina","Choose option");select.append(placeholder);
     variants.forEach(v=>{const option=document.createElement("option");option.value=String(v.id);option.textContent=v.label+" · "+new Intl.NumberFormat("sw-TZ").format(Number(v.price||base))+" TSh";option.disabled=Number(v.stock_quantity)<=0;select.append(option);});
     select.addEventListener("change",()=>{
@@ -163,7 +163,7 @@ document.addEventListener("click",async event=>{
       const variants=$("#z-detail-variants",modal);
       try{
         const {data,error}=await supabase.from("product_variants").select("id").eq("product_id",id).eq("is_active",true).limit(1);
-        if(error||data?.length){(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+        if(error||data?.length){if(chosenVariant&&target&&!target.disabled){target.click();}else{(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});}return;}
         if(target&&!target.disabled)target.click();
         else target?.scrollIntoView({behavior:"smooth",block:"center"});
       }catch(_){(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});}
