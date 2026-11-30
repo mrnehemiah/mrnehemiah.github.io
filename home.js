@@ -2368,6 +2368,38 @@ function removeCartItem(cartKey) {
 // 15. UPDATE PRODUCT AREA
 // --------------------------------------------
 
+async function startBuyNowFromCard(product){
+  if(!homeState.user?.id){
+    alert(language()==="sw"?"Tafadhali ingia kwenye Akaunti kabla ya kununua.":"Please sign in before purchasing.");
+    return;
+  }
+  if(!product?.id){
+    alert(language()==="sw"?"Bidhaa haijapatikana kwa sasa. Tafadhali jaribu tena.":"This product is currently unavailable. Please try again.");
+    return;
+  }
+  if(product.stock_quantity!=null&&Number(product.stock_quantity)<=0){
+    alert(language()==="sw"?"Bidhaa hii imeisha stock.":"This product is out of stock.");
+    return;
+  }
+  const {data:variants,error}=await supabase.from("product_variants")
+    .select("id,label,sku,attributes,price,stock_quantity")
+    .eq("product_id",product.id).eq("is_active",true).order("sort_order",{ascending:true});
+  if(error){
+    console.error("ZUNE buy-now variant lookup:",error);
+    alert(language()==="sw"?"Imeshindikana kuthibitisha chaguo na stock ya bidhaa. Tafadhali jaribu tena.":"Could not verify product options and stock. Please try again.");
+    return;
+  }
+  if((variants||[]).length){
+    product.__zuneHasVariants=true;
+    openProductDetails(product);
+    return;
+  }
+  sessionStorage.setItem("zune_buy_now:"+homeState.user.id,JSON.stringify({
+    productId:String(product.id),variantId:null,quantity:1,createdAt:Date.now()
+  }));
+  window.location.assign("./checkout.html?mode=buy-now");
+}
+
 function bindProductCards(root){
   if(!root)return;
   const findCardProduct=id=>homeState.products.find(item=>String(item.id)===String(id))||homeState.rankingPool.find(item=>String(item.id)===String(id))||homeState.sponsoredProducts.find(item=>String(item.product?.id)===String(id))?.product||null;
@@ -2376,12 +2408,25 @@ function bindProductCards(root){
   root.querySelectorAll("[data-open-product]").forEach(card=>{
     const open=()=>{const product=findCardProduct(card.dataset.openProduct);if(product)openProductDetails(product);};
     const buyButton=card.querySelector(".zpc-reference-buy");
-    if(buyButton)buyButton.addEventListener("click",event=>{
+    if(buyButton)buyButton.addEventListener("click",async event=>{
       event.preventDefault();
       event.stopPropagation();
+      if(buyButton.disabled)return;
       const product=findCardProduct(card.dataset.openProduct);
-      if(product)openProductDetails(product);
-      else alert(language()==="sw"?"Bidhaa haijapatikana kwa sasa. Tafadhali jaribu tena.":"This product is currently unavailable. Please try again.");
+      if(!product){
+        alert(language()==="sw"?"Bidhaa haijapatikana kwa sasa. Tafadhali jaribu tena.":"This product is currently unavailable. Please try again.");
+        return;
+      }
+      const original=buyButton.innerHTML;
+      buyButton.disabled=true;
+      buyButton.innerHTML="<span>"+(language()==="sw"?"Inaandaa...":"Preparing...")+"</span>";
+      try{await startBuyNowFromCard(product);}
+      catch(error){
+        console.error("ZUNE card buy-now:",error);
+        alert(language()==="sw"?"Imeshindikana kuanzisha ununuzi. Tafadhali jaribu tena.":"Unable to start checkout. Please try again.");
+      }finally{
+        if(buyButton.isConnected){buyButton.disabled=false;buyButton.innerHTML=original;}
+      }
     });
     card.addEventListener("click",event=>{if(event.target.closest("[data-save-product],.zpc-reference-buy"))return;open();});
     card.addEventListener("keydown",event=>{if(event.target!==card)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
