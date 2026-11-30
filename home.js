@@ -1716,6 +1716,7 @@ function productCard(product) {
     : discount ? `-${discount}%` : isNew ? (language()==="sw" ? "Mpya" : "New") : "";
   const subtitle = product.subtitle || product.tagline || "";
   const description = product.short_description || product.description || "";
+  const storeName = product.__zuneStore?.store_name || product.store_name || product.seller_name || (language()==="sw" ? "Muuzaji wa ZUNE" : "ZUNE Seller");
   const images = Array.isArray(product.image_urls) ? product.image_urls.filter(Boolean) :
     (Array.isArray(product.images) ? product.images.filter(Boolean) : []);
   const dots = images.length > 1
@@ -1735,6 +1736,7 @@ function productCard(product) {
       </div>
       <div class="z-product-info zpc-reference-content">
         <h3 class="z-product-name zpc-reference-title">${safe(product.title || tx("emptyName"))}</h3>
+        <p class="zpc-reference-store">${safe(storeName)}</p>
         ${subtitle ? `<p class="zpc-reference-subtitle">${safe(subtitle)}</p>` : ""}
         ${description ? `<p class="zpc-reference-description">${safe(description)}</p>` : ""}
         <div class="zpc-reference-footer">
