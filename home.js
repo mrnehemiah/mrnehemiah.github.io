@@ -1699,90 +1699,58 @@ function productImage(product) {
 function productCard(product) {
   const id = String(product.id);
   const isSaved = homeState.saved.map(String).includes(id);
-  const store = product.__zuneStore || null;
-  const ownerProfile = product.__zuneOwnerProfile || null;
-  const accountVerified = ownerProfile?.is_verified === true;
   const basePrice = Number(product.price || 0);
   const listedOldPrice = Number(product.compare_at_price || product.original_price || 0);
   const discountPercent = Math.min(100, Math.max(0, Number(product.discount_percent || 0)));
   const discountBase = basePrice > 0 ? basePrice : listedOldPrice;
   const currentPrice = discountPercent > 0 ? discountBase * (1 - discountPercent / 100) : (basePrice > 0 ? basePrice : listedOldPrice);
   const oldPrice = discountPercent > 0 ? discountBase : listedOldPrice;
-  const rating = Number(product.average_rating || product.rating_average || product.rating || 0);
-  const reviews = Number(product.review_count || product.reviews_count || 0);
-  const stock = product.stock_quantity == null ? null : Number(product.stock_quantity);
   const createdAt = product.created_at ? new Date(product.created_at).getTime() : 0;
   const isNew = createdAt > 0 && Date.now() - createdAt < 7 * 24 * 60 * 60 * 1000;
   const discount = discountPercent > 0 ? Math.round(discountPercent) :
     (oldPrice > currentPrice && currentPrice > 0 ? Math.round((1 - currentPrice / oldPrice) * 100) : 0);
-  const storeName = store?.store_name || product.store_name || product.seller_name ||
-    (language()==="sw" ? "Muuzaji wa ZUNE" : "ZUNE Seller");
-  const verified = store?.verification_status === "verified";
-  const location = [store?.district || product.district, store?.region || product.region].filter(Boolean).slice(0,2).join(", ");
-  const flags = [
-    discount ? `<span class="z-product-flag discount">-${discount}%</span>` : "",
-    product.is_featured || product.featured ? `<span class="z-product-flag featured">${language()==="sw"?"Chaguo Bora":"Featured"}</span>` : "",
-    !discount && !product.is_featured && !product.featured && isNew ? `<span class="z-product-flag new">${language()==="sw"?"Mpya":"New"}</span>` : ""
-  ].filter(Boolean).join("");
-  const ratingMarkup = rating > 0
-    ? `<div class="z-product-rating zpc-rating"><span class="z-product-rating-star" aria-hidden="true">★</span><strong>${rating.toFixed(1)}</strong><span class="zpc-review-count">${reviews > 0 ? `(${reviews.toLocaleString()})` : (language()==="sw"?"Ukadiriaji":"Rated")}</span></div>`
-    : `<div class="z-product-rating zpc-rating zpc-no-rating">${language()==="sw"?"Bado haijakadiriwa":"Not yet rated"}</div>`;
-  const stockMarkup = stock === null ? "" : stock <= 0
-    ? `<span class="z-product-stock z-product-stock-unavailable">${language()==="sw"?"Imeisha":"Out of stock"}</span>`
-    : stock <= 5
-      ? `<span class="z-product-stock z-product-stock-low">${language()==="sw"?"Zimebaki ":"Only "}${stock}${language()==="sw"?" pekee":" left"}</span>`
-      : `<span class="z-product-stock z-product-stock-available">${language()==="sw"?"Inapatikana":"In stock"}</span>`;
-
+  const brand = product.brand || product.brand_name || product.brandName || "";
+  const brandLogo = product.brand_logo_url || product.brand_logo || product.brandLogoUrl || product.brand?.logo_url || product.brand?.logo || "";
+  const badge = product.is_best_seller || product.best_seller || product.is_featured || product.featured
+    ? (language()==="sw" ? "Inauzwa Sana" : "Best Seller")
+    : discount ? `-${discount}%` : isNew ? (language()==="sw" ? "Mpya" : "New") : "";
+  const subtitle = product.subtitle || product.tagline || "";
+  const description = product.short_description || product.description || "";
+  const images = Array.isArray(product.image_urls) ? product.image_urls.filter(Boolean) :
+    (Array.isArray(product.images) ? product.images.filter(Boolean) : []);
+  const dots = images.length > 1
+    ? `<div class="zpc-reference-dots" aria-hidden="true">${images.slice(0,6).map((_,i)=>`<span class="${i===0?"is-active":""}"></span>`).join("")}</div>`
+    : "";
+  const brandMarkup = brandLogo
+    ? `<img class="zpc-reference-brand-logo" src="${safe(brandLogo)}" alt="${safe(brand)}" loading="lazy" onerror="this.style.display='none'">`
+    : brand ? `<span class="zpc-reference-brand-word">${safe(brand)}</span>` : "";
   return `
-    <article class="z-product-card zpc-advanced-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" data-card-discount-percent="${discountPercent}" data-card-stock="${stock == null ? "" : stock}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
-      <div class="z-product-media zpc-advanced-media">
+    <article class="z-product-card zpc-reference-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
+      <div class="z-product-media zpc-reference-media">
         ${productImage(product)}
-        <div class="zpc-advanced-topline">
-          <span class="zpc-store-chip ${verified ? "is-verified" : ""}" title="${verified ? (language()==="sw"?"Duka limethibitishwa":"Verified store") : (language()==="sw"?"Duka la ZUNE":"ZUNE store")}">
-            ${verified ? '<span aria-hidden="true">✓</span>' : '<span aria-hidden="true">◆</span>'}
-            ${verified ? (language()==="sw"?"Duka limethibitishwa":"Verified store") : "ZUNE"}
-          </span>
-          <button type="button" class="z-save-product ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from wishlist") : (language()==="sw"?"Hifadhi bidhaa":"Save product")}" aria-pressed="${isSaved}">${isSaved ? "♥" : "♡"}</button>
-        </div>
-        <div class="z-product-flags zpc-advanced-flags">${flags}</div>
-        ${accountVerified ? '<span class="zpc-account-verified" title="Verified account" aria-label="Verified account">✓</span>' : ""}
+        ${badge ? `<span class="zpc-reference-badge">${safe(badge)}</span>` : ""}
+        ${brandMarkup ? `<span class="zpc-reference-brand">${brandMarkup}</span>` : ""}
+        <button type="button" class="z-save-product ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from wishlist") : (language()==="sw"?"Hifadhi bidhaa":"Add to wishlist")}" aria-pressed="${isSaved}">${isSaved ? "♥" : "♡"}</button>
+        ${dots}
       </div>
-      <div class="z-product-info zpc-advanced-content">
-        <h3 class="z-product-name zpc-advanced-title">${safe(product.title || tx("emptyName"))}</h3>
-        <div class="zpc-advanced-meta">
-          ${ratingMarkup}
-          <span class="zpc-meta-divider" aria-hidden="true">·</span>
-          <span class="z-product-store zpc-advanced-store">
-            <span class="z-product-store-name">${safe(storeName)}</span>
-            ${verified ? '<span class="z-product-store-verified" aria-label="Verified store">✓</span>' : ""}
-          </span>
-        </div>
-        <div class="z-product-price-line zpc-advanced-price">
-          <p class="z-product-price">${money(currentPrice)}</p>
-          ${oldPrice > currentPrice ? `<span class="z-product-old-price">${money(oldPrice)}</span>` : ""}
-        </div>
-        <div class="zpc-advanced-stockline">
-          ${stockMarkup || '<span class="zpc-stock-unknown">'+(language()==="sw"?"Angalia upatikanaji":"Check availability")+'</span>'}
-          ${location ? `<span class="zpc-card-location" title="${safe(location)}">⌖ ${safe(location)}</span>` : ""}
-        </div>
-        <div class="zpc-inline-shopping" data-zpc-inline-shopping>
-          <div class="zpc-inline-variant" data-zpc-variant-host hidden></div>
-          <div class="zpc-inline-quantity">
-            <span>${language()==="sw"?"Idadi":"Qty"}</span>
-            <div class="zpc-qty-stepper">
-              <button type="button" data-zpc-qty="-1" aria-label="Decrease quantity">−</button>
-              <output data-zpc-quantity>1</output>
-              <button type="button" data-zpc-qty="1" aria-label="Increase quantity">+</button>
-            </div>
+      <div class="z-product-info zpc-reference-content">
+        <h3 class="z-product-name zpc-reference-title">${safe(product.title || tx("emptyName"))}</h3>
+        ${subtitle ? `<p class="zpc-reference-subtitle">${safe(subtitle)}</p>` : ""}
+        ${description ? `<p class="zpc-reference-description">${safe(description)}</p>` : ""}
+        <div class="zpc-reference-footer">
+          <div class="zpc-reference-price">
+            <strong>${money(currentPrice)}</strong>
+            ${oldPrice > currentPrice ? `<del>${money(oldPrice)}</del>` : ""}
           </div>
-          <div class="zpc-inline-total"><span>${language()==="sw"?"Jumla":"Total"}</span><strong data-zpc-total>${money(currentPrice)}</strong></div>
+          <button type="button" class="zpc-reference-buy" data-open-product="${safe(id)}" aria-label="${language()==="sw"?"Nunua sasa":"Buy Now"}">
+            <span>${language()==="sw"?"Nunua Sasa":"Buy Now"}</span><span class="zpc-reference-arrow" aria-hidden="true">↗</span>
+          </button>
         </div>
       </div>
     </article>
   `;
 }
 
-// --------------------------------------------
 // 11. PRODUCT DETAILS QUICK VIEW
 // --------------------------------------------
 
