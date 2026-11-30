@@ -13,7 +13,7 @@
   .zune-dialog-title{margin:0;font-size:20px;line-height:1.25;font-weight:850;letter-spacing:-.3px}.zune-dialog-message{margin:9px 0 0;color:#64736b;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
   .zune-dialog-field{display:block;width:100%;min-height:50px;box-sizing:border-box;margin-top:17px;padding:13px 14px;border:1px solid #d9e5dd;border-radius:13px;outline:none;background:#fbfdfb;color:#14251d;font:inherit;font-size:16px;font-weight:600;line-height:1.4}
   .zune-dialog-field:focus{border-color:#07865b;box-shadow:0 0 0 3px #087a551f}.zune-dialog-actions{display:flex;gap:10px;margin-top:22px}
-  .zune-dialog-btn{min-height:47px;flex:1;border:1px solid transparent;border-radius:13px;padding:0 14px;font:800 14px/1 inherit;cursor:pointer}.zune-dialog-btn:active{transform:scale(.98)}
+  .zune-dialog-btn{min-height:47px;flex:1;border:1px solid transparent;border-radius:13px;padding:0 14px;font-family:inherit;font-size:14px;font-weight:800;line-height:1;cursor:pointer}.zune-dialog-btn:active{transform:scale(.98)}
   .zune-dialog-btn:focus-visible{outline:3px solid #71c8a5;outline-offset:2px}.zune-dialog-btn-primary{background:#087a55;color:#fff;box-shadow:0 7px 16px #087a552e}
   .zune-dialog-btn-danger{background:#c43e35;color:#fff}.zune-dialog-btn-secondary{background:#f2f6f3;border-color:#e1e9e3;color:#34483d}
   @media(max-width:520px){.zune-dialog-root{padding:15px}.zune-dialog-card{width:100%;padding:22px 18px 18px;border-radius:21px}.zune-dialog-title{font-size:19px}.zune-dialog-actions{gap:8px}}
@@ -31,20 +31,20 @@
   function present(c){
     return new Promise(resolve=>{
       const host=ensureRoot(),card=host.querySelector(".zune-dialog-card"),title=host.querySelector("[data-title]"),message=host.querySelector("[data-message]"),mark=host.querySelector("[data-mark]"),fieldHost=host.querySelector("[data-field]"),actions=host.querySelector("[data-actions]");
-      const mode=c.mode||"alert",kind=c.kind||"info";let field=null,done=false;
+      const mode=c.mode||"alert",kind=c.kind||"info";let field=null,done=false;const previousFocus=document.activeElement;const previousOverflow=document.body.style.overflow;
       card.dataset.kind=kind;title.textContent=c.title||(mode==="prompt"?"Ingiza taarifa":mode==="confirm"?"Thibitisha kitendo":kind==="error"?"Hitilafu imetokea":kind==="success"?"Imefanikiwa":"Taarifa");
       message.textContent=String(c.message??"");message.hidden=!c.message;mark.textContent=kind==="error"?"!":kind==="success"?"✓":kind==="warning"?"!":"Ⓩ";fieldHost.replaceChildren();actions.replaceChildren();
       if(mode==="prompt"){
         field=c.multiline?document.createElement("textarea"):document.createElement("input");field.className="zune-dialog-field";field.value=c.defaultValue??"";field.placeholder=c.placeholder||"";field.setAttribute("aria-label",c.inputLabel||c.title||"Taarifa");field.autocomplete=c.autocomplete||"off";
         if(field.tagName==="INPUT"){field.type=c.inputType||"text";if(c.inputMode)field.inputMode=c.inputMode;if(c.maxLength)field.maxLength=c.maxLength}else{field.rows=c.rows||3;field.style.resize="vertical"}fieldHost.appendChild(field);
       }
-      const finish=value=>{if(done)return;done=true;host.classList.remove("is-open");host.removeEventListener("keydown",keyHandler);host.removeEventListener("click",backdropHandler);window.setTimeout(()=>{host.hidden=true;resolve(value)},190)};
+      const finish=value=>{if(done)return;done=true;host.classList.remove("is-open");host.removeEventListener("keydown",keyHandler);host.removeEventListener("click",backdropHandler);document.body.style.overflow=previousOverflow;window.setTimeout(()=>{host.hidden=true;if(previousFocus&&typeof previousFocus.focus==="function")previousFocus.focus({preventScroll:true});resolve(value)},190)};
       const button=(label,cls,value,submit)=>{const b=document.createElement("button");b.type="button";b.className="zune-dialog-btn "+cls;b.textContent=label;b.addEventListener("click",()=>{if(submit&&field&&c.required&&!field.value.trim()){field.focus();return}finish(submit&&field?field.value:value)});actions.appendChild(b);return b};
       if(mode!=="alert")button(c.cancelText||"Ghairi","zune-dialog-btn-secondary",mode==="confirm"?false:null,false);
       const primary=button(c.confirmText||(mode==="alert"?"Sawa":mode==="confirm"?"Endelea":"Tuma"),c.danger?"zune-dialog-btn-danger":"zune-dialog-btn-primary",mode==="confirm",mode==="prompt");
-      function keyHandler(e){if(e.key==="Escape"&&mode!=="alert"){e.preventDefault();finish(mode==="confirm"?false:null)}if(e.key==="Enter"&&mode==="prompt"&&field&&field.tagName==="INPUT"){e.preventDefault();primary.click()}}
+      function keyHandler(e){if(e.key==="Escape"&&mode!=="alert"){e.preventDefault();finish(mode==="confirm"?false:null);return}if(e.key==="Enter"&&mode==="prompt"&&field&&field.tagName==="INPUT"){e.preventDefault();primary.click();return}if(e.key==="Tab"){const focusables=[...card.querySelectorAll("button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex=\"-1\"])")];if(!focusables.length)return;const first=focusables[0],last=focusables[focusables.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}
       function backdropHandler(e){if(e.target.matches("[data-backdrop]")&&mode!=="alert")finish(mode==="confirm"?false:null)}
-      host.addEventListener("keydown",keyHandler);host.addEventListener("click",backdropHandler);host.hidden=false;
+      host.addEventListener("keydown",keyHandler);host.addEventListener("click",backdropHandler);host.hidden=false;document.body.style.overflow="hidden";
       requestAnimationFrame(()=>{host.classList.add("is-open");if(field){field.focus();if(c.selectAll)field.select()}else primary.focus()});
     });
   }
