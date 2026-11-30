@@ -37,7 +37,6 @@ const homeState = {
   categories: [],
   categoryTree: [],
   featuredStores: [],
-  marketplaceStores: [],
   statusByStore: {},
   statusesLoadedAt: 0,
   sponsoredCampaigns: [],
@@ -332,7 +331,7 @@ function zIcon(name) {
 
     notification: '<path d="M18 8a6 6 0 0 0-12 0c0 4.8-1.6 6.5-2.7 7.8A1 1 0 0 0 4 17.5h16a1 1 0 0 0 .7-1.7C19.6 14.5 18 12.8 18 8Z"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/><path d="M19.5 5.5 21 4M4.5 5.5 3 4"/>',
 
-    saved: '<path d="M20.8 8.6c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11a4.8 4.8 0 0 1 8.8-2.5 4.8 4.8 0 0 1 8.8 2.5z"/>',
+    saved: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/>',
 
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 
@@ -478,22 +477,6 @@ function addHomeStyles() {
     .z-product-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(155px,43%);gap:11px;overflow-x:auto;padding:2px 1px 13px;scroll-snap-type:x mandatory;scrollbar-width:none}
     .z-product-row>.z-product-card{scroll-snap-align:start}
     @media(min-width:700px){.z-product-row{grid-auto-columns:minmax(190px,24%)}}
-    .z-stores-directory .z-home-content{max-width:1100px;margin:0 auto;padding:18px 16px 110px}
-    .z-stores-directory .z-explore-intro{margin:8px 0 18px}
-    .z-stores-directory .z-explore-intro>span{font-size:9px;font-weight:900;letter-spacing:1.5px;color:var(--primary)}
-    .z-stores-directory .z-explore-intro p{color:var(--text-muted);font-size:12px;line-height:1.55}
-    .z-stores-directory-count{margin:0 0 12px;color:var(--text-muted);font-size:11px;font-weight:800}
-    .z-stores-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .z-directory-store-card{display:flex;align-items:center;gap:10px;min-width:0;min-height:112px;padding:12px;border:1px solid var(--border);border-radius:17px;background:var(--surface);color:var(--text);text-align:left;box-shadow:0 5px 16px rgba(20,45,32,.06);cursor:pointer}
-    .z-directory-store-card:active{transform:scale(.985)}
-    .z-directory-store-logo{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:var(--background);color:var(--primary);font-size:17px;font-weight:900}
-    .z-directory-store-logo img{width:100%;height:100%;object-fit:cover}
-    .z-directory-store-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
-    .z-directory-store-info strong{display:block;overflow-wrap:anywhere;font-size:12px;line-height:1.25}
-    .z-directory-store-info small{color:var(--text-muted);font-size:9px;line-height:1.3}
-    .z-directory-store-info em{color:var(--primary);font-size:9px;font-style:normal;font-weight:850}
-    @media(max-width:360px){.z-stores-grid{gap:8px}.z-directory-store-card{gap:7px;padding:9px}.z-directory-store-logo{width:43px;height:43px;flex-basis:43px}}
-    @media(min-width:760px){.z-stores-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
     .z-featured-stores{display:flex;gap:18px;overflow-x:auto;padding:5px 2px 14px;scrollbar-width:none}
     .z-featured-stores::-webkit-scrollbar{display:none}
     .z-featured-store{flex:0 0 92px;min-height:132px;padding:7px 4px;border:0;border-radius:14px;background:transparent;color:var(--text);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
@@ -1771,7 +1754,7 @@ function productCard(product) {
             <span>${language()==="sw"?"Nunua Sasa":"Buy Now"}</span>
           </button>
           <button type="button" class="z-save-product zpc-reference-favorite ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from favorites") : (language()==="sw"?"Ongeza kwenye vipendwa":"Add to favorites")}" aria-pressed="${isSaved}">
-            <span aria-hidden="true">${isSaved ? "♥" : "♡"}</span><span>${language()==="sw"?"Favorite":"Favorite"}</span>
+            <span class="z-favorite-icon" aria-hidden="true">${zIcon("saved")}</span><span>${language()==="sw"?"Favorite":"Favorite"}</span>
           </button>
         </div>
       </div>
@@ -1892,7 +1875,7 @@ async function openStoreDetails(ownerId, product = null) {
     else if(!products.length)message.textContent=language()==="sw"?"Duka hili bado halijaweka bidhaa.":"This store has not listed any products yet.";
     else message.remove();
     overlay.querySelectorAll("[data-open-store]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();openStoreDetails(button.dataset.openStore);}));
-    overlay.querySelectorAll("[data-save-product]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();toggleSaved(button.dataset.saveProduct);button.classList.toggle("is-saved");button.textContent=button.classList.contains("is-saved")?"♥":"♡";}));
+    overlay.querySelectorAll("[data-save-product]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const wasSaved=button.classList.contains("is-saved");toggleSaved(button.dataset.saveProduct);const isSaved=!wasSaved;button.classList.toggle("is-saved",isSaved);button.setAttribute("aria-pressed",String(isSaved));button.setAttribute("aria-label",isSaved?(language()==="sw"?"Ondoa kwenye vipendwa":"Remove from favorites"):(language()==="sw"?"Ongeza kwenye vipendwa":"Add to favorites"));button.innerHTML=`<span class="z-favorite-icon" aria-hidden="true">${zIcon("saved")}</span><span>Favorite</span>`;}));
     overlay.querySelectorAll("[data-open-product]").forEach(card=>card.addEventListener("click",event=>{if(event.target.closest("[data-save-product]"))return;const item=products.find(p=>String(p.id)===card.dataset.openProduct);if(item)openProductDetails(item);}));
   }).catch(error=>{
     console.warn("ZUNE storefront:",error);
@@ -3652,68 +3635,6 @@ function bindCategoriesPage() {
   document.querySelector("[data-open-cart]")?.addEventListener("click", () => renderMarketplacePage("cart"));
 }
 
-function renderStoresPage() {
-  return `
-    <section class="z-home z-stores-directory">
-      <header class="z-home-header">
-        <div class="z-home-top">
-          <button type="button" class="z-icon-button" data-stores-back aria-label="${language()==="sw"?"Rudi nyuma":"Back"}">←</button>
-          <div class="z-home-brand"><div class="zune-logo">ⓏⓊⓃⒺ</div></div>
-          <button type="button" class="z-icon-button" data-open-cart aria-label="${tx("cart")}">${zIcon("cart")}<span class="z-cart-badge" data-cart-count hidden>0</span></button>
-        </div>
-        <label class="z-search-box">${zIcon("search")}<input id="z-stores-search" type="search" placeholder="${language()==="sw"?"Tafuta duka...":"Search stores..."}"></label>
-      </header>
-      <main class="z-home-content">
-        <div class="z-explore-intro"><span>ZUNE MARKETPLACE</span><h1 class="z-page-title">${language()==="sw"?"Maduka yote":"All Stores"}</h1><p>${language()==="sw"?"Gundua maduka, angalia taarifa zake na tembelea bidhaa zao.":"Discover Marketplace stores and browse their products."}</p></div>
-        <div class="z-stores-directory-count" id="z-stores-count"></div>
-        <div class="z-stores-grid" id="z-stores-grid"><div class="z-empty-state">${language()==="sw"?"Inapakia maduka...":"Loading stores..."}</div></div>
-      </main>
-    </section>`;
-}
-
-async function loadMarketplaceStores() {
-  const host=homeState.app?.querySelector("#z-stores-grid");
-  if(!host)return;
-  try {
-    const {data,error}=await supabase.from("stores").select("id,owner_id,store_name,verification_status,logo_url,region,district,is_active").eq("is_active",true).order("store_name",{ascending:true}).limit(200);
-    if(error)throw error;
-    homeState.marketplaceStores=data||[];
-    renderMarketplaceStores();
-  } catch(error) {
-    console.error("ZUNE stores directory:",error);
-    host.innerHTML='<div class="z-empty-state" role="alert">'+(language()==="sw"?"Maduka hayakuweza kupakiwa. Tafadhali jaribu tena.":"Stores could not be loaded. Please try again.")+' <button type="button" data-stores-retry>'+(language()==="sw"?"Jaribu tena":"Retry")+'</button></div>';
-  }
-}
-
-function renderMarketplaceStores(query="") {
-  const host=homeState.app?.querySelector("#z-stores-grid");
-  const count=homeState.app?.querySelector("#z-stores-count");
-  if(!host)return;
-  const needle=String(query||"").trim().toLowerCase();
-  const stores=(homeState.marketplaceStores||[]).filter(store=>!needle||[store.store_name,store.region,store.district].some(value=>String(value||"").toLowerCase().includes(needle)));
-  if(count)count.textContent=language()==="sw"?stores.length+" duka"+(stores.length===1?"":""):stores.length+" store"+(stores.length===1?"":"s");
-  if(!stores.length){host.innerHTML='<div class="z-empty-state">'+(needle?(language()==="sw"?"Hakuna duka lililopatikana.":"No stores found."):(language()==="sw"?"Bado hakuna maduka yaliyo tayari kuonekana.":"No active stores are available yet."))+'</div>';return;}
-  host.innerHTML=stores.map(store=>{
-    const name=store.store_name||"ZUNE Store";
-    const initials=String(name).trim().split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"Z";
-    const logo=store.logo_url||"";
-    const verified=["verified","approved"].includes(String(store.verification_status||"").toLowerCase());
-    return '<button type="button" class="z-directory-store-card" data-explore-store="'+safe(store.owner_id)+'"><span class="z-directory-store-logo">'+(logo?'<img src="'+safe(logo)+'" alt="" loading="lazy" onerror="this.remove()">':safe(initials))+'</span><span class="z-directory-store-info"><strong>'+safe(name)+(verified?'<span class="store-verified" aria-label="Verified Store" title="Verified Store">✓</span>':"")+'</strong><small>'+safe([store.district,store.region].filter(Boolean).join(", ")||(language()==="sw"?"Duka la ZUNE":"ZUNE Store"))+'</small><em>'+(language()==="sw"?"Tembelea duka":"Visit store")+' →</em></span></button>';
-  }).join("");
-}
-
-function bindStoresPage() {
-  const search=homeState.app?.querySelector("#z-stores-search");
-  search?.addEventListener("input",()=>renderMarketplaceStores(search.value));
-  homeState.app?.querySelector("[data-stores-back]")?.addEventListener("click",()=>renderMarketplacePage("me"));
-  homeState.app?.querySelector("[data-open-cart]")?.addEventListener("click",()=>renderMarketplacePage("cart"));
-  homeState.app?.addEventListener("click",event=>{
-    if(event.target.closest("[data-stores-retry]"))void loadMarketplaceStores();
-    const button=event.target.closest("[data-explore-store]");
-    if(button&&homeState.activeTab==="stores")void openStoreDetails(button.dataset.exploreStore);
-  });
-}
-
 function renderExplorePage() {
   const categories = (homeState.categories || []);
   const brands = [...new Set((homeState.products || []).map(product => product.brand || product.brand_name).filter(Boolean).map(String))].slice(0, 12);
@@ -4473,7 +4394,7 @@ function renderSavedPage() {
             : `
               <div class="z-empty-state">
 
-                <div class="z-empty-icon">♡</div>
+                <div class="z-empty-icon z-wishlist-empty-icon" aria-hidden="true">${zIcon("saved")}</div>
 
                 <h2>${tx("noSaved")}</h2>
 
@@ -4603,7 +4524,7 @@ function renderAccountPage() {
     ${homeState.accountError ? `<p class="z-account-message" role="alert">${safe(homeState.accountError)}</p>` : ""}
     <section class="z-account-section"><div class="z-account-section-heading"><div><span class="z-account-eyebrow">${label("SHUGHULI ZA MANUNUZI","SHOPPING ACTIVITY")}</span><h2>${label("Manunuzi yangu","My shopping")}</h2></div></div><div class="z-account-shortcuts">
       <button type="button" class="z-account-shortcut" data-account-orders><span class="shortcut-icon">▤</span><span><strong>${label("Oda zangu","My orders")}</strong><small>${label("Angalia na fuatilia oda zako","View and track your orders")}</small></span><b>›</b></button>
-      <button type="button" class="z-account-shortcut" data-account-saved><span class="shortcut-icon saved">♡</span><span><strong>${label("Zilizohifadhiwa","Saved items")}</strong><small>${label("Bidhaa ulizopenda","Your favourites")}</small></span><b>›</b></button>
+      <button type="button" class="z-account-shortcut" data-account-saved><span class="shortcut-icon saved z-wishlist-shortcut-icon" aria-hidden="true">${zIcon("saved")}</span><span><strong>${label("Zilizohifadhiwa","Saved items")}</strong><small>${label("Bidhaa ulizopenda","Your favourites")}</small></span><b>›</b></button>
       <button type="button" class="z-account-shortcut" data-account-cart><span class="shortcut-icon">🛒</span><span><strong>${label("Kikapu changu","My cart")}</strong><small>${label("Bidhaa ulizochagua","Items you selected")}</small></span><b>›</b></button>
     </div></section>
     <section class="z-account-section"><div class="z-account-section-heading"><div><span class="z-account-eyebrow">${label("FAIDA ZA MTEJA","CUSTOMER BENEFITS")}</span><h2>${label("Zawadi na mialiko","Rewards & referrals")}</h2></div></div>
@@ -4909,10 +4830,6 @@ async function renderMarketplacePage(page) {
       content = renderExplorePage();
       break;
 
-    case "stores":
-      content = renderStoresPage();
-      break;
-
     case "categories":
       content = renderCategoriesPage();
       break;
@@ -4990,11 +4907,6 @@ async function renderMarketplacePage(page) {
     case "explore":
       bindExploreEvents();
       observeInfiniteScroll();
-      break;
-
-    case "stores":
-      bindStoresPage();
-      void loadMarketplaceStores();
       break;
 
     case "categories":
@@ -5136,7 +5048,7 @@ export async function renderMarketplaceHome({
 
   // Fungua tab iliyoombwa na kiungo cha Account, kama ipo.
   const requestedTab = new URLSearchParams(window.location.search).get("tab");
-  const allowedTabs = new Set(["home", "live", "reels", "explore", "stores", "categories", "cart", "saved", "wallet", "me", "features"]);
+  const allowedTabs = new Set(["home", "live", "reels", "explore", "categories", "cart", "saved", "wallet", "me", "features"]);
   const initialTab = allowedTabs.has(requestedTab) ? requestedTab : "home";
 
   // Onyesha ukurasa ulioombwa mara moja.
