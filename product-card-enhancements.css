@@ -74,7 +74,7 @@
 #app .z-product-card .zpc-more>summary{
   display:flex;align-items:center;justify-content:center;min-width:0;min-height:34px;
   padding:6px 5px;border:1px solid #d7e8dd;border-radius:9px;background:#f7fbf8;
-  color:#087a55;font:800 10px/1.15 inherit;white-space:nowrap;cursor:pointer;
+  color:#087a55;font-family:inherit;font-size:10px;font-weight:800;line-height:1.15;white-space:nowrap;cursor:pointer;
 }
 #app .z-product-card .zpc-action[data-zpc-action="showAddToCart"]{
   border-color:#087a55;background:#087a55;color:#fff;
