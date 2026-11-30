@@ -162,6 +162,10 @@ document.addEventListener("click",async event=>{
       const target=action==="showAddToCart"?$(".z-detail-add",modal):$(".z-detail-buy-now",modal);
       const variants=$("#z-detail-variants",modal);
       try{
+        const variantSelect=$("#z-detail-variant-select",modal);
+        if(chosenVariant&&variantSelect){variantSelect.value=chosenVariant;variantSelect.dispatchEvent(new Event("change",{bubbles:true}));}
+        const quantityInput=$("#z-detail-quantity",modal);
+        if(quantityInput){quantityInput.value=String(chosenQty);quantityInput.dispatchEvent(new Event("input",{bubbles:true}));}
         const {data,error}=await supabase.from("product_variants").select("id").eq("product_id",id).eq("is_active",true).limit(1);
         if(error||data?.length){if(chosenVariant&&target&&!target.disabled){target.click();}else{(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});}return;}
         if(target&&!target.disabled)target.click();
