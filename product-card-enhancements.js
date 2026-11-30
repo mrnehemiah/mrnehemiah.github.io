@@ -70,49 +70,83 @@ async function compare(id){
 function actionButton(action,label,id,extra=""){
   const b=document.createElement("button");b.type="button";b.className="zpc-action";b.dataset.zpcAction=action;b.dataset.productId=id;b.textContent=label;b.setAttribute("aria-label",label);if(extra)b.classList.add(extra);return b;
 }
-function decorate(card){
+async function decorate(card){
   if(!config.enabled){card.querySelector(".zpc-actions")?.remove();card.dataset.zpcReady="";return;}
   const id=card.dataset.openProduct;if(!id)return;
   const saved=$(".z-save-product",card);if(saved)saved.hidden=config.showWishlist===false;
   const stock=$(".z-product-stock",card);if(stock)stock.hidden=config.showStock===false;
-  const footer=$(".z-product-card-footer",card);if(footer)footer.hidden=config.showQuickView===false;
   card.classList.toggle("zpc-no-motion",config.animations===false);
   card.dataset.zpcDesktopLayout=config.desktopPremium===false?"compact":"premium";
   card.dataset.zpcMobileLayout=config.mobileCompact===false?"premium":"compact";
   card.dataset.zpcBadgeMode=config.badgeMode||"smart";
   if(card.dataset.zpcReady==="1")return;
   card.dataset.zpcReady="1";
+  const inline=card.querySelector("[data-zpc-inline-shopping]");
+  const quantityNode=$("[data-zpc-quantity]",card);
+  const totalNode=$("[data-zpc-total]",card);
+  const variantHost=$("[data-zpc-variant-host]",card);
+  let variants=[];
+  try{
+    const result=await supabase.from("product_variants").select("id,label,price,stock_quantity").eq("product_id",id).eq("is_active",true).order("sort_order",{ascending:true});
+    if(result.error)throw result.error;
+    variants=result.data||[];
+  }catch(error){console.warn("ZUNE card variants:",error.message||error);}
+  const base=Number(card.dataset.cardBasePrice||0);
+  const initialStock=card.dataset.cardStock===""?null:Number(card.dataset.cardStock);
+  card.dataset.zpcQuantity="1";
+  card.dataset.zpcVariantId="";
+  card.dataset.zpcUnitPrice=String(base);
+  card.dataset.zpcVariantStock=initialStock==null?"":String(initialStock);
+  const updateTotal=()=>{
+    const qty=Math.max(1,Math.min(99,Number(card.dataset.zpcQuantity)||1));
+    if(quantityNode)quantityNode.textContent=String(qty);
+    if(totalNode)totalNode.textContent=new Intl.NumberFormat("sw-TZ").format(Number(card.dataset.zpcUnitPrice||base)*qty)+" TSh";
+  };
+  if(variants.length&&variantHost){
+    variantHost.hidden=false;
+    const label=document.createElement("label");
+    label.className="zpc-variant-select-label";
+    label.textContent=t("Chaguo","Option");
+    const select=document.createElement("select");
+    select.className="zpc-variant-select";
+    select.setAttribute("aria-label",t("Chagua aina ya bidhaa","Choose product option"));
+    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=t("Chagua aina","Choose option");select.append(placeholder);
+    variants.forEach(v=>{const option=document.createElement("option");option.value=String(v.id);option.textContent=v.label+" · "+new Intl.NumberFormat("sw-TZ").format(Number(v.price||base))+" TSh";option.disabled=Number(v.stock_quantity)<=0;select.append(option);});
+    select.addEventListener("change",()=>{
+      const chosen=variants.find(v=>String(v.id)===select.value)||null;
+      card.dataset.zpcVariantId=chosen?String(chosen.id):"";
+      card.dataset.zpcUnitPrice=String(chosen?Number(chosen.price||base):base);
+      card.dataset.zpcVariantStock=chosen?String(chosen.stock_quantity??""):(initialStock==null?"":String(initialStock));
+      updateTotal();
+    });
+    label.append(select);variantHost.append(label);
+  }
+  card.querySelectorAll("[data-zpc-qty]").forEach(button=>button.addEventListener("click",event=>{
+    event.preventDefault();event.stopPropagation();
+    const current=Math.max(1,Number(card.dataset.zpcQuantity)||1);
+    const next=Math.max(1,Math.min(99,current+Number(button.dataset.zpcQty||0)));
+    const available=card.dataset.zpcVariantStock===""?null:Number(card.dataset.zpcVariantStock);
+    if(available!==null&&next>available){say(t("Idadi imezidi stock iliyopo.","Quantity exceeds available stock."));return;}
+    card.dataset.zpcQuantity=String(next);updateTotal();
+  }));
+  updateTotal();
   void getProduct(id).then(p=>{const node=$(".z-product-stock",card);if(node&&p.stock_quantity!=null&&Number(p.stock_quantity)>0&&config.showStock!==false){const low=Number(p.stock_quantity)<=Number(config.lowStockThreshold||5);node.textContent=low?t("Stock inakaribia kuisha · "+p.stock_quantity,"Low stock · "+p.stock_quantity):t("Inapatikana","In stock");node.classList.toggle("z-product-stock-low",low);}}).catch(()=>{});
   const host=document.createElement("div");host.className="zpc-actions";host.setAttribute("aria-label","Product actions");
   const stockText=$(".z-product-stock",card)?.textContent||"";
   const out=/out of stock|imeisha/i.test(stockText);
   const add=(target,key,swLabel,enLabel)=>{if(config[key]!==false)target.append(actionButton(key,t(swLabel,enLabel),id));};
-  add(host,"showQuickView","Angalia","View");
-  if(out){
-    add(host,"showBackInStock","Nijulishe","Notify");
-  }else{
-    add(host,"showAddToCart","Weka Cart","Add to cart");
-  }
-  const more=document.createElement("details");
-  more.className="zpc-more";
-  const summary=document.createElement("summary");
-  summary.textContent=t("Zaidi","More");
-  summary.setAttribute("aria-label",t("Vitendo vingine","More product actions"));
-  more.append(summary);
-  const menu=document.createElement("div");
-  menu.className="zpc-more-menu";
-  menu.setAttribute("role","group");
+  add(host,"showQuickView","Angalia","Quick view");
+  if(out){add(host,"showBackInStock","Nijulishe","Notify");}
+  else{add(host,"showAddToCart","Weka Cart","Add to cart");}
+  const more=document.createElement("details");more.className="zpc-more";
+  const summary=document.createElement("summary");summary.textContent=t("Zaidi","More");summary.setAttribute("aria-label",t("Vitendo vingine","More actions"));more.append(summary);
+  const menu=document.createElement("div");menu.className="zpc-more-menu";menu.setAttribute("role","group");
   if(!out)add(menu,"showBuyNow","Nunua sasa","Buy now");
-  add(menu,"showCompare","Linganisha","Compare");
-  add(menu,"showPriceAlert","Arifa ya bei","Price alert");
-  add(menu,"showShare","Shiriki","Share");
-  add(menu,"showCopyLink","Nakili kiungo","Copy link");
-  add(menu,"showFollowStore","Fuata duka","Follow store");
-  add(menu,"showReport","Ripoti","Report");
-  if(menu.childElementCount)more.append(menu);
-  else more.hidden=true;
-  host.append(more);
-  card.append(host);
+  add(menu,"showCompare","Linganisha","Compare");add(menu,"showPriceAlert","Arifa ya bei","Price alert");
+  add(menu,"showShare","Shiriki","Share");add(menu,"showCopyLink","Nakili kiungo","Copy link");
+  add(menu,"showFollowStore","Fuata duka","Follow store");add(menu,"showReport","Ripoti","Report");
+  if(menu.childElementCount)more.append(menu);else more.hidden=true;
+  host.append(more);card.append(host);
 }
 function refresh(){
   $$(".z-product-card[data-open-product]").forEach(decorate);
@@ -122,7 +156,7 @@ document.addEventListener("click",async event=>{
   const button=event.target.closest("[data-zpc-action]");if(!button)return;
   event.preventDefault();event.stopPropagation();const id=button.dataset.productId;const action=button.dataset.zpcAction;
   if(action==="showQuickView"||action==="showAddToCart"||action==="showBuyNow"){
-    const card=button.closest(".z-product-card");card?.click();
+    const card=button.closest(".z-product-card");const chosenVariant=card?.dataset.zpcVariantId||"";const chosenQty=Math.max(1,Number(card?.dataset.zpcQuantity)||1);card?.click();
     if(action!=="showQuickView")setTimeout(async()=>{
       const modal=$("#z-product-detail-overlay");
       const target=action==="showAddToCart"?$(".z-detail-add",modal):$(".z-detail-buy-now",modal);
