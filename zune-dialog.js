@@ -11,7 +11,7 @@
   .zune-dialog-mark{width:46px;height:46px;display:grid;place-items:center;margin-bottom:16px;border-radius:15px;background:#e8f5ee;color:#087a55;font-size:23px;font-weight:900}
   .zune-dialog-card[data-kind=error] .zune-dialog-mark{background:#fff0ee;color:#c43e35}.zune-dialog-card[data-kind=warning] .zune-dialog-mark{background:#fff6e5;color:#a96809}
   .zune-dialog-title{margin:0;font-size:20px;line-height:1.25;font-weight:850;letter-spacing:-.3px}.zune-dialog-message{margin:9px 0 0;color:#64736b;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-  .zune-dialog-field{display:block;width:100%;min-height:50px;box-sizing:border-box;margin-top:17px;padding:13px 14px;border:1px solid #d9e5dd;border-radius:13px;outline:none;background:#fbfdfb;color:#14251d;font:600 16px/1.4 inherit}
+  .zune-dialog-field{display:block;width:100%;min-height:50px;box-sizing:border-box;margin-top:17px;padding:13px 14px;border:1px solid #d9e5dd;border-radius:13px;outline:none;background:#fbfdfb;color:#14251d;font:inherit;font-size:16px;font-weight:600;line-height:1.4}
   .zune-dialog-field:focus{border-color:#07865b;box-shadow:0 0 0 3px #087a551f}.zune-dialog-actions{display:flex;gap:10px;margin-top:22px}
   .zune-dialog-btn{min-height:47px;flex:1;border:1px solid transparent;border-radius:13px;padding:0 14px;font:800 14px/1 inherit;cursor:pointer}.zune-dialog-btn:active{transform:scale(.98)}
   .zune-dialog-btn:focus-visible{outline:3px solid #71c8a5;outline-offset:2px}.zune-dialog-btn-primary{background:#087a55;color:#fff;box-shadow:0 7px 16px #087a552e}
