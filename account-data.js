@@ -24,7 +24,7 @@ async function exportData(){
 }
 async function requestDeactivation(){
  const message="Naomba timu ya ZUNE iwasiliane nami kuhusu kusitisha akaunti yangu. Tafadhali thibitisheni hatua na athari zake kabla ya kutekeleza ombi.";
- if(!confirm("Tuma ombi kwa Support kuhusu kusitisha akaunti? Akaunti haitafungwa moja kwa moja."))return;
+ if(!(await window.ZUNE_DIALOG.confirm("Tuma ombi kwa Support kuhusu kusitisha akaunti? Akaunti haitafungwa moja kwa moja.",{title:"Thibitisha ombi",confirmText:"Tuma ombi",cancelText:"Ghairi"})))return;
  const button=document.getElementById("request-deactivation"),status=document.getElementById("deactivation-status");button.disabled=true;
  try{const {error}=await supabase.from("support_tickets").insert({user_id:user.id,customer_name:profile?.full_name||user.email||"ZUNE Customer",category:"account",message});if(error)throw error;status.textContent="Ombi limetumwa kwa Support. Akaunti yako bado iko hai hadi timu ya ZUNE ithibitishe na kutekeleza ombi."; }
  catch(error){console.error("ZUNE deactivation request:",error);status.textContent=error.message||"Imeshindikana kutuma ombi.";}
