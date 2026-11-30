@@ -196,12 +196,15 @@
 
   async function check() {
     let session = readStoredSession();
-    let token = session?.access_token || publishableKey;
+    let token = session?.access_token || null;
     let refreshedThisCheck = false;
+    let anonymousFallbackUsed = false;
 
-    // Mobile connections can be slow even when Supabase is healthy.
-    // Give each attempt enough time, then retry one transient failure.
-    const maxAttempts = 2;
+    // Status is public, read-only service metadata. The publishable key belongs in
+    // apikey only; sending it as a Bearer token makes PostgREST reject it with 401.
+    // Authenticated requests may use a real Supabase access token, then safely fall
+    // back to the public role if that session has expired or cannot be refreshed.
+    const maxAttempts = 3;
     const timeoutMs = 15000;
     let lastError;
 
@@ -209,24 +212,36 @@
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), timeoutMs);
       try {
+        const headers = {
+          apikey: publishableKey,
+          'Content-Type': 'application/json'
+        };
+        if (token) headers.Authorization = 'Bearer ' + token;
+
         const response = await fetch(projectUrl + '/rest/v1/rpc/zune_system_access_status', {
           method: 'POST',
-          headers: {
-            apikey: publishableKey,
-            Authorization: 'Bearer ' + token,
-            'Content-Type': 'application/json'
-          },
+          headers,
           body: '{}',
           cache: 'no-store',
           signal: controller.signal
         });
 
-        if (response.status === 401 && session?.refresh_token && !refreshedThisCheck) {
-          const refreshed = await refreshStoredSession(session);
-          if (refreshed?.access_token) {
-            session = refreshed;
-            token = refreshed.access_token;
+        if (response.status === 401) {
+          if (session?.refresh_token && !refreshedThisCheck) {
             refreshedThisCheck = true;
+            const refreshed = await refreshStoredSession(session).catch(() => null);
+            if (refreshed?.access_token) {
+              session = refreshed;
+              token = refreshed.access_token;
+              continue;
+            }
+          }
+
+          // The endpoint only returns enabled/disabled flags, so checking it as
+          // anon is sufficient and does not grant access to protected app data.
+          if (token && !anonymousFallbackUsed) {
+            token = null;
+            anonymousFallbackUsed = true;
             continue;
           }
         }
