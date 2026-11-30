@@ -232,7 +232,14 @@ BEGIN
     LIMIT 1;
 
     v_data := coalesce(v_data,'{}'::jsonb) || jsonb_build_object(
-      'details', coalesce(v_data,'{}'::jsonb) - 'event_key' - 'delivery_id' - 'status' - 'order_uuid'
+      'details', jsonb_build_object(
+        'order_id',v_data->'order_id',
+        'store_name',v_data->'store_name',
+        'store_id',v_data->'store_id',
+        'buyer_name',v_data->'buyer_name',
+        'buyer_phone',v_data->'buyer_phone',
+        'delivery_address',v_data->'delivery_address'
+      )
     );
 
     PERFORM private.zune_delivery_notify_driver(
@@ -357,6 +364,82 @@ BEGIN
     (v_type_id,NEW.user_id,'email',v_locale,v_payload,'queued',
      'event-email:' || NEW.id::text)
   ON CONFLICT (dedupe_key) DO NOTHING;
+
+  RETURN NEW;
+END;
+$function$;
+
+
+-- Route order-created admin alerts through the dedicated Admin Order Alert template.
+CREATE OR REPLACE FUNCTION private.zune_fanout_admin_notification()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_admin record;
+  v_type text;
+  v_data jsonb;
+  v_order record;
+BEGIN
+  v_type := CASE WHEN NEW.entity_table='orders' THEN 'admin_order_alert' ELSE 'admin_event' END;
+  v_data := jsonb_build_object(
+    'event_key',v_type,
+    'admin_notification_id',NEW.id,
+    'event_type',NEW.event_type,
+    'entity_table',NEW.entity_table,
+    'entity_id',NEW.entity_id,
+    'priority',NEW.priority,
+    'source_table',NEW.source_table,
+    'source_id',NEW.source_id
+  );
+
+  IF NEW.entity_table='orders' AND NEW.entity_id IS NOT NULL THEN
+    SELECT o.id,
+           coalesce(nullif(o.public_order_id,''),nullif(o.order_number::text,''),o.id::text) AS public_order_id,
+           o.total_price,o.payment_method,o.status
+      INTO v_order
+      FROM public.orders o
+     WHERE o.id=NEW.entity_id::uuid;
+
+    IF FOUND THEN
+      v_data := v_data || jsonb_build_object(
+        'order_id',v_order.public_order_id,
+        'order_uuid',v_order.id,
+        'amount',v_order.total_price,
+        'payment_method',v_order.payment_method,
+        'status',v_order.status,
+        'details',jsonb_build_object(
+          'order_id',v_order.public_order_id,
+          'amount',v_order.total_price,
+          'payment_method',v_order.payment_method,
+          'status',v_order.status
+        )
+      );
+    END IF;
+  END IF;
+
+  FOR v_admin IN
+    SELECT p.id
+      FROM public.profiles p
+     WHERE p.role::text='admin'
+       AND p.removed_at IS NULL
+       AND coalesce(p.account_status,'active')='active'
+  LOOP
+    INSERT INTO public.notifications
+      (user_id,type,title_sw,title_en,body_sw,body_en,action_url,data)
+    VALUES
+      (v_admin.id,v_type,
+       coalesce(NEW.title,'Taarifa ya ZUNE'),
+       coalesce(NEW.title,'ZUNE alert'),
+       coalesce(NEW.message,'Kuna tukio jipya linalohitaji kuangaliwa.'),
+       coalesce(NEW.message,'A new event requires your attention.'),
+       CASE WHEN NEW.target_page IS NOT NULL AND NEW.target_page<>''
+         THEN '/admin/pages/' || regexp_replace(NEW.target_page,'[^a-zA-Z0-9_-]','','g') || '.html'
+         ELSE '/admin/pages/notifications.html' END,
+       v_data);
+  END LOOP;
 
   RETURN NEW;
 END;
