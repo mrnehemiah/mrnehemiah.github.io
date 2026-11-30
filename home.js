@@ -478,22 +478,36 @@ function addHomeStyles() {
     .z-product-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(155px,43%);gap:11px;overflow-x:auto;padding:2px 1px 13px;scroll-snap-type:x mandatory;scrollbar-width:none}
     .z-product-row>.z-product-card{scroll-snap-align:start}
     @media(min-width:700px){.z-product-row{grid-auto-columns:minmax(190px,24%)}}
-    .z-stores-directory .z-home-content{max-width:1100px;margin:0 auto;padding:18px 16px 110px}
-    .z-stores-directory .z-explore-intro{margin:8px 0 18px}
-    .z-stores-directory .z-explore-intro>span{font-size:9px;font-weight:900;letter-spacing:1.5px;color:var(--primary)}
-    .z-stores-directory .z-explore-intro p{color:var(--text-muted);font-size:12px;line-height:1.55}
-    .z-stores-directory-count{margin:0 0 12px;color:var(--text-muted);font-size:11px;font-weight:800}
-    .z-stores-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    .z-directory-store-card{display:flex;align-items:center;gap:10px;min-width:0;min-height:112px;padding:12px;border:1px solid var(--border);border-radius:17px;background:var(--surface);color:var(--text);text-align:left;box-shadow:0 5px 16px rgba(20,45,32,.06);cursor:pointer}
+    .z-stores-directory{--stores-forest:#174b35;--stores-forest-deep:#103b29;--stores-ink:#17251e;--stores-muted:#718078}
+    .z-stores-directory .z-home-content{max-width:1160px;margin:0 auto;padding:22px 16px 112px}
+    .z-stores-directory .z-explore-intro{margin:10px 0 20px;padding:23px 22px;border:1px solid var(--border);border-radius:22px;background:linear-gradient(135deg,var(--surface) 0%,var(--background) 100%);box-shadow:0 8px 24px rgba(22,48,34,.045)}
+    .z-stores-directory .z-explore-intro>span{display:inline-flex;align-items:center;gap:7px;font-size:9px;font-weight:900;letter-spacing:1.6px;color:var(--primary)}
+    .z-stores-directory .z-explore-intro>span:before{content:"";width:18px;height:2px;border-radius:3px;background:var(--primary)}
+    .z-stores-directory .z-explore-intro .z-page-title{margin:9px 0 5px;font-size:clamp(25px,5vw,34px);font-weight:900;letter-spacing:-1.1px}
+    .z-stores-directory .z-explore-intro p{max-width:520px;margin:0;color:var(--text-muted);font-size:12px;line-height:1.65}
+    .z-stores-directory .z-home-header{padding-bottom:13px}
+    .z-stores-directory .z-stores-grid-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 2px 12px}
+    .z-stores-directory .z-stores-grid-heading strong{font-size:15px;font-weight:900;letter-spacing:-.2px}
+    .z-stores-directory-count{margin:0;color:var(--text-muted);font-size:10px;font-weight:800}
+    .z-stores-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .z-directory-store-card{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:hidden;padding:0;border:1px solid var(--border);border-radius:19px;background:var(--surface);color:var(--text);text-align:left;box-shadow:0 7px 22px rgba(20,45,32,.055);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .z-directory-store-card:hover{transform:translateY(-2px);border-color:rgba(23,75,53,.24);box-shadow:0 12px 28px rgba(20,45,32,.10)}
     .z-directory-store-card:active{transform:scale(.985)}
-    .z-directory-store-logo{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:var(--background);color:var(--primary);font-size:17px;font-weight:900}
+    .z-directory-store-cover{position:relative;display:flex;align-items:flex-end;justify-content:flex-start;height:88px;padding:0 13px 0;background:linear-gradient(125deg,#e8eee9 0%,#d8e4dc 55%,#edf1ed 100%)}
+    .z-directory-store-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.42) 100%);pointer-events:none}
+    .z-directory-store-cover-mark{position:absolute;right:13px;top:12px;color:rgba(23,75,53,.16)}
+    .z-directory-store-cover-mark svg{width:35px;height:35px}
+    .z-directory-store-logo{position:relative;z-index:1;width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;overflow:hidden;margin-bottom:-20px;border:3px solid var(--surface);border-radius:17px;background:#f5f7f5;color:#315d45;font-size:18px;font-weight:900;box-shadow:0 3px 10px rgba(20,45,32,.10)}
     .z-directory-store-logo img{width:100%;height:100%;object-fit:cover}
-    .z-directory-store-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
-    .z-directory-store-info strong{display:block;overflow-wrap:anywhere;font-size:12px;line-height:1.25}
-    .z-directory-store-info small{color:var(--text-muted);font-size:9px;line-height:1.3}
-    .z-directory-store-info em{color:var(--primary);font-size:9px;font-style:normal;font-weight:850}
-    @media(max-width:360px){.z-stores-grid{gap:8px}.z-directory-store-card{gap:7px;padding:9px}.z-directory-store-logo{width:43px;height:43px;flex-basis:43px}}
-    @media(min-width:760px){.z-stores-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+    .z-directory-store-info{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:6px;padding:27px 12px 12px}
+    .z-directory-store-info strong{display:flex;align-items:center;gap:5px;max-width:100%;overflow-wrap:anywhere;font-size:12px;line-height:1.3;font-weight:900}
+    .z-directory-store-info .store-verified{display:inline-grid;flex:0 0 auto;place-items:center;width:15px;height:15px;border-radius:50%;background:#19834a;color:#fff;font-size:10px;line-height:1}
+    .z-directory-store-info small{display:flex;align-items:center;gap:4px;min-height:14px;color:var(--text-muted);font-size:10px;line-height:1.35}
+    .z-directory-store-info small svg{width:12px;height:12px;flex:0 0 auto}
+    .z-directory-store-visit{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:4px;padding:9px 10px;border-radius:10px;background:var(--stores-forest);color:#fff;font-size:10px;font-style:normal;font-weight:850}
+    .z-directory-store-visit svg{width:13px;height:13px}
+    @media(max-width:360px){.z-stores-grid{gap:9px}.z-directory-store-cover{height:76px}.z-directory-store-logo{width:50px;height:50px;flex-basis:50px}.z-directory-store-info{padding:25px 9px 9px}.z-directory-store-info strong{font-size:11px}.z-directory-store-visit{padding:8px;font-size:9px}}
+    @media(min-width:760px){.z-stores-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.z-directory-store-cover{height:108px}.z-directory-store-info{padding:29px 15px 15px}}
     .z-featured-stores{display:flex;gap:18px;overflow-x:auto;padding:5px 2px 14px;scrollbar-width:none}
     .z-featured-stores::-webkit-scrollbar{display:none}
     .z-featured-store{flex:0 0 92px;min-height:132px;padding:7px 4px;border:0;border-radius:14px;background:transparent;color:var(--text);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
@@ -3735,8 +3749,8 @@ function renderStoresPage() {
         <label class="z-search-box">${zIcon("search")}<input id="z-stores-search" type="search" placeholder="${language()==="sw"?"Tafuta duka...":"Search stores..."}"></label>
       </header>
       <main class="z-home-content">
-        <div class="z-explore-intro"><span>ZUNE MARKETPLACE</span><h1 class="z-page-title">${language()==="sw"?"Maduka yote":"All Stores"}</h1><p>${language()==="sw"?"Gundua maduka, angalia taarifa zake na tembelea bidhaa zao.":"Discover Marketplace stores and browse their products."}</p></div>
-        <div class="z-stores-directory-count" id="z-stores-count"></div>
+        <div class="z-explore-intro"><span>ZUNE MARKETPLACE</span><h1 class="z-page-title">${language()==="sw"?"Gundua Maduka":"Discover Stores"}</h1><p>${language()==="sw"?"Chunguza maduka yanayopatikana ZUNE na upate bidhaa unazozipenda sehemu moja.":"Explore ZUNE stores and find products you love, all in one place."}</p></div>
+        <div class="z-stores-grid-heading"><strong>${language()==="sw"?"Maduka yote":"All stores"}</strong><div class="z-stores-directory-count" id="z-stores-count"></div></div>
         <div class="z-stores-grid" id="z-stores-grid"><div class="z-empty-state">${language()==="sw"?"Inapakia maduka...":"Loading stores..."}</div></div>
       </main>
     </section>`;
@@ -3769,7 +3783,7 @@ function renderMarketplaceStores(query="") {
     const initials=String(name).trim().split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"Z";
     const logo=store.logo_url||"";
     const verified=["verified","approved"].includes(String(store.verification_status||"").toLowerCase());
-    return '<button type="button" class="z-directory-store-card" data-explore-store="'+safe(store.owner_id)+'"><span class="z-directory-store-logo">'+(logo?'<img src="'+safe(logo)+'" alt="" loading="lazy" onerror="this.remove()">':safe(initials))+'</span><span class="z-directory-store-info"><strong>'+safe(name)+(verified?'<span class="store-verified" aria-label="Verified Store" title="Verified Store">✓</span>':"")+'</strong><small>'+safe([store.district,store.region].filter(Boolean).join(", ")||(language()==="sw"?"Duka la ZUNE":"ZUNE Store"))+'</small><em>'+(language()==="sw"?"Tembelea duka":"Visit store")+' →</em></span></button>';
+    return '<button type="button" class="z-directory-store-card" data-explore-store="'+safe(store.owner_id)+'"><span class="z-directory-store-cover"><span class="z-directory-store-cover-mark" aria-hidden="true">'+zIcon("store")+'</span><span class="z-directory-store-logo">'+(logo?'<img src="'+safe(logo)+'" alt="" loading="lazy" onerror="this.remove()">':safe(initials))+'</span></span><span class="z-directory-store-info"><strong>'+safe(name)+(verified?'<span class="store-verified" aria-label="Verified Store" title="Verified Store">✓</span>':"")+'</strong><small>'+zIcon("map-pin")+' '+safe([store.district,store.region].filter(Boolean).join(", ")||(language()==="sw"?"Duka la ZUNE":"ZUNE Store"))+'</small><em class="z-directory-store-visit">'+(language()==="sw"?"Tembelea duka":"Visit store")+' '+zIcon("arrow-up-right")+'</em></span></button>';
   }).join("");
 }
 
