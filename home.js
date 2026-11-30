@@ -1820,19 +1820,7 @@ function productCard(product) {
 
 async function openStoreDetails(ownerId, product = null) {
   if (!ownerId) return;
-  // Open the complete customer-facing Storefront 2.0 page when an active store record exists.
-  try {
-    const { data: storefrontRecord, error: storefrontLookupError } = await supabase
-      .from("stores").select("id").eq("owner_id", ownerId).eq("is_active", true).maybeSingle();
-    if (!storefrontLookupError && storefrontRecord?.id) {
-      const storefrontUrl = new URL("/zuneacts/storefront.html", location.origin);
-      storefrontUrl.searchParams.set("store", storefrontRecord.id);
-      location.assign(storefrontUrl.toString());
-      return;
-    }
-  } catch (storefrontNavigationError) {
-    console.warn("ZUNE Storefront 2.0 navigation unavailable; using in-page store preview.", storefrontNavigationError);
-  }
+  // Keep customers inside ZUNE Marketplace and open the public, full-screen Store Profile.
   document.getElementById("z-store-detail-overlay")?.remove();
   const cachedStore = product?.__zuneStore || null;
   const cachedProfile = product?.__zuneOwnerProfile || null;
@@ -1842,8 +1830,10 @@ async function openStoreDetails(ownerId, product = null) {
   overlay.className = "z-product-detail-overlay";
   overlay.innerHTML = `<section class="z-product-detail-sheet z-storefront-sheet" role="dialog" aria-modal="true" aria-label="${safe(fallback)}">
     <button type="button" class="z-detail-close" aria-label="Close">×</button>
-    <div class="z-storefront-banner"><span class="z-storefront-brand">ⓏⓊⓃⒺ MARKETPLACE</span><div class="z-storefront-logo" id="z-store-detail-logo" aria-label="Store logo"></div><div class="z-storefront-heading"><h2 id="z-store-detail-name">${safe(fallback)}</h2><div id="z-store-detail-status" class="z-product-store"></div><p id="z-store-detail-location" class="z-product-location"></p></div></div>
-    <div class="z-storefront-content"><div class="z-storefront-section-head"><div><span class="z-account-eyebrow">${language()==="sw"?"DUKA LA SELLER":"SELLER STOREFRONT"}</span><h3>${language()==="sw"?"Bidhaa za duka":"Store products"}</h3></div><span id="z-storefront-count" class="z-storefront-count"></span></div>
+    <div class="z-storefront-banner"><img class="z-storefront-cover-image" id="z-store-detail-cover" alt="" hidden><span class="z-storefront-brand">ⓏⓊⓃⒺ MARKETPLACE</span><div class="z-storefront-identity"><div class="z-storefront-logo" id="z-store-detail-logo" aria-label="Store logo"></div><div class="z-storefront-heading"><h2 id="z-store-detail-name">${safe(fallback)}</h2><div id="z-store-detail-status" class="z-product-store"></div><p id="z-store-detail-location" class="z-product-location"></p><p class="z-storefront-code" id="z-store-detail-code"></p></div></div></div>
+    <div class="z-storefront-content">
+      <section class="z-storefront-about" id="z-storefront-about-section"><span class="z-account-eyebrow">${language()==="sw"?"KUHUSU DUKA":"ABOUT THE STORE"}</span><p id="z-store-detail-description"></p><div id="z-store-detail-contact" class="z-storefront-contact"></div></section>
+      <div class="z-storefront-section-head"><div><span class="z-account-eyebrow">${language()==="sw"?"DUKA LA ZUNE":"ZUNE STORE"}</span><h3>${language()==="sw"?"Bidhaa za duka":"Store products"}</h3></div><span id="z-storefront-count" class="z-storefront-count"></span></div>
     <p id="z-store-detail-message" class="z-account-message">${language()==="sw"?"Inapakia taarifa na bidhaa za duka...":"Loading store information and products..."}</p>
     <div id="z-storefront-products" class="z-storefront-product-grid"></div>
     <section class="z-storefront-sponsored"><div class="z-storefront-section-head"><div><span class="z-account-eyebrow">SPONSORED</span><h3>${language()==="sw"?"Bidhaa zilizodhaminiwa":"Sponsored products"}</h3></div></div><div id="z-store-sponsored-products" class="z-storefront-product-grid"></div></section></div>
@@ -1864,7 +1854,17 @@ async function openStoreDetails(ownerId, product = null) {
     const style=document.createElement("style");
     style.id="zuneStorefrontTemplateStyles";
     style.textContent=`
-      .z-storefront-sheet{width:min(760px,100%);max-height:92vh;overflow:auto;padding:0!important;background:var(--surface,#fff)}
+      .z-storefront-sheet{width:100%;max-width:100%;height:100dvh;max-height:100dvh;overflow:auto;padding:0!important;background:var(--surface,#fff);border-radius:0!important}
+      .z-storefront-sheet .z-detail-close{position:sticky;top:10px;float:right;z-index:5;margin:10px 10px -42px 0;background:rgba(0,0,0,.38);color:#fff;border-color:rgba(255,255,255,.25)}
+      .z-storefront-banner{position:relative;min-height:245px;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;overflow:hidden}
+      .z-storefront-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+      .z-storefront-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.72));z-index:-1}
+      .z-storefront-identity{display:flex;align-items:flex-end;gap:14px}
+      .z-storefront-code{margin:7px 0 0;color:rgba(255,255,255,.78);font-size:11px;font-weight:750;letter-spacing:.7px}
+      .z-storefront-about{margin-bottom:22px;padding:16px;border:1px solid var(--border,#e4ebe7);border-radius:16px;background:var(--background,#f5f7f6)}
+      .z-storefront-about p{margin:8px 0 0;color:var(--text,#17231e);font-size:13px;line-height:1.65;white-space:pre-wrap}
+      .z-storefront-contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+      .z-storefront-contact a{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid var(--border,#e4ebe7);border-radius:10px;color:var(--primary,#087a55);font-size:11px;font-weight:800;text-decoration:none;background:var(--surface,#fff)}
       .z-storefront-logo{width:76px;height:76px;display:grid;place-items:center;overflow:hidden;border:3px solid rgba(255,255,255,.9);border-radius:22px;background:#e8f5ed;color:#087a50;font-size:23px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.12)}.z-storefront-logo img{width:100%;height:100%;object-fit:cover}.z-storefront-banner{padding:24px 22px 20px;background:linear-gradient(135deg,#087a55,#064d39);color:#fff}
       .z-storefront-brand{font-size:10px;font-weight:800;letter-spacing:2px;opacity:.8}
       .z-storefront-heading h2{margin:12px 0 8px;color:inherit;font-size:25px}
@@ -1894,7 +1894,7 @@ async function openStoreDetails(ownerId, product = null) {
   }
 
   Promise.all([
-    supabase.from("stores").select("owner_id,store_name,verification_status,logo_url,description,phone,email,website,region,district,address,storefront_template").eq("owner_id",ownerId).maybeSingle(),
+    supabase.from("stores").select("id,store_code,owner_id,store_name,verification_status,logo_url,cover_image_url,description,phone,email,website,region,district,address,storefront_template").eq("owner_id",ownerId).eq("is_active",true).maybeSingle(),
     supabase.from("profiles").select("id,is_verified").eq("id",ownerId).maybeSingle(),
     supabase.from("products").select("*").eq("vendor_id",ownerId).order("created_at",{ascending:false}).limit(24)
   ]).then(([storeResult,profileResult,productsResult])=>{
@@ -1919,6 +1919,23 @@ async function openStoreDetails(ownerId, product = null) {
     if(logoHolder){const logo=store?.logo_url||store?.store_logo_url||store?.logo||"";const initials=String(store?.store_name||fallback).trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"Z";logoHolder.innerHTML=logo?`<img src="${safe(logo)}" alt="${safe(store?.store_name||fallback)} logo">`:safe(initials);}
     overlay.querySelector("#z-store-detail-location").textContent=[store?.district,store?.region,store?.address].filter(Boolean).join(", ");
     overlay.querySelector("#z-store-detail-status").innerHTML=badgeMarkup(store,profile);
+    const storeCode=String(store?.store_code||"").trim();
+    overlay.querySelector("#z-store-detail-code").textContent=storeCode?(language()==="sw"?"Store ID: ":"Store ID: ")+storeCode:"";
+    const description=String(store?.description||"").trim();
+    const about=overlay.querySelector("#z-storefront-about-section");
+    overlay.querySelector("#z-store-detail-description").textContent=description||(language()==="sw"?"Duka hili bado halijaongeza maelezo.":"This store has not added a description yet.");
+    const contact=overlay.querySelector("#z-store-detail-contact");
+    const safeLink=value=>{try{const url=new URL(String(value||""));return ["https:","http:"].includes(url.protocol)?url.href:"";}catch(_){return "";}};
+    const contactLinks=[];
+    if(store?.phone)contactLinks.push('<a href="tel:'+safe(store.phone)+'">'+(language()==="sw"?"Piga simu":"Call store")+'</a>');
+    if(store?.email)contactLinks.push('<a href="mailto:'+safe(store.email)+'">'+(language()==="sw"?"Barua pepe":"Email")+'</a>');
+    const website=safeLink(store?.website);
+    if(website)contactLinks.push('<a href="'+safe(website)+'" target="_blank" rel="noopener noreferrer">'+(language()==="sw"?"Tovuti ya duka":"Store website")+'</a>');
+    contact.innerHTML=contactLinks.join("");
+    if(!contactLinks.length)contact.remove();
+    const cover=overlay.querySelector("#z-store-detail-cover");
+    const coverUrl=safeLink(store?.cover_image_url);
+    if(coverUrl){cover.src=coverUrl;cover.hidden=false;}
     overlay.querySelector("#z-storefront-count").textContent=products.length+" "+(language()==="sw"?"bidhaa":"products");
     products.forEach(item=>{item.__zuneStore=store;item.__zuneOwnerProfile=profile;});
     overlay.querySelector("#z-storefront-products").innerHTML=products.length?products.map(productCard).join(""):"";
