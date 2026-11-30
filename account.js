@@ -143,7 +143,7 @@ root.addEventListener("click", async event => {
   const action = event.target.closest("[data-account-action]")?.dataset.accountAction;
   if (action === "language") showChoice("language");
   if (action === "theme") showChoice("theme");
-  if (action === "logout" && confirm(t("logoutConfirm"))) logout();
+  if (action === "logout" && await window.ZUNE_DIALOG.confirm(t("logoutConfirm"),{title:t("logout"),confirmText:t("logout"),cancelText:t("cancel")})) await logout();
 });
 
 init().catch(error=>{console.error("ZUNE Account:",error);root.innerHTML='<p class="account-error">Imeshindikana kupakia akaunti. Tafadhali jaribu tena.</p>';});
