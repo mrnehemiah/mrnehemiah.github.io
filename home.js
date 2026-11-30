@@ -735,17 +735,8 @@ function addHomeStyles() {
     .z-verified-account-mark {
       flex: 0 0 auto; width: 18px; height: 18px; display: inline-grid; place-items: center;
       vertical-align: middle; margin-left: 4px; border-radius: 50%;
-      filter: drop-shadow(0 0 2px #22f3ff) drop-shadow(0 0 4px #8b5cff);
-      animation: zuneVerifiedNeonPulse 2.8s ease-in-out infinite;
     }
     .z-verified-account-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    @keyframes zuneVerifiedNeonPulse {
-      0%,100% { filter: drop-shadow(0 0 2px #22f3ff) drop-shadow(0 0 4px #8b5cff); }
-      50% { filter: drop-shadow(0 0 4px #22f3ff) drop-shadow(0 0 8px #ff4fd8); }
-    }
-    @media(prefers-reduced-motion:reduce) {
-      .z-verified-account-mark { animation: none; }
-    }
     .z-product-image,
     .z-product-placeholder {
       width: 100%;
@@ -1724,7 +1715,19 @@ function productImage(product) {
 
 function verifiedAccountBadge(product) {
   if (product.__zuneOwnerProfile?.is_verified !== true) return "";
-  return `<span class="z-verified-account-mark" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><defs><linearGradient id="zuneVerifiedNeon" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22f3ff"/><stop offset="52%" stop-color="#8b5cff"/><stop offset="100%" stop-color="#ff4fd8"/></linearGradient></defs><g fill="url(#zuneVerifiedNeon)"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  return `<span class="z-verified-account-mark" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="0 0 128 128" aria-hidden="true">
+    <g fill="#1B8F4F">
+      <circle cx="64" cy="64" r="42"/>
+      <circle cx="104" cy="64" r="14"/><circle cx="98.64" cy="84" r="14"/>
+      <circle cx="84" cy="98.64" r="14"/><circle cx="64" cy="104" r="14"/>
+      <circle cx="44" cy="98.64" r="14"/><circle cx="29.36" cy="84" r="14"/>
+      <circle cx="24" cy="64" r="14"/><circle cx="29.36" cy="44" r="14"/>
+      <circle cx="44" cy="29.36" r="14"/><circle cx="64" cy="24" r="14"/>
+      <circle cx="84" cy="29.36" r="14"/><circle cx="98.64" cy="44" r="14"/>
+    </g>
+    <circle cx="64" cy="64" r="34" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M44 65 L58 79 L85 49" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg></span>`;
 }
 
 function productCard(product) {
