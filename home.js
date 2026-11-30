@@ -1731,7 +1731,6 @@ function productCard(product) {
         ${productImage(product)}
         ${badge ? `<span class="zpc-reference-badge">${safe(badge)}</span>` : ""}
         ${brandMarkup ? `<span class="zpc-reference-brand">${brandMarkup}</span>` : ""}
-        <button type="button" class="z-save-product ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from wishlist") : (language()==="sw"?"Hifadhi bidhaa":"Add to wishlist")}" aria-pressed="${isSaved}">${isSaved ? "♥" : "♡"}</button>
         ${dots}
       </div>
       <div class="z-product-info zpc-reference-content">
@@ -1744,8 +1743,13 @@ function productCard(product) {
             <strong>${money(currentPrice)}</strong>
             ${oldPrice > currentPrice ? `<del>${money(oldPrice)}</del>` : ""}
           </div>
+        </div>
+        <div class="zpc-reference-actions">
           <button type="button" class="zpc-reference-buy" aria-label="${language()==="sw"?"Nunua sasa":"Buy Now"}">
             <span>${language()==="sw"?"Nunua Sasa":"Buy Now"}</span>
+          </button>
+          <button type="button" class="z-save-product zpc-reference-favorite ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from favorites") : (language()==="sw"?"Ongeza kwenye vipendwa":"Add to favorites")}" aria-pressed="${isSaved}">
+            <span aria-hidden="true">${isSaved ? "♥" : "♡"}</span><span>${language()==="sw"?"Favorite":"Favorite"}</span>
           </button>
         </div>
       </div>
