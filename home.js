@@ -1742,7 +1742,7 @@ function productCard(product) {
             <strong>${money(currentPrice)}</strong>
             ${oldPrice > currentPrice ? `<del>${money(oldPrice)}</del>` : ""}
           </div>
-          <button type="button" class="zpc-reference-buy" data-open-product="${safe(id)}" aria-label="${language()==="sw"?"Nunua sasa":"Buy Now"}">
+          <button type="button" class="zpc-reference-buy" aria-label="${language()==="sw"?"Nunua sasa":"Buy Now"}">
             <span>${language()==="sw"?"Nunua Sasa":"Buy Now"}</span><span class="zpc-reference-arrow" aria-hidden="true">↗</span>
           </button>
         </div>
