@@ -1736,8 +1736,11 @@ function productCard(product) {
   const ratingMarkup = rating > 0
     ? `<div class="z-product-rating"><span class="z-product-rating-star">★</span><strong>${rating.toFixed(1)}</strong>${reviews > 0 ? `<span>(${reviews.toLocaleString()})</span>` : ""}</div>`
     : "";
-  const stockMarkup = stock !== null && stock <= 0
-    ? `<div class="z-product-stock">${language()==="sw"?"Imeisha":"Out of stock"}</div>` : "";
+  const stockMarkup = stock === null ? "" : stock <= 0
+    ? `<div class="z-product-stock z-product-stock-unavailable">${language()==="sw"?"Imeisha":"Out of stock"}</div>`
+    : stock <= 5
+      ? `<div class="z-product-stock z-product-stock-low">${language()==="sw"?"Zimebaki ":"Only "}${stock}${language()==="sw"?" pekee":" left"}</div>`
+      : `<div class="z-product-stock z-product-stock-available">${language()==="sw"?"Inapatikana":"In stock"}</div>`;
 
   return `
     <article class="z-product-card" data-open-product="${safe(id)}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
@@ -1757,10 +1760,11 @@ function productCard(product) {
         ${ratingMarkup}
         <div class="z-product-store">
           <button type="button" class="z-product-store-name z-store-open" data-open-store="${safe(product.vendor_id||"")}">${safe(storeName)}</button>
+          ${verified ? '<span class="z-product-store-verified" title="Verified Store" aria-label="Verified Store">✓</span>' : ""}
           ${accountVerified ? '<span class="z-verified-account-mark" title="Verified Account" aria-label="Verified Account"><svg viewBox="-30 -30 60 60" role="img"><g fill="#F28C28"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : ""}
         </div>
         ${location ? `<div class="z-product-location">⌖ ${safe(location)}</div>` : ""}
-        ${stockMarkup || (stock !== null ? '<div class="z-product-stock z-product-stock-available">'+(language()==="sw"?'Inapatikana':'In stock')+'</div>' : '')}
+${stockMarkup}
         <div class="z-product-card-footer"><span>${language()==="sw"?"Angalia bidhaa":"Quick view"}</span><span aria-hidden="true">↗</span></div>
       </div>
     </article>
