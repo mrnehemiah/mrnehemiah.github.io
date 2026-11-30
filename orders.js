@@ -44,7 +44,7 @@ function render(){
  app.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;render();}));
  app.querySelectorAll("[data-order-toggle]").forEach(b=>b.addEventListener("click",()=>{const panel=document.getElementById("details-"+b.dataset.orderToggle);if(!panel)return;const opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?t("hide"):t("details");}));
  app.querySelectorAll("[data-confirm-delivery]").forEach(b=>b.addEventListener("click",async()=>{
-  if(!window.confirm("Unathibitisha kuwa umepokea bidhaa? Hatua hii itakamilisha delivery."))return;
+  if(!(await window.ZUNE_DIALOG.confirm("Unathibitisha kuwa umepokea bidhaa? Hatua hii itakamilisha delivery.",{title:"Thibitisha kupokea bidhaa",confirmText:"Nimepokea",cancelText:"Ghairi"})))return;
   b.disabled=true;
   try{
    const {error}=await supabase.rpc("zune_delivery_buyer_confirm_received",{p_delivery_id:b.dataset.confirmDelivery,p_note:"Mnunuzi amethibitisha kupokea bidhaa."});
