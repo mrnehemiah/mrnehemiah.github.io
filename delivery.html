@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087A55">
+<meta name="description" content="Fuatilia usafirishaji wa oda zako za ZUNE Marketplace.">
+<title>Delivery Tracking · ZUNE</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./zune-system-access-guard.js?v=20261130-delivery-tracking"></script>
+<script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script>
+<style>
+.zdt{max-width:900px;margin:auto;padding:18px 16px 110px;color:var(--text,#17231d)}
+.zdt-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.zdt-back{color:var(--text-muted);text-decoration:none;font-weight:700}
+.zdt-brand{font-weight:950;letter-spacing:.12em;color:var(--primary,#087a55)}
+.zdt-hero{padding:23px;border-radius:24px;background:linear-gradient(135deg,#073c30,#087a55);color:white;margin-bottom:20px}
+.zdt-kicker{font-size:10px;letter-spacing:.14em;font-weight:900;opacity:.75}
+.zdt-hero h1{font-size:clamp(25px,6vw,34px);margin:8px 0}
+.zdt-hero p{margin:0;color:#e0f4eb;font-size:13px;line-height:1.6}
+.zdt-filters{display:flex;gap:8px;overflow:auto;padding:2px 0 14px}
+.zdt-filter{border:1px solid var(--border);border-radius:99px;padding:9px 14px;background:var(--surface);color:var(--text);font-weight:800;white-space:nowrap}
+.zdt-filter.active{background:var(--primary,#087a55);border-color:var(--primary,#087a55);color:white}
+.zdt-list{display:grid;gap:13px}
+.zdt-card,.zdt-detail{background:var(--surface,#fff);border:1px solid var(--border,#e3e9e5);border-radius:19px;padding:16px;box-shadow:0 8px 24px #153d2909}
+.zdt-card-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.zdt-ref{font-size:11px;color:var(--text-muted);font-weight:800}
+.zdt-state{display:inline-flex;border-radius:99px;padding:6px 10px;background:#e9f5ee;color:#087a55;font-size:10px;font-weight:900}
+.zdt-product{display:flex;gap:12px;align-items:center;margin:15px 0}
+.zdt-product img,.zdt-placeholder{width:62px;height:62px;object-fit:cover;border-radius:13px;background:var(--background,#f2f6f3)}
+.zdt-placeholder{display:grid;place-items:center;font-size:27px}
+.zdt-product h3{margin:0 0 5px;font-size:14px}
+.zdt-muted{color:var(--text-muted);font-size:12px;line-height:1.5}
+.zdt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--border);padding-top:13px}
+.zdt-btn{border:0;border-radius:12px;padding:11px 15px;background:var(--primary,#087a55);color:white;font-weight:900;cursor:pointer}
+.zdt-btn.secondary{background:var(--background,#f1f5f2);color:var(--text)}
+.zdt-map{width:100%;height:280px;border:0;border-radius:17px;background:var(--background);margin:14px 0}
+.zdt-map-empty{border-radius:17px;background:var(--background);padding:25px;text-align:center;margin:14px 0;color:var(--text-muted);font-size:13px}
+.zdt-progress{display:grid;gap:0;margin:20px 0}
+.zdt-step{display:grid;grid-template-columns:25px 1fr;gap:12px;position:relative;min-height:60px}
+.zdt-step:not(:last-child):before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--border)}
+.zdt-dot{width:22px;height:22px;border-radius:50%;background:var(--background);border:2px solid var(--border);z-index:1}
+.zdt-step.done .zdt-dot{background:#087a55;border-color:#087a55;box-shadow:inset 0 0 0 5px white}
+.zdt-step strong{font-size:13px;display:block}
+.zdt-step small{font-size:11px;color:var(--text-muted)}
+.zdt-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.zdt-info>div{padding:12px;border-radius:13px;background:var(--background)}
+.zdt-info small{display:block;color:var(--text-muted);font-size:10px;margin-bottom:5px}
+.zdt-info strong{font-size:12px;overflow-wrap:anywhere}
+.zdt-events{border-top:1px solid var(--border);margin-top:18px;padding-top:14px}
+.zdt-event{padding:9px 0;border-bottom:1px solid var(--border);font-size:12px}
+.zdt-empty,.zdt-loading{padding:42px 18px;text-align:center;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:18px}
+.zdt-error{color:#b42318}
+@media(max-width:520px){.zdt-hero{padding:20px}.zdt-info{grid-template-columns:1fr 1fr}.zdt-map{height:240px}}
+</style>
+</head>
+<body>
+<header class="zdt-top" style="max-width:900px;margin:0 auto;padding:14px 16px 0">
+<a class="zdt-back" href="./index.html">← Marketplace</a><span class="zdt-brand">ZUNE</span><span aria-hidden="true">📍</span>
+</header>
+<main class="zdt" id="delivery-tracking-app" aria-live="polite" aria-busy="true">
+<div class="zdt-loading">Inapakia taarifa za delivery zako...</div>
+</main>
+<script type="module" src="./delivery-tracking.js?v=20261130-hybrid-1"></script>
+<script type="module" src="./marketplace-template.js?v=1"></script>
+</body>
+</html>
