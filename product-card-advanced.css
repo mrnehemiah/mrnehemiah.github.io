@@ -85,7 +85,6 @@
   font-family:inherit!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important;
   cursor:pointer!important;box-shadow:none!important
 }
-#app .z-home .z-product-card.zpc-reference-card .zpc-reference-arrow{
   display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
   background:#fff;color:#111;font-size:15px;font-weight:900
 }
