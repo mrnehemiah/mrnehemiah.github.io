@@ -156,13 +156,48 @@
     document.documentElement.style.visibility = 'visible';
   }
 
-  async function check() {
-    let token = publishableKey;
+  function readStoredSession() {
     try {
       const raw = localStorage.getItem(storageKey);
-      const session = raw ? JSON.parse(raw) : null;
-      if (session?.access_token) token = session.access_token;
-    } catch (_) { /* anonymous visitor */ }
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function refreshStoredSession(session) {
+    if (!session?.refresh_token) return null;
+    const response = await fetch(projectUrl + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: {
+        apikey: publishableKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ refresh_token: session.refresh_token }),
+      cache: 'no-store'
+    });
+    if (!response.ok) return null;
+
+    const refreshed = await response.json();
+    if (!refreshed?.access_token || !refreshed?.refresh_token) return null;
+
+    // Preserve Supabase's session object while replacing the rotated credentials.
+    const nextSession = {
+      ...session,
+      ...refreshed,
+      expires_at: refreshed.expires_at ||
+        (refreshed.expires_in ? Math.floor(Date.now() / 1000) + refreshed.expires_in : session.expires_at)
+    };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(nextSession));
+    } catch (_) { /* The current page can still use the refreshed token. */ }
+    return nextSession;
+  }
+
+  async function check() {
+    let session = readStoredSession();
+    let token = session?.access_token || publishableKey;
+    let refreshedThisCheck = false;
 
     // Mobile connections can be slow even when Supabase is healthy.
     // Give each attempt enough time, then retry one transient failure.
@@ -185,6 +220,16 @@
           cache: 'no-store',
           signal: controller.signal
         });
+
+        if (response.status === 401 && session?.refresh_token && !refreshedThisCheck) {
+          const refreshed = await refreshStoredSession(session);
+          if (refreshed?.access_token) {
+            session = refreshed;
+            token = refreshed.access_token;
+            refreshedThisCheck = true;
+            continue;
+          }
+        }
 
         if (!response.ok) {
           const error = new Error('System status check failed (' + response.status + ').');
