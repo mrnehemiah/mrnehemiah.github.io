@@ -436,7 +436,7 @@ async function shareReel(reelId) {
   try {
     if (navigator.share) { await navigator.share({title:'ZUNE Reel',text:'Tazama Reel hii kwenye ZUNE Marketplace',url}); shared = true; }
     else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); channel = 'copy'; shared = true; toast('Kiungo cha Reel kimenakiliwa.'); }
-    else { await window.ZUNE_DIALOG.prompt('Nakili kiungo hiki:', { title: 'Shiriki Reel', defaultValue: url, selectAll: true, confirmText: 'Nimekili' }); channel = 'copy'; shared = true; }
+    else { const copied = await window.ZUNE_DIALOG.prompt('Nakili kiungo hiki:', { title: 'Shiriki Reel', defaultValue: url, selectAll: true, confirmText: 'Nimekili' }); if (copied === null) return; channel = 'copy'; shared = true; }
     if (shared && state.context.user?.id) {
       const {error} = await state.context.db.rpc('zune_reel_record_share',{p_reel_id:reelId,p_channel:channel});
       if (!error) { const reel=state.reels.find(x=>x.id===reelId); if(reel){reel.shares_count=Number(reel.shares_count||0)+1;const label=state.root.querySelector('[data-share-count="'+CSS.escape(reelId)+'"]');if(label)label.textContent=reel.shares_count.toLocaleString();} }
