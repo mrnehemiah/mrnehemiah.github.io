@@ -1701,17 +1701,10 @@ function productCard(product) {
   const isSaved = homeState.saved.map(String).includes(id);
   const basePrice = Number(product.price || 0);
   const listedOldPrice = Number(product.compare_at_price || product.original_price || 0);
-  const discountPercent = Math.min(99.99, Math.max(0, Number(product.discount_percent || 0)));
-  // Treat price as the live selling price when present. Never apply a percentage
-  // discount a second time when compare_at_price/original_price already exists.
-  let currentPrice = basePrice > 0 ? basePrice : listedOldPrice;
-  let oldPrice = listedOldPrice > currentPrice ? listedOldPrice : 0;
-  if (!oldPrice && discountPercent > 0 && currentPrice > 0) {
-    oldPrice = currentPrice / (1 - discountPercent / 100);
-  } else if (basePrice <= 0 && listedOldPrice > 0 && discountPercent > 0) {
-    currentPrice = listedOldPrice * (1 - discountPercent / 100);
-    oldPrice = listedOldPrice;
-  }
+  const discountPercent = Math.min(100, Math.max(0, Number(product.discount_percent || 0)));
+  const discountBase = basePrice > 0 ? basePrice : listedOldPrice;
+  const currentPrice = discountPercent > 0 ? discountBase * (1 - discountPercent / 100) : (basePrice > 0 ? basePrice : listedOldPrice);
+  const oldPrice = discountPercent > 0 ? discountBase : listedOldPrice;
   const createdAt = product.created_at ? new Date(product.created_at).getTime() : 0;
   const isNew = createdAt > 0 && Date.now() - createdAt < 7 * 24 * 60 * 60 * 1000;
   const discount = oldPrice > currentPrice && currentPrice > 0
