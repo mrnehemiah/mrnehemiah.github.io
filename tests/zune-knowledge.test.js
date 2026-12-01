@@ -54,3 +54,14 @@ test("common Kiswahili subject and tense prefixes still normalize known verb roo
     ["penda", "penda", "penda", "penda", "nunua"]
   );
 });
+
+test("English brand and product tokens stay intact during synonym expansion", () => {
+  const terms = ["Apple", "Android", "mobile", "market", "wallet", "warranty", "Nintendo", "account", "under", "Google", "iPhone"];
+  const expanded = expandSwahiliTokens(terms.join(" ")).map(token => token.toLowerCase());
+  for (const term of terms) {
+    assert.ok(expanded.includes(term.toLowerCase()), `missing original English term: ${term}`);
+  }
+  for (const fragment of ["pple", "ndroid", "obile", "llet", "arranty", "intendo", "ccount", "nder"]) {
+    assert.ok(!expanded.includes(fragment), `unexpected clipped English fragment: ${fragment}`);
+  }
+});
