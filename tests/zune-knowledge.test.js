@@ -41,3 +41,27 @@ test("known Marketplace topics route in both languages and unknown text stays un
   assert.equal(answerZuneKnowledge("Oda yangu iko wapi?", "sw")?.topic, "orders");
   assert.equal(answerZuneKnowledge("zxqv blorpt", "sw"), null);
 });
+
+test("English product, brand and Marketplace terms are not mistaken for Swahili prefixes", () => {
+  const terms = ["apple", "android", "mobile", "market", "wallet", "warranty", "nintendo", "account", "under"];
+  assert.deepEqual(getSwahiliSearchTokens(terms.join(" ")), terms);
+  assert.ok(!expandSwahiliTokens("Apple").includes("pple"));
+});
+
+test("common Kiswahili subject and tense prefixes still normalize known verb roots", () => {
+  assert.deepEqual(
+    getSwahiliSearchTokens("anapenda umependa mnapenda watapenda nimenunua"),
+    ["penda", "penda", "penda", "penda", "nunua"]
+  );
+});
+
+test("English brand and product tokens stay intact during synonym expansion", () => {
+  const terms = ["Apple", "Android", "mobile", "market", "wallet", "warranty", "Nintendo", "account", "under", "Google", "iPhone"];
+  const expanded = expandSwahiliTokens(terms.join(" ")).map(token => token.toLowerCase());
+  for (const term of terms) {
+    assert.ok(expanded.includes(term.toLowerCase()), `missing original English term: ${term}`);
+  }
+  for (const fragment of ["pple", "ndroid", "obile", "llet", "arranty", "intendo", "ccount", "nder"]) {
+    assert.ok(!expanded.includes(fragment), `unexpected clipped English fragment: ${fragment}`);
+  }
+});
