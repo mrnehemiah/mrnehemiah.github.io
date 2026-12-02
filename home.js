@@ -2554,9 +2554,14 @@ const ZUNE_VALID_HOME_SLIDES = ZUNE_HOME_SLIDES.filter(slide =>
 let ZUNE_ACTIVE_HOME_SLIDES = ZUNE_VALID_HOME_SLIDES;
 async function loadPublishedHomeSlides(){
  try{
-  const {data,error}=await supabase.from("zune_home_slides").select("id,media_type,media_path,poster_path,kicker_sw,kicker_en,title_sw,title_en,description_sw,description_en,cta_primary_label_sw,cta_primary_label_en,cta_primary_action,sort_order,duration_seconds,starts_at,ends_at").eq("status","published").or("starts_at.is.null,starts_at.lte."+new Date().toISOString()).or("ends_at.is.null,ends_at.gt."+new Date().toISOString()).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(100);
-  if(error)throw error;
-  ZUNE_ACTIVE_HOME_SLIDES=(data||[]).map(row=>({k:row.kicker_sw||row.kicker_en||"ZUNE",sw:row.title_sw||"",en:row.title_en||"",sd:row.description_sw||"",ed:row.description_en||"",sc:row.cta_primary_label_sw||"Gundua sasa",ec:row.cta_primary_label_en||"Explore now",a:({marketplace:"products",seller:"seller_dashboard",delivery:"delivery_portal"}[row.cta_primary_action]||row.cta_primary_action||"products"),img:((row.media_path||"").startsWith('https://')||(row.media_path||"").startsWith('http://')?row.media_path:supabase.storage.from("zune-home-slides").getPublicUrl(row.media_path).data.publicUrl),mediaType:row.media_type||"image",poster:row.poster_path?( row.poster_path.startsWith('https://')||row.poster_path.startsWith('http://')?row.poster_path:supabase.storage.from("zune-home-slides").getPublicUrl(row.poster_path).data.publicUrl):"",duration:Number(row.duration_seconds)||5}));
+  const slideRows=[];let offset=0;const batchSize=500;
+  while(true){
+   const page=await supabase.from("zune_home_slides").select("id,media_type,media_path,poster_path,kicker_sw,kicker_en,title_sw,title_en,description_sw,description_en,cta_primary_label_sw,cta_primary_label_en,cta_primary_action,sort_order,duration_seconds,starts_at,ends_at,created_at").eq("status","published").or("starts_at.is.null,starts_at.lte."+new Date().toISOString()).or("ends_at.is.null,ends_at.gt."+new Date().toISOString()).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).range(offset,offset+batchSize-1);
+   if(page.error)throw page.error;
+   const chunk=page.data||[];slideRows.push(...chunk);offset+=chunk.length;
+   if(chunk.length<batchSize)break;
+  }
+  ZUNE_ACTIVE_HOME_SLIDES=slideRows.map(row=>({k:row.kicker_sw||row.kicker_en||"ZUNE",sw:row.title_sw||"",en:row.title_en||"",sd:row.description_sw||"",ed:row.description_en||"",sc:row.cta_primary_label_sw||"Gundua sasa",ec:row.cta_primary_label_en||"Explore now",a:({marketplace:"products",seller:"seller_dashboard",delivery:"delivery_portal"}[row.cta_primary_action]||row.cta_primary_action||"products"),img:((row.media_path||"").startsWith("https://")||(row.media_path||"").startsWith("http://")?row.media_path:supabase.storage.from("zune-home-slides").getPublicUrl(row.media_path).data.publicUrl),mediaType:row.media_type||"image",poster:row.poster_path?(row.poster_path.startsWith("https://")||row.poster_path.startsWith("http://")?row.poster_path:supabase.storage.from("zune-home-slides").getPublicUrl(row.poster_path).data.publicUrl):"",duration:row.media_type==="video"?60:(Number(row.duration_seconds)||5)}));
   homeState.carouselIndex=0;
   const old=document.getElementById("z-home-carousel");
   if(old){const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();startCarouselAutoplay();}
@@ -2604,7 +2609,7 @@ function bindCarouselEvents(){
  let x=0;el.addEventListener("touchstart",e=>{x=e.changedTouches[0]?.clientX||0;},{passive:true});
  el.addEventListener("touchend",e=>{const d=(e.changedTouches[0]?.clientX||0)-x;if(Math.abs(d)>45)moveHomeSlide(d<0?1:-1);},{passive:true});
 }
-function startCarouselAutoplay(){if(homeState.carouselTimer)clearTimeout(homeState.carouselTimer);if(!ZUNE_ACTIVE_HOME_SLIDES.length)return;const slide=ZUNE_ACTIVE_HOME_SLIDES[homeState.carouselIndex]||{};const delay=Math.max(3,Math.min(30,Number(slide.duration)||5))*1000;homeState.carouselTimer=setTimeout(()=>{moveHomeSlide(1);startCarouselAutoplay();},delay);}
+function startCarouselAutoplay(){if(homeState.carouselTimer)clearTimeout(homeState.carouselTimer);if(!ZUNE_ACTIVE_HOME_SLIDES.length)return;const slide=ZUNE_ACTIVE_HOME_SLIDES[homeState.carouselIndex]||{};const delay=(slide.mediaType==="video"?60:Math.max(3,Math.min(30,Number(slide.duration)||5)))*1000;homeState.carouselTimer=setTimeout(()=>{moveHomeSlide(1);startCarouselAutoplay();},delay);}
 
 
 async function loadLiveStoreStatuses(force=false){
