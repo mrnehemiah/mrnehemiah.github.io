@@ -69,7 +69,7 @@ const GROUPS = [
  ["samahani","sorry","pole","naomba radhi"],
  ["rafiki","friend","marafiki","jamaa"],
  ["familia","family","ndugu","jamaa"],
- ["simu","phone","mobile","smartphone","rununu","handset"],
+ ["simu","phone","phones","mobile","mobiles","smartphone","smartphones","rununu","handset","handsets"],
  ["kompyuta","computer","laptop","pc","tarakilishi"],
  ["nguo","clothes","mavazi","vazi","shati","suruali"],
  ["kiatu","shoes","viatu","footwear","ndala","sandali"],
