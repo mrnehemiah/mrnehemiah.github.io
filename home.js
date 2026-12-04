@@ -4589,12 +4589,19 @@ function renderAccountPage() {
     const storeVisual = storeImage
       ? `<img class="z-account-store-photo" src="${storeImage}" alt="${label("Picha ya duka","Store photo")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="z-account-store-photo-fallback" hidden>${zIcon("store")}</div>`
       : `<div class="z-account-store-photo-fallback">${zIcon("store")}</div>`;
-    sellerContent = `<section class="z-account-seller z-account-section z-account-seller-approved">
-      <div class="z-account-store-visual">${storeVisual}<span class="z-account-store-visual-shade"></span><span class="z-account-store-visual-label">SELLER CENTRE</span></div>
-      <div class="z-account-seller-content">
-        <div class="z-account-seller-heading"><div><span class="z-account-eyebrow">${label("KITUO CHA MUUZAJI","SELLER CENTRE")}</span><h2>${safe(storeName)}</h2></div><span class="z-account-approved-pill"><span aria-hidden="true">✓</span>${label("Imeidhinishwa","Approved")}</span></div>
-        <p>${label("Simamia bidhaa, oda na biashara yako sehemu moja.","Manage your products, orders and business in one place.")}</p>
-        <button type="button" class="z-primary-button" data-open-seller-dashboard>${label("Fungua Seller Dashboard","Open Seller Dashboard")} <span aria-hidden="true">→</span></button>
+    sellerContent = `<section class="z-account-seller z-account-section z-account-seller-approved" aria-label="${label("Kituo cha muuzaji","Seller Centre")}">
+      <div class="z-seller-centre-cover">
+        ${storeVisual}
+        <span class="z-seller-centre-cover-shade"></span>
+        <span class="z-seller-centre-kicker">ZUNE · SELLER CENTRE</span>
+        <span class="z-account-approved-pill"><span aria-hidden="true">✓</span>${label("Imeidhinishwa","Approved")}</span>
+      </div>
+      <div class="z-seller-centre-body">
+        <div class="z-seller-centre-store-mark">${zIcon("store")}</div>
+        <span class="z-account-eyebrow">${label("BIASHARA YAKO","YOUR BUSINESS")}</span>
+        <h2>${safe(storeName)}</h2>
+        <p>${label("Dhibiti duka lako, bidhaa na oda zako kutoka sehemu moja.","Your store, products and orders — all managed in one place.")}</p>
+        <button type="button" class="z-primary-button" data-open-seller-dashboard><span>${label("Fungua Seller Dashboard","Open Seller Dashboard")}</span><span class="z-seller-centre-button-arrow" aria-hidden="true">↗</span></button>
       </div>
     </section>`;
   } else if (role === "vendor" && application?.status === "approved") {
