@@ -1143,7 +1143,25 @@ function addHomeStyles() {
     .z-account-section{margin-top:17px;padding:17px;border:1px solid var(--border);border-radius:20px;background:var(--surface)}
     .z-account-section h2{margin:0 0 8px;font-size:16px}.z-account-section p{color:var(--text-muted);font-size:12px;line-height:1.55}
     .z-account-section-heading{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:13px}.z-account-section-heading h2{margin:0}
-    .z-account-seller{border-color:color-mix(in srgb,var(--primary) 28%,var(--border))}
+    .z-account-seller{border-color:color-mix(in srgb,var(--primary) 22%,var(--border))}
+    .z-account-seller-approved{overflow:hidden;padding:0!important;background:linear-gradient(145deg,#fff 0%,#f4faf6 100%);box-shadow:0 13px 30px rgba(15,73,45,.10)}
+    .z-account-store-visual{position:relative;isolation:isolate;display:grid;place-items:center;min-height:156px;max-height:190px;overflow:hidden;background:radial-gradient(circle at 80% 15%,rgba(255,255,255,.55),transparent 34%),linear-gradient(135deg,#dcefe3 0%,#b8d9c4 48%,#e9f3eb 100%)}
+    .z-account-store-photo{display:block;width:100%;height:100%;min-height:156px;max-height:190px;object-fit:cover;object-position:center 52%}
+    .z-account-store-photo-fallback{position:absolute;inset:0;display:grid;place-items:center;color:rgba(8,92,59,.55)}
+    .z-account-store-photo-fallback svg{width:62px;height:62px;stroke-width:1.2}
+    .z-account-store-visual-shade{position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(7,42,27,.40));pointer-events:none}
+    .z-account-store-visual-label{position:absolute;left:16px;bottom:13px;color:#fff;font-size:10px;font-weight:900;letter-spacing:1.8px;text-shadow:0 1px 5px rgba(0,0,0,.3)}
+    .z-account-seller-content{padding:17px}
+    .z-account-seller-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+    .z-account-seller-heading h2{margin:5px 0 0;font-size:clamp(19px,4vw,23px);font-weight:900;letter-spacing:-.65px;color:#173c2a;overflow-wrap:anywhere}
+    .z-account-approved-pill{display:inline-flex;flex:0 0 auto;align-items:center;gap:5px;padding:7px 10px;border:1px solid #bce4cb;border-radius:999px;background:#e9f8ee;color:#087a45;font-size:10px;font-weight:900}
+    .z-account-approved-pill>span{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#13864e;color:#fff;font-size:10px}
+    .z-account-seller-content>p{margin:0 0 15px;font-size:12px;line-height:1.6;color:#718078}
+    .z-account-seller-content .z-primary-button{width:100%;min-height:49px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:15px;background:linear-gradient(110deg,#119b6c 0%,#087a55 56%,#07563c 100%);color:#fff;font-weight:900;box-shadow:0 8px 17px rgba(8,122,85,.22);transition:transform .18s ease,box-shadow .18s ease}
+    .z-account-seller-content .z-primary-button:active{transform:scale(.985);box-shadow:0 4px 10px rgba(8,122,85,.18)}
+    @media(hover:hover) and (pointer:fine){.z-account-seller-content .z-primary-button:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(8,122,85,.25)}}
+    @media(max-width:480px){.z-account-store-visual,.z-account-store-photo{min-height:138px;max-height:165px}.z-account-seller-content{padding:14px}.z-account-approved-pill{padding:6px 8px;font-size:9px}}
+    @media(prefers-reduced-motion:reduce){.z-account-seller-content .z-primary-button{transition:none}}
     .z-account-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .z-account-shortcut,.z-account-menu-row{width:100%;min-width:0;min-height:68px;display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--border);border-radius:15px;background:var(--background);color:var(--text);text-align:left;cursor:pointer}
     .z-account-shortcut>span:nth-child(2),.z-account-menu-row>span:nth-child(2){min-width:0;flex:1}
@@ -4541,7 +4559,20 @@ function renderAccountPage() {
   const initials = name.trim().split(/\s+/).slice(0,2).map(part => part.charAt(0)).join("").toUpperCase();
   let sellerContent = "";
   if (isSeller) {
-    sellerContent = `<section class="z-account-seller z-account-section"><span class="z-account-eyebrow">${label("BIASHARA YANGU","MY BUSINESS")}</span><h2>${label("Duka lako liko tayari","Your store is ready")}</h2><p>${label("Maombi yako yameidhinishwa.","Your application is approved.")}</p><div class="z-seller-status approved"><strong>✓ ${label("Umeidhinishwa","Approved")}</strong><span>${label("Sasa unaweza kusimamia duka lako kupitia dashboard.","Manage your store from the dashboard.")}</span></div><button type="button" class="z-primary-button" data-open-seller-dashboard>${label("Fungua Seller Dashboard","Open Seller Dashboard")} →</button></section>`;
+    const storeName = homeState.sellerStore?.store_name || application?.store_name || label("Duka lako","Your store");
+    const rawStoreImage = String(homeState.sellerStore?.logo_url || "").trim();
+    const storeImage = /^https?:\\/\\//i.test(rawStoreImage) ? safe(rawStoreImage) : "";
+    const storeVisual = storeImage
+      ? `<img class="z-account-store-photo" src="${storeImage}" alt="${label("Picha ya duka","Store photo")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="z-account-store-photo-fallback" hidden>${zIcon("store")}</div>`
+      : `<div class="z-account-store-photo-fallback">${zIcon("store")}</div>`;
+    sellerContent = `<section class="z-account-seller z-account-section z-account-seller-approved">
+      <div class="z-account-store-visual">${storeVisual}<span class="z-account-store-visual-shade"></span><span class="z-account-store-visual-label">SELLER CENTRE</span></div>
+      <div class="z-account-seller-content">
+        <div class="z-account-seller-heading"><div><span class="z-account-eyebrow">${label("KITUO CHA MUUZAJI","SELLER CENTRE")}</span><h2>${safe(storeName)}</h2></div><span class="z-account-approved-pill"><span aria-hidden="true">✓</span>${label("Imeidhinishwa","Approved")}</span></div>
+        <p>${label("Simamia bidhaa, oda na biashara yako sehemu moja.","Manage your products, orders and business in one place.")}</p>
+        <button type="button" class="z-primary-button" data-open-seller-dashboard>${label("Fungua Seller Dashboard","Open Seller Dashboard")} <span aria-hidden="true">→</span></button>
+      </div>
+    </section>`;
   } else if (role === "vendor" && application?.status === "approved") {
     sellerContent = `<section class="z-account-seller z-account-section"><span class="z-account-eyebrow">${label("BIASHARA YANGU","MY BUSINESS")}</span><h2>${label("Duka linahitaji kuhakikiwa","Store setup needs attention")}</h2><p>${label("Ombi limeidhinishwa, lakini duka halijathibitishwa kuwa tayari na hai. Wasiliana na Support.","Your application is approved, but an active store is not available. Contact Support.")}</p><a class="z-primary-button" href="./support.html">${label("Wasiliana na Support","Contact Support")} →</a></section>`;
   } else if (application) {
@@ -4609,7 +4640,7 @@ async function loadAccountDetails() {
     const [profile, application, store, verification] = await Promise.all([
       supabase.from("profiles").select("id,full_name,role,is_verified,avatar_path,account_status,removed_at").eq("id",user.id).maybeSingle(),
       supabase.from("seller_applications").select("id,store_name,status,admin_note,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-      supabase.from("stores").select("id,store_name,is_active").eq("owner_id",user.id).maybeSingle(),
+      supabase.from("stores").select("id,store_name,logo_url,is_active").eq("owner_id",user.id).maybeSingle(),
       supabase.from("verified_badge_requests").select("id,status,rejection_reason,document_path,created_at").eq("user_id",user.id).eq("verification_type","customer").order("created_at",{ascending:false}).limit(1).maybeSingle()
     ]);
     if (profile.error) throw profile.error;
