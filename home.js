@@ -3175,8 +3175,23 @@ function bindHomeEvents() {
   startCarouselAutoplay();
   loadPublishedHomeSlides();
   loadLiveStoreStatuses();
-  document.querySelector("[data-open-categories]")?.addEventListener("click", () => renderMarketplacePage("categories"));
-  document.querySelector("[data-view-all-products]")?.addEventListener("click",()=>renderMarketplacePage("explore"));
+  document.querySelectorAll("[data-open-categories]").forEach(button => button.addEventListener("click", () => renderMarketplacePage("categories")));
+  document.querySelectorAll("[data-view-all-products]").forEach(button => button.addEventListener("click", () => renderMarketplacePage("explore")));
+  const quickCategoryNav = document.querySelector(".z-global-category-nav");
+  if (quickCategoryNav && !quickCategoryNav.dataset.bound) {
+    quickCategoryNav.dataset.bound = "1";
+    quickCategoryNav.addEventListener("click", async event => {
+      const button = event.target.closest("[data-category]");
+      if (!button || !quickCategoryNav.contains(button)) return;
+      homeState.selectedCategory = button.dataset.category || "";
+      homeState.selectedCategoryId = button.dataset.categoryId || "";
+      homeState.selectedBrand = "";
+      homeState.page = 0;
+      homeState.products = [];
+      homeState.hasMore = true;
+      await renderMarketplacePage("explore");
+    });
+  }
   // Delegate clicks from the stable section so async status refreshes can
   // replace the store buttons without removing their click behavior.
   const featuredSection=document.getElementById("z-featured-stores-section");
