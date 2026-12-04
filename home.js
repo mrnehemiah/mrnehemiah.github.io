@@ -4561,7 +4561,7 @@ function renderAccountPage() {
   if (isSeller) {
     const storeName = homeState.sellerStore?.store_name || application?.store_name || label("Duka lako","Your store");
     const rawStoreImage = String(homeState.sellerStore?.logo_url || "").trim();
-    const storeImage = /^https?:\\/\\//i.test(rawStoreImage) ? safe(rawStoreImage) : "";
+    const storeImage = (rawStoreImage.startsWith("https://") || rawStoreImage.startsWith("http://")) ? safe(rawStoreImage) : "";
     const storeVisual = storeImage
       ? `<img class="z-account-store-photo" src="${storeImage}" alt="${label("Picha ya duka","Store photo")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="z-account-store-photo-fallback" hidden>${zIcon("store")}</div>`
       : `<div class="z-account-store-photo-fallback">${zIcon("store")}</div>`;
