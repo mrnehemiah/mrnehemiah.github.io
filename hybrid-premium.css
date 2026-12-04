@@ -1,0 +1,281 @@
+/* ZUNE MARKETPLACE — HYBRID PREMIUM DESIGN SYSTEM
+   Global presentation layer: minimal clarity + restrained glass + tactile 3D.
+   Presentation only. Existing routes, data, auth, Supabase and actions stay unchanged. */
+
+:root{
+  --zune-hybrid-green:#087b58;
+  --zune-hybrid-green-deep:#07543d;
+  --zune-hybrid-green-soft:#eaf5ef;
+  --zune-hybrid-ink:#17251e;
+  --zune-hybrid-muted:#718078;
+  --zune-hybrid-line:rgba(27,86,55,.11);
+  --zune-hybrid-canvas:#f4f8f5;
+  --zune-hybrid-glass:rgba(255,255,255,.82);
+  --zune-hybrid-shadow:0 8px 24px rgba(16,57,36,.075),0 2px 6px rgba(16,57,36,.035);
+  --zune-hybrid-raised:0 15px 34px rgba(16,57,36,.12),0 4px 10px rgba(16,57,36,.045);
+  --zune-hybrid-focus:0 0 0 3px rgba(8,123,88,.17);
+  --zune-hybrid-radius:22px;
+}
+
+html{scroll-behavior:smooth}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#app{color:var(--zune-hybrid-ink)}
+#app :where(button,a,input,select,textarea){-webkit-tap-highlight-color:transparent}
+#app :where(button,a):focus-visible,
+:where(.account-shell,.z3-cart,.wallet-shell,.support-shell,.messages-shell,.orders-shell) :where(button,a,input,select,textarea):focus-visible{
+  outline:0!important;box-shadow:var(--zune-hybrid-focus)!important
+}
+#app :where(img,svg,video){max-width:100%}
+#app :where(button){font-family:inherit}
+#app :where(input,select,textarea){font-family:inherit}
+
+/* Shared page canvas and section rhythm */
+#app :where(.z-home,.z-marketplace,.z3-cart,.zw-page,.zc-shell,.wallet-shell,.support-shell,.messages-shell,.orders-shell){
+  color:var(--zune-hybrid-ink)
+}
+#app .z-home{
+  background:
+    radial-gradient(ellipse at 5% 0%,rgba(25,165,111,.075),transparent 32%),
+    radial-gradient(ellipse at 100% 28%,rgba(111,191,151,.075),transparent 30%),
+    var(--zune-hybrid-canvas)!important
+}
+#app .z-home-content{padding-top:20px}
+#app :where(.z-home-section-title,.z-section-title,.z-explore-section-heading h2,.z-explore-products-heading h2){
+  letter-spacing:-.38px
+}
+#app :where(.z-home-section-title,.z-section-title){font-weight:900}
+
+/* Glass header, brand and controls */
+#app .z-home-header{
+  background:rgba(255,255,255,.86)!important;
+  border:1px solid rgba(255,255,255,.92)!important;
+  border-bottom-color:rgba(8,123,88,.10)!important;
+  box-shadow:0 8px 24px rgba(14,61,38,.075)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(145%);
+  backdrop-filter:blur(20px) saturate(145%);
+}
+#app .z-home-top{margin-bottom:13px}
+#app .z-home-brand{letter-spacing:-.35px}
+#app .z-home .zune-logo{
+  filter:drop-shadow(0 3px 7px rgba(8,123,88,.13));
+  letter-spacing:-1.2px
+}
+#app .z-home-actions{gap:8px}
+#app .z-home .z-icon-button,
+#app .z-home .z-home-notification-link,
+#app .z-home .z-search-tool{
+  border:1px solid rgba(8,123,88,.12)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,#fff,#edf6f0)!important;
+  color:var(--zune-hybrid-green)!important;
+  box-shadow:5px 6px 13px rgba(20,74,47,.085),inset 0 1px 0 #fff!important;
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease
+}
+#app .z-home .z-icon-button:active,
+#app .z-home .z-home-notification-link:active,
+#app .z-home .z-search-tool:active{transform:translateY(2px) scale(.97)!important;box-shadow:inset 2px 3px 7px rgba(20,74,47,.11)!important}
+#app .z-home .z-search-box,
+#app .z-home .z-search-premium-box{
+  border:1px solid rgba(8,123,88,.13)!important;
+  border-radius:17px!important;
+  background:rgba(255,255,255,.88)!important;
+  box-shadow:0 7px 19px rgba(20,74,47,.065),inset 0 1px 0 #fff!important;
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px)
+}
+#app .z-home .z-search-box:focus-within{border-color:rgba(8,123,88,.35)!important;box-shadow:var(--zune-hybrid-focus),0 8px 18px rgba(20,74,47,.07)!important}
+
+/* Content cards, category tiles and store surfaces */
+#app .z-home :where(.z-category,.z-home-category-card,.z-directory-store-card,.z-featured-store,.z-promo-card,.z-quick-access-item){
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease
+}
+#app .z-home :where(.z-directory-store-card,.z-home-category-card,.z-promo-card){
+  border-color:rgba(220,234,225,.95)!important;
+  box-shadow:var(--zune-hybrid-shadow)!important
+}
+#app .z-home .z-category{
+  border-radius:15px;
+  box-shadow:0 5px 14px rgba(17,65,40,.06)
+}
+#app .z-home .z-quick-access-item{
+  min-height:112px;
+  border:1px solid rgba(255,255,255,.94)!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(230,245,236,.82))!important;
+  box-shadow:7px 9px 19px rgba(17,69,42,.075),inset 1px 1px 0 #fff!important;
+  -webkit-backdrop-filter:blur(14px) saturate(135%);
+  backdrop-filter:blur(14px) saturate(135%)
+}
+#app .z-home .z-quick-access-icon{
+  width:46px;height:46px;border:1px solid rgba(255,255,255,.8);
+  border-radius:16px!important;
+  background:linear-gradient(145deg,#22b982,#087b58 62%,#05563e)!important;
+  color:#fff!important;
+  box-shadow:0 8px 15px rgba(8,123,88,.23),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -3px 7px rgba(0,55,37,.15)
+}
+#app .z-home .z-quick-access-icon svg{stroke:#fff!important}
+#app .z-home .z-quick-access-item strong{font-size:11px;font-weight:900;letter-spacing:-.1px}
+#app .z-home .z-home-carousel{
+  border:1px solid rgba(255,255,255,.48);
+  border-radius:25px;
+  box-shadow:0 17px 35px rgba(7,55,36,.19),inset 0 1px 0 rgba(255,255,255,.3)
+}
+
+/* Product card refinement: preserve approved layout and buy/favorite actions */
+#app .z-home .z-product-card.zpc-reference-card{
+  border:1px solid rgba(225,235,228,.98)!important;
+  border-radius:20px!important;
+  box-shadow:0 9px 25px rgba(9,45,26,.095),0 2px 6px rgba(9,45,26,.035)!important
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-media{border-radius:20px 20px 17px 17px!important}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-content{background:linear-gradient(180deg,#fff,#fbfdfb)!important}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-buy{
+  border-radius:13px!important;
+  background:linear-gradient(145deg,#159b6c,#075b40)!important;
+  box-shadow:0 5px 11px rgba(8,100,68,.18),inset 0 1px 0 rgba(255,255,255,.18)!important
+}
+#app .z-home .z-product-card.zpc-reference-card .z-save-product.zpc-reference-favorite{
+  border-radius:13px!important;background:linear-gradient(145deg,#fff,#f3f8f4)!important;
+  border-color:#e0ebe3!important
+}
+
+/* Floating bottom navigation */
+#app .z-home .z-bottom-nav{
+  border:1px solid rgba(255,255,255,.92)!important;
+  border-radius:25px!important;
+  background:rgba(255,255,255,.88)!important;
+  box-shadow:0 15px 36px rgba(11,58,35,.16),inset 0 1px 0 #fff!important;
+  -webkit-backdrop-filter:blur(22px) saturate(150%)!important;
+  backdrop-filter:blur(22px) saturate(150%)!important
+}
+#app .z-home .z-nav-item{border-radius:17px!important;transition:background .2s ease,color .2s ease,transform .2s ease}
+#app .z-home .z-nav-item.active{
+  border-radius:17px!important;
+  background:linear-gradient(145deg,#159e70,#08704f)!important;
+  color:#fff!important;
+  box-shadow:0 7px 15px rgba(8,123,88,.24),inset 0 1px 0 rgba(255,255,255,.25)!important
+}
+#app .z-home .z-nav-item.active svg{filter:drop-shadow(0 2px 3px rgba(0,35,22,.18))}
+#app .z-home .z-nav-item:active{transform:translateY(2px) scale(.97)}
+
+/* Account page: improve spacing, hierarchy, glass and the two-column quick grid */
+#app .account-shell{width:min(100% - 28px,900px)}
+#app .account-topbar{
+  background:linear-gradient(120deg,rgba(3,47,36,.96),rgba(8,122,85,.92) 58%,rgba(25,163,112,.88))!important;
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 15px 32px rgba(3,61,42,.19),inset 0 1px 0 rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  backdrop-filter:blur(18px) saturate(140%)
+}
+#app .account-root{gap:25px}
+#app .account-identity-card{
+  border-radius:25px!important;
+  background:linear-gradient(128deg,rgba(3,48,36,.94),rgba(7,112,79,.86) 50%,rgba(23,166,116,.84))!important;
+  box-shadow:0 20px 42px rgba(3,61,42,.2),inset 0 1px 0 rgba(255,255,255,.55)!important
+}
+#app .account-identity-toggle{padding:20px}
+#app .account-quick-section{gap:13px}
+#app .account-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+#app .account-quick-grid a{
+  min-height:112px!important;padding:14px 9px 12px!important;
+  border:1px solid rgba(255,255,255,.96)!important;border-radius:21px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(228,245,235,.83))!important;
+  box-shadow:8px 10px 21px rgba(14,73,45,.085),inset 1px 1px 0 #fff!important;
+  -webkit-backdrop-filter:blur(16px) saturate(140%)!important;
+  backdrop-filter:blur(16px) saturate(140%)!important
+}
+#app .account-quick-grid a>span{
+  width:48px!important;height:48px!important;border:1px solid rgba(255,255,255,.8);
+  border-radius:17px!important;
+  background:linear-gradient(145deg,#22b982,#087a55 58%,#04583e)!important;
+  box-shadow:0 9px 16px rgba(8,122,85,.25),inset 0 1px 1px rgba(255,255,255,.75)!important
+}
+#app .account-quick-grid small{font-size:11px!important;font-weight:900!important}
+#app .account-shopping-section .account-list-card,
+#app .account-list-card{
+  border:1px solid rgba(255,255,255,.96)!important;border-radius:23px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(235,246,239,.84))!important;
+  box-shadow:var(--zune-hybrid-shadow)!important
+}
+#app .account-shopping-section .account-list-row{min-height:72px!important}
+#app .account-shopping-section .account-row-icon{
+  border-radius:15px!important;background:linear-gradient(145deg,#22b982,#087a55 60%,#04583e)!important;
+  color:#fff!important;box-shadow:0 7px 14px rgba(8,122,85,.2),inset 0 1px 1px rgba(255,255,255,.7)!important
+}
+#app .account-wallet-card,#app .account-seller-card,#app .account-become-seller{
+  border-radius:23px!important;box-shadow:var(--zune-hybrid-raised)!important
+}
+#app .account-bottom-nav{
+  border:1px solid rgba(255,255,255,.96)!important;
+  background:rgba(255,255,255,.9)!important;
+  box-shadow:0 14px 32px rgba(10,55,34,.15),inset 0 1px 0 #fff!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important
+}
+#app .account-bottom-nav a.active{
+  background:linear-gradient(145deg,#159e70,#08704f)!important;
+  box-shadow:0 6px 14px rgba(8,122,85,.22),inset 0 1px 0 rgba(255,255,255,.24)!important
+}
+
+/* Shared form controls and dialog surfaces across Marketplace modules */
+#app :where(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  border-color:rgba(27,86,55,.16);
+  border-radius:14px
+}
+#app :where(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{
+  outline:0;border-color:rgba(8,123,88,.48);
+  box-shadow:var(--zune-hybrid-focus)
+}
+#app :where(dialog,[role=dialog]){
+  border-radius:24px
+}
+#app :where(.z3-cart .z3-store,.z3-cart .z3-summary,.z3-cart .z3-empty,.zw-page .zw-stat,.zw-page .zw-service-card){
+  border-color:rgba(224,236,227,.95);
+  box-shadow:var(--zune-hybrid-shadow)
+}
+
+/* Desktop polish; avoid hover-only movement on touch screens */
+@media(hover:hover) and (pointer:fine){
+  #app .z-home :where(.z-directory-store-card,.z-home-category-card,.z-quick-access-item,.z-product-card.zpc-reference-card):hover{
+    transform:translateY(-3px);
+    box-shadow:var(--zune-hybrid-raised)!important
+  }
+  #app .account-quick-grid a:not(.is-disabled):hover{
+    transform:translateY(-4px) rotateX(1deg);
+    box-shadow:11px 15px 26px rgba(14,73,45,.13)!important
+  }
+}
+@media(max-width:420px){
+  #app .account-shell{width:calc(100% - 24px)}
+  #app .account-quick-grid{gap:9px!important}
+  #app .account-quick-grid a{min-height:104px!important;border-radius:19px!important}
+  #app .account-quick-grid a>span{width:44px!important;height:44px!important;border-radius:15px!important}
+  #app .account-quick-grid small{font-size:10px!important}
+}
+@media(min-width:760px){
+  #app .account-shell{width:min(100% - 48px,900px)}
+  #app .account-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .z-home *,#app .account-shell *,#app .z3-cart *{
+    scroll-behavior:auto!important;animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important
+  }
+}
+
+/* Mobile performance guard: retain the glass look with lighter compositing. */
+@media(max-width:600px){
+  #app .z-home-header,
+  #app .z-home .z-bottom-nav,
+  #app .account-bottom-nav,
+  #app .account-topbar,
+  #app .account-quick-grid a,
+  #app .account-list-card{
+    -webkit-backdrop-filter:blur(10px)!important;
+    backdrop-filter:blur(10px)!important
+  }
+  #app .z-home .z-bottom-nav,
+  #app .account-bottom-nav{
+    box-shadow:0 9px 22px rgba(11,58,35,.13),inset 0 1px 0 #fff!important
+  }
+}
