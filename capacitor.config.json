@@ -1,6 +1,6 @@
 {
   "appId": "com.zune.marketplace",
-  "appName": "ZUNE Marketplace",
+  "appName": "zune",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
