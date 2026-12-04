@@ -1,0 +1,11 @@
+{
+  "appId": "com.zune.marketplace",
+  "appName": "ZUNE Marketplace",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
