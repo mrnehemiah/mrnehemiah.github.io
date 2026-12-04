@@ -1,0 +1,16 @@
+/* ZUNE Reels — immersive full-screen layout with persistent back navigation. */
+.z-reels-shell{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;z-index:999!important;padding:0!important;margin:0!important}
+.z-reels-page{width:100%!important;height:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+.z-reels-head,.z-reels-tabs{display:none!important}
+.z-reels-back{position:fixed!important;top:calc(12px + env(safe-area-inset-top,0px))!important;left:max(12px,env(safe-area-inset-left))!important;z-index:1005!important;display:inline-flex!important;align-items:center!important;gap:7px!important;min-height:42px!important;padding:0 14px 0 11px!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;background:rgba(8,13,25,.68)!important;color:#fff!important;font:800 13px/1 system-ui,sans-serif!important;box-shadow:0 8px 26px rgba(0,0,0,.28)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;cursor:pointer!important}
+.z-reels-back span:first-child{font-size:22px!important;line-height:1!important}
+.z-reels-back:active{transform:scale(.96)!important;background:rgba(40,50,75,.88)!important}
+.z-reels-back:focus-visible{outline:3px solid #c4b5fd!important;outline-offset:3px!important}
+.z-reels-search{position:fixed!important;top:calc(62px + env(safe-area-inset-top,0px))!important;left:12px!important;right:12px!important;z-index:1002!important;margin:8px 0!important}
+.z-reels-feed{display:flex!important;flex:1 1 100%!important;width:100%!important;height:100%!important;min-height:0!important;gap:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-snap-type:y mandatory!important;overscroll-behavior-y:contain!important}
+.z-reel-card{position:relative!important;flex:0 0 100%!important;width:100%!important;max-width:none!important;height:100%!important;min-height:100%!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;scroll-snap-align:start!important;scroll-snap-stop:always!important}
+.z-reel-video{width:100%!important;height:100%!important;object-fit:cover!important}
+.z-reel-actions{right:max(12px,env(safe-area-inset-right))!important;bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
+.z-reel-copy{left:max(14px,env(safe-area-inset-left))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+@media(min-width:700px){.z-reels-page{max-width:none!important}.z-reel-card{height:100%!important;min-height:100%!important}.z-reel-video{object-fit:contain!important;background:#05070b!important}}
+@media(prefers-reduced-motion:reduce){.z-reels-feed{scroll-behavior:auto!important}.z-reels-back{transition:none!important}}
