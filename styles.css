@@ -630,3 +630,51 @@ body.z-messages-body .thread-message.mine{background:#eaf5ee!important;color:#18
   animation-duration:.01ms!important;transition-duration:.01ms!important
  }
 }
+
+
+/* Remaining marketplace destinations: About, privacy, support, profile, addresses and QR. */
+.z-about-body .about-service-card,.z-about-body .about-value-card,.z-about-body .about-contact,
+.zps-body .zps-stat,.zps-body .zps-feature-card,.zps-body .zps-data-card,.zps-body .zps-lifecycle-card,
+.zhc-body .zhc-topic,.zhc-body .zhc-panel,.zhc-body .zhc-faq-item,
+body.z-profile-body .personal-card,.za-body .za-card,.za-body .za-address,
+.zune-qr-body .zqr-card,.zv-page .zv-card,.account-life-shell .life-card,.account-life-shell .life-panel{
+ border:1px solid #e2ebe5!important;border-radius:18px!important;
+ box-shadow:0 8px 24px rgba(19,55,36,.065)!important
+}
+.z-about-body :where(.about-primary,.about-secondary),
+.zps-body :where(.zps-tabs button.active,.zps-primary),
+.zhc-body .zhc-primary-link,
+.za-body .za-btn:not(.secondary),
+.zune-qr-body .zqr-primary,.zv-page .zv-btn,
+.account-life-shell .life-btn:not(.danger){
+ background:linear-gradient(135deg,#0b9468,#075b40)!important
+}
+.zps-body :where(.zps-stat-icon,.zps-feature-icon,.zps-data-icon),
+.zhc-body :where(.zhc-topic-icon,.zhc-contact-icon),
+.za-body .za-empty-icon,.zune-qr-body .zqr-profile-mark,
+body.z-profile-body .personal-avatar-fallback{
+ border:1px solid #dcebe1!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#fff,#edf6f0)!important;color:#087a55!important
+}
+body.z-profile-body .personal-card{overflow:hidden}
+body.z-profile-body .personal-avatar{border:3px solid #fff!important;box-shadow:0 5px 16px rgba(15,60,35,.14)!important}
+.za-body .za-field input,.za-body .za-field textarea,.zv-page .zv-form input,
+.account-life-shell .life-field textarea{
+ border-radius:12px!important;border-color:#dfe9e3!important
+}
+.za-body :where(.za-field input,.za-field textarea):focus,
+.zv-page .zv-form input:focus,.account-life-shell .life-field textarea:focus{
+ outline:0!important;border-color:#15966b!important;box-shadow:var(--zv-focus)!important
+}
+.z-assistant-panel{
+ border:1px solid rgba(218,234,224,.95)!important;
+ box-shadow:0 20px 55px rgba(9,38,23,.20)!important
+}
+.z-assistant-head{border-bottom:1px solid #e5eee8!important}
+.z-assistant-form input{border-radius:14px!important}
+.z-assistant-form>button[type=submit],.z-assistant-mic,.z-premium-tools{
+ border-radius:13px!important
+}
+.z-premium-response-actions button,.z-assistant-chip{
+ border-radius:999px!important
+}
