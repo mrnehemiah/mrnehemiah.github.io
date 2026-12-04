@@ -1435,7 +1435,7 @@ async function loadProducts(reset = false) {
     let query = supabase
       .from("products")
       .select("*")
-      .order(homeState.searchFilters.sort==="price_low"?"price":homeState.searchFilters.sort==="price_high"?"price":"created_at", { ascending: homeState.searchFilters.sort==="price_low" })
+      .order(homeState.searchFilters.sort==="price_low"?"price":homeState.searchFilters.sort==="price_high"?"price":homeState.searchFilters.sort==="name_az"?"title":"created_at", { ascending: homeState.searchFilters.sort==="price_low" || homeState.searchFilters.sort==="name_az" })
       .range(
         homeState.page * PAGE_SIZE,
         (homeState.page + 1) * PAGE_SIZE - 1
@@ -1460,10 +1460,7 @@ async function loadProducts(reset = false) {
       const searchValue = homeState.search.trim()
         .replace(/[,%()]/g, " ");
 
-      query = query.ilike(
-        "title",
-        `%${searchValue}%`
-      );
+      query = query.or(`title.ilike.%${searchValue}%,description.ilike.%${searchValue}%`);
     }
 
     const { data, error } = await query;
@@ -2958,6 +2955,7 @@ function openSearchFilterSheet(){
     <option value="newest" ${f.sort==="newest"?"selected":""}>${sw?"Mpya kwanza":"Newest first"}</option>
     <option value="price_low" ${f.sort==="price_low"?"selected":""}>${sw?"Bei: ndogo hadi kubwa":"Price: low to high"}</option>
     <option value="price_high" ${f.sort==="price_high"?"selected":""}>${sw?"Bei: kubwa hadi ndogo":"Price: high to low"}</option>
+    <option value="name_az" ${f.sort==="name_az"?"selected":""}>${sw?"Jina: A hadi Z":"Name: A to Z"}</option>
    </select></label>
   </div>
   <label class="z-search-filter-check"><input id="z-filter-stock" type="checkbox" ${f.inStock?"checked":""}> ${sw?"Bidhaa zilizopo stokini":"In-stock products only"}</label>
