@@ -3522,6 +3522,7 @@ function bindReelsEvents() {
     language: language(),
     onCart: () => renderMarketplacePage("cart"),
     onExplore: () => renderMarketplacePage("explore"),
+    onBack: () => renderMarketplacePage("home"),
     onOpenProduct: product => openProductDetails(product),
     onAddToCart: product => addToCart(String(product.id), product, null, 1)
   }).catch(error => {
