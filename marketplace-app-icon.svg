@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08052d"/><stop offset=".52" stop-color="#001d57"/><stop offset="1" stop-color="#001d26"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ef42ff"/><stop offset=".48" stop-color="#00baff"/><stop offset="1" stop-color="#00f0a0"/></linearGradient>
+ <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d4ff"/></linearGradient>
+ <linearGradient id="z" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f000ff"/><stop offset=".55" stop-color="#5628ff"/><stop offset="1" stop-color="#00a9ff"/></linearGradient>
+ <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f000df"/><stop offset=".48" stop-color="#00c9ff"/><stop offset="1" stop-color="#00ef9b"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect x="7" y="7" width="498" height="498" rx="112" fill="url(#bg)" stroke="url(#edge)" stroke-width="9"/>
+<rect x="17" y="17" width="478" height="478" rx="104" fill="none" stroke="#6d8fff" stroke-opacity=".28" stroke-width="2"/>
+<path d="M153 155 Q153 88 209 88 Q265 88 265 155" fill="none" stroke="#8fc8ff" stroke-width="18" stroke-linecap="round"/>
+<path d="M188 157 Q188 80 247 80 Q306 80 306 157" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+<path d="M105 153 Q105 138 122 138 H382 Q399 138 402 156 L427 365 Q430 386 409 386 H99 Q79 386 83 366Z" fill="#000" opacity=".45" filter="url(#shadow)"/>
+<path d="M113 143 Q113 130 128 130 H380 Q396 130 399 146 L426 354 Q429 373 410 373 H101 Q83 373 86 354Z" fill="url(#bag)" stroke="#dbe8ff" stroke-width="4"/>
+<path d="M174 185 L365 185 L347 225 L238 284 L354 284 L331 329 L147 329 L166 291 L278 230 L154 230Z" fill="#06164c" opacity=".55" transform="translate(0 8)"/>
+<path d="M174 177 L365 177 L347 217 L238 276 L354 276 L331 321 L147 321 L166 283 L278 222 L154 222Z" fill="url(#z)" stroke="#4e32ff" stroke-width="3" stroke-linejoin="round"/>
+<path d="M79 286 C137 378 320 335 433 224 C458 200 445 185 422 186" fill="none" stroke="#00123d" stroke-width="35" stroke-linecap="round" opacity=".7"/>
+<path d="M79 276 C137 368 320 325 433 214 C458 190 445 175 422 176" fill="none" stroke="url(#orbit)" stroke-width="27" stroke-linecap="round"/>
+<g transform="translate(374 283)" fill="none" stroke="#0b1b56" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M0 0 H19 L31 76 H93 L107 21 H25"/>
+ <path d="M38 35 H99 M42 55 H94 M61 23 V72 M82 23 V72" stroke-width="7"/>
+ <circle cx="42" cy="91" r="8" fill="#dbeaff" stroke="#0b1b56" stroke-width="5"/>
+ <circle cx="88" cy="91" r="8" fill="#dbeaff" stroke="#0b1b56" stroke-width="5"/>
+</g>
+<text x="256" y="435" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="70" font-weight="900" letter-spacing="-4" fill="#fff">ZUNE</text>
+<path d="M355 389 Q372 373 392 381 Q374 402 354 398Z" fill="#49f34b"/>
+<text x="256" y="469" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="800" letter-spacing="5" fill="#fff">MARKETPLACE</text>
+</svg>
