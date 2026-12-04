@@ -16,4 +16,9 @@ for (const entry of await readdir(root, { withFileTypes: true })) {
   const destination = path.join(output, entry.name);
   await cp(source, destination, { recursive: true, force: true });
 }
-console.log("Prepared ZUNE Marketplace web assets in ./www");
+
+// The Android package starts at the ZUNE service hub. The hosted website's
+// normal index.html remains the Marketplace; only the generated Android
+// www/index.html is replaced with the Super App launcher.
+await cp(path.join(root, "super-app.html"), path.join(output, "index.html"), { force: true });
+console.log("Prepared ZUNE Super App launcher and Marketplace web assets in ./www");

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071b19">
+  <meta name="description" content="ZUNE Super App — huduma zote za ZUNE sehemu moja.">
+  <title>ZUNE Super App</title>
+  <style>
+    :root{color-scheme:dark;--bg:#061713;--panel:#102820;--line:#23483a;--green:#28c889;--mint:#a5f3d1;--muted:#a5b9ae}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#174c3a 0,transparent 42%),linear-gradient(160deg,#071b19,#06110f 72%);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4fff9}
+    .wrap{width:min(100%,760px);margin:auto;padding:calc(26px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+    header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-weight:1000;font-size:25px;background:linear-gradient(145deg,#39e3a0,#08784f);color:#05251a;box-shadow:0 12px 30px #20c88935}
+    .brand strong{display:block;letter-spacing:3px;font-size:20px}.brand small{color:var(--mint);font-size:9px;letter-spacing:2px;font-weight:800}
+    .status{font-size:10px;color:var(--mint);border:1px solid #3a8066;border-radius:99px;padding:8px 10px;white-space:nowrap}
+    .hero{padding:24px 20px 22px;border:1px solid #39745b;border-radius:25px;background:linear-gradient(135deg,#153b2d,#0c211b);box-shadow:0 22px 60px #0004;position:relative;overflow:hidden}
+    .hero:after{content:"Z";position:absolute;right:2px;top:-36px;font-size:190px;font-weight:1000;color:#b5ffe01a;pointer-events:none}
+    .eyebrow{font-size:10px;letter-spacing:2px;color:var(--mint);font-weight:900}.hero h1{font-size:clamp(30px,8vw,44px);line-height:1.05;margin:12px 0}.hero p{color:#c1d7cc;line-height:1.65;font-size:13px;max-width:490px;margin:0}
+    .primary{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#062318;background:linear-gradient(135deg,#75f0bd,#24c987);font-weight:900;border-radius:14px;padding:15px 18px;margin-top:19px;min-height:50px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;margin:27px 2px 12px;gap:10px}.section-head h2{font-size:16px;margin:0}.section-head span{font-size:10px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .tile{min-height:125px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:#f4fff9;background:linear-gradient(145deg,#132d24,#0b1e18);border:1px solid var(--line);border-radius:18px;padding:15px;transition:transform .18s,border-color .18s}
+    .tile:active{transform:scale(.98)}.tile:hover{border-color:#48c995}
+    .tile .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#1e5a43;color:#a8f5d0;font-size:20px}
+    .tile strong{font-size:13px;display:block;margin-top:12px}.tile small{display:block;color:var(--muted);font-size:10px;line-height:1.45;margin-top:4px}
+    .wide{grid-column:1/-1;min-height:88px;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px}.wide .ico{margin:0}.wide strong{margin:0}.arrow{color:var(--mint);font-size:20px}
+    .note{margin-top:19px;padding:13px 14px;border:1px solid #315a49;border-radius:14px;color:#b8cec2;font-size:10px;line-height:1.6;background:#0a2019}
+    footer{text-align:center;color:#82998d;font-size:10px;padding:23px 8px 5px}
+    @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wide{grid-column:auto;display:flex;align-items:flex-start}.wide .arrow{display:none}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="brand"><div class="logo">Z</div><div><strong>ZUNE</strong><small>SUPER APP</small></div></div>
+      <span class="status">● ZUNE ECOSYSTEM</span>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">ONE APP · ALL ZUNE SERVICES</div>
+      <h1>Karibu ZUNE.</h1>
+      <p>Huduma za ZUNE zimekusanywa sehemu moja. Ingia kwenye akaunti yako, kisha fungua huduma unayoruhusiwa kutumia. Kila mfumo utaendelea kuthibitisha ruhusa za akaunti yako.</p>
+      <a class="primary" href="https://mrnehemiah.github.io/zune-account-/login.html">INGIA KWENYE ZUNE ACCOUNT <span aria-hidden="true">　→</span></a>
+    </section>
+    <div class="section-head"><h2>Huduma za ZUNE</h2><span>Chagua huduma</span></div>
+    <section class="grid" aria-label="ZUNE services">
+      <a class="tile" href="https://mrnehemiah.github.io/"><span class="ico">▦</span><span><strong>Marketplace</strong><small>Nunua, uza na gundua bidhaa.</small></span></a>
+      <a class="tile" href="https://mrnehemiah.github.io/zuneacts/"><span class="ico">▣</span><span><strong>Seller Center</strong><small>Simamia duka, bidhaa na oda.</small></span></a>
+      <a class="tile" href="https://mrnehemiah.github.io/Zune-delivery-/login.html"><span class="ico">⌁</span><span><strong>Delivery</strong><small>Oda za dereva, safari na mapato.</small></span></a>
+      <a class="tile" href="https://mrnehemiah.github.io/admin/login.html"><span class="ico">⬡</span><span><strong>Admin Center</strong><small>Udhibiti wa mifumo kwa Admin.</small></span></a>
+      <a class="tile" href="https://mrnehemiah.github.io/zune-account-/login.html"><span class="ico">◎</span><span><strong>Account</strong><small>Wasifu, usalama na mipangilio.</small></span></a>
+      <a class="tile" href="https://mrnehemiah.github.io/"><span class="ico">▶</span><span><strong>Reels & Live</strong><small>Video, creators na live shopping.</small></span></a>
+      <a class="tile" href="https://mrnehemiah.github.io/"><span class="ico">◈</span><span><strong>Wallet</strong><small>Salio, malipo na withdrawals.</small></span></a>
+      <a class="tile" href="https://mrnehemiah.github.io/"><span class="ico">⌖</span><span><strong>Tracking</strong><small>Fuatilia oda zako za delivery.</small></span></a>
+      <a class="tile wide" href="https://mrnehemiah.github.io/"><span class="ico">✦</span><span><strong>Fungua Marketplace</strong><small>Reels, Wallet, Tracking na huduma nyingine zinapatikana ndani ya Marketplace.</small></span><span class="arrow">→</span></a>
+    </section>
+    <div class="note"><strong>Usalama:</strong> Kuonekana kwa huduma hapa hakumaanishi umepewa ruhusa. Seller, Driver na Admin bado wanahitaji akaunti/role iliyoidhinishwa. ZUNE Account ndiyo njia ya kuingia; usalama wa kila mfumo utaendelea kutumika.</div>
+    <footer>© 2026 ZUNE · ZUNE Super App</footer>
+  </main>
+</body>
+</html>
