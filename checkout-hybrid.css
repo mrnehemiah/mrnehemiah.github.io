@@ -1,0 +1,119 @@
+/* ZUNE Checkout — premium hybrid presentation layer.
+   Visual-only overrides: checkout.js, RPCs, payment state and order flow stay untouched. */
+:root{
+  --zc-ink:#14251d;--zc-muted:#718078;--zc-green:#087a55;--zc-green-dark:#056746;
+  --zc-line:#e4ece7;--zc-soft:#f2f8f4;--zc-glass:rgba(255,255,255,.92);
+}
+.z-checkout-body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(8,122,85,.09),transparent 34rem),
+    radial-gradient(ellipse at 100% 28%,rgba(20,120,91,.055),transparent 30rem),
+    #f4f7f5;
+  color:var(--zc-ink);
+}
+.zc-topbar{
+  position:sticky;top:0;z-index:20;height:64px;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(218,231,222,.9);
+  box-shadow:0 5px 22px rgba(19,55,36,.035);
+}
+.zc-topbar>a:first-child{display:inline-flex;align-items:center;gap:7px;font-size:13px}
+.zc-brand{font-weight:950;letter-spacing:1.7px;text-shadow:0 4px 14px rgba(8,122,85,.13)}
+.zc-topbar span{padding:7px 10px;border:1px solid #e5eee8;border-radius:999px;background:#f7faf8;color:#718078}
+.zc-shell{max-width:1160px;padding:clamp(22px,4vw,42px) 20px 76px}
+.zc-heading{position:relative;margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid rgba(216,229,220,.8)}
+.zc-heading>span{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #dcebe2;border-radius:999px;background:rgba(255,255,255,.72);font-size:9px;letter-spacing:1.7px}
+.zc-heading h1{margin:13px 0 7px;font-size:clamp(27px,4vw,36px);font-weight:900;letter-spacing:-1.15px;line-height:1.12}
+.zc-heading p{margin:0;font-size:14px;line-height:1.6}
+.zc-grid{grid-template-columns:minmax(0,1.55fr) minmax(300px,.82fr);gap:22px}
+.zc-card{
+  position:relative;overflow:hidden;padding:clamp(18px,2.4vw,25px);
+  border:1px solid rgba(220,232,224,.95);border-radius:22px;
+  background:var(--zc-glass);box-shadow:0 12px 34px rgba(21,61,40,.055),0 2px 7px rgba(21,61,40,.025);
+}
+.zc-card h2{display:flex;align-items:center;gap:10px;margin:0 0 18px;font-size:16px;font-weight:850;letter-spacing:-.25px}
+.zc-card h2:first-letter{color:var(--zc-green)}
+.zc-field{gap:8px;color:#46594e;font-size:12px;font-weight:750}
+.zc-field input,.zc-field select,.zc-field textarea{
+  min-height:47px;padding:12px 14px;border:1px solid #dce7e0;border-radius:13px;
+  background:#fbfdfb;color:#17271f;font-size:14px;
+  box-shadow:inset 0 1px 2px rgba(20,50,31,.025);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.zc-field textarea{min-height:74px;resize:vertical}
+.zc-field input:hover,.zc-field select:hover,.zc-field textarea:hover{border-color:#b8d5c4;background:#fff}
+.zc-field input:focus,.zc-field select:focus,.zc-field textarea:focus{
+  border-color:#16845f;background:#fff;outline:0;
+  box-shadow:0 0 0 4px rgba(8,122,85,.10),0 4px 14px rgba(8,122,85,.045);
+}
+.zc-form{gap:16px}
+.zc-address-manage{margin:12px 0 17px;padding:8px 11px;border-radius:9px;background:#eff8f2}
+.zc-address-manage:hover{background:#e6f3eb;text-decoration:none}
+.zc-check{align-items:flex-start;color:#52665a;line-height:1.5}
+.zc-check input,.zc-payment-choice input,.zc-payment-networks input{accent-color:var(--zc-green)}
+.zc-payment{margin-top:25px;padding-top:23px;border-top:1px solid #e7eee9}
+.zc-payment-choice{padding:15px;border:1px solid #b9ddc8;border-radius:15px;background:linear-gradient(125deg,#f1faf4,#fff);line-height:1.5}
+.zc-payment-choice>input{width:17px;height:17px;flex:0 0 auto;margin-top:1px}
+.zc-payment-choice small{margin-top:6px;font-size:11px}
+.zc-payment-coming{margin-top:13px;padding:15px;border:1px dashed #d9e5dd;border-radius:15px;background:#fafcfb}
+.zc-payment-coming>strong{font-size:12px;color:#65766c}
+.zc-payment-networks{gap:8px}
+.zc-payment-networks label{min-height:38px;border-color:#e5ece7;border-radius:10px;background:#fff;font-size:11px}
+.zc-payment-coming>small{line-height:1.6}
+.zc-summary{position:sticky;top:84px;background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(249,252,250,.96))}
+.zc-summary:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#087a55,#62b88b,#c6e8d3)}
+.zc-summary h2{margin-bottom:18px}
+.zc-coupon-field{margin-bottom:17px}
+.zc-coupon-field input{min-height:43px;font-weight:750;letter-spacing:.5px}
+.zc-products{max-height:300px;overflow:auto;padding:0 3px 3px 0;scrollbar-width:thin}
+.zc-product{align-items:flex-start;padding:12px 0;border-bottom:1px solid #edf2ee;color:#526158;line-height:1.5}
+.zc-product span{max-width:68%}
+.zc-product strong{white-space:nowrap;color:#20372a;font-size:12px}
+.zc-total-row{align-items:center;padding:12px 0;color:#66766c;font-size:12px}
+.zc-total-row strong{color:#263a2e;font-size:13px}
+.zc-grand{align-items:center;margin-top:5px;padding:17px 0 13px;border-top:1px solid #e6eee8;color:#24382c;font-size:14px}
+.zc-grand strong{color:var(--zc-green-dark);font-size:22px;letter-spacing:-.5px}
+.zc-hint{margin:7px 0;color:#77867d;font-size:11px;line-height:1.55}
+#zc-hint:not(:empty){padding:8px 10px;border-radius:9px;background:#f5f8f6}
+.zc-primary,.zc-secondary{
+  min-height:49px;border-radius:13px;font-size:13px;font-weight:850;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.zc-primary{background:linear-gradient(115deg,#087a55,#0b9467);box-shadow:0 8px 18px rgba(8,122,85,.19)}
+.zc-primary:not(:disabled):hover{background:linear-gradient(115deg,#066b4a,#087a55);box-shadow:0 11px 22px rgba(8,122,85,.23);transform:translateY(-1px)}
+.zc-primary:disabled{background:#a9b9af;box-shadow:none;opacity:.7}
+.zc-secondary{border:1px solid #d7e9dd;background:#eff8f2;color:#087a55}
+.zc-secondary:hover{background:#e4f3e9;transform:translateY(-1px)}
+.zc-back{padding:5px;color:#718078}
+.zc-loading{padding:90px 20px;color:#718078}
+.zc-loading:before{content:"";display:block;width:30px;height:30px;margin:0 auto 15px;border:3px solid #dcebe2;border-top-color:#087a55;border-radius:50%;animation:zc-spin .8s linear infinite}
+@keyframes zc-spin{to{transform:rotate(360deg)}}
+.zc-empty,.zc-error{border-radius:22px;box-shadow:0 12px 34px rgba(21,61,40,.06)}
+.zc-empty a,.zc-error a{display:inline-flex;margin-top:12px;padding:11px 16px;border-radius:11px;background:#087a55;color:#fff;text-decoration:none;font-weight:800}
+.zc-success{box-shadow:0 20px 55px rgba(21,61,40,.09)}
+@media(max-width:760px){
+  .zc-topbar{height:58px}
+  .zc-grid{grid-template-columns:minmax(0,1fr);gap:15px}
+  .zc-summary{position:relative;top:auto;order:-1}
+  .zc-shell{padding:22px 14px 48px}
+  .zc-heading{margin-bottom:17px}
+  .zc-card{padding:18px;border-radius:19px}
+  .zc-summary .zc-products{max-height:230px}
+}
+@media(max-width:480px){
+  .zc-topbar{padding:0 12px}
+  .zc-topbar span{font-size:9px;letter-spacing:1px}
+  .zc-brand{font-size:18px}
+  .zc-shell{padding:19px 12px 40px}
+  .zc-form{grid-template-columns:1fr;gap:13px}
+  .zc-wide{grid-column:auto}
+  .zc-card{padding:16px}
+  .zc-field input,.zc-field select,.zc-field textarea{min-height:46px}
+  .zc-payment-networks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .zc-grand strong{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .zc-loading:before{animation:none}
+  .zc-primary,.zc-secondary,.zc-field input,.zc-field select,.zc-field textarea{transition:none}
+}
