@@ -5142,9 +5142,29 @@ export async function renderMarketplaceHome({
   void Promise.all([
     loadCategories(),
     loadProducts(true)
-  ]).then(() => {
+  ]).then(async () => {
     if (homeState.app && homeState.activeTab === initialTab) {
       renderMarketplacePage(initialTab);
+    }
+    // Public storefront links can open the same full product-detail experience as Marketplace cards.
+    const sharedProductId = new URLSearchParams(window.location.search).get("product_id");
+    if (sharedProductId && /^[0-9a-f-]{16,}$/i.test(sharedProductId)) {
+      try {
+        const { data: sharedProduct, error: sharedProductError } = await supabase
+          .from("products").select("*").eq("id", sharedProductId)
+          .eq("moderation_status", "approved").is("removed_at", null).maybeSingle();
+        if (sharedProductError) throw sharedProductError;
+        if (!sharedProduct) throw new Error("Product is unavailable or no longer published.");
+        if (sharedProduct.vendor_id) {
+          const { data: store } = await supabase.from("stores")
+            .select("store_code,store_name,verification_status,district,region,address")
+            .eq("owner_id", sharedProduct.vendor_id).eq("is_active", true).maybeSingle();
+          if (store) sharedProduct.__zuneStore = store;
+        }
+        openProductDetails(sharedProduct);
+      } catch (error) {
+        console.warn("ZUNE shared product link:", error?.message || error);
+      }
     }
   }).catch(error => {
     console.warn("ZUNE: bidhaa au categories hazijapakiwa bado:", error?.message || error);
