@@ -2866,124 +2866,48 @@ function ensurePremiumSearchStyles(){
 // --------------------------------------------
 
 function renderHomePage() {
-  return `
-    <div class="z-home">
-
-      <header class="z-home-header">
-
-        <div class="z-home-top">
-
-          <div class="z-home-brand">
-            <div class="zune-logo">ⓏⓊⓃⒺ</div>
-          </div>
-
-          <div class="z-home-actions">
-
-            <a
-              class="z-icon-button z-home-notification-link"
-              href="./notifications.html"
-              data-open-notifications
-              aria-label="${language()==="sw"?"Arifa":"Notifications"}"
-              title="${language()==="sw"?"Arifa":"Notifications"}"
-            >
-              ${zIcon("notification")}
-              <span class="zune-bell-count" data-notification-count hidden>0</span>
-            </a>
-
-            <button
-              type="button"
-              class="z-icon-button"
-              data-open-cart
-              aria-label="${tx("cart")}"
-            >
-              ${zIcon("cart")}
-              <span class="z-cart-badge" data-cart-count hidden>0</span>
-            </button>
-
-          </div>
-
-        </div>
-
-        <div class="z-search-premium" id="z-search-premium">
-          <label class="z-search-box z-search-premium-box">
-            ${zIcon("search")}
-            <input id="z-home-search" type="search" placeholder="${tx("search")}" value="${safe(homeState.search)}" autocomplete="off" aria-controls="z-search-suggestions" aria-expanded="false">
-            <button type="button" class="z-search-tool" id="z-search-image" aria-label="${language()==="sw"?"Tafuta kwa picha":"Search by image"}" title="${language()==="sw"?"Tafuta kwa picha":"Search by image"}">▧</button>
-            <button type="button" class="z-search-tool" id="z-search-voice" aria-label="${language()==="sw"?"Tafuta kwa sauti":"Voice search"}" title="${language()==="sw"?"Tafuta kwa sauti":"Voice search"}">♩</button>
-            <button type="button" class="z-search-tool" id="z-search-assistant" aria-label="Ask ZUNE" title="Ask ZUNE">✦</button>
-            <button type="button" class="z-search-tool z-search-filter-trigger" id="z-search-filter" aria-label="${language()==="sw"?"Chuja bidhaa":"Filter products"}" title="${language()==="sw"?"Chuja bidhaa":"Filter products"}">☷</button>
-            <input type="file" id="z-search-image-file" accept="image/*" hidden>
-            <div class="z-search-suggestions" id="z-search-suggestions" role="listbox"></div>
-          </label>
-          <div class="z-search-hint">${language()==="sw"?"Tafuta chochote Marketplace au uliza ZUNE":"Search anything in Marketplace or ask ZUNE"}</div>
-        </div>
-
-      </header>
-
-      <main class="z-home-content">
-
-        ${renderHomeCarousel()}
-
-        <section id="z-home-categories-section">
-          <div class="z-section-heading"><h2>${language()==="sw"?"Makundi ya Bidhaa":"Shop by Category"}</h2><button type="button" class="z-all-categories" data-open-categories>${language()==="sw"?"Yote":"View All"} →</button></div>
-          <div id="z-category-area">${renderCategories()}</div>
-        </section>
-
-        <section>
-          <div class="z-section-heading"><h2>${language()==="sw"?"Bidhaa Mpya":"New Arrivals"}</h2><button type="button" class="z-all-categories" data-view-all-products>${language()==="sw"?"Zote":"View All"} →</button></div>
-          <div id="z-new-arrivals" class="z-product-row">${homeState.products.slice(0,6).map(productCard).join("")}</div>
-        </section>
-
-<section id="z-flash-deals-section" class="z-flash-deals-section">
-          <div class="z-flash-deals-heading">
-            <div><span class="z-flash-deals-kicker">ZUNE • LIMITED OFFERS</span><h2>⚡ Flash Deals</h2><p>${language()==="sw"?"Ofa maalumu kwenye bidhaa zenye punguzo.":"Special offers on products with active discounts."}</p></div>
-            <span class="z-flash-deals-pill">${language()==="sw"?"OFA":"DEALS"}</span>
-          </div>
-          <div id="z-flash-deals-products" class="z-product-row"><div class="z-empty-state">${language()==="sw"?"Inatafuta ofa...":"Finding active deals..."}</div></div>
-        </section>
-
-<section>
-          <div class="z-section-heading"><h2>Trending Products</h2></div>
-          <div id="z-trending-products" class="z-product-grid"></div>
-        </section>
-
-<section id="z-featured-stores-section">
-          <div class="z-section-heading"><h2>${language()==="sw"?"Maduka Maarufu":"Featured Stores"}</h2></div>
-          <div class="z-featured-stores" id="z-featured-stores">${renderFeaturedStores()}</div>
-        </section>
-
-<section id="z-recently-viewed-section" hidden>
-          <div class="z-section-heading"><h2>${language()==="sw"?"Ulizotazama Hivi Karibuni":"Recently Viewed"}</h2></div>
-          <div id="z-recently-viewed-products" class="z-product-row"></div>
-        </section>
-
-
-
-        
-        <section id="z-sponsored-stores-section"><div class="z-section-heading"><h2>${language()==="sw"?"Maduka Yaliyodhaminiwa":"Sponsored Stores"}</h2></div><div id="z-sponsored-stores" class="z-sponsored-stores"></div></section>
-
-        <section id="z-sponsored-products-section">
-          <div class="z-section-heading"><h2>${language()==="sw"?"Bidhaa Zilizodhaminiwa":"Sponsored Products"}</h2><span class="z-sponsored-note">${language()==="sw"?"Matangazo":"Ads"}</span></div>
-          <div class="z-sponsored-products" id="z-sponsored-products"><div class="z-sponsored-empty">${language()==="sw"?"Inapakia matangazo…":"Loading sponsored products…"}</div></div>
-        </section>
-
-        
-        
-        
-        <section id="z-smart-recommended-section">
-          <div class="z-section-heading"><h2>${language()==="sw"?"Imependekezwa kwako":"Recommended for You"}</h2></div>
-          <div id="z-smart-recommended-products">${homeState.products.length?renderProductCards(rankHomeProducts(homeState.products,"recommended")):""}</div>
-        </section>
-        <section id="z-infinite-feed-section">
-          <div class="z-section-heading"><h2>${language()==="sw"?"Endelea Kugundua":"Explore More Products"}</h2></div>
-          <div id="z-product-area">${homeState.products.length?renderProductCards(rankHomeProducts(homeState.products,"feed")):""}</div>
-          <div class="z-load-status" id="z-load-status"></div><div id="z-scroll-trigger"></div>
-        </section>
-
-      </main>
-
-    </div>
-  `;
+  const sw = language() === "sw";
+  const quickCategories = (homeState.categories || []).slice(0, 7);
+  return [
+    '<div class="z-home z-global-marketplace">',
+      '<header class="z-home-header z-global-header">',
+        '<div class="z-global-topbar">',
+          '<button type="button" class="z-global-brand" data-nav="home" aria-label="ZUNE Home"><span class="z-global-logo">ZUNE</span><span class="z-global-brand-caption">MARKETPLACE</span></button>',
+          '<div class="z-global-promise"><span class="z-promise-dot"></span>' + (sw ? "Soko lako. Chaguo lisilo na kikomo." : "Your marketplace. Endless possibilities.") + '</div>',
+          '<div class="z-home-actions"><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("notification") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a>',
+          '<button type="button" class="z-icon-button z-global-cart" data-open-cart aria-label="' + tx("cart") + '">' + zIcon("cart") + '<span class="z-cart-badge" data-cart-count hidden>0</span></button></div>',
+        '</div>',
+        '<div class="z-global-search-row"><div class="z-search-premium" id="z-search-premium"><label class="z-search-box z-search-premium-box">' + zIcon("search") +
+          '<input id="z-home-search" type="search" placeholder="' + tx("search") + '" value="' + safe(homeState.search) + '" autocomplete="off" aria-controls="z-search-suggestions" aria-expanded="false">',
+          '<button type="button" class="z-search-tool" id="z-search-image" aria-label="' + (sw ? "Tafuta kwa picha" : "Search by image") + '" title="' + (sw ? "Tafuta kwa picha" : "Search by image") + '">▧</button>',
+          '<button type="button" class="z-search-tool" id="z-search-voice" aria-label="' + (sw ? "Tafuta kwa sauti" : "Voice search") + '" title="' + (sw ? "Tafuta kwa sauti" : "Voice search") + '">♩</button>',
+          '<button type="button" class="z-search-tool" id="z-search-assistant" aria-label="Ask ZUNE" title="Ask ZUNE">✦</button><button type="button" class="z-search-tool z-search-filter-trigger" id="z-search-filter" aria-label="' + (sw ? "Chuja bidhaa" : "Filter products") + '" title="' + (sw ? "Chuja bidhaa" : "Filter products") + '">☷</button>',
+          '<input type="file" id="z-search-image-file" accept="image/*" hidden><div class="z-search-suggestions" id="z-search-suggestions" role="listbox"></div></label>',
+          '<div class="z-search-hint">' + (sw ? "Tafuta bidhaa, maduka, chapa au uliza ZUNE" : "Search products, stores, brands or ask ZUNE") + '</div></div></div>',
+        '<nav class="z-global-category-nav" aria-label="' + (sw ? "Makundi maarufu" : "Popular categories") + '"><button type="button" class="z-global-category-all" data-open-categories">' + (sw ? "Makundi yote" : "All categories") + '</button>',
+        quickCategories.map(category => '<button type="button" class="z-global-category-link" data-category="' + safe(category.name) + '" data-category-id="' + safe(category.id) + '">' + safe(category.name) + '</button>').join(""),
+        '<button type="button" class="z-global-category-stores" data-nav="explore">' + (sw ? "Gundua" : "Explore") + ' ↗</button></nav>',
+      '</header>',
+      '<main class="z-home-content z-global-home-content">',
+        '<section class="z-global-hero" aria-label="ZUNE Marketplace"><div class="z-global-hero-copy"><span class="z-global-eyebrow">' + (sw ? "KARIBU ZUNE MARKETPLACE" : "WELCOME TO ZUNE MARKETPLACE") + '</span>',
+        '<h1>' + (sw ? "Kila unachohitaji. Sehemu moja." : "Everything you need. All in one place.") + '</h1><p>' + (sw ? "Gundua bidhaa bora, maduka yanayoaminika na ofa maalumu kutoka kwa wauzaji mbalimbali." : "Discover great products, trusted stores and exclusive deals from sellers you can trust.") + '</p>',
+        '<div class="z-global-hero-actions"><button type="button" class="z-global-primary-cta" data-view-all-products>' + (sw ? "Nunua sasa" : "Shop now") + ' <span>→</span></button><button type="button" class="z-global-secondary-cta" data-open-categories>' + (sw ? "Gundua makundi" : "Explore categories") + '</button></div>',
+        '<div class="z-global-trust-line"><span>✓</span>' + (sw ? "Maduka na bidhaa mbalimbali kwenye soko moja" : "Multiple stores and products in one marketplace") + '</div></div>',
+        '<div class="z-global-hero-art" aria-hidden="true"><div class="z-hero-orbit z-hero-orbit-one"></div><div class="z-hero-orbit z-hero-orbit-two"></div><div class="z-hero-product-tile z-hero-tile-main"><span class="z-hero-tile-icon">✦</span><strong>ZUNE</strong><small>DISCOVER MORE</small></div><div class="z-hero-product-tile z-hero-tile-small z-hero-tile-left">⌁</div><div class="z-hero-product-tile z-hero-tile-small z-hero-tile-right">◈</div><span class="z-hero-spark z-hero-spark-one">✧</span><span class="z-hero-spark z-hero-spark-two">✦</span></div></section>',
+        renderHomeCarousel(),
+        '<section class="z-global-benefits" aria-label="' + (sw ? "Faida za ZUNE" : "Shopping benefits") + '"><div><span class="z-benefit-icon">◇</span><span><strong>' + (sw ? "Chaguo pana" : "More choice") + '</strong><small>' + (sw ? "Bidhaa za aina nyingi" : "Products for every need") + '</small></span></div><div><span class="z-benefit-icon">✓</span><span><strong>' + (sw ? "Maduka" : "Store discovery") + '</strong><small>' + (sw ? "Gundua wauzaji" : "Discover sellers") + '</small></span></div><div><span class="z-benefit-icon">↗</span><span><strong>' + (sw ? "Ofa maalumu" : "Great deals") + '</strong><small>' + (sw ? "Angalia bei na punguzo" : "Find prices and savings") + '</small></span></div></section>',
+        '<section id="z-home-categories-section" class="z-global-section z-global-categories-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "GUNDUA" : "DISCOVER") + '</span><h2>' + (sw ? "Nunua kwa kundi" : "Shop by category") + '</h2></div><button type="button" class="z-all-categories" data-open-categories>' + (sw ? "Yote" : "View all") + ' →</button></div><div id="z-category-area">' + renderCategories() + '</div></section>',
+        '<section class="z-global-section z-global-section-arrivals"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "VILIVYOINGIA HIVI PUNDE" : "JUST LANDED") + '</span><h2>' + (sw ? "Bidhaa mpya" : "New arrivals") + '</h2></div><button type="button" class="z-all-categories" data-view-all-products>' + (sw ? "Zote" : "View all") + ' →</button></div><div id="z-new-arrivals" class="z-product-row">' + homeState.products.slice(0,6).map(productCard).join("") + '</div></section>',
+        '<section id="z-flash-deals-section" class="z-flash-deals-section z-global-deals"><div class="z-flash-deals-heading"><div><span class="z-flash-deals-kicker">ZUNE • LIMITED OFFERS</span><h2>⚡ ' + (sw ? "Ofa za muda maalumu" : "Flash deals") + '</h2><p>' + (sw ? "Pata punguzo kwenye bidhaa zilizochaguliwa." : "Save more on selected products while offers last.") + '</p></div><span class="z-flash-deals-pill">' + (sw ? "OFA" : "DEALS") + '</span></div><div id="z-flash-deals-products" class="z-product-row"><div class="z-empty-state">' + (sw ? "Inatafuta ofa..." : "Finding active deals...") + '</div></div></section>',
+        '<section class="z-global-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "ZINAZOPENDWA" : "POPULAR RIGHT NOW") + '</span><h2>' + (sw ? "Bidhaa zinazovuma" : "Trending products") + '</h2></div></div><div id="z-trending-products" class="z-product-grid"></div></section>',
+        '<section id="z-featured-stores-section" class="z-global-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "MADUKA YA KUANGALIA" : "MEET THE SELLERS") + '</span><h2>' + (sw ? "Maduka maarufu" : "Featured stores") + '</h2></div><button type="button" class="z-all-categories" data-nav="explore">' + (sw ? "Gundua" : "Explore") + ' →</button></div><div class="z-featured-stores" id="z-featured-stores">' + renderFeaturedStores() + '</div></section>',
+        '<section id="z-recently-viewed-section" class="z-global-section" hidden><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "ENDELEA ULIPOISHIA" : "PICK UP WHERE YOU LEFT OFF") + '</span><h2>' + (sw ? "Ulizotazama hivi karibuni" : "Recently viewed") + '</h2></div></div><div id="z-recently-viewed-products" class="z-product-row"></div></section>',
+        '<section id="z-sponsored-stores-section" class="z-global-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "WASHIRIKA WETU" : "PARTNER STORES") + '</span><h2>' + (sw ? "Maduka yaliyodhaminiwa" : "Sponsored stores") + '</h2></div></div><div id="z-sponsored-stores" class="z-sponsored-stores"></div></section>',
+        '<section id="z-sponsored-products-section" class="z-global-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "MATANGAZO" : "SPONSORED PICKS") + '</span><h2>' + (sw ? "Bidhaa zilizodhaminiwa" : "Sponsored products") + '</h2></div><span class="z-sponsored-note">' + (sw ? "Matangazo" : "Ads") + '</span></div><div class="z-sponsored-products" id="z-sponsored-products"><div class="z-sponsored-empty">' + (sw ? "Inapakia matangazo…" : "Loading sponsored products…") + '</div></div></section>',
+        '<section id="z-smart-recommended-section" class="z-global-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "IMECHAGULIWA KWA AJILI YAKO" : "PICKED FOR YOU") + '</span><h2>' + (sw ? "Imependekezwa kwako" : "Recommended for you") + '</h2></div></div><div id="z-smart-recommended-products">' + (homeState.products.length ? renderProductCards(rankHomeProducts(homeState.products,"recommended")) : "") + '</div></section>',
+        '<section id="z-infinite-feed-section" class="z-global-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw ? "GUNDUA ZAIDI" : "MORE TO EXPLORE") + '</span><h2>' + (sw ? "Endelea kugundua" : "Explore more products") + '</h2></div></div><div id="z-product-area">' + (homeState.products.length ? renderProductCards(rankHomeProducts(homeState.products,"feed")) : "") + '</div><div class="z-load-status" id="z-load-status"></div><div id="z-scroll-trigger"></div></section>',
+      '</main></div>'
+  ].join("");
 }
 
 // --------------------------------------------
