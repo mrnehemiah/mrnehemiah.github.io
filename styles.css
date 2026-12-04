@@ -560,3 +560,73 @@ html{scroll-behavior:smooth}
   scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important
  }
 }
+
+
+/* Surface-specific finishing pass: icons, action tiles, cards and controls. */
+body.z-account-body .account-identity-card,
+body.z-account-body .account-list-card,
+body.z-account-body .account-quick-grid a{
+ border:1px solid #e3ece6!important;box-shadow:0 8px 24px rgba(19,55,36,.07)!important
+}
+body.z-account-body .account-quick-grid a>span,
+body.z-account-body .account-row-icon,
+body.z-account-body .account-icon-button{
+ border:1px solid #e0ece4!important;background:linear-gradient(145deg,#fff,#edf6f0)!important;
+ color:#087a55!important;box-shadow:0 4px 10px rgba(16,65,39,.08)!important
+}
+body.z-account-body .account-quick-grid a:active,
+body.z-account-body .account-list-row:active{transform:translateY(1px) scale(.99)}
+body.z-orders-body .order-card{
+ border:1px solid #e3ece6!important;border-radius:18px!important;
+ box-shadow:0 8px 24px rgba(19,55,36,.07)!important
+}
+body.z-orders-body .order-product-image,
+body.z-orders-body .order-product-placeholder{border-radius:14px!important}
+body.z-orders-body .orders-filter.active,
+body.z-orders-body .orders-primary{background:linear-gradient(135deg,#0b9468,#075b40)!important}
+body.z-messages-body .messages-panel,
+body.z-messages-body .message-row,
+body.z-messages-body .thread-top{
+ border-color:#e3ece6!important
+}
+body.z-messages-body .message-avatar,
+body.z-messages-body .messages-head-icon{
+ border:1px solid #e0ece4!important;background:linear-gradient(145deg,#fff,#edf6f0)!important;color:#087a55!important
+}
+body.z-messages-body .thread-message.mine{background:#eaf5ee!important;color:#183b2c!important}
+.zw-page .zw-balance-card{border-radius:24px!important;box-shadow:0 15px 32px rgba(7,80,53,.18)!important}
+.zw-page .zw-action,
+.zw-page .zw-service-grid button,
+.zw-page .zw-stat{
+ border:1px solid #e3ece6!important;border-radius:17px!important;box-shadow:0 7px 20px rgba(19,55,36,.065)!important
+}
+.zw-page .zw-service-icon{border-radius:13px!important;background:linear-gradient(145deg,#fff,#edf6f0)!important;color:#087a55!important}
+.z-notifications-page .z-notification-item{
+ border:1px solid #e4ece7!important;border-radius:16px!important;box-shadow:0 5px 16px rgba(19,55,36,.045)!important
+}
+.z-notifications-page .z-notification-icon{
+ border:1px solid #e0ece4!important;border-radius:13px!important;background:linear-gradient(145deg,#fff,#edf6f0)!important;color:#087a55!important
+}
+.z-notifications-page .z-notification-item.unread{border-color:#b9dfca!important;background:#f7fcf8!important}
+.zc-shell .zc-card,
+.zc-shell .zc-summary{border:1px solid #e3ece6!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(19,55,36,.065)!important}
+.zc-shell .zc-primary{background:linear-gradient(135deg,#0b9468,#075b40)!important;box-shadow:0 7px 16px rgba(8,122,85,.18)!important}
+.store-page .store-panel,
+.store-page .store-product{border:1px solid #e3ece6!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(19,55,36,.06)!important}
+.store-page .store-action{border-radius:13px!important}
+.store-page .store-action.primary{background:linear-gradient(135deg,#0b9468,#075b40)!important}
+.zdt-card,.zdt-detail{border:1px solid #e3ece6!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(19,55,36,.06)!important}
+.zdt-filter.active,.zdt-btn:not(.secondary){background:linear-gradient(135deg,#0b9468,#075b40)!important}
+.z3-cart .z3-store,.z3-cart .z3-summary,.z3-cart .z3-tool-card{
+ border:1px solid #e3ece6!important;border-radius:18px!important
+}
+.z3-cart .z3-store-icon,.z3-cart .z3-summary-icon{
+ border-radius:13px!important;box-shadow:0 5px 12px rgba(8,122,85,.15)!important
+}
+.z3-cart .z3-primary{background:linear-gradient(135deg,#0b9468,#075b40)!important}
+@media(prefers-reduced-motion:reduce){
+ body.z-account-body *,body.z-orders-body *,body.z-messages-body *,body.z-checkout-body *,
+ .zw-page *, .z-notifications-page *, .store-page *, .zdt-card *, .z3-cart *{
+  animation-duration:.01ms!important;transition-duration:.01ms!important
+ }
+}
