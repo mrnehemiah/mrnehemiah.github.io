@@ -451,3 +451,269 @@ body {
   }
 }
 
+
+
+/* =========================================================
+   ZUNE MARKETPLACE — PREMIUM VISUAL SYSTEM 2026
+   Presentation-only overrides. No business logic or data changes.
+========================================================= */
+:root{
+ --zv-green:#087a55;--zv-green-deep:#07553d;--zv-green-soft:#eaf5ee;
+ --zv-ink:#17221d;--zv-muted:#718078;--zv-line:#e4ece7;--zv-canvas:#f5f8f6;
+ --zv-gold:#dba640;--zv-radius-sm:10px;--zv-radius-md:16px;--zv-radius-lg:22px;
+ --zv-shadow-card:0 8px 24px rgba(19,55,36,.075),0 2px 6px rgba(19,55,36,.035);
+ --zv-shadow-raised:0 14px 34px rgba(19,55,36,.12),0 4px 10px rgba(19,55,36,.045);
+ --zv-focus:0 0 0 3px rgba(8,122,85,.16);
+}
+html{scroll-behavior:smooth}
+#app{color:var(--zv-ink)}
+#app :where(button,a,input,select,textarea){-webkit-tap-highlight-color:transparent}
+#app :where(button,a):focus-visible,
+:where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) :where(button,a):focus-visible{
+ outline:0!important;box-shadow:var(--zv-focus)!important
+}
+#app :where(svg){flex-shrink:0}
+#app :where(button svg,a svg){max-width:100%}
+#app :where(button){font-family:inherit}
+#app :where(input,select,textarea){font-family:inherit}
+#app .z-home{background-color:var(--zv-canvas)}
+#app .z-home :where(.z-home-section-title,.z-section-title){letter-spacing:-.35px}
+#app .z-home :where(.z-product-card,.zpc-reference-card,.z-store-card,.z-category-card,.z-promo-card){
+ border:1px solid rgba(224,235,228,.95);box-shadow:var(--zv-shadow-card)
+}
+#app .z-home :where(.z-product-card,.zpc-reference-card,.z-store-card,.z-category-card){
+ transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
+}
+@media(hover:hover) and (pointer:fine){
+ #app .z-home :where(.z-product-card,.zpc-reference-card,.z-store-card,.z-category-card):hover{
+  transform:translateY(-2px);box-shadow:var(--zv-shadow-raised);border-color:#d2e5d9
+ }
+}
+#app .z-home :where(.z-icon-button,.z-search-tool){border-color:#e1ebe4}
+#app .z-home :where(.z-icon-button,.z-search-tool):active{transform:translateY(1px) scale(.97)}
+#app .z-home :where(.z-search-premium-box){border-radius:17px}
+#app .z-home .z-product-card.zpc-reference-card{
+ overflow:hidden;border-color:#e5ece7!important;border-radius:19px!important;
+ box-shadow:0 7px 22px rgba(17,55,35,.075),0 1px 4px rgba(17,55,35,.035)!important
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-media{background:#f0f4f1!important}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-title{letter-spacing:-.18px!important}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-store,
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-price strong{color:#087a55!important}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-actions{align-items:stretch!important}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-buy{
+ border-radius:12px!important;background:linear-gradient(135deg,#0b8b62,#075b40)!important;
+ box-shadow:0 4px 10px rgba(8,122,85,.14)!important
+}
+#app .z-home .z-product-card.zpc-reference-card .z-save-product.zpc-reference-favorite{
+ border-radius:12px!important;background:#f8fbf9!important;border-color:#dce8e0!important
+}
+#app .z-home :where(.z-icon-button,.z-search-tool,.zpc-reference-buy,.z-save-product){transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+#app .z-home :where(.zpc-reference-buy,.z-product-buy,.z-buy-button):active{transform:translateY(1px) scale(.985)}
+/* Reels retains its immersive dark video surface; interaction accents become ZUNE emerald. */
+#app .z-reels-shell{--zr-purple:#35b982}
+#app .z-reels-shell :where(.z-reels-brand em,.z-reels-tabs button.active,.z-reel-badge){color:#78e0b1!important}
+#app .z-reels-shell .z-reels-tabs button.active:after{background:#35b982!important;box-shadow:0 0 12px #35b98266!important}
+#app .z-reels-shell :where(.z-reel-avatar,.z-reel-follow){border-color:#35b982!important}
+#app .z-reels-shell .z-reel-follow.following{background:#35b982!important;color:#062c1e!important}
+#app .z-reels-shell :where(.z-reel-product,.z-reel-challenge){border-color:#35b98266!important}
+#app .z-reels-shell .z-reel-product b{color:#78e0b1!important}
+#app .z-reels-shell .z-reel-product-actions button,
+#app .z-reels-shell .z-reels-empty button{background:#35b982!important;color:#062c1e!important;border-color:#35b982!important}
+/* Standalone buyer-facing marketplace surfaces (not Seller Portal/Admin). */
+:where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell,.zqr-shell){
+ color:var(--zv-ink)
+}
+:where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) :where(.account-card,.personal-card,.message-card,.order-card,.z3-store,.z3-summary,.zc-card,.wallet-card,.support-card){
+ border-color:var(--zv-line);box-shadow:var(--zv-shadow-card)
+}
+:where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) :where(input,select,textarea){
+ border-radius:12px
+}
+:where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) :where(input,select,textarea):focus{
+ outline:0;border-color:#15966b;box-shadow:var(--zv-focus)
+}
+:where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) :where(button,.btn,.z3-primary,.zc-primary,.account-primary,.wallet-primary){
+ transition:transform .18s ease,box-shadow .18s ease,filter .18s ease
+}
+:where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) :where(button,.btn,.z3-primary,.zc-primary,.account-primary,.wallet-primary):active{
+ transform:translateY(1px) scale(.99)
+}
+.z3-cart :where(.z3-store,.z3-summary,.z3-tool-card,.z3-smart-panel){border-color:#e1ebe4}
+.z3-cart :where(.z3-product-image,.z3-product-placeholder){border-radius:16px;box-shadow:0 5px 14px rgba(18,60,36,.10)}
+.z3-cart .z3-qty{border:1px solid #e2ece5;background:#f3f8f4}
+.z3-cart .z3-qty button{border-radius:9px}
+.z3-cart .z3-primary{background:linear-gradient(135deg,#0b9468,#075b40);box-shadow:0 5px 0 #034b37,0 10px 18px rgba(8,122,85,.18)}
+.zc-shell :where(.zc-card,.zc-panel,.zc-section,.zc-option,.zc-payment-option){border-radius:16px}
+.zc-shell :where(.zc-option,.zc-payment-option):focus-within{border-color:#15966b;box-shadow:var(--zv-focus)}
+:where(.account-shell,.personal-shell,.orders-shell,.messages-shell,.wallet-shell,.support-shell) :where(svg){stroke-linecap:round;stroke-linejoin:round}
+:where(.account-shell,.personal-shell,.orders-shell,.messages-shell,.wallet-shell,.support-shell) :where(.account-icon-button,.personal-back,.orders-back,.messages-back,.wallet-icon-button){border-radius:13px}
+@media(max-width:760px){
+ #app :where(button,a){touch-action:manipulation}
+ :where(.account-shell,.personal-shell,.orders-shell,.messages-shell,.wallet-shell,.support-shell) :where(button,a){-webkit-tap-highlight-color:transparent}
+}
+@media(prefers-reduced-motion:reduce){
+ #app *,#app *::before,#app *::after,
+ :where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) *,
+ :where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) *::before,
+ :where(.account-shell,.personal-shell,.messages-shell,.orders-shell,.z3-cart,.zc-shell,.wallet-shell,.support-shell) *::after{
+  scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important
+ }
+}
+
+
+/* Surface-specific finishing pass: icons, action tiles, cards and controls. */
+body.z-account-body .account-identity-card,
+body.z-account-body .account-list-card,
+body.z-account-body .account-quick-grid a{
+ border:1px solid #e3ece6!important;box-shadow:0 8px 24px rgba(19,55,36,.07)!important
+}
+body.z-account-body .account-quick-grid a>span,
+body.z-account-body .account-row-icon,
+body.z-account-body .account-icon-button{
+ border:1px solid #e0ece4!important;background:linear-gradient(145deg,#fff,#edf6f0)!important;
+ color:#087a55!important;box-shadow:0 4px 10px rgba(16,65,39,.08)!important
+}
+body.z-account-body .account-quick-grid a:active,
+body.z-account-body .account-list-row:active{transform:translateY(1px) scale(.99)}
+body.z-orders-body .order-card{
+ border:1px solid #e3ece6!important;border-radius:18px!important;
+ box-shadow:0 8px 24px rgba(19,55,36,.07)!important
+}
+body.z-orders-body .order-product-image,
+body.z-orders-body .order-product-placeholder{border-radius:14px!important}
+body.z-orders-body .orders-filter.active,
+body.z-orders-body .orders-primary{background:linear-gradient(135deg,#0b9468,#075b40)!important}
+body.z-messages-body .messages-panel,
+body.z-messages-body .message-row,
+body.z-messages-body .thread-top{
+ border-color:#e3ece6!important
+}
+body.z-messages-body .message-avatar,
+body.z-messages-body .messages-head-icon{
+ border:1px solid #e0ece4!important;background:linear-gradient(145deg,#fff,#edf6f0)!important;color:#087a55!important
+}
+body.z-messages-body .thread-message.mine{background:#eaf5ee!important;color:#183b2c!important}
+.zw-page .zw-balance-card{border-radius:24px!important;box-shadow:0 15px 32px rgba(7,80,53,.18)!important}
+.zw-page .zw-action,
+.zw-page .zw-service-grid button,
+.zw-page .zw-stat{
+ border:1px solid #e3ece6!important;border-radius:17px!important;box-shadow:0 7px 20px rgba(19,55,36,.065)!important
+}
+.zw-page .zw-service-icon{border-radius:13px!important;background:linear-gradient(145deg,#fff,#edf6f0)!important;color:#087a55!important}
+.z-notifications-page .z-notification-item{
+ border:1px solid #e4ece7!important;border-radius:16px!important;box-shadow:0 5px 16px rgba(19,55,36,.045)!important
+}
+.z-notifications-page .z-notification-icon{
+ border:1px solid #e0ece4!important;border-radius:13px!important;background:linear-gradient(145deg,#fff,#edf6f0)!important;color:#087a55!important
+}
+.z-notifications-page .z-notification-item.unread{border-color:#b9dfca!important;background:#f7fcf8!important}
+.zc-shell .zc-card,
+.zc-shell .zc-summary{border:1px solid #e3ece6!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(19,55,36,.065)!important}
+.zc-shell .zc-primary{background:linear-gradient(135deg,#0b9468,#075b40)!important;box-shadow:0 7px 16px rgba(8,122,85,.18)!important}
+.store-page .store-panel,
+.store-page .store-product{border:1px solid #e3ece6!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(19,55,36,.06)!important}
+.store-page .store-action{border-radius:13px!important}
+.store-page .store-action.primary{background:linear-gradient(135deg,#0b9468,#075b40)!important}
+.zdt-card,.zdt-detail{border:1px solid #e3ece6!important;border-radius:18px!important;box-shadow:0 8px 22px rgba(19,55,36,.06)!important}
+.zdt-filter.active,.zdt-btn:not(.secondary){background:linear-gradient(135deg,#0b9468,#075b40)!important}
+.z3-cart .z3-store,.z3-cart .z3-summary,.z3-cart .z3-tool-card{
+ border:1px solid #e3ece6!important;border-radius:18px!important
+}
+.z3-cart .z3-store-icon,.z3-cart .z3-summary-icon{
+ border-radius:13px!important;box-shadow:0 5px 12px rgba(8,122,85,.15)!important
+}
+.z3-cart .z3-primary{background:linear-gradient(135deg,#0b9468,#075b40)!important}
+@media(prefers-reduced-motion:reduce){
+ body.z-account-body *,body.z-orders-body *,body.z-messages-body *,body.z-checkout-body *,
+ .zw-page *, .z-notifications-page *, .store-page *, .zdt-card *, .z3-cart *{
+  animation-duration:.01ms!important;transition-duration:.01ms!important
+ }
+}
+
+
+/* Remaining marketplace destinations: About, privacy, support, profile, addresses and QR. */
+.z-about-body .about-service-card,.z-about-body .about-value-card,.z-about-body .about-contact,
+.zps-body .zps-stat,.zps-body .zps-feature-card,.zps-body .zps-data-card,.zps-body .zps-lifecycle-card,
+.zhc-body .zhc-topic,.zhc-body .zhc-panel,.zhc-body .zhc-faq-item,
+body.z-profile-body .personal-card,.za-body .za-card,.za-body .za-address,
+.zune-qr-body .zqr-card,.zv-page .zv-card,.account-life-shell .life-card,.account-life-shell .life-panel{
+ border:1px solid #e2ebe5!important;border-radius:18px!important;
+ box-shadow:0 8px 24px rgba(19,55,36,.065)!important
+}
+.z-about-body :where(.about-primary,.about-secondary),
+.zps-body :where(.zps-tabs button.active,.zps-primary),
+.zhc-body .zhc-primary-link,
+.za-body .za-btn:not(.secondary),
+.zune-qr-body .zqr-primary,.zv-page .zv-btn,
+.account-life-shell .life-btn:not(.danger){
+ background:linear-gradient(135deg,#0b9468,#075b40)!important
+}
+.zps-body :where(.zps-stat-icon,.zps-feature-icon,.zps-data-icon),
+.zhc-body :where(.zhc-topic-icon,.zhc-contact-icon),
+.za-body .za-empty-icon,.zune-qr-body .zqr-profile-mark,
+body.z-profile-body .personal-avatar-fallback{
+ border:1px solid #dcebe1!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#fff,#edf6f0)!important;color:#087a55!important
+}
+body.z-profile-body .personal-card{overflow:hidden}
+body.z-profile-body .personal-avatar{border:3px solid #fff!important;box-shadow:0 5px 16px rgba(15,60,35,.14)!important}
+.za-body .za-field input,.za-body .za-field textarea,.zv-page .zv-form input,
+.account-life-shell .life-field textarea{
+ border-radius:12px!important;border-color:#dfe9e3!important
+}
+.za-body :where(.za-field input,.za-field textarea):focus,
+.zv-page .zv-form input:focus,.account-life-shell .life-field textarea:focus{
+ outline:0!important;border-color:#15966b!important;box-shadow:var(--zv-focus)!important
+}
+.z-assistant-panel{
+ border:1px solid rgba(218,234,224,.95)!important;
+ box-shadow:0 20px 55px rgba(9,38,23,.20)!important
+}
+.z-assistant-head{border-bottom:1px solid #e5eee8!important}
+.z-assistant-form input{border-radius:14px!important}
+.z-assistant-form>button[type=submit],.z-assistant-mic,.z-premium-tools{
+ border-radius:13px!important
+}
+.z-premium-response-actions button,.z-assistant-chip{
+ border-radius:999px!important
+}
+
+
+/* Home navigation and Explore category tiles: precise icon geometry and premium active states. */
+#app .z-home .z-bottom-nav{
+ border:1px solid rgba(222,236,227,.95)!important;border-bottom:0!important;
+ border-radius:20px 20px 0 0!important;background:rgba(255,255,255,.94)!important;
+ box-shadow:0 -8px 26px rgba(17,55,35,.08)!important;
+ -webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important
+}
+#app .z-home .z-nav-item{gap:4px!important;color:#7b8981!important;font-weight:700!important}
+#app .z-home .z-nav-icon{
+ width:42px!important;height:34px!important;border-radius:12px!important;
+ background:transparent!important;color:inherit!important;
+ transition:background .18s ease,color .18s ease,transform .18s ease!important
+}
+#app .z-home .z-nav-item.active{color:#087a55!important}
+#app .z-home .z-nav-item.active .z-nav-icon{
+ background:#e8f4ec!important;color:#087a55!important;
+ box-shadow:inset 0 0 0 1px #d8eadf!important
+}
+#app .z-home .z-nav-icon svg{width:22px!important;height:22px!important;stroke-width:1.9!important}
+#app .z-home .z-nav-item:active .z-nav-icon{transform:translateY(1px) scale(.94)}
+#app .z-home .z-explore-category-card,
+#app .z-home .z-category-image-card{
+ border:1px solid rgba(255,255,255,.8)!important;border-radius:17px!important;
+ box-shadow:0 8px 20px rgba(18,55,35,.12)!important;overflow:hidden!important
+}
+#app .z-home .z-category{
+ border-radius:999px!important;border:1px solid #e0eae3!important;
+ background:#fff!important;color:#53645a!important
+}
+#app .z-home .z-category.active{
+ border-color:#087a55!important;background:#087a55!important;color:#fff!important;
+ box-shadow:0 4px 10px rgba(8,122,85,.17)!important
+}
+#app .z-home .z-product-grid{gap:11px!important}
+#app .z-home .z-product-card{border-radius:19px!important}
+#app .z-home .z-page-title{letter-spacing:-.55px!important}
+#app .z-home .z-all-categories{border-radius:999px!important;background:#eaf5ee!important;color:#087a55!important}
