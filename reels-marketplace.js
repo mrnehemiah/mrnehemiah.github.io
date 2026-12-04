@@ -564,6 +564,8 @@ async function recordReelProductClick(button,productId){
 }
 
 root.addEventListener('click',async e => {
+    const back = e.target.closest('[data-reels-back]');
+    if (back) { if (typeof state.context.onBack === 'function') state.context.onBack(); else window.location.assign('./'); return; }
     const explore = e.target.closest('[data-reels-explore]');
     const retry = e.target.closest('[data-reels-retry]');
     if (explore) return state.context.onExplore();
@@ -637,7 +639,7 @@ root.addEventListener('click',async e => {
 export function renderZuneReelsPage() {
   installStyles();
   const sw = state.context?.language !== 'en';
-  return '<section class="z-reels-shell"><main class="z-reels-page"><header class="z-reels-head"><h1 class="z-reels-brand">ZUNE <em>REELS</em><small>DISCOVER · CONNECT · SHOP</small></h1><div class="z-reels-head-actions"><button type="button" class="z-reels-icon-btn" data-reels-search-toggle aria-label="Tafuta Reels" title="Tafuta">⌕</button></div></header>' +
+  return '<section class="z-reels-shell"><button type="button" class="z-reels-back" data-reels-back aria-label="Rudi nyuma" title="Rudi nyuma"><span aria-hidden="true">←</span><span class="z-reels-back-label">Rudi</span></button><main class="z-reels-page"><header class="z-reels-head"><h1 class="z-reels-brand">ZUNE <em>REELS</em><small>DISCOVER · CONNECT · SHOP</small></h1><div class="z-reels-head-actions"><button type="button" class="z-reels-icon-btn" data-reels-search-toggle aria-label="Tafuta Reels" title="Tafuta">⌕</button></div></header>' +
     '<label class="z-reels-search" id="z-reels-search-wrap" hidden><input id="z-reels-search" type="search" placeholder="' + (sw ? 'Tafuta video, duka au bidhaa...' : 'Search videos, stores or products...') + '"></label>' +
     '<nav class="z-reels-tabs" aria-label="Reels feed"><button class="active" type="button" data-reels-tab="for-you">For You</button><button type="button" data-reels-tab="following">Following</button><button type="button" data-reels-tab="friends">Friends</button></nav><div class="z-reels-feed" id="z-reels-feed"><div class="z-reels-empty"><div class="mark">◌</div><h2>Inapakia Reels...</h2></div></div></main></section>';
 }
