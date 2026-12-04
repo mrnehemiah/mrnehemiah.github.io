@@ -425,3 +425,35 @@
 [data-account-theme="light"] .account-finance-section .account-row-copy small{color:#626b8b}
 [data-account-theme="light"] .account-finance-section .account-list-row{border-color:rgba(93,83,173,.13)}
 @media(max-width:420px){.account-finance-section .account-list-row{min-height:70px;padding:11px 13px}.account-finance-section .account-row-icon{width:43px;height:43px;flex-basis:43px}}
+
+/* Account button destination: distinct Seller Centre and Account Settings */
+.account-seller-card-modern{overflow:hidden!important;padding:0!important;border:1px solid rgba(111,172,133,.24)!important;border-radius:25px!important;background:#102019!important;color:#f3fff6!important;box-shadow:0 20px 42px rgba(8,36,22,.2)!important}
+.account-seller-card-modern .account-seller-cover{position:relative;isolation:isolate;height:clamp(160px,38vw,218px);overflow:hidden;background:radial-gradient(circle at 78% 12%,rgba(155,229,181,.35),transparent 31%),linear-gradient(125deg,#216647,#0e3928 58%,#14271e)}
+.account-seller-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;opacity:.88}
+.account-seller-cover-fallback{position:absolute;inset:0;display:grid;place-items:center;color:rgba(213,255,227,.55)}
+.account-seller-cover-fallback .account-row-icon{width:76px;height:76px;border:0;background:transparent;color:inherit}
+.account-seller-cover-fallback svg{width:70px;height:70px}
+.account-seller-cover-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(4,25,16,.68),rgba(4,25,16,.05) 85%),linear-gradient(0deg,rgba(4,25,16,.5),transparent 65%)}
+.account-seller-cover-label{position:absolute;z-index:2;left:18px;bottom:16px;color:#f5fff8;font-size:10px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 8px #061b10}
+.account-seller-card-modern .account-approved{position:absolute;z-index:3;top:15px;right:15px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid rgba(207,255,223,.38);border-radius:999px;background:rgba(9,49,31,.75);color:#d9ffe6;font-size:10px;font-weight:850;backdrop-filter:blur(10px)}
+.account-seller-card-modern .account-approved b{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#39b978;color:#062b19}
+.account-seller-body{position:relative;padding:26px 19px 19px}
+.account-seller-store-mark{position:absolute;top:-27px;right:19px;display:grid;place-items:center;width:55px;height:55px;border:4px solid #102019;border-radius:18px;background:linear-gradient(145deg,#d9f8e4,#8bd9a9);color:#075b38}
+.account-seller-store-mark .account-row-icon{width:auto;height:auto;border:0;background:transparent;color:inherit}
+.account-seller-store-mark svg{width:26px;height:26px}
+.account-seller-eyebrow{color:#8ed5aa;font-size:9px;font-weight:900;letter-spacing:2px}
+.account-seller-body h3{margin:7px 65px 7px 0;color:#f6fff8;font-size:clamp(21px,5vw,27px);font-weight:850;letter-spacing:-.7px;line-height:1.15;overflow-wrap:anywhere}
+.account-seller-body p{margin:0 0 17px;color:#b9cbbf;font-size:12px;line-height:1.6}
+.account-seller-card-modern .account-primary-button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:53px;margin:0;padding:0 16px;border:1px solid rgba(180,255,207,.22);border-radius:15px;background:linear-gradient(105deg,#16a66b,#08764b);color:#fff;font-size:13px;font-weight:850;box-shadow:0 9px 22px rgba(5,121,72,.24)}
+.account-settings-section .account-list-card{overflow:hidden;border:1px solid var(--account-border,#e5e9e6);border-radius:19px;background:var(--account-card,#fff);box-shadow:none}
+.account-settings-section .account-list-row{min-height:72px;padding:11px 13px;border:0;border-bottom:1px solid var(--account-border,#e5e9e6);border-radius:0;background:transparent}
+.account-settings-section .account-list-row:last-child{border-bottom:0}
+.account-settings-section .account-row-icon{width:43px;height:43px;flex:0 0 43px;border:1px solid var(--account-border,#e5e9e6);border-radius:13px;background:var(--account-soft,#f5f8f6);color:var(--account-accent,#087a55);box-shadow:none}
+.account-settings-section .account-row-copy b{font-size:13px;font-weight:800;letter-spacing:-.1px}
+.account-settings-section .account-row-copy small{font-size:10.5px;line-height:1.45}
+.account-settings-section .account-row-arrow{margin-left:auto;color:var(--account-muted,#89948d);font-size:23px;font-weight:400}
+.account-settings-section .account-action-row{width:100%;text-align:left;cursor:pointer}
+[data-account-theme="dark"] .account-settings-section .account-list-card{border-color:rgba(255,255,255,.1);background:#17251e}
+[data-account-theme="dark"] .account-settings-section .account-list-row{border-color:rgba(255,255,255,.1);background:transparent}
+[data-account-theme="dark"] .account-settings-section .account-row-icon{border-color:rgba(255,255,255,.12);background:#20352a;color:#a5e0bb}
+@media(max-width:420px){.account-seller-card-modern{border-radius:21px!important}.account-seller-card-modern .account-seller-cover{height:155px}.account-seller-body{padding:23px 14px 15px}.account-settings-section .account-list-row{min-height:68px;padding:10px 11px}.account-settings-section .account-row-icon{width:40px;height:40px;flex-basis:40px}}
