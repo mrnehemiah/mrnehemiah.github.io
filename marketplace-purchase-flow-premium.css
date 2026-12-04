@@ -1,0 +1,15 @@
+/* ZUNE Purchase Journey — additive premium presentation layer. */
+:root{--zpf-accent:var(--primary,#087a55);--zpf-ink:var(--text,#17231d);--zpf-muted:var(--text-muted,#718078);--zpf-line:var(--border,#e4ebe6);--zpf-surface:var(--surface,#fff);--zpf-soft:var(--background,#f5f8f6)}
+.z3-cart,.z-checkout-body,.z-orders-body{color:var(--zpf-ink)}
+.z3-cart .z3-store,.z3-cart .z3-selection,.zc-card,.order-card,.zdt-card,.zdt-detail{border-color:color-mix(in srgb,var(--zpf-line) 86%,transparent);box-shadow:0 10px 30px color-mix(in srgb,var(--zpf-ink) 6%,transparent);transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.z3-cart .z3-store:hover,.order-card:hover,.zdt-card:hover{border-color:color-mix(in srgb,var(--zpf-accent) 25%,var(--zpf-line));box-shadow:0 14px 34px color-mix(in srgb,var(--zpf-ink) 9%,transparent)}
+.z3-cart button,.zc-shell button,.orders-shell button,.zdt button,.z3-cart a,.zc-shell a,.orders-shell a,.zdt a{-webkit-tap-highlight-color:transparent}
+.z3-cart button:focus-visible,.zc-shell button:focus-visible,.orders-shell button:focus-visible,.zdt button:focus-visible,.z3-cart a:focus-visible,.zc-shell a:focus-visible,.orders-shell a:focus-visible,.zdt a:focus-visible{outline:3px solid color-mix(in srgb,var(--zpf-accent) 35%,transparent);outline-offset:3px}
+.z3-cart .z3-primary,.zc-primary,.orders-shell .orders-filter.active,.zdt-btn{box-shadow:0 5px 14px color-mix(in srgb,var(--zpf-accent) 20%,transparent);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.z3-cart .z3-primary:hover,.zc-primary:hover:not(:disabled),.zdt-btn:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 8px 18px color-mix(in srgb,var(--zpf-accent) 25%,transparent)}
+.zc-field input:focus,.zc-field select:focus,.zc-field textarea:focus{border-color:var(--zpf-accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--zpf-accent) 12%,transparent)}
+.zc-summary{border-radius:18px}.zc-grand{border-top:1px solid var(--zpf-line);margin-top:8px}
+.orders-filter{transition:background .18s ease,color .18s ease,border-color .18s ease}.order-status{line-height:1.2}
+.zdt-step.done .zdt-dot{box-shadow:inset 0 0 0 5px var(--zpf-surface),0 0 0 3px color-mix(in srgb,var(--zpf-accent) 12%,transparent)}
+@media(max-width:760px){.zc-shell{padding:18px 13px calc(34px + env(safe-area-inset-bottom))}.zc-grid{grid-template-columns:minmax(0,1fr)}.zc-summary{position:static}.zc-card{padding:16px;border-radius:16px}.orders-shell{width:min(100% - 26px,960px);padding-top:22px}.order-card-head,.order-product,.order-card-foot{padding-left:13px;padding-right:13px}.zdt{padding-left:13px;padding-right:13px}}
+@media(prefers-reduced-motion:reduce){.z3-cart *,.zc-shell *,.orders-shell *,.zdt *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
