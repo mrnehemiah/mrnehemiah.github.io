@@ -1,0 +1,107 @@
+/* ZUNE HYBRID PRODUCT DISPLAY — refined product cards
+   CSS-only presentation layer. Keeps existing product data and actions intact. */
+#app .z-home .z-product-card.zpc-reference-card{
+  position:relative!important;isolation:isolate;
+  border:1px solid rgba(226,235,229,.95)!important;
+  border-radius:20px!important;
+  background:linear-gradient(160deg,#fff 0%,#fbfdfb 100%)!important;
+  box-shadow:0 9px 25px rgba(9,31,19,.11),0 2px 6px rgba(9,31,19,.045),inset 0 1px 0 #fff!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-media{
+  background:radial-gradient(ellipse at 50% 40%,#fff 0%,#eef4ef 72%,#e7eee9 100%)!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-media:after{
+  content:"";position:absolute;inset:55% 0 0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(15,31,20,.055));
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-badge{
+  top:11px!important;left:11px!important;padding:7px 10px!important;
+  border:1px solid rgba(255,255,255,.8)!important;
+  background:rgba(255,255,255,.94)!important;color:#183d2a!important;
+  box-shadow:0 4px 13px rgba(10,30,18,.12)!important;
+  backdrop-filter:blur(10px);
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-badge.is-discount{
+  border-color:rgba(255,255,255,.38)!important;
+  background:linear-gradient(135deg,#e84d49,#c92e36)!important;color:#fff!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-brand{
+  width:39px!important;height:39px!important;top:10px!important;right:10px!important;
+  border:1px solid rgba(225,235,228,.9);
+}
+#app .z-home .z-product-card.zpc-reference-card .z-save-product:not(.zpc-reference-favorite){
+  top:56px!important;right:12px!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-content{
+  padding:12px 13px 13px!important;gap:0!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-title{
+  margin-bottom:5px!important;color:#18231c!important;
+  font-size:14px!important;font-weight:850!important;letter-spacing:-.2px!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-store{
+  display:flex!important;align-items:center!important;gap:4px!important;
+  margin:0 0 7px!important;color:#16815d!important;font-size:10px!important;font-weight:800!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-store .z-verified-account-badge,
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-store .z-verified-badge{
+  flex:0 0 auto;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-subtitle{
+  color:#64736a!important;font-size:11px!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-description{
+  color:#77837b!important;font-size:10px!important;line-height:1.4!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-footer{
+  align-items:baseline!important;margin-top:2px!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-price strong{
+  color:#087b53!important;font-size:17px!important;font-weight:950!important;letter-spacing:-.45px!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-price del{
+  color:#98a29b!important;font-size:10px!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-savings{
+  margin:4px 0 0!important;color:#17805a!important;font-size:10px!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-actions{
+  margin-top:10px!important;gap:7px!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-actions .zpc-reference-buy{
+  min-height:40px!important;border-radius:12px!important;
+  background:linear-gradient(135deg,#173f2b,#092c1b)!important;color:#fff!important;
+  box-shadow:0 5px 12px rgba(10,54,31,.16),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .z-save-product.zpc-reference-favorite{
+  min-height:40px!important;border-radius:12px!important;
+  border-color:#dce8df!important;background:#f7faf8!important;color:#294334!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-dots{z-index:3!important;bottom:10px!important}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-dots span{
+  width:6px!important;height:6px!important;transition:width .18s ease!important;
+}
+#app .z-home .z-product-card.zpc-reference-card .zpc-reference-dots span.is-active{
+  width:17px!important;border-radius:99px!important;background:#fff!important;
+}
+@media(hover:hover) and (pointer:fine){
+ #app .z-home .z-product-card.zpc-reference-card:hover{
+   transform:translateY(-3px)!important;
+   box-shadow:0 16px 32px rgba(9,31,19,.15),0 3px 8px rgba(9,31,19,.06)!important;
+ }
+ #app .z-home .z-product-card.zpc-reference-card:hover .zpc-reference-buy{
+   background:linear-gradient(135deg,#1d5b3c,#0c3824)!important;
+ }
+}
+@media(max-width:759px){
+ #app .z-home .z-product-card.zpc-reference-card{border-radius:17px!important}
+ #app .z-home .z-product-card.zpc-reference-card .zpc-reference-content{padding:10px 10px 11px!important}
+ #app .z-home .z-product-card.zpc-reference-card .zpc-reference-title{font-size:13px!important}
+ #app .z-home .z-product-card.zpc-reference-card .zpc-reference-actions{gap:5px!important}
+ #app .z-home .z-product-card.zpc-reference-card .zpc-reference-actions .zpc-reference-buy,
+ #app .z-home .z-product-card.zpc-reference-card .z-save-product.zpc-reference-favorite{min-height:37px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .z-home .z-product-card.zpc-reference-card,
+ #app .z-home .z-product-card.zpc-reference-card *{transition:none!important}
+}
