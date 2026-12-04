@@ -12,7 +12,10 @@ html,body{background:var(--zgm-paper)!important;color:var(--zgm-ink)}
 #zune-splash{background:#f5f6f7!important;color:#17191d!important}
 #zune-splash .splash-logo{color:#17191d!important;text-shadow:none!important}
 #zune-splash .splash-ripples span{border-color:#177a5750!important;box-shadow:none!important}
+#app .z-marketplace:has(.z-global-marketplace){padding-top:0!important}
+#app .marketplace-unused{} 
 #app .z-global-marketplace{min-height:100svh;padding-bottom:104px;background:var(--zgm-paper)!important;color:var(--zgm-ink)!important}
+#app .z-marketplace:has(.z-global-marketplace) .z-global-header{top:0!important}
 #app .z-global-header{position:sticky;top:0;z-index:90;padding:0 22px 11px!important;background:rgba(255,255,255,.97)!important;border:0!important;border-bottom:1px solid var(--zgm-line)!important;box-shadow:0 4px 18px rgba(20,25,30,.055)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 #app .z-global-topbar{max-width:1440px;min-height:66px;margin:0 auto;display:flex;align-items:center;gap:24px}
 #app .z-global-brand{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;flex:0 0 auto;padding:0;border:0;background:transparent;color:var(--zgm-dark);text-align:left}
@@ -114,12 +117,12 @@ html,body{background:var(--zgm-paper)!important;color:var(--zgm-ink)}
 #app .z-featured-store,#app .z-directory-store-card{border:1px solid #e3e5e8!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 14px #17191d09!important}
 #app .z-global-home-content .z-sponsored-products,#app .z-global-home-content .z-sponsored-stores{gap:12px}
 #app .z-global-home-content .z-load-status{color:#7b8289}
-#app .z-global-marketplace .z-bottom-nav{position:fixed!important;z-index:120!important;left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:min(620px,calc(100% - 28px))!important;min-height:65px!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;gap:4px!important;padding:7px 9px!important;border:1px solid #e1e4e7!important;border-radius:17px!important;background:rgba(255,255,255,.97)!important;box-shadow:0 9px 32px rgba(16,20,25,.15)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-#app .z-global-marketplace .z-bottom-nav .z-nav-item{min-height:49px!important;gap:3px!important;border-radius:11px!important;color:#7d858c!important;font-size:9px!important;font-weight:750!important}
-#app .z-global-marketplace .z-bottom-nav .z-nav-icon{width:32px!important;height:27px!important;border-radius:9px!important;background:transparent!important;color:inherit!important}
-#app .z-global-marketplace .z-bottom-nav .z-nav-icon svg{width:19px;height:19px}
-#app .z-global-marketplace .z-bottom-nav .z-nav-item.active{background:#f0f2f3!important;color:#202328!important}
-#app .z-global-marketplace .z-bottom-nav .z-nav-item.active .z-nav-icon{background:transparent!important;color:#177a57!important}
+#app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav{position:fixed!important;z-index:120!important;left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:min(620px,calc(100% - 28px))!important;min-height:65px!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;gap:4px!important;padding:7px 9px!important;border:1px solid #e1e4e7!important;border-radius:17px!important;background:rgba(255,255,255,.97)!important;box-shadow:0 9px 32px rgba(16,20,25,.15)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav .z-nav-item{min-height:49px!important;gap:3px!important;border-radius:11px!important;color:#7d858c!important;font-size:9px!important;font-weight:750!important}
+#app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav .z-nav-icon{width:32px!important;height:27px!important;border-radius:9px!important;background:transparent!important;color:inherit!important}
+#app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav .z-nav-icon svg{width:19px;height:19px}
+#app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav .z-nav-item.active{background:#f0f2f3!important;color:#202328!important}
+#app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav .z-nav-item.active .z-nav-icon{background:transparent!important;color:#177a57!important}
 #app .z-marketplace:not(:has(.z-global-marketplace)) .z-bottom-nav{background:#fff!important;border-color:#e2e5e8!important;box-shadow:0 -5px 22px #17191d0c!important}
 #app .z-marketplace:not(:has(.z-global-marketplace)) .z-home{background:#f4f5f6!important;color:#202328!important}
 #app .z-marketplace:not(:has(.z-global-marketplace)) .z-home-content{max-width:1180px;margin:0 auto;padding:24px 18px 120px}
@@ -187,9 +190,9 @@ html,body{background:var(--zgm-paper)!important;color:var(--zgm-ink)}
  #app .z-global-deals{padding:13px 10px 9px!important}
  #app .z-global-deals .z-flash-deals-heading h2{font-size:17px!important}
  #app .z-global-deals .z-flash-deals-heading p{font-size:9px!important}
- #app .z-global-marketplace .z-bottom-nav{width:calc(100% - 20px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;min-height:59px!important;padding:5px 5px!important;border-radius:15px!important}
- #app .z-global-marketplace .z-bottom-nav .z-nav-item{min-height:46px!important;font-size:8px!important}
- #app .z-global-marketplace .z-bottom-nav .z-nav-icon{width:28px!important;height:24px!important}
+ #app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav{width:calc(100% - 20px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;min-height:59px!important;padding:5px 5px!important;border-radius:15px!important}
+ #app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav .z-nav-item{min-height:46px!important;font-size:8px!important}
+ #app .z-marketplace:has(.z-global-marketplace) .z-bottom-nav .z-nav-icon{width:28px!important;height:24px!important}
 }
 @media(max-width:370px){
  #app .z-global-hero{grid-template-columns:minmax(0,1fr) 78px;padding:18px 13px}
