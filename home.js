@@ -336,6 +336,9 @@ function zIcon(name) {
     saved: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/>',
 
     account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    languages: '<path d="M4 5h12M10 3v2c0 5-3 8-6 10"/><path d="M6 9c1.5 2.5 4 4.5 7 5.5M14 19l3-7 3 7M15 17h4"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 1.7-4.3c-.7-.7-.2-1.7.8-1.7H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="15.5" cy="8.5" r="1"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
 
     search: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/>',
 
@@ -1169,6 +1172,27 @@ function addHomeStyles() {
     .z-account-shortcut>b,.z-account-menu-row>b{color:var(--text-muted);font-size:21px;font-weight:400}
     .shortcut-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:var(--surface);color:var(--primary);font-size:19px;font-weight:800}.shortcut-icon.saved{color:#D94F83}
     .z-account-menu-row{margin-top:9px;min-height:58px;background:var(--surface)}
+    .z-account-settings-card{padding:18px 16px 16px;border:1px solid color-mix(in srgb,var(--primary) 12%,var(--border));background:linear-gradient(145deg,var(--surface) 0%,color-mix(in srgb,var(--primary) 3%,var(--surface)) 100%);box-shadow:0 12px 30px rgba(19,65,43,.055)}
+    .z-account-settings-card .z-account-section-heading{margin-bottom:15px}
+    .z-account-settings-card .z-account-section-heading h2{font-size:19px;letter-spacing:-.45px}
+    .z-account-settings-card .z-account-section-heading p{margin:6px 0 0;font-size:11px}
+    .z-account-settings-list{display:grid;gap:0;overflow:hidden;border:1px solid var(--border);border-radius:17px;background:var(--surface)}
+    .z-account-settings-list .z-account-menu-row{margin:0;min-height:78px;padding:13px 12px;border:0;border-radius:0;background:transparent;gap:13px}
+    .z-account-settings-list .z-account-menu-row+.z-account-menu-row{border-top:1px solid var(--border)}
+    .z-account-settings-list .shortcut-icon{width:48px;height:48px;flex-basis:48px;border:1px solid color-mix(in srgb,var(--primary) 10%,var(--border));border-radius:15px;background:color-mix(in srgb,var(--primary) 6%,var(--surface));color:var(--primary)}
+    .z-account-settings-list .shortcut-icon svg{width:23px;height:23px;stroke-width:1.8}
+    .z-account-settings-list .z-account-menu-row strong{font-size:13px;font-weight:800;letter-spacing:-.15px}
+    .z-account-settings-list .z-account-menu-row small{margin-top:5px;font-size:11px;line-height:1.4}
+    .z-account-settings-list .z-account-menu-row>b{font-size:25px;color:var(--primary);opacity:.65}
+    .z-account-setting-row{transition:background .18s ease,transform .18s ease}
+    .z-account-setting-row:active{background:color-mix(in srgb,var(--primary) 7%,var(--surface))}
+    .z-account-setting-row:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 30%,transparent);outline-offset:-3px}
+    .z-account-theme-area .z-theme-panel{margin-top:14px;padding:14px;border-radius:15px;background:color-mix(in srgb,var(--primary) 3%,var(--surface))}
+    .z-account-theme-area .z-theme-panel h2{font-size:14px}
+    .z-account-support-section{padding:8px 12px}
+    .z-account-support-section .z-account-menu-row{margin:0;border:0;background:transparent}
+    @media(max-width:480px){.z-account-settings-card{padding:15px 12px 12px}.z-account-settings-list .z-account-menu-row{min-height:73px;padding:11px 10px;gap:11px}.z-account-settings-list .shortcut-icon{width:44px;height:44px;flex-basis:44px}}
+
     .z-account-logout{width:100%;min-height:49px;margin-top:18px;border:1px solid color-mix(in srgb,var(--danger) 35%,var(--border));border-radius:14px;background:var(--surface);color:var(--danger);font-weight:850;cursor:pointer}
     .z-account-version{padding:17px 0 4px;color:var(--text-muted);font-size:9px;font-weight:800;letter-spacing:1.5px;text-align:center}
     .z-account-seller .z-seller-form{margin-top:15px}
@@ -4621,12 +4645,19 @@ function renderAccountPage() {
     </section>
     ${customerVerificationContent}
     ${sellerContent}
-    ${renderThemeSettings()}
-    <section class="z-account-section"><div class="z-account-section-heading"><div><span class="z-account-eyebrow">${label("AKAUNTI NA USALAMA","ACCOUNT & SECURITY")}</span><h2>${label("Mipangilio ya akaunti","Account settings")}</h2></div></div>
-      <button type="button" class="z-account-menu-row" data-open-settings="personal"><span class="shortcut-icon">👤</span><span><strong>${label("Taarifa binafsi","Personal information")}</strong><small>${label("Jina, picha na taarifa zako","Name, photo and your details")}</small></span><b>›</b></button>
-      <button type="button" class="z-account-menu-row" data-open-settings="security"><span class="shortcut-icon">🔐</span><span><strong>${label("Usalama na nenosiri","Security & password")}</strong><small>${label("Linda akaunti yako","Keep your account secure")}</small></span><b>›</b></button>
-      <button type="button" class="z-account-menu-row" data-open-settings="notifications"><span class="shortcut-icon">🔔</span><span><strong>${label("Taarifa na arifa","Notifications")}</strong><small>${label("Simamia taarifa za akaunti","Manage account notifications")}</small></span><b>›</b></button>
-      <button type="button" class="z-account-menu-row" data-open-settings="contact"><span class="shortcut-icon">❔</span><span><strong>${label("Msaada na huduma kwa wateja","Help & support")}</strong><small>${label("Wasiliana na timu ya ZUNE","Contact the ZUNE team")}</small></span><b>›</b></button>
+    <section class="z-account-section z-account-settings-card" id="z-account-settings">
+      <div class="z-account-section-heading"><div><span class="z-account-eyebrow">${label("AKAUNTI YAKO","YOUR ACCOUNT")}</span><h2>${label("Mipangilio ya akaunti","Account Settings")}</h2><p>${label("Dhibiti taarifa na mapendeleo yako sehemu moja.","Manage your personal details and preferences in one place.")}</p></div></div>
+      <div class="z-account-settings-list">
+        <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="personal"><span class="shortcut-icon">${zIcon("account")}</span><span><strong>${label("Taarifa binafsi","Personal Information")}</strong><small>${label("Jina, simu na picha ya wasifu","Name, phone and profile photo")}</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="notifications"><span class="shortcut-icon">${zIcon("notification")}</span><span><strong>${label("Arifa","Notifications")}</strong><small>${label("Taarifa na masasisho yako","Your alerts and updates")}</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="z-account-menu-row z-account-setting-row" data-account-language><span class="shortcut-icon">${zIcon("languages")}</span><span><strong>${label("Lugha","Language")}</strong><small>${language()==="sw"?"Kiswahili":"English"} · ${label("Gusa kubadilisha lugha","Tap to change language")}</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="z-account-menu-row z-account-setting-row" data-scroll-theme><span class="shortcut-icon">${zIcon("palette")}</span><span><strong>${label("Muonekano","Appearance")}</strong><small>${safe((ZUNE_THEMES.find(theme=>theme.id===(localStorage.getItem("zune_theme")||"emerald"))||ZUNE_THEMES[0])[language()==="sw"?"sw":"en"])} · ${label("Chagua mandhari","Choose your theme")}</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="security"><span class="shortcut-icon">${zIcon("shield")}</span><span><strong>Privacy &amp; Security</strong><small>${label("Nenosiri, vifaa, faragha na data yako","Password, devices, privacy and your data")}</small></span><b aria-hidden="true">›</b></button>
+      </div>
+      <div class="z-account-theme-area" id="z-account-theme-area">${renderThemeSettings()}</div>
+    </section>
+    <section class="z-account-section z-account-support-section">
+      <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="contact"><span class="shortcut-icon">${zIcon("chat")}</span><span><strong>${label("Msaada na huduma kwa wateja","Help & support")}</strong><small>${label("Wasiliana na timu ya ZUNE","Contact the ZUNE team")}</small></span><b aria-hidden="true">›</b></button>
     </section>
     <button type="button" class="z-account-logout" id="z-logout-button">↪ ${tx("logout")}</button><p class="z-account-version">ⓏⓊⓃⒺ MARKETPLACE · 2.0</p>
   </main></section>`;
@@ -4690,6 +4721,15 @@ function bindAccountEvents() {
   document.querySelector("[data-account-profile]")?.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./privacy-security.html")));
   document.querySelector("[data-account-profile]")?.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();navigateWithZuneWave(()=>window.location.assign("./privacy-security.html"));}});
   document.querySelectorAll("[data-open-settings]").forEach(button=>button.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./privacy-security.html"))));
+  document.querySelector("[data-account-language]")?.addEventListener("click",()=>{
+    const next=language()==="sw"?"en":"sw";
+    localStorage.setItem("zune_language",next);
+    renderMarketplacePage("me");
+  });
+  document.querySelector("[data-scroll-theme]")?.addEventListener("click",()=>{
+    const area=document.getElementById("z-account-theme-area");
+    area?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+  });
   document.querySelector("[data-account-orders]")?.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./orders.html")));
   document.querySelector("[data-account-saved]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("saved")));
   document.querySelector("[data-account-cart]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("cart")));
