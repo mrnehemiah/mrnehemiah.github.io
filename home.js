@@ -2885,7 +2885,7 @@ function renderHomePage() {
           '<div class="z-search-hint">' + (sw ? "Tafuta bidhaa, maduka, chapa au uliza ZUNE" : "Search products, stores, brands or ask ZUNE") + '</div></div></div>',
         '<nav class="z-global-category-nav" aria-label="' + (sw ? "Makundi maarufu" : "Popular categories") + '"><button type="button" class="z-global-category-all" data-open-categories">' + (sw ? "Makundi yote" : "All categories") + '</button>',
         quickCategories.map(category => '<button type="button" class="z-global-category-link" data-category="' + safe(category.name) + '" data-category-id="' + safe(category.id) + '">' + safe(category.name) + '</button>').join(""),
-        '<button type="button" class="z-global-category-stores" data-scroll-featured-stores>' + (sw ? "Maduka maarufu" : "Featured Stores") + ' ↗</button><button type="button" class="z-global-category-stores" data-nav="explore">' + (sw ? "Gundua" : "Explore") + ' ↗</button></nav>',
+        '<button type="button" class="z-global-category-stores" data-scroll-featured-stores>' + ("Store") + ' ↗</button><button type="button" class="z-global-category-stores" data-nav="explore">' + (sw ? "Gundua" : "Explore") + ' ↗</button></nav>',
       '</header>',
       '<main class="z-home-content z-global-home-content">',
         renderHomeCarousel(),
