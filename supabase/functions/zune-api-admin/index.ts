@@ -15,11 +15,13 @@ function reply(body: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(body), { status, headers: headers(origin) });
 }
 function getKey(groupedName: string, legacyName: string) {
+  const legacy = Deno.env.get(legacyName);
+  if (legacy) return legacy;
   const grouped = Deno.env.get(groupedName);
   if (grouped) {
-    try { const keys = JSON.parse(grouped); if (keys.default) return keys.default; } catch { /* legacy fallback */ }
+    try { const keys = JSON.parse(grouped); if (keys.default) return keys.default; } catch { /* no usable key */ }
   }
-  return Deno.env.get(legacyName) ?? "";
+  return "";
 }
 const routes = new Set([
   "/v1/health", "/v1/me", "/v1/services", "/v1/checkout/quote",
