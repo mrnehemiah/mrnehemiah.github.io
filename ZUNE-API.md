@@ -72,3 +72,17 @@ The gateway enforces a strict route allowlist, an 8 KB request-body cap, paramet
 
 ### Client integration
 Import `requestZuneApi` and the available route helpers from `zune-api-client.js`, passing the repository's existing authenticated Supabase client. The branch adds helpers for checkout quotes, seller overview, delivery queues and buyer tracking; those new routes are not live until the Gateway update is separately deployed. Existing direct Supabase/Auth/Realtime features remain unchanged during this staged rollout.
+
+
+## API Gateway administration and enforcement
+
+The shared project now has an Admin-only `zune-api-admin` Edge Function for Gateway operations. It independently validates the caller's Supabase session and active `profiles.role = 'admin'`; current ZUNE policy does not require MFA.
+
+- Gateway suspension is enforced in `zune-api-gateway` before any route executes. The separate Admin control function remains available for recovery.
+- Route permissions are enforced against the authenticated user's database profile role (`admin`, `buyer`, `vendor`, `driver`).
+- Per-user, per-route rate limits use an atomic Postgres counter and return HTTP 429 with `Retry-After` and `X-RateLimit-*` headers.
+- Configuration and counters live in the unexposed `private` schema with RLS enabled and forced. Client roles have no table access.
+- Admin mutations are transactional with before/after state, actor, reason, request ID and origin recorded in `private.api_gateway_audit_logs`.
+- The browser never receives the Supabase secret/service-role key. The management Edge Function is deployed with JWT verification enabled and repeats the active-admin check.
+
+Default limits are 120 requests per 60 seconds for each configured route and role. Initial route permissions are least-privilege: checkout/tracking for buyers, seller routes for vendors, driver queue for drivers, and service registry for Admin. Health and identity are available to signed-in roles.
