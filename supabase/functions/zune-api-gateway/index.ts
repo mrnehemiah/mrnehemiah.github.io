@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 
 const API_VERSION = "v1";
-const ALLOWED_ROUTES = new Set(["/v1/health", "/v1/me", "/v1/services"]);
+const ALLOWED_ROUTES = new Set(["/v1/health", "/v1/me", "/v1/services", "/v1/checkout/quote", "/v1/seller/overview", "/v1/delivery/driver/queue", "/v1/delivery/seller/queue", "/v1/delivery/buyer/tracking"]);
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
@@ -64,7 +64,7 @@ Deno.serve(async (req: Request) => {
     return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_SESSION", message: "Your session is invalid or has expired. Sign in again." } }, 401);
   }
 
-  let input: { route?: unknown };
+  let input: { route?: unknown; params?: unknown };
   try {
     const raw = await req.text();
     if (raw.length > 8192) {
@@ -76,6 +76,12 @@ Deno.serve(async (req: Request) => {
   }
 
   const route = typeof input.route === "string" ? input.route : "";
+  const params = input.params === undefined ? {} : input.params;
+  if (params === null || typeof params !== "object" || Array.isArray(params)) {
+    return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "Request parameters must be a JSON object." } }, 400);
+  }
+  const keys = Object.keys(params as Record<string, unknown>);
+  const onlyKeys = (allowed: string[]) => keys.every((key) => allowed.includes(key));
   if (!ALLOWED_ROUTES.has(route)) {
     return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "ROUTE_NOT_FOUND", message: "This ZUNE API v1 route is not available." } }, 404);
   }
@@ -92,8 +98,42 @@ Deno.serve(async (req: Request) => {
       role: typeof appMetadata.role === "string" ? appMetadata.role : null,
       authenticated: true,
     };
+  } else if (route === "/v1/services") {
+    if (!onlyKeys([])) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "This route does not accept parameters." } }, 400);
+    data = { services: serviceCatalog };
+  } else if (route === "/v1/checkout/quote") {
+    const p = params as Record<string, unknown>;
+    if (!onlyKeys(["items", "address", "coupon_code"]) || !Array.isArray(p.items) || p.items.length < 1 || p.items.length > 50 || !p.address || typeof p.address !== "object" || Array.isArray(p.address) || (p.coupon_code !== undefined && typeof p.coupon_code !== "string")) {
+      return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "Checkout quote parameters are invalid." } }, 400);
+    }
+    const { data: result, error } = await client.rpc("zune_quote_checkout", { p_items: p.items, p_address: p.address, p_coupon_code: p.coupon_code ?? null });
+    if (error) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "CHECKOUT_QUOTE_FAILED", message: "Unable to calculate the checkout quote. Check your basket, address and permissions." } }, 400);
+    data = result;
+  } else if (route === "/v1/seller/overview") {
+    if (!onlyKeys([])) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "This route does not accept parameters." } }, 400);
+    const { data: result, error } = await client.rpc("zune_seller_dashboard_overview");
+    if (error) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "SELLER_ACCESS_DENIED", message: "Seller overview is unavailable for this account." } }, 403);
+    data = result;
+  } else if (route === "/v1/delivery/driver/queue") {
+    if (!onlyKeys([])) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "This route does not accept parameters." } }, 400);
+    const { data: result, error } = await client.rpc("zune_delivery_driver_queue");
+    if (error) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "DRIVER_ACCESS_DENIED", message: "Driver queue is unavailable for this account." } }, 403);
+    data = result;
+  } else if (route === "/v1/delivery/seller/queue") {
+    if (!onlyKeys([])) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "This route does not accept parameters." } }, 400);
+    const { data: result, error } = await client.rpc("zune_delivery_seller_queue");
+    if (error) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "SELLER_ACCESS_DENIED", message: "Seller delivery queue is unavailable for this account." } }, 403);
+    data = result;
+  } else if (route === "/v1/delivery/buyer/tracking") {
+    const p = params as Record<string, unknown>;
+    if (!onlyKeys(["delivery_id"]) || typeof p.delivery_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p.delivery_id)) {
+      return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "A valid delivery_id is required." } }, 400);
+    }
+    const { data: result, error } = await client.rpc("zune_delivery_buyer_tracking", { p_delivery_id: p.delivery_id });
+    if (error) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "TRACKING_ACCESS_DENIED", message: "Tracking is unavailable for this order or account." } }, 403);
+    data = result;
   } else {
-    data = { services: serviceCatalog, note: "This is the service ownership registry; business-operation endpoints are being integrated in later phases." };
+    return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "ROUTE_NOT_FOUND", message: "This ZUNE API v1 route is not available." } }, 404);
   }
 
   console.info(JSON.stringify({
