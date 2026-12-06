@@ -301,11 +301,13 @@ async function loadNotifications() {
 
 function notificationGroup(notification) {
   const type = String(notification.type || "").toLowerCase();
-  return ["order","payment","refund","wallet","commission"].includes(type)
-    ? "orders"
-    : type === "message" ? "messages"
-    : ["promotion","promotions"].includes(type) ? "promotions"
-    : "account";
+  const orderTypes = ["order", "new_order", "order_update", "payment", "refund", "wallet", "wallet_update", "wallet_transaction", "commission"];
+  const messageTypes = ["message", "review", "comment", "like", "follow", "reel", "reels", "reel_like", "reel_comment"];
+  const promotionTypes = ["promotion", "promotions", "coupon", "offer"];
+  if (orderTypes.includes(type)) return "orders";
+  if (messageTypes.includes(type)) return "messages";
+  if (promotionTypes.includes(type)) return "promotions";
+  return "account";
 }
 function notificationCategory(notification) { const type=String(notification.type||"").toLowerCase(); if(["order","new_order","order_update","payment","refund","commission"].includes(type)) return "orders"; if(["wallet","wallet_update","wallet_transaction"].includes(type)) return "wallet"; if(["message","review","comment","like","follow","reel","reels","reel_like","reel_comment"].includes(type)) return "social"; if(["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"].includes(type)) return "stores"; if(["promotion","promotions","coupon","offer"].includes(type)) return "promotions"; if(["security","login","device_login","new_device_login","password_change","account_security","account"].includes(type)) return "security"; return "updates"; }
 function notificationPreferenceEnabled(notification) {
