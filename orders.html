@@ -7,19 +7,25 @@
 <meta name="description" content="Oda zako za ZUNE Marketplace.">
 <title>Oda zangu · ZUNE</title>
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" href="./orders.css?v=1">
+<link rel="stylesheet" href="./orders.css?v=20261206-navigation-a">
   <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
 <script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script><script src="./zune-neon-theme.js?v=20261130-2" defer></script>
   <link rel="stylesheet" href="./marketplace-purchase-flow-premium.css?v=20261204-purchase-flow-v1">\n</head>
 <body class="z-orders-body">
 <header class="orders-topbar">
-  <a href="./account.html" class="orders-back">← Akaunti</a>
-  <a href="./index.html" class="orders-brand">ⓏⓊⓃⒺ</a>
-  <span class="orders-top-label">ODA</span>
+  <a href="./index.html" class="orders-brand" aria-label="ZUNE Home">ZUNE</a>
+  <form class="orders-search" action="./index.html" method="get"><input type="hidden" name="tab" value="explore"><input type="search" name="q" placeholder="Tafuta bidhaa au maduka..." aria-label="Tafuta bidhaa au maduka"><button type="submit" aria-label="Tafuta">⌕</button></form>
+  <div class="orders-top-actions"><a class="orders-top-icon" href="./notifications.html" aria-label="Arifa">♧</a><a class="orders-top-icon" href="./account.html" aria-label="Akaunti">♙</a></div>
 </header>
 <main class="orders-shell" id="orders-app" aria-live="polite" aria-busy="true">
   <div class="orders-loading"><span class="orders-spinner"></span><p>Inapakia oda zako...</p></div>
 </main>
+<nav class="orders-bottom-nav" aria-label="Main navigation">
+  <a href="./index.html"><span>⌂</span><small>Home</small></a>
+  <a href="./index.html?tab=explore"><span>⌕</span><small>Explore</small></a>
+  <a class="active" href="./orders.html" aria-current="page"><span>▣</span><small>Orders</small></a>
+  <a href="./account.html"><span>♙</span><small>Account</small></a>
+</nav>
 <script type="module" src="./orders.js?v=product-variants-orders-1"></script>
   <script type="module" src="./marketplace-template.js?v=1"></script>
 </body>
