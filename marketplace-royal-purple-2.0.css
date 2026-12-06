@@ -271,3 +271,29 @@ html,body{background:var(--z20-paper)!important;color:var(--z20-ink)}
 @media(prefers-reduced-motion:reduce){
   #app .z-store-filter-tabs button{transition:none}
 }
+
+
+/* Refined notification control on the marketplace home header. */
+#app .z-home-notification-link{
+  color:#6840ad!important;
+  background:linear-gradient(145deg,#f7f2ff 0%,#eee5fc 100%)!important;
+  border:1px solid rgba(117,69,200,.16)!important;
+  box-shadow:0 5px 16px rgba(86,49,157,.10),inset 0 1px 0 rgba(255,255,255,.9)!important;
+  border-radius:15px!important;
+}
+#app .z-home-notification-link svg{
+  width:23px!important;height:23px!important;stroke-width:1.8!important;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+#app .z-home-notification-link:hover{
+  color:#56319d!important;
+  background:linear-gradient(145deg,#f0e7ff 0%,#e5d7fb 100%)!important;
+  box-shadow:0 7px 19px rgba(86,49,157,.16)!important;
+  transform:translateY(-1px);
+}
+#app .z-home-notification-link .zune-bell-count{
+  border-color:#fff!important;box-shadow:0 2px 5px rgba(30,20,50,.18);
+}
+@media(prefers-reduced-motion:reduce){
+  #app .z-home-notification-link{transition:none!important}
+}
