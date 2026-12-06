@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { getZuneCheckoutQuote } from "./zune-api-client.js";
 import { readCart, loadCartProducts, writeCart, syncCartCountBadges } from "./cart.js?v=20261128-cart-redesign-1";
 
 const root=document.getElementById("checkout-app");
@@ -38,7 +39,7 @@ async function getQuote(){
  if(busy)return;const address=formData();const hint=root.querySelector("#zc-hint");
  if(!validAddress(address)){hint.textContent=t("quoteNeeded");return;}
  const button=root.querySelector("#zc-quote");button.disabled=true;button.textContent=t("quoting");
- try{const {data,error}=await supabase.rpc("zune_quote_checkout",{p_items:cart.map(x=>({product_id:x.productId,variant_id:x.variantId||null,quantity:x.quantity})),p_address:address,p_coupon_code:String(root.querySelector("#zc-coupon")?.value||"").trim()||null});if(error)throw error;quote=data;if(!quote?.ready){hint.textContent=quote?.message||t("quoteFail");quote=null;}else hint.textContent="";updateQuoteUI();}
+ try{const data=await getZuneCheckoutQuote(supabase,{items:cart.map(x=>({product_id:x.productId,variant_id:x.variantId||null,quantity:x.quantity})),address,coupon_code:String(root.querySelector("#zc-coupon")?.value||"").trim()||null});quote=data;if(!quote?.ready){hint.textContent=quote?.message||t("quoteFail");quote=null;}else hint.textContent="";updateQuoteUI();}
  catch(e){hint.textContent=e.message||t("quoteFail");quote=null;updateQuoteUI();}
  finally{button.disabled=false;button.textContent=t("quote");}
 }
@@ -47,8 +48,7 @@ async function placeOrder(){
  busy=true;const button=root.querySelector("#zc-place");button.disabled=true;button.textContent=t("placing");
  try{
   const couponCode=String(root.querySelector("#zc-coupon")?.value||"").trim()||null;
-  const {data:latestQuote,error:quoteError}=await supabase.rpc("zune_quote_checkout",{p_items:cart.map(x=>({product_id:x.productId,variant_id:x.variantId||null,quantity:x.quantity})),p_address:address,p_coupon_code:couponCode});
-  if(quoteError)throw quoteError;
+  const latestQuote=await getZuneCheckoutQuote(supabase,{items:cart.map(x=>({product_id:x.productId,variant_id:x.variantId||null,quantity:x.quantity})),address,coupon_code:couponCode});
   if(!latestQuote?.ready)throw new Error(latestQuote?.message||t("quoteFail"));
   quote=latestQuote;updateQuoteUI();
   const {data,error}=await supabase.rpc("zune_create_checkout",{p_items:cart.map(x=>({product_id:x.productId,variant_id:x.variantId||null,quantity:x.quantity})),p_address:address,p_idempotency_key:key,p_coupon_code:couponCode});
