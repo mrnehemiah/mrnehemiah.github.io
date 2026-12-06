@@ -566,7 +566,14 @@ function actionLabel(notification, action, index) {
     promotion: sw ? "Tazama ofa" : "View offer",
     announcement: sw ? "Soma taarifa" : "Read announcement",
     account: sw ? "Fungua akaunti" : "Open account",
-    security: sw ? "Kagua usalama" : "Review security"
+    security: sw ? "Kagua usalama" : "Review security",
+    store: sw ? "Fungua Store" : "Open store",
+    store_verification: sw ? "Angalia uthibitishaji wa Store" : "Review store verification",
+    store_verification_pending: sw ? "Angalia ombi la Store" : "Review store application",
+    store_verification_approved: sw ? "Fungua Store" : "Open store",
+    store_verification_rejected: sw ? "Kagua sababu za kukataliwa" : "Review rejection details",
+    order_update: sw ? "Angalia mabadiliko ya oda" : "View order update",
+    new_order: sw ? "Angalia oda mpya" : "View new order"
   };
   return labels[String(notification.type || "").toLowerCase()] || (index ? (sw ? "Endelea" : "Continue") : (sw ? "Fungua maelezo" : "Open details"));
 }
@@ -596,6 +603,19 @@ async function renderNotificationPreview(notification) {
   addPreviewDetail(currentLanguage === "sw" ? "Idadi" : "Quantity", data.quantity);
   addPreviewDetail(currentLanguage === "sw" ? "Jumla" : "Total", data.total_amount ? (data.currency || "TSh") + " " + data.total_amount : null);
   addPreviewDetail(currentLanguage === "sw" ? "Hali" : "Status", data.status);
+  const extraDetails = [
+    ["store_name", currentLanguage === "sw" ? "Store" : "Store"],
+    ["seller_name", currentLanguage === "sw" ? "Muuzaji" : "Seller"],
+    ["buyer_name", currentLanguage === "sw" ? "Mnunuzi" : "Buyer"],
+    ["recipient_name", currentLanguage === "sw" ? "Mpokeaji" : "Recipient"],
+    ["payment_method", currentLanguage === "sw" ? "Njia ya malipo" : "Payment method"],
+    ["payment_status", currentLanguage === "sw" ? "Hali ya malipo" : "Payment status"],
+    ["delivery_status", currentLanguage === "sw" ? "Hali ya delivery" : "Delivery status"],
+    ["delivery_method", currentLanguage === "sw" ? "Njia ya delivery" : "Delivery method"],
+    ["seller_note", currentLanguage === "sw" ? "Ujumbe wa muuzaji" : "Seller note"],
+    ["reason", currentLanguage === "sw" ? "Sababu" : "Reason"]
+  ];
+  extraDetails.forEach(([key, label]) => addPreviewDetail(label, data[key]));
   previewDetails.hidden = !previewDetails.childElementCount;
   previewActions.replaceChildren();
   const candidates = Array.isArray(data.actions) && data.actions.length ? data.actions : (notification.action_url ? [{ url: notification.action_url }] : []);
