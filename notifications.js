@@ -27,6 +27,7 @@ const previewActions = document.getElementById("z-preview-actions");
 let currentUser = null;
 let notifications = [];
 let currentFilter = "all";
+let currentCategory = "all";
 let realtimeChannel = null;
 let currentLanguage = "sw";
 let notificationPreferences = { orders: true, messages: true, promotions: true, account: true };
@@ -295,6 +296,7 @@ function notificationGroup(notification) {
     : ["promotion","promotions"].includes(type) ? "promotions"
     : "account";
 }
+function notificationCategory(notification) { const type=String(notification.type||"").toLowerCase(); if(["order","payment","refund","commission"].includes(type)) return "orders"; if(type==="wallet") return "wallet"; if(["message","review","comment","like","follow","reel","reels"].includes(type)) return "social"; if(["seller_application","seller_approved","seller_rejected","store","store_update","store_verification"].includes(type)) return "stores"; if(["promotion","promotions","coupon","offer"].includes(type)) return "promotions"; if(["security","login","device_login","password_change","account_security","account"].includes(type)) return "security"; return "updates"; }
 function notificationPreferenceEnabled(notification) {
   return notificationPreferences[notificationGroup(notification)] !== false;
 }
@@ -383,6 +385,7 @@ function renderNotifications() {
 
   const filtered = notifications.filter((notification) => {
     if (!notificationPreferenceEnabled(notification)) return false;
+    if (currentCategory !== "all" && notificationCategory(notification) !== currentCategory) return false;
     if (currentFilter === "unread") {
       return !notification.is_read;
     }
@@ -692,6 +695,7 @@ async function deleteNotification(id) {
 ========================================= */
 
 function setupFilters() {
+  document.querySelectorAll(".z-notification-category").forEach(tab => tab.addEventListener("click", () => { currentCategory=tab.dataset.category||"all"; document.querySelectorAll(".z-notification-category").forEach(button=>button.classList.toggle("active",button===tab)); renderNotifications(); }));
   document.querySelectorAll(".z-notification-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       currentFilter = tab.dataset.filter;
