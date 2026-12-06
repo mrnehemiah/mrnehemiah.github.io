@@ -241,3 +241,33 @@ html,body{background:var(--z20-paper)!important;color:var(--z20-ink)}
  #app .z-nav-item{font-size:10px!important}
  #app .z-nav-icon{width:38px!important}
 }
+
+/* ZUNE Store directory: clear verification states and touch-friendly filters. */
+#app .z-store-filter-tabs{
+  display:flex;align-items:center;gap:8px;overflow-x:auto;padding:2px 1px 8px;
+  scrollbar-width:none;margin:0 0 10px;
+}
+#app .z-store-filter-tabs button{
+  flex:0 0 auto;min-height:37px;padding:0 15px;border:1px solid var(--z20-line);
+  border-radius:999px;background:#fff;color:#625a70;font-size:11px;font-weight:800;
+  cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+#app .z-store-filter-tabs button.is-active{
+  border-color:var(--z20-purple);background:var(--z20-purple);color:#fff;
+  box-shadow:0 5px 14px rgba(117,69,200,.18);
+}
+#app .z-store-verification{
+  display:inline-flex;align-items:center;width:max-content;max-width:100%;
+  padding:4px 8px;border-radius:999px;font-size:9px;font-style:normal;
+  font-weight:800;line-height:1.2;letter-spacing:.1px;
+}
+#app .z-store-verification.is-verified{background:#e8f6ed;color:#167343}
+#app .z-store-verification.is-unverified{background:#fff4df;color:#95600b}
+#app .z-directory-store-info .z-store-verification{margin-top:1px}
+#app .z-directory-store-card:focus-visible{outline:3px solid rgba(117,69,200,.34);outline-offset:3px}
+@media(max-width:420px){
+  #app .z-store-filter-tabs button{min-height:35px;padding:0 12px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .z-store-filter-tabs button{transition:none}
+}
