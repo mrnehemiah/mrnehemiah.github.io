@@ -19,8 +19,8 @@ type ApiEnvelope = {
   error?: { code: string; message: string };
 };
 
-function respond(body: ApiEnvelope, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+function respond(body: ApiEnvelope, status = 200, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, ...extraHeaders } });
 }
 
 const serviceCatalog = [
@@ -49,6 +49,9 @@ Deno.serve(async (req: Request) => {
   const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
   const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") || Deno.env.get("SUPABASE_PUBLISHABLE_KEY") || "";
+  const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
+  let serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!serviceRoleKey && secretKeys) { try { serviceRoleKey = JSON.parse(secretKeys).default || ""; } catch { /* no secret key configured */ } }
 
   if (!tokenMatch || !supabaseUrl || !publishableKey) {
     return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "AUTH_REQUIRED", message: "A valid signed-in ZUNE session is required." } }, 401);
@@ -85,6 +88,55 @@ Deno.serve(async (req: Request) => {
   if (!ALLOWED_ROUTES.has(route)) {
     return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "ROUTE_NOT_FOUND", message: "This ZUNE API v1 route is not available." } }, 404);
   }
+  if (!serviceRoleKey) {
+    return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "GATEWAY_CONFIG_ERROR", message: "Gateway enforcement is not configured." } }, 503);
+  }
+
+  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { data: profile, error: profileError } = await adminClient
+    .from("profiles").select("role,account_status,removed_at").eq("id", authData.user.id).maybeSingle();
+  if (profileError || !profile || profile.removed_at || (profile.account_status && profile.account_status !== "active")) {
+    return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "ACCOUNT_NOT_ACTIVE", message: "An active ZUNE account is required." } }, 403);
+  }
+  const role = String(profile.role || "");
+  const { data: runtime, error: runtimeError } = await adminClient.rpc("zune_api_gateway_runtime_config", {
+    p_route: route, p_role: role,
+  });
+  if (runtimeError || !runtime) {
+    console.error("Gateway runtime config unavailable:", runtimeError?.message);
+    return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "GATEWAY_CONFIG_ERROR", message: "Gateway controls are temporarily unavailable." } }, 503);
+  }
+  if (runtime.gateway_enabled !== true) {
+    return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "GATEWAY_SUSPENDED", message: "ZUNE API Gateway is temporarily suspended by Admin." } }, 503);
+  }
+  if (runtime.permission?.enabled !== true) {
+    return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "PERMISSION_DENIED", message: "This API route is not enabled for your account role." } }, 403);
+  }
+
+  let rateHeaders: Record<string, string> = {};
+  if (runtime.rate_limit?.enabled === true) {
+    const limit = Number(runtime.rate_limit.max_requests);
+    const windowSeconds = Number(runtime.rate_limit.window_seconds);
+    const { data: rate, error: rateError } = await adminClient.rpc("zune_api_consume_rate_limit", {
+      p_subject_id: authData.user.id, p_route: route, p_max_requests: limit, p_window_seconds: windowSeconds,
+    });
+    if (rateError || !rate) {
+      console.error("Gateway rate-limit check failed:", rateError?.message);
+      return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "RATE_LIMIT_CHECK_FAILED", message: "Gateway could not verify the request limit." } }, 503);
+    }
+    const resetAt = new Date(rate.reset_at).getTime();
+    rateHeaders = {
+      "X-RateLimit-Limit": String(rate.limit),
+      "X-RateLimit-Remaining": String(Math.max(0, Number(rate.limit) - Number(rate.count))),
+      "X-RateLimit-Reset": String(Math.ceil(resetAt / 1000)),
+    };
+    if (rate.allowed !== true) {
+      const retryAfter = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
+      return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "RATE_LIMITED", message: "Umefikia kikomo cha maombi ya API. Jaribu tena baada ya muda mfupi." } }, 429, { ...rateHeaders, "Retry-After": String(retryAfter) });
+    }
+  }
 
   let data: unknown;
   if (route === "/v1/health") {
@@ -97,7 +149,7 @@ Deno.serve(async (req: Request) => {
     data = {
       id: user.id,
       email: user.email || null,
-      role: typeof appMetadata.role === "string" ? appMetadata.role : null,
+      role: role,
       authenticated: true,
     };
   } else if (route === "/v1/services") {
@@ -146,5 +198,5 @@ Deno.serve(async (req: Request) => {
     duration_ms: Date.now() - startedAt,
   }));
 
-  return respond({ ok: true, apiVersion: API_VERSION, requestId, data });
+  return respond({ ok: true, apiVersion: API_VERSION, requestId, data }, 200, rateHeaders);
 });
