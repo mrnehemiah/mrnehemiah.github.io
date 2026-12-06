@@ -3357,12 +3357,8 @@ function ensureMarketplaceNavigationStyles() {
 function renderBottomNavigation() {
   if (homeState.activeTab === "reels") return "";
   ensureMarketplaceNavigationStyles();
-  // Keep primary navigation focused on discovery and shopping.
-  // Wallet, orders, saved items and account tools live in Account.
+  // Account is the only item in the Marketplace bottom navigation.
   const items = [
-    { id: "home", label: tx("home"), icon: "home" },
-    { id: "explore", label: tx("explore"), icon: "explore" },
-    { id: "delivery", label: "Delivery", icon: "tracking" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
   return `
