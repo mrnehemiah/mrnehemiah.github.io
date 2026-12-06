@@ -205,10 +205,12 @@ async function loadUnreadCount() {
   }
   unreadCount = (data || []).filter(item => {
     const type = String(item.type || "").toLowerCase();
-    const group = ["order","payment","refund","wallet","commission"].includes(type)
-      ? "orders"
-      : type === "message" ? "messages"
-      : ["promotion","promotions"].includes(type) ? "promotions"
+    const orderTypes = ["order", "new_order", "order_update", "payment", "refund", "wallet", "wallet_update", "wallet_transaction", "commission"];
+    const messageTypes = ["message", "review", "comment", "like", "follow", "reel", "reels", "reel_like", "reel_comment"];
+    const promotionTypes = ["promotion", "promotions", "coupon", "offer"];
+    const group = orderTypes.includes(type) ? "orders"
+      : messageTypes.includes(type) ? "messages"
+      : promotionTypes.includes(type) ? "promotions"
       : "account";
     return notificationPreferences[group] !== false;
   }).length;
