@@ -459,7 +459,7 @@
 @media(max-width:420px){.account-seller-card-modern{border-radius:21px!important}.account-seller-card-modern .account-seller-cover{height:155px}.account-seller-body{padding:23px 14px 15px}.account-settings-section .account-list-row{min-height:68px;padding:10px 11px}.account-settings-section .account-row-icon{width:40px;height:40px;flex-basis:40px}}
 
 /* ACCOUNT SINGLE-PAGE EXPERIENCE — no account-specific navigation */
-.account-shell{max-width:1040px!important;padding:clamp(16px,3vw,34px)!important;padding-bottom:42px!important}
+.account-shell{max-width:1040px!important;padding:clamp(16px,3vw,34px)!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
 .account-page-heading{display:flex;align-items:center;gap:15px;margin:0 0 22px;padding:18px 20px;border:1px solid #e8e0f5;border-radius:22px;background:linear-gradient(120deg,#fff 0%,#f7f2ff 100%);box-shadow:0 10px 30px rgba(72,43,122,.07)}
 .account-heading-mark{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#8052d2,#56319d);color:#fff;font-size:16px;font-weight:900;box-shadow:0 9px 20px rgba(86,49,157,.22)}
 .account-page-heading small{display:block;margin-bottom:4px;color:#8061b3;font-size:9px;font-weight:900;letter-spacing:1.8px}
@@ -475,4 +475,6 @@
 .account-identity-toggle{cursor:default}
 .account-identity-hint{display:none!important}
 .account-identity-toggle .account-expand-icon{opacity:.65}
-@media(max-width:600px){.account-shell{padding:14px!important;padding-bottom:28px!important}.account-page-heading{padding:15px;border-radius:18px}.account-heading-mark{width:47px;height:47px;flex-basis:47px;border-radius:14px}.account-page-heading p{font-size:11px}}
+@media(max-width:600px){.account-shell{padding:14px!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}.account-page-heading{padding:15px;border-radius:18px}.account-heading-mark{width:47px;height:47px;flex-basis:47px;border-radius:14px}.account-page-heading p{font-size:11px}}
+
+.account-bottom-nav.z-main-marketplace-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
