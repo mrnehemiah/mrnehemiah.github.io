@@ -297,3 +297,72 @@ html,body{background:var(--z20-paper)!important;color:var(--z20-ink)}
 @media(prefers-reduced-motion:reduce){
   #app .z-home-notification-link{transition:none!important}
 }
+
+
+/* Mobile home-page refinement: compact campaign, discoverable category rail,
+   visible store/product sections and safe space above the fixed navigation. */
+#app .z-global-category-nav{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  gap:18px!important;max-width:100%!important;overflow-x:auto!important;
+  overflow-y:hidden!important;padding:10px 2px 12px!important;
+  scroll-snap-type:x proximity!important;scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch;
+}
+#app .z-global-category-nav::-webkit-scrollbar{display:none}
+#app .z-global-category-nav>button{flex:0 0 auto!important;white-space:nowrap!important;scroll-snap-align:start}
+#app .z-global-category-nav>button:last-child{margin-right:8px}
+#app .z-global-home-content{
+  padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))!important;
+}
+#app .z-global-home-content>.z-home-carousel{
+  height:clamp(300px,55vw,370px)!important;min-height:0!important;
+  margin:18px 0 22px!important;border-radius:22px!important;
+}
+#app .z-global-home-content .z-slide-copy{
+  height:100%!important;min-height:0!important;
+  padding:26px 20px 62px!important;justify-content:center!important;
+}
+#app .z-global-home-content .z-slide-copy h2{
+  max-width:520px!important;font-size:clamp(22px,4.5vw,30px)!important;
+  line-height:1.12!important;
+}
+#app .z-global-home-content .z-slide-copy p{
+  max-width:440px!important;font-size:13px!important;line-height:1.45!important;
+}
+#app .z-global-home-content .z-slide-controls{
+  left:14px!important;right:14px!important;bottom:10px!important;
+}
+#app .z-global-home-content .z-slide-dots{
+  max-width:calc(100% - 76px)!important;gap:5px!important;
+  overflow-x:auto!important;scrollbar-width:none!important;
+}
+#app .z-global-home-content .z-slide-arrow{width:32px!important;height:32px!important}
+#app #z-featured-stores-section,
+#app #z-home-categories-section,
+#app .z-global-section{scroll-margin-top:150px}
+#app #z-featured-stores-section .z-featured-stores{
+  gap:12px!important;padding:7px 2px 15px!important;
+  overscroll-behavior-inline:contain;
+}
+#app #z-featured-stores-section .z-featured-store{
+  flex-basis:88px!important;min-height:126px!important;
+}
+#app #z-featured-stores-section .z-featured-store-logo{
+  width:68px!important;height:68px!important;flex-basis:68px!important;
+}
+#app .z-global-section{margin-top:24px!important;margin-bottom:24px!important}
+#app .z-global-section .z-section-heading{gap:10px!important}
+#app .z-global-section .z-section-heading h2{line-height:1.15!important}
+@media(max-width:420px){
+  #app .z-global-home-content{padding-left:12px!important;padding-right:12px!important}
+  #app .z-global-home-content>.z-home-carousel{
+    height:clamp(290px,72vw,330px)!important;border-radius:19px!important;
+  }
+  #app .z-global-home-content .z-slide-copy{padding:22px 16px 58px!important}
+  #app .z-global-home-content .z-slide-copy p{font-size:12px!important}
+  #app .z-global-category-nav{gap:15px!important}
+  #app .z-global-section{margin-top:20px!important;margin-bottom:20px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .z-global-category-nav{scroll-behavior:auto!important}
+}
