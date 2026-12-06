@@ -55,7 +55,9 @@ const translations = {
     day: "siku",
     all: "Zote",
     unread: "Hazijasomwa",
-    read: "Zilizosomwa"
+    read: "Zilizosomwa",
+    newActivity: "Shughuli Mpya",
+    noNewActivity: "Hakuna shughuli mpya kwa sasa."
   },
 
   en: {
@@ -80,7 +82,9 @@ const translations = {
     day: "day",
     all: "All",
     unread: "Unread",
-    read: "Read"
+    read: "Read",
+    newActivity: "New Activity",
+    noNewActivity: "There is no new activity right now."
   }
 };
 
@@ -124,6 +128,8 @@ function updateLanguageLabels() {
   });
 
   markAllButton.textContent = t("markAll");
+  const newActivityLabel = document.querySelector("[data-new-activity-label]");
+  if (newActivityLabel) newActivityLabel.textContent = t("newActivity");
 }
 
 /* =========================================
@@ -208,7 +214,21 @@ function getNotificationIcon(type) {
     complaint: "⚠️",
     wallet: "👛",
     commission: "💰",
-    promotion: "🎁"
+    promotion: "🎁",
+    new_order: "🛒",
+    order_update: "📦",
+    store_verification: "🏪",
+    store_verification_pending: "⏳",
+    store_verification_approved: "✅",
+    store_verification_rejected: "📋",
+    store_update: "🏪",
+    like: "❤️",
+    comment: "💬",
+    follow: "👥",
+    reel: "🎬",
+    reels: "🎬",
+    device_login: "🔐",
+    password_change: "🛡️"
   };
 
   return icons[type] || "🔔";
@@ -296,7 +316,7 @@ function notificationGroup(notification) {
     : ["promotion","promotions"].includes(type) ? "promotions"
     : "account";
 }
-function notificationCategory(notification) { const type=String(notification.type||"").toLowerCase(); if(["order","payment","refund","commission"].includes(type)) return "orders"; if(type==="wallet") return "wallet"; if(["message","review","comment","like","follow","reel","reels"].includes(type)) return "social"; if(["seller_application","seller_approved","seller_rejected","store","store_update","store_verification"].includes(type)) return "stores"; if(["promotion","promotions","coupon","offer"].includes(type)) return "promotions"; if(["security","login","device_login","password_change","account_security","account"].includes(type)) return "security"; return "updates"; }
+function notificationCategory(notification) { const type=String(notification.type||"").toLowerCase(); if(["order","new_order","order_update","payment","refund","commission"].includes(type)) return "orders"; if(["wallet","wallet_update","wallet_transaction"].includes(type)) return "wallet"; if(["message","review","comment","like","follow","reel","reels","reel_like","reel_comment"].includes(type)) return "social"; if(["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"].includes(type)) return "stores"; if(["promotion","promotions","coupon","offer"].includes(type)) return "promotions"; if(["security","login","device_login","new_device_login","password_change","account_security","account"].includes(type)) return "security"; return "updates"; }
 function notificationPreferenceEnabled(notification) {
   return notificationPreferences[notificationGroup(notification)] !== false;
 }
@@ -369,6 +389,13 @@ function updateUnreadCount() {
   ).length;
 
   unreadCount.textContent = total > 99 ? "99+" : total;
+  const newActivityCount = document.getElementById("new-activity-count");
+  if (newActivityCount) {
+    newActivityCount.textContent = total > 99 ? "99+" : String(total);
+    newActivityCount.hidden = total === 0;
+    const activityTab = newActivityCount.closest(".z-notification-category");
+    if (activityTab) activityTab.setAttribute("aria-label", `${t("newActivity")}: ${total}`);
+  }
 
   markAllButton.disabled = total === 0;
 
@@ -385,8 +412,9 @@ function renderNotifications() {
 
   const filtered = notifications.filter((notification) => {
     if (!notificationPreferenceEnabled(notification)) return false;
-    if (currentCategory !== "all" && notificationCategory(notification) !== currentCategory) return false;
-    if (currentFilter === "unread") {
+    if (currentCategory === "new" && notification.is_read) return false;
+    if (currentCategory !== "all" && currentCategory !== "new" && notificationCategory(notification) !== currentCategory) return false;
+    if (currentFilter === "unread" || currentCategory === "new") {
       return !notification.is_read;
     }
 
@@ -402,7 +430,7 @@ function renderNotifications() {
       <div class="z-notifications-empty">
         <div class="z-notifications-empty-icon">🔔</div>
         <h3>${t("empty")}</h3>
-        <p>${t("emptyDescription")}</p>
+        <p>${currentCategory === "new" ? t("noNewActivity") : t("emptyDescription")}</p>
       </div>
     `;
 
@@ -695,7 +723,7 @@ async function deleteNotification(id) {
 ========================================= */
 
 function setupFilters() {
-  document.querySelectorAll(".z-notification-category").forEach(tab => tab.addEventListener("click", () => { currentCategory=tab.dataset.category||"all"; document.querySelectorAll(".z-notification-category").forEach(button=>button.classList.toggle("active",button===tab)); renderNotifications(); }));
+  document.querySelectorAll(".z-notification-category").forEach(tab => tab.addEventListener("click", () => { currentCategory=tab.dataset.category||"all"; if (currentCategory === "new") { currentFilter = "all"; document.querySelectorAll(".z-notification-tab").forEach(button => button.classList.toggle("active", button.dataset.filter === "all")); } document.querySelectorAll(".z-notification-category").forEach(button=>button.classList.toggle("active",button===tab)); renderNotifications(); }));
   document.querySelectorAll(".z-notification-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       currentFilter = tab.dataset.filter;
