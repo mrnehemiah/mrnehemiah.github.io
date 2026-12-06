@@ -17,3 +17,16 @@ test("cart page keeps a visible loading state and clears busy state after mount"
   assert.match(html, /finally\s*\{\s*app\.setAttribute\("aria-busy", "false"\)/);
   assert.match(html, /Rudi sokoni/);
 });
+
+
+test("notification categories consistently include order and social event aliases", async () => {
+  const notifications = await readFile(new URL("../notifications.js", import.meta.url), "utf8");
+  const bell = await readFile(new URL("../notification-bell.js", import.meta.url), "utf8");
+  for (const source of [notifications, bell]) {
+    assert.match(source, /new_order/);
+    assert.match(source, /order_update/);
+    assert.match(source, /wallet_transaction/);
+    assert.match(source, /reel_comment/);
+    assert.match(source, /coupon/);
+  }
+});
