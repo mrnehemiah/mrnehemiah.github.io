@@ -102,17 +102,17 @@ BEGIN
     CASE NEW.status::text
       WHEN 'confirmed' THEN
         v_title_sw := 'Oda imethibitishwa'; v_title_en := 'Order confirmed';
-        v_body_sw := 'Oda yako imethibitishwa.'; v_body_en := 'Your order has been confirmed.';
+        v_body_sw := 'Oda ' || v_order_public_id || ' ya bidhaa ' || coalesce(v_product_name,'bidhaa') || ' kutoka ' || coalesce(v_store_name,'duka la ZUNE') || ' imethibitishwa. Jumla: TSh ' || to_char(v_amount,'FM999G999G999G990D00') || '. Muuzaji anaendelea na maandalizi.'; v_body_en := 'Order ' || v_order_public_id || ' for ' || coalesce(v_product_name,'your product') || ' from ' || coalesce(v_store_name,'the ZUNE store') || ' is confirmed. Total: TSh ' || to_char(v_amount,'FM999G999G999G990D00') || '. The seller is proceeding with preparation.';
       WHEN 'completed' THEN
         v_title_sw := 'Oda imekamilika'; v_title_en := 'Order completed';
-        v_body_sw := 'Oda yako imewekwa kuwa imekamilika.'; v_body_en := 'Your order has been marked as completed.';
+        v_body_sw := 'Oda ' || v_order_public_id || ' ya bidhaa ' || coalesce(v_product_name,'bidhaa') || ' imekamilika. Jumla ya oda ilikuwa TSh ' || to_char(v_amount,'FM999G999G999G990D00') || '. Asante kwa kutumia ZUNE.'; v_body_en := 'Order ' || v_order_public_id || ' for ' || coalesce(v_product_name,'your product') || ' is complete. The order total was TSh ' || to_char(v_amount,'FM999G999G999G990D00') || '. Thank you for using ZUNE.';
       WHEN 'cancelled' THEN
         v_title_sw := 'Oda imeghairiwa'; v_title_en := 'Order cancelled';
-        v_body_sw := 'Oda yako imeghairiwa.'; v_body_en := 'Your order has been cancelled.';
+        v_body_sw := 'Oda ' || v_order_public_id || ' ya bidhaa ' || coalesce(v_product_name,'bidhaa') || ' imeghairiwa. Jumla ya oda: TSh ' || to_char(v_amount,'FM999G999G999G990D00') || '. Fungua maelezo ya oda kuona hatua zinazofuata kuhusu malipo au marejesho.'; v_body_en := 'Order ' || v_order_public_id || ' for ' || coalesce(v_product_name,'your product') || ' has been cancelled. Order total: TSh ' || to_char(v_amount,'FM999G999G999G990D00') || '. Open the order details to see next steps for payment or refunds.';
       ELSE
         v_title_sw := 'Hali ya oda imebadilika'; v_title_en := 'Order status updated';
-        v_body_sw := 'Hali ya oda yako imebadilika kuwa: ' || NEW.status::text;
-        v_body_en := 'Your order status changed to: ' || NEW.status::text;
+        v_body_sw := 'Hali ya oda ' || v_order_public_id || ' ya bidhaa ' || coalesce(v_product_name,'bidhaa') || ' kutoka ' || coalesce(v_store_name,'duka la ZUNE') || ' imebadilika kuwa: ' || NEW.status::text || '. Jumla ya oda: TSh ' || to_char(v_amount,'FM999G999G999G990D00') || '. Fungua ufuatiliaji kuona hatua inayofuata.';
+        v_body_en := 'Order ' || v_order_public_id || ' for ' || coalesce(v_product_name,'your product') || ' from ' || coalesce(v_store_name,'the ZUNE store') || ' changed to: ' || NEW.status::text || '. Order total: TSh ' || to_char(v_amount,'FM999G999G999G990D00') || '. Open tracking to see the next step.';
     END CASE;
 
     INSERT INTO public.notifications
@@ -135,15 +135,15 @@ BEGIN
   IF OLD.payment_status IS DISTINCT FROM NEW.payment_status AND NEW.payment_status IS NOT NULL THEN
     IF lower(NEW.payment_status) IN ('paid','completed','success','successful') THEN
       v_title_sw := 'Malipo yamethibitishwa'; v_title_en := 'Payment confirmed';
-      v_body_sw := 'Malipo ya oda yako yamethibitishwa.'; v_body_en := 'Payment for your order has been confirmed.';
+      v_body_sw := 'Malipo ya TSh ' || to_char(v_amount,'FM999G999G999G990D00') || ' kwa oda ' || v_order_public_id || ' yamethibitishwa. Bidhaa: ' || coalesce(v_product_name,'bidhaa') || '. Hifadhi taarifa hii kama kumbukumbu ya malipo.'; v_body_en := 'Payment of TSh ' || to_char(v_amount,'FM999G999G999G990D00') || ' for order ' || v_order_public_id || ' is confirmed. Product: ' || coalesce(v_product_name,'product') || '. Keep this notification as your payment record.';
     ELSIF lower(NEW.payment_status) IN ('failed','cancelled','declined') THEN
       v_title_sw := 'Malipo hayajakamilika'; v_title_en := 'Payment was not completed';
-      v_body_sw := 'Malipo ya oda yako hayajakamilika. Tafadhali kagua hali ya malipo.';
-      v_body_en := 'Your order payment was not completed. Please check the payment status.';
+      v_body_sw := 'Malipo ya TSh ' || to_char(v_amount,'FM999G999G999G990D00') || ' kwa oda ' || v_order_public_id || ' hayajakamilika. Bidhaa: ' || coalesce(v_product_name,'bidhaa') || '. Kagua njia ya malipo au jaribu tena; usifanye malipo mara mbili ikiwa muamala bado unasubiri uthibitisho.';
+      v_body_en := 'Payment of TSh ' || to_char(v_amount,'FM999G999G999G990D00') || ' for order ' || v_order_public_id || ' was not completed. Product: ' || coalesce(v_product_name,'product') || '. Check the payment method or retry; do not pay twice if the transaction is still pending.';
     ELSE
       v_title_sw := 'Hali ya malipo imebadilika'; v_title_en := 'Payment status updated';
-      v_body_sw := 'Hali ya malipo imebadilika kuwa: ' || NEW.payment_status;
-      v_body_en := 'Payment status changed to: ' || NEW.payment_status;
+      v_body_sw := 'Hali ya malipo ya oda ' || v_order_public_id || ' yenye jumla ya TSh ' || to_char(v_amount,'FM999G999G999G990D00') || ' imebadilika kuwa: ' || NEW.payment_status || '. Kagua historia ya muamala kwa taarifa zaidi.';
+      v_body_en := 'Payment status for order ' || v_order_public_id || ' with a total of TSh ' || to_char(v_amount,'FM999G999G999G990D00') || ' changed to: ' || NEW.payment_status || '. Check transaction history for more information.';
     END IF;
 
     INSERT INTO public.notifications
