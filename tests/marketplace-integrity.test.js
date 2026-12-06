@@ -30,3 +30,14 @@ test("notification categories consistently include order and social event aliase
     assert.match(source, /coupon/);
   }
 });
+
+
+test("notification preview supports useful order, store, payment and delivery context", async () => {
+  const source = await readFile(new URL("../notifications.js", import.meta.url), "utf8");
+  for (const field of ["store_name", "seller_name", "buyer_name", "recipient_name", "payment_method", "payment_status", "delivery_status", "delivery_method", "seller_note", "reason"]) {
+    assert.ok(source.includes('"' + field + '"'), `missing preview field: ${field}`);
+  }
+  assert.match(source, /store_verification_approved/);
+  assert.match(source, /store_verification_rejected/);
+  assert.match(source, /order_update/);
+});
