@@ -88,8 +88,10 @@ Deno.serve(async (req: Request) => {
 
   let data: unknown;
   if (route === "/v1/health") {
+    if (!onlyKeys([])) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "This route does not accept parameters." } }, 400);
     data = { service: "zune-api-gateway", status: "ok", version: API_VERSION, timestamp: new Date().toISOString() };
   } else if (route === "/v1/me") {
+    if (!onlyKeys([])) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "This route does not accept parameters." } }, 400);
     const user = authData.user;
     const appMetadata = user.app_metadata || {};
     data = {
