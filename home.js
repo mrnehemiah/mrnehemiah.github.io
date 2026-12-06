@@ -3362,7 +3362,6 @@ function renderBottomNavigation() {
   const items = [
     { id: "home", label: tx("home"), icon: "home" },
     { id: "explore", label: tx("explore"), icon: "explore" },
-    { id: "reels", label: "Reels", icon: "reels" },
     { id: "delivery", label: "Delivery", icon: "tracking" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
