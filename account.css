@@ -457,3 +457,22 @@
 [data-account-theme="dark"] .account-settings-section .account-list-row{border-color:rgba(255,255,255,.1);background:transparent}
 [data-account-theme="dark"] .account-settings-section .account-row-icon{border-color:rgba(255,255,255,.12);background:#20352a;color:#a5e0bb}
 @media(max-width:420px){.account-seller-card-modern{border-radius:21px!important}.account-seller-card-modern .account-seller-cover{height:155px}.account-seller-body{padding:23px 14px 15px}.account-settings-section .account-list-row{min-height:68px;padding:10px 11px}.account-settings-section .account-row-icon{width:40px;height:40px;flex-basis:40px}}
+
+/* ACCOUNT SINGLE-PAGE EXPERIENCE — no account-specific navigation */
+.account-shell{max-width:1040px!important;padding:clamp(16px,3vw,34px)!important;padding-bottom:42px!important}
+.account-page-heading{display:flex;align-items:center;gap:15px;margin:0 0 22px;padding:18px 20px;border:1px solid #e8e0f5;border-radius:22px;background:linear-gradient(120deg,#fff 0%,#f7f2ff 100%);box-shadow:0 10px 30px rgba(72,43,122,.07)}
+.account-heading-mark{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:17px;background:linear-gradient(145deg,#8052d2,#56319d);color:#fff;font-size:16px;font-weight:900;box-shadow:0 9px 20px rgba(86,49,157,.22)}
+.account-page-heading small{display:block;margin-bottom:4px;color:#8061b3;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.account-page-heading h1{margin:0;color:#292438;font-size:clamp(21px,4vw,28px);font-weight:900;letter-spacing:-.7px}
+.account-page-heading p{margin:5px 0 0;color:#817b91;font-size:12px;line-height:1.5}
+.account-static-row,.account-quick-grid>div,.account-static-action{cursor:default!important;pointer-events:none!important}
+.account-static-row .account-row-note{color:#9b91aa}
+.account-quick-grid>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:12px 6px;border:1px solid #ebe5f4;border-radius:16px;background:#fff;color:#4a3b65}
+.account-quick-grid>div .account-row-icon{width:34px;height:34px}
+.account-quick-grid>div small{font-size:10px;font-weight:750}
+.account-list-row.account-static-row{border-color:#eee8f5;background:#fff}
+.account-static-action{display:flex!important;align-items:center;justify-content:center;text-decoration:none!important}
+.account-identity-toggle{cursor:default}
+.account-identity-hint{display:none!important}
+.account-identity-toggle .account-expand-icon{opacity:.65}
+@media(max-width:600px){.account-shell{padding:14px!important;padding-bottom:28px!important}.account-page-heading{padding:15px;border-radius:18px}.account-heading-mark{width:47px;height:47px;flex-basis:47px;border-radius:14px}.account-page-heading p{font-size:11px}}
