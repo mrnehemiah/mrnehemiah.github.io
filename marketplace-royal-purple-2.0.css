@@ -366,3 +366,48 @@ html,body{background:var(--z20-paper)!important;color:var(--z20-ink)}
 @media(prefers-reduced-motion:reduce){
   #app .z-global-category-nav{scroll-behavior:auto!important}
 }
+
+
+/* Discovery hierarchy and mobile safe-area finishing */
+#app #z-featured-stores-section{
+  margin-top:20px!important;
+  padding-top:2px!important;
+}
+#app #z-featured-stores-section .z-section-heading{
+  align-items:center!important;
+}
+#app #z-featured-stores-section .z-section-heading h2{
+  font-size:clamp(19px,4.6vw,23px)!important;
+}
+#app #z-featured-stores-section .z-featured-stores{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scroll-snap-type:x proximity!important;
+  scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch;
+}
+#app #z-featured-stores-section .z-featured-stores::-webkit-scrollbar{display:none}
+#app #z-featured-stores-section .z-featured-store{
+  flex:0 0 88px!important;
+  scroll-snap-align:start;
+  min-width:0!important;
+}
+#app .z-bottom-nav{
+  padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))!important;
+}
+#app .z-global-home-content{
+  padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important;
+}
+#app .z-global-section :where(button,a):focus-visible,
+#app .z-global-category-nav :focus-visible,
+#app .z-home-carousel :focus-visible{
+  outline:3px solid #7952B8!important;
+  outline-offset:3px!important;
+}
+@media(max-width:420px){
+  #app #z-featured-stores-section .z-featured-store{
+    flex-basis:82px!important;
+  }
+}
