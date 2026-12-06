@@ -529,8 +529,12 @@ async function markAsRead(notification) {
 
 function safeInternalUrl(rawUrl) {
   if (!rawUrl) return null;
-  try { const url = new URL(rawUrl, window.location.href); return url.origin === window.location.origin ? url.href : null; }
-  catch (error) { return null; }
+  try {
+    const url = new URL(rawUrl, window.location.href);
+    if (url.protocol !== "https:" && url.origin !== window.location.origin) return null;
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.href;
+  } catch (error) { return null; }
 }
 function closeNotificationPreview() {
   if (!preview) return;
@@ -588,7 +592,7 @@ async function renderNotificationPreview(notification) {
   previewIcon.dataset.type = String(notification.type || "general").toLowerCase().replace(/[^a-z0-9_-]/g, "");
   previewIcon.textContent = getNotificationIcon(notification.type);
   previewType.textContent = String(notification.type || "general").replace(/[_-]+/g, " ").toUpperCase();
-  previewUnread.hidden = !!notification.is_read;
+  previewUnread.hidden = !(notification.wasUnread ?? !notification.is_read);
   previewDetails.replaceChildren();
   let displayOrderId=data.public_order_id||data.order_number||null;
   if(!displayOrderId&&(data.order_id||data.checkout_id)){
@@ -598,24 +602,33 @@ async function renderNotificationPreview(notification) {
     if(orderLookupError)console.warn("Notification Order ID lookup:",orderLookupError.message);
     displayOrderId=matchedOrder?.public_order_id||matchedOrder?.order_number||null;
   }
+  const sw=currentLanguage!=="en";
+  const labels={
+    product_name:sw?"Bidhaa":"Product",product_title:sw?"Bidhaa":"Product",
+    quantity:sw?"Idadi":"Quantity",total_amount:sw?"Jumla":"Total",
+    currency:sw?"Sarafu":"Currency",status:sw?"Hali":"Status",
+    store_name:sw?"Duka":"Store",seller_name:sw?"Muuzaji":"Seller",
+    payment_method:sw?"Njia ya malipo":"Payment method",payment_status:sw?"Hali ya malipo":"Payment status",
+    delivery_status:sw?"Hali ya delivery":"Delivery status",tracking_number:sw?"Namba ya ufuatiliaji":"Tracking number",
+    tracking_url:sw?"Kiungo cha ufuatiliaji":"Tracking link",delivery_address:sw?"Anwani ya delivery":"Delivery address",
+    shipping_address:sw?"Anwani ya usafirishaji":"Shipping address",delivery_fee:sw?"Ada ya delivery":"Delivery fee",
+    subtotal:sw?"Jumla ndogo":"Subtotal",discount:sw?"Punguzo":"Discount",
+    reference:sw?"Rejea":"Reference",transaction_id:sw?"Namba ya muamala":"Transaction ID",
+    reason:sw?"Sababu":"Reason",description:sw?"Maelezo":"Description",
+    customer_name:sw?"Mteja":"Customer",driver_name:sw?"Dereva":"Driver",
+    application_id:sw?"Namba ya ombi":"Application ID",store_status:sw?"Hali ya duka":"Store status",
+    created_by:sw?"Imetolewa na":"Created by",due_date:sw?"Tarehe ya mwisho":"Due date"
+  };
   addPreviewDetail("Order ID",displayOrderId||(!data.order_id&&!data.checkout_id?data.reference:null));
-  addPreviewDetail(currentLanguage === "sw" ? "Bidhaa" : "Product", data.product_name || data.product_title);
-  addPreviewDetail(currentLanguage === "sw" ? "Idadi" : "Quantity", data.quantity);
-  addPreviewDetail(currentLanguage === "sw" ? "Jumla" : "Total", data.total_amount ? (data.currency || "TSh") + " " + data.total_amount : null);
-  addPreviewDetail(currentLanguage === "sw" ? "Hali" : "Status", data.status);
-  const extraDetails = [
-    ["store_name", currentLanguage === "sw" ? "Store" : "Store"],
-    ["seller_name", currentLanguage === "sw" ? "Muuzaji" : "Seller"],
-    ["buyer_name", currentLanguage === "sw" ? "Mnunuzi" : "Buyer"],
-    ["recipient_name", currentLanguage === "sw" ? "Mpokeaji" : "Recipient"],
-    ["payment_method", currentLanguage === "sw" ? "Njia ya malipo" : "Payment method"],
-    ["payment_status", currentLanguage === "sw" ? "Hali ya malipo" : "Payment status"],
-    ["delivery_status", currentLanguage === "sw" ? "Hali ya delivery" : "Delivery status"],
-    ["delivery_method", currentLanguage === "sw" ? "Njia ya delivery" : "Delivery method"],
-    ["seller_note", currentLanguage === "sw" ? "Ujumbe wa muuzaji" : "Seller note"],
-    ["reason", currentLanguage === "sw" ? "Sababu" : "Reason"]
-  ];
-  extraDetails.forEach(([key, label]) => addPreviewDetail(label, data[key]));
+  const skip=new Set(["order_id","checkout_id","public_order_id","order_number","actions","action_url","action_label","user_id","seller_id","driver_id","product_id","store_id","id"]);
+  Object.entries(data).forEach(([key,value])=>{
+    if(skip.has(key)||value===undefined||value===null||value==="")return;
+    if(typeof value==="object")return;
+    const label=labels[key]||key.replace(/_/g," ").replace(/\\b\\w/g,ch=>ch.toUpperCase());
+    const shown=key==="total_amount"||key==="subtotal"||key==="delivery_fee"||key==="discount"
+      ? (data.currency||"TSh")+" "+value : value;
+    addPreviewDetail(label,shown);
+  });
   previewDetails.hidden = !previewDetails.childElementCount;
   previewActions.replaceChildren();
   const candidates = Array.isArray(data.actions) && data.actions.length ? data.actions : (notification.action_url ? [{ url: notification.action_url }] : []);
@@ -653,9 +666,10 @@ function setupNotificationPreview() {
 ========================================= */
 
 async function openNotification(notification) {
+  const previewState = { ...notification, wasUnread: !notification.is_read };
   const marked = await markAsRead(notification);
   if (!marked) return;
-  await renderNotificationPreview(notification);
+  await renderNotificationPreview(previewState);
 }
 
 /* =========================================
