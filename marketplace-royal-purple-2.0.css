@@ -1,0 +1,219 @@
+/* ZUNE MARKETPLACE 2.0 — ROYAL PURPLE DESIGN SYSTEM
+   Presentation-only layer. Existing Supabase, authentication, product,
+   store, sponsored-placement, cart and checkout behavior remains in home.js. */
+:root{
+  --z20-purple:#7545C8;
+  --z20-purple-deep:#56319D;
+  --z20-purple-dark:#242033;
+  --z20-lavender:#E9DDFB;
+  --z20-lavender-soft:#F7F3FD;
+  --z20-paper:#FBFAFE;
+  --z20-white:#FFFFFF;
+  --z20-ink:#292438;
+  --z20-muted:#817B91;
+  --z20-line:#EAE5F2;
+  --z20-shadow:0 8px 26px rgba(64,43,104,.07);
+  --z20-shadow-up:0 16px 38px rgba(64,43,104,.13);
+}
+html,body{background:var(--z20-paper)!important;color:var(--z20-ink)}
+#app{color:var(--z20-ink)}
+#app .z-marketplace{
+  --primary:var(--z20-purple)!important;
+  --primary-dark:var(--z20-purple-deep)!important;
+  --secondary:#B99AE8!important;
+  --background:var(--z20-paper)!important;
+  --surface:#fff!important;
+  --text:var(--z20-ink)!important;
+  --text-muted:var(--z20-muted)!important;
+  --border:var(--z20-line)!important;
+  background:var(--z20-paper)!important;
+  color:var(--z20-ink)!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+}
+#app .z-home,#app .z-global-marketplace,#app .z-home-content{
+  background:var(--z20-paper)!important;color:var(--z20-ink)!important;
+}
+#app .z-home-header.z-global-header{
+  background:rgba(255,255,255,.96)!important;
+  border-bottom:1px solid var(--z20-line)!important;
+  box-shadow:0 6px 24px rgba(55,37,91,.055)!important;
+  backdrop-filter:blur(20px);
+}
+#app .z-global-logo,#app .z-global-brand{color:var(--z20-purple-dark)!important}
+#app .z-global-brand-caption{color:#9388A8!important}
+#app .z-global-promise{color:#766C88!important}
+#app .z-promise-dot{background:var(--z20-purple)!important}
+#app .z-home-actions .z-icon-button,
+#app .z-global-header .z-icon-button{
+  background:#F8F5FD!important;border:1px solid #E8DFF5!important;
+  color:var(--z20-purple-dark)!important;box-shadow:none!important;
+}
+#app .z-home-actions .z-global-cart,
+#app .z-global-header .z-global-cart{
+  background:var(--z20-purple)!important;border-color:var(--z20-purple)!important;color:#fff!important;
+}
+#app .z-search-premium-box{
+  background:#fff!important;border:1px solid #E5DDF1!important;
+  box-shadow:0 5px 18px rgba(78,48,126,.055)!important;
+}
+#app .z-search-premium-box:focus-within{
+  border-color:var(--z20-purple)!important;
+  box-shadow:0 0 0 4px rgba(117,69,200,.11)!important;
+}
+#app .z-search-tool{background:#F0E8FC!important;color:var(--z20-purple)!important}
+#app .z-global-category-nav button{color:#706980!important}
+#app .z-global-category-nav button:hover,
+#app .z-global-category-nav .z-global-category-all{color:var(--z20-purple)!important}
+
+/* New visual direction for the main campaign/hero area. */
+#app .z-global-hero{
+  background:
+    radial-gradient(circle at 82% 18%,rgba(204,178,246,.28),transparent 31%),
+    linear-gradient(118deg,#242033 0%,#3B2B5C 52%,#7545C8 100%)!important;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 20px 48px rgba(61,42,99,.20)!important;
+}
+#app .z-global-eyebrow{color:#D9C6FA!important}
+#app .z-global-hero h1{color:#fff!important}
+#app .z-global-hero p{color:#E7DFF3!important}
+#app .z-global-primary-cta{
+  background:#fff!important;color:var(--z20-purple-deep)!important;
+  border:1px solid #fff!important;box-shadow:0 8px 18px rgba(19,10,36,.16);
+}
+#app .z-global-secondary-cta{
+  background:rgba(255,255,255,.10)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.36)!important;
+}
+#app .z-global-trust-line{color:#E8DFF5!important}
+#app .z-global-trust-line span{background:#B99AE8!important;color:#2C2040!important}
+#app .z-hero-orbit{border-color:rgba(226,207,255,.45)!important}
+#app .z-hero-product-tile{
+  border:1px solid rgba(255,255,255,.28)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.27),rgba(255,255,255,.08))!important;
+  box-shadow:0 20px 45px rgba(22,12,42,.35)!important;
+}
+#app .z-home-carousel{
+  border:1px solid #E8E0F2!important;border-radius:24px!important;
+  box-shadow:var(--z20-shadow)!important;background:#302443!important;
+}
+#app .z-home-carousel:after{
+  background:linear-gradient(90deg,rgba(30,22,47,.88),rgba(44,30,69,.58) 55%,rgba(44,30,69,.05))!important;
+}
+#app .z-slide-copy{color:#fff!important}
+#app .z-slide-kicker{color:#D9C6FA!important;letter-spacing:2px}
+#app .z-slide-copy h2{color:#fff!important;text-shadow:0 3px 18px rgba(20,12,35,.28)}
+#app .z-slide-copy p{color:#F0EAF8!important}
+#app .z-slide-cta{
+  background:#fff!important;color:var(--z20-purple-deep)!important;
+  border:0!important;border-radius:13px!important;box-shadow:0 8px 20px rgba(20,10,38,.2);
+}
+#app .z-slide-dot{background:rgba(255,255,255,.5)!important}
+#app .z-slide-dot.active{background:#D9C6FA!important}
+#app .z-slide-arrow{
+  background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.38)!important;color:#fff!important;
+}
+
+/* Benefits, categories and section headings. */
+#app .z-global-benefits>div{
+  border:1px solid var(--z20-line)!important;background:#fff!important;
+  box-shadow:0 5px 18px rgba(64,43,104,.035)!important;
+}
+#app .z-benefit-icon{
+  background:var(--z20-lavender)!important;color:var(--z20-purple-deep)!important;
+}
+#app .z-global-section-kicker{color:var(--z20-purple)!important}
+#app .z-section-heading h2,#app .z-home .z-home-section-title{color:var(--z20-purple-dark)!important}
+#app .z-all-categories{color:var(--z20-purple)!important}
+#app .z-home-category-card.active{
+  border-color:var(--z20-purple)!important;
+  box-shadow:0 0 0 3px rgba(117,69,200,.16)!important;
+}
+#app .z-home-category-arrow{background:rgba(117,69,200,.78)!important;color:#fff!important}
+#app .z-category-directory .z-category,
+#app .z-category-image-card{
+  border-color:#E9E1F3!important;box-shadow:var(--z20-shadow)!important;
+}
+
+/* Product discovery cards: clean white surfaces, purple actions and no flag-gradient border. */
+#app .z-home .z-product-card,
+#app .z-home .z-product-card.zpc-reference-card,
+#app .z-storefront-sheet .z-product-card{
+  border:1px solid #EAE5F2!important;border-radius:17px!important;
+  background:#fff!important;background-image:none!important;
+  box-shadow:0 6px 20px rgba(56,39,91,.065)!important;
+  animation:none!important;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+#app .z-home .z-product-card:hover,
+#app .z-home .z-product-card.zpc-reference-card:hover{
+  border-color:#D5C4EE!important;box-shadow:var(--z20-shadow-up)!important;
+}
+#app .z-home .z-product-card .zpc-reference-media{background:#F5F1FA!important}
+#app .z-home .z-product-card .zpc-reference-title{color:#2B2539!important}
+#app .z-home .z-product-card .zpc-reference-store{color:#7D6C98!important}
+#app .z-home .z-product-card .zpc-reference-price strong{color:var(--z20-purple-deep)!important}
+#app .z-home .z-product-card .zpc-reference-buy{
+  background:linear-gradient(135deg,#8255D0,#6338B0)!important;color:#fff!important;
+  border:0!important;border-radius:11px!important;box-shadow:0 5px 12px rgba(117,69,200,.18)!important;
+}
+#app .z-home .z-product-card .zpc-reference-favorite{
+  background:#F8F5FD!important;border:1px solid #E6DDF2!important;color:var(--z20-purple)!important;
+}
+#app .z-home .z-product-card .zpc-reference-badge{border-radius:8px!important}
+#app .z-global-deals{
+  background:linear-gradient(135deg,#F1E9FC,#FBF9FE)!important;
+  border:1px solid #E7DCF6!important;box-shadow:var(--z20-shadow)!important;
+}
+#app .z-global-deals .z-flash-deals-heading h2{color:var(--z20-purple-dark)!important}
+#app .z-flash-deals-section{
+  background:linear-gradient(135deg,#F5EEFD,#fff 78%)!important;
+  border-color:#E6D9F5!important;box-shadow:var(--z20-shadow)!important;
+}
+#app .z-flash-deals-kicker{color:var(--z20-purple-deep)!important}
+#app .z-flash-deals-heading h2{color:var(--z20-purple-dark)!important}
+#app .z-flash-deals-pill{background:var(--z20-purple)!important}
+
+/* Account surfaces and the single Account bottom-navigation item. */
+#app .z-account-section,#app .z-account-card,#app .z-account-hero,
+#app .z-account-settings-card{
+  border-color:var(--z20-line)!important;box-shadow:var(--z20-shadow)!important;
+}
+#app .z-account-avatar,.z-account-settings-list .shortcut-icon,
+#app .shortcut-icon{background:var(--z20-lavender)!important;color:var(--z20-purple-deep)!important}
+#app .z-account-role{background:var(--z20-lavender)!important;color:var(--z20-purple-deep)!important}
+#app .z-account-seller-content .z-primary-button,
+#app .z-account-logout,
+#app .z-primary-button,#app .z-add-cart{
+  background:linear-gradient(135deg,#8255D0,#6338B0)!important;color:#fff!important;
+}
+#app .z-bottom-nav{
+  background:rgba(255,255,255,.97)!important;border-top:1px solid var(--z20-line)!important;
+  box-shadow:0 -8px 28px rgba(56,39,91,.08)!important;backdrop-filter:blur(18px);
+}
+#app .z-nav-item{color:#8A8298!important}
+#app .z-nav-item.active{color:var(--z20-purple)!important}
+#app .z-nav-item.active .z-nav-icon{background:var(--z20-lavender)!important;color:var(--z20-purple-deep)!important}
+#app :where(input,select,textarea):focus{
+  border-color:var(--z20-purple)!important;box-shadow:0 0 0 3px rgba(117,69,200,.12)!important;
+}
+#zune-splash{
+  background:radial-gradient(circle at 50% 42%,#8D68D0 0%,#56319D 54%,#242033 100%)!important;
+}
+#zune-splash .splash-logo{color:#fff!important;text-shadow:0 0 28px rgba(233,221,251,.32)!important}
+#zune-splash .splash-ripples span{border-color:rgba(233,221,251,.72)!important;box-shadow:0 0 22px rgba(196,164,242,.22)!important}
+#app :where(button,a):focus-visible{outline:3px solid rgba(117,69,200,.36)!important;outline-offset:3px!important}
+
+/* Responsive finishing: compact touch targets on phones, balanced density on tablets. */
+@media(max-width:650px){
+  #app .z-home-header.z-global-header{padding:9px 12px 10px!important}
+  #app .z-global-home-content{width:calc(100% - 24px)!important}
+  #app .z-global-hero{border-radius:20px!important}
+  #app .z-home-carousel{border-radius:17px!important}
+  #app .z-global-benefits>div{background:#fff!important}
+  #app .z-home .z-product-card.zpc-reference-card{border-radius:14px!important}
+}
+@media(min-width:651px) and (max-width:1050px){
+  #app .z-global-home-content{width:calc(100% - 34px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .z-home .z-product-card{animation:none!important;transition:none!important}
+}
