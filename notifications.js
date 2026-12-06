@@ -607,7 +607,7 @@ async function renderNotificationPreview(notification) {
     product_name:sw?"Bidhaa":"Product",product_title:sw?"Bidhaa":"Product",
     quantity:sw?"Idadi":"Quantity",total_amount:sw?"Jumla":"Total",
     currency:sw?"Sarafu":"Currency",status:sw?"Hali":"Status",
-    store_name:sw?"Duka":"Store",seller_name:sw?"Muuzaji":"Seller",
+    store_name:sw?"Duka":"Store",seller_name:sw?"Muuzaji":"Seller",buyer_name:sw?"Mnunuzi":"Buyer",recipient_name:sw?"Mpokeaji":"Recipient",seller_note:sw?"Ujumbe wa muuzaji":"Seller note",delivery_method:sw?"Njia ya delivery":"Delivery method",
     payment_method:sw?"Njia ya malipo":"Payment method",payment_status:sw?"Hali ya malipo":"Payment status",
     delivery_status:sw?"Hali ya delivery":"Delivery status",tracking_number:sw?"Namba ya ufuatiliaji":"Tracking number",
     tracking_url:sw?"Kiungo cha ufuatiliaji":"Tracking link",delivery_address:sw?"Anwani ya delivery":"Delivery address",
