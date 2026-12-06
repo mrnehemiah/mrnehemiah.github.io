@@ -14,8 +14,19 @@ test("ZUNE API gateway exposes only scoped v1 business read routes", async () =>
   }
   assert.match(gateway, /auth\.getUser\(tokenMatch\[1\]\)/);
   assert.match(gateway, /const onlyKeys =/);
-  assert.match(gateway, /SUPABASE_SERVICE_ROLE_KEY/);\n  assert.match(gateway, /zune_api_gateway_runtime_config/);\n  assert.match(gateway, /zune_api_consume_rate_limit/);\n  assert.match(gateway, /GATEWAY_SUSPENDED/);\n  assert.doesNotMatch(client, /SERVICE_ROLE_KEY|service_role/i);
-  assert.match(gateway, /raw\.length > 8192/);\n  const admin = await readFile(new URL("../supabase/functions/zune-api-admin/index.ts", import.meta.url), "utf8");\n  assert.match(admin, /auth\.getUser\(token\)/);\n  assert.match(admin, /adminProfile\.role !== "admin"/);\n  assert.match(admin, /zune_api_admin_mutate/);\n  assert.match(admin, /set_gateway_enabled/);\n  assert.match(admin, /set_permission/);\n  assert.match(admin, /set_rate_limit/);
+  assert.match(gateway, /SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(gateway, /zune_api_gateway_runtime_config/);
+  assert.match(gateway, /zune_api_consume_rate_limit/);
+  assert.match(gateway, /GATEWAY_SUSPENDED/);
+  assert.doesNotMatch(client, /SERVICE_ROLE_KEY|service_role/i);
+  assert.match(gateway, /raw\.length > 8192/);
+  const admin = await readFile(new URL("../supabase/functions/zune-api-admin/index.ts", import.meta.url), "utf8");
+  assert.match(admin, /auth\.getUser\(token\)/);
+  assert.match(admin, /adminProfile\.role !== "admin"/);
+  assert.match(admin, /zune_api_admin_mutate/);
+  assert.match(admin, /set_gateway_enabled/);
+  assert.match(admin, /set_permission/);
+  assert.match(admin, /set_rate_limit/);
 });
 
 test("client helper rejects unknown routes and unexpected parameters", async () => {
