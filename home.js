@@ -334,6 +334,8 @@ function zIcon(name) {
 
     cart: '<path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>',
 
+    bellModern: '<path d="M18 8a6 6 0 0 0-12 0c0 4.4-1.5 6.2-2.6 7.5a1.1 1.1 0 0 0 .8 1.8h15.6a1.1 1.1 0 0 0 .8-1.8C19.5 14.2 18 12.4 18 8Z"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/><path d="M12 2v1.2"/>',
+
     notification: '<path d="M18 8a6 6 0 0 0-12 0c0 4.8-1.6 6.5-2.7 7.8A1 1 0 0 0 4 17.5h16a1 1 0 0 0 .7-1.7C19.6 14.5 18 12.8 18 8Z"/><path d="M9.5 20a2.5 2.5 0 0 0 5 0"/><path d="M19.5 5.5 21 4M4.5 5.5 3 4"/>',
 
     saved: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/>',
@@ -2873,7 +2875,7 @@ function renderHomePage() {
       '<header class="z-home-header z-global-header">',
         '<div class="z-global-topbar">',
           '<button type="button" class="z-global-brand" data-nav="home" aria-label="ZUNE Home"><span class="z-global-logo">ZUNE</span><span class="z-global-brand-caption">MARKETPLACE</span></button>',
-          '<div class="z-home-actions"><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("notification") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a>',
+          '<div class="z-home-actions"><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("bellModern") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a>',
           '<button type="button" class="z-icon-button z-global-account" data-nav="me" aria-label="' + (sw ? "Akaunti" : "Account") + '" title="' + (sw ? "Akaunti" : "Account") + '">' + zIcon("account") + '</button></div>',
         '</div>',
         '<div class="z-global-search-row"><div class="z-search-premium" id="z-search-premium"><label class="z-search-box z-search-premium-box">' + zIcon("search") +
@@ -3698,7 +3700,7 @@ function renderExplorePage() {
         <div class="z-home-top">
           <div class="z-home-brand"><div class="zune-logo">ⓏⓊⓃⒺ</div></div>
           <div class="z-home-actions">
-            <a class="z-icon-button z-home-notification-link" href="./notifications.html" aria-label="${language()==="sw"?"Arifa":"Notifications"}" title="${language()==="sw"?"Arifa":"Notifications"}">${zIcon("notification")}<span class="zune-bell-count" data-notification-count hidden>0</span></a>
+            <a class="z-icon-button z-home-notification-link" href="./notifications.html" aria-label="${language()==="sw"?"Arifa":"Notifications"}" title="${language()==="sw"?"Arifa":"Notifications"}">${zIcon("bellModern")}<span class="zune-bell-count" data-notification-count hidden>0</span></a>
             <button type="button" class="z-icon-button z-global-account" data-nav="me" aria-label="${language()==="sw"?"Akaunti":"Account"}" title="${language()==="sw"?"Akaunti":"Account"}">${zIcon("account")}</button>
           </div>
         </div>
