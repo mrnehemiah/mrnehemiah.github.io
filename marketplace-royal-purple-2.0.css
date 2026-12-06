@@ -217,3 +217,27 @@ html,body{background:var(--z20-paper)!important;color:var(--z20-ink)}
 @media(prefers-reduced-motion:reduce){
   #app .z-home .z-product-card{animation:none!important;transition:none!important}
 }
+
+/* Navigation A: persistent, four-destination marketplace navigation. */
+#app .z-global-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#app .z-global-brand{flex:1;min-width:0}
+#app .z-home-actions{display:flex;align-items:center;gap:9px}
+#app .z-global-account{color:var(--z20-purple-deep)!important}
+#app .z-bottom-nav{z-index:100!important}
+#app .z-nav-item{min-width:0!important}
+#app .z-nav-item.active .z-nav-icon{background:var(--z20-lavender)!important;color:var(--z20-purple-deep)!important}
+#app .z-nav-item .z-nav-icon svg{width:22px;height:22px}
+@media(min-width:760px){
+ #app .z-marketplace{padding-bottom:92px!important}
+ #app .z-bottom-nav{top:auto!important;bottom:0!important}
+ #app .z-nav-item{flex:0 0 120px!important;min-height:54px!important}
+}
+@media(max-width:759px){
+ #app .z-marketplace{padding-bottom:88px!important}
+ #app .z-bottom-nav{top:auto!important;bottom:0!important}
+ #app .z-nav-item{flex:1 1 0!important;min-height:58px!important}
+}
+@media(max-width:420px){
+ #app .z-nav-item{font-size:10px!important}
+ #app .z-nav-icon{width:38px!important}
+}
