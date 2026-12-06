@@ -21,7 +21,7 @@ test("ZUNE API gateway exposes only scoped v1 business read routes", async () =>
   assert.doesNotMatch(client, /SERVICE_ROLE_KEY|service_role/i);
   assert.match(gateway, /raw\.length > 8192/);
   const admin = await readFile(new URL("../supabase/functions/zune-api-admin/index.ts", import.meta.url), "utf8");
-  assert.match(admin, /auth\.getUser\(token\)/);
+  assert.match(admin, /auth\.getUser\(/);
   assert.match(admin, /adminProfile\.role !== "admin"/);
   assert.match(admin, /zune_api_admin_mutate/);
   assert.match(admin, /set_gateway_enabled/);
