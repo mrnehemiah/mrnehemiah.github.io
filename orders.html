@@ -7,19 +7,25 @@
 <meta name="description" content="Oda zako za ZUNE Marketplace.">
 <title>Oda zangu · ZUNE</title>
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" href="./orders.css?v=1">
+<link rel="stylesheet" href="./orders.css?v=20261206-navigation-a">
   <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
 <script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script><script src="./zune-neon-theme.js?v=20261130-2" defer></script>
   <link rel="stylesheet" href="./marketplace-purchase-flow-premium.css?v=20261204-purchase-flow-v1">\n</head>
 <body class="z-orders-body">
 <header class="orders-topbar">
-  <a href="./account.html" class="orders-back">← Akaunti</a>
-  <a href="./index.html" class="orders-brand">ⓏⓊⓃⒺ</a>
-  <span class="orders-top-label">ODA</span>
+  <a href="./index.html" class="orders-brand" aria-label="ZUNE Home">ZUNE</a>
+  <form class="orders-search" action="./index.html" method="get"><input type="hidden" name="tab" value="explore"><input type="search" name="q" placeholder="Tafuta bidhaa au maduka..." aria-label="Tafuta bidhaa au maduka"><button type="submit" aria-label="Tafuta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></button></form>
+  <div class="orders-top-actions"><a class="orders-top-icon" href="./notifications.html" aria-label="Arifa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 4.8-1.6 6.5-2.7 7.8A1 1 0 0 0 4 17.5h16a1 1 0 0 0 .7-1.7C19.6 14.5 18 12.8 18 8ZM9.5 20a2.5 2.5 0 0 0 5 0"/></svg></a><a class="orders-top-icon" href="./account.html" aria-label="Akaunti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a></div>
 </header>
 <main class="orders-shell" id="orders-app" aria-live="polite" aria-busy="true">
   <div class="orders-loading"><span class="orders-spinner"></span><p>Inapakia oda zako...</p></div>
 </main>
+<nav class="orders-bottom-nav" aria-label="Main navigation">
+  <a href="./index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><small>Home</small></a>
+  <a href="./index.html?tab=explore"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M14 8l-2 5-5 2 2-5z"/></svg></span><small>Explore</small></a>
+  <a class="active" href="./orders.html" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.3 7.6 7.7 4.3 7.7-4.3M12 12v9"/></svg></span><small>Orders</small></a>
+  <a href="./account.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><small>Account</small></a>
+</nav>
 <script type="module" src="./orders.js?v=product-variants-orders-1"></script>
   <script type="module" src="./marketplace-template.js?v=1"></script>
 </body>

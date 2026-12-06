@@ -120,6 +120,7 @@ const homeText = {
 
     home: "Nyumbani",
     explore: "Gundua",
+    orders: "Oda",
     cart: "Kikapu",
     saved: "Zilizohifadhiwa",
     me: "Akaunti",
@@ -182,6 +183,7 @@ const homeText = {
 
     home: "Home",
     explore: "Explore",
+    orders: "Orders",
     cart: "Cart",
     saved: "Saved",
     me: "Account",
@@ -324,6 +326,7 @@ function zIcon(name) {
     store: '<path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',
 
     explore: '<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M14 8l-2 5-5 2 2-5z"/>',
+    package: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.3 7.6 7.7 4.3 7.7-4.3M12 12v9M8 5.2l8 4.5"/>',
 
     live: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/><path d="M3 7h2M19 7h2M3 17h2M19 17h2"/>',
     tracking: '<path d="M3 6.5 9 3l6 3.5 6-3.5v14L15 20.5 9 17l-6 3.5z"/><path d="M9 3v14M15 6.5v14"/><circle cx="15" cy="10" r="2"/><path d="M15 12v2"/>',
@@ -2870,9 +2873,8 @@ function renderHomePage() {
       '<header class="z-home-header z-global-header">',
         '<div class="z-global-topbar">',
           '<button type="button" class="z-global-brand" data-nav="home" aria-label="ZUNE Home"><span class="z-global-logo">ZUNE</span><span class="z-global-brand-caption">MARKETPLACE</span></button>',
-          '<div class="z-global-promise"><span class="z-promise-dot"></span>' + (sw ? "Soko lako. Chaguo lisilo na kikomo." : "Your marketplace. Endless possibilities.") + '</div>',
           '<div class="z-home-actions"><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("notification") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a>',
-          '<button type="button" class="z-icon-button z-global-cart" data-open-cart aria-label="' + tx("cart") + '">' + zIcon("cart") + '<span class="z-cart-badge" data-cart-count hidden>0</span></button></div>',
+          '<button type="button" class="z-icon-button z-global-account" data-nav="me" aria-label="' + (sw ? "Akaunti" : "Account") + '" title="' + (sw ? "Akaunti" : "Account") + '">' + zIcon("account") + '</button></div>',
         '</div>',
         '<div class="z-global-search-row"><div class="z-search-premium" id="z-search-premium"><label class="z-search-box z-search-premium-box">' + zIcon("search") +
           '<input id="z-home-search" type="search" placeholder="' + tx("search") + '" value="' + safe(homeState.search) + '" autocomplete="off" aria-controls="z-search-suggestions" aria-expanded="false">',
@@ -3225,21 +3227,21 @@ function ensureMarketplaceNavigationStyles() {
   style.id = "zune-marketplace-navigation-responsive";
   style.textContent = `
     @media (min-width: 760px) {
-      .z-marketplace { padding-top: 64px; }
+      .z-marketplace { padding-top: 0; padding-bottom: 94px; }
       .z-marketplace .z-bottom-nav {
-        top: 0; bottom: auto; left: 0; right: 0;
-        justify-content: center; gap: 18px;
-        padding: 9px 20px;
-        border-top: 0; border-bottom: 1px solid var(--border, #e4ebe7);
-        box-shadow: 0 6px 22px rgba(0,0,0,.07);
+        top: auto; bottom: 0; left: 0; right: 0;
+        justify-content: center; gap: 22px;
+        padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border, #e4ebe7); border-bottom: 0;
+        box-shadow: 0 -6px 22px rgba(0,0,0,.07);
         backdrop-filter: blur(16px);
       }
       .z-marketplace .z-nav-item {
-        flex: 0 0 auto; min-width: 94px; min-height: 44px;
-        flex-direction: row; gap: 8px; font-size: 12px;
+        flex: 0 0 118px; min-height: 56px;
+        flex-direction: row; gap: 9px; font-size: 12px;
       }
-      .z-marketplace .z-nav-icon { width: 32px; height: 30px; }
-      .z-marketplace .z-home-header { top: 64px; }
+      .z-marketplace .z-nav-icon { width: 34px; height: 32px; }
+      .z-marketplace .z-home-header { top: 0; }
     }
     @media (max-width: 759px) {
       .z-marketplace { padding-top: 0; }
@@ -3357,20 +3359,23 @@ function ensureMarketplaceNavigationStyles() {
 function renderBottomNavigation() {
   if (homeState.activeTab === "reels") return "";
   ensureMarketplaceNavigationStyles();
-  // Account is the only item in the Marketplace bottom navigation.
   const items = [
+    { id: "home", label: tx("home"), icon: "home" },
+    { id: "explore", label: tx("explore"), icon: "explore" },
+    { id: "orders", label: tx("orders"), icon: "package" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
   return `
-    <nav class="z-bottom-nav" aria-label="Main navigation">
-      ${items.map(item => `
-        <button type="button"
-          class="z-nav-item ${(homeState.activeTab === item.id || (item.id === "explore" && homeState.activeTab === "categories")) ? "active" : ""}"
-          data-nav="${item.id}" aria-current="${(homeState.activeTab === item.id || (item.id === "explore" && homeState.activeTab === "categories")) ? "page" : "false"}">
-          <span class="z-nav-icon">${zIcon(item.icon)}</span>
-          <span>${item.label}</span>
-        </button>
-      `).join("")}
+    <nav class="z-bottom-nav" aria-label="${language() === "sw" ? "Urambazaji mkuu" : "Main navigation"}">
+      ${items.map(item => {
+        const active = homeState.activeTab === item.id || (item.id === "explore" && ["categories","stores"].includes(homeState.activeTab));
+        return `
+          <button type="button" class="z-nav-item ${active ? "active" : ""}"
+            data-nav="${item.id}" aria-current="${active ? "page" : "false"}">
+            <span class="z-nav-icon">${zIcon(item.icon)}</span>
+            <span>${item.label}</span>
+          </button>`;
+      }).join("")}
     </nav>
   `;
 }
@@ -3393,6 +3398,10 @@ function bindNavigation() {
     // Account is a dedicated standalone page.
     if (page === "me") {
       window.location.assign("./account.html");
+      return;
+    }
+    if (page === "orders") {
+      window.location.assign("./orders.html");
       return;
     }
     if (page === "delivery") {
@@ -3677,9 +3686,8 @@ function renderExplorePage() {
         <div class="z-home-top">
           <div class="z-home-brand"><div class="zune-logo">ⓏⓊⓃⒺ</div></div>
           <div class="z-home-actions">
-            <button type="button" class="z-icon-button" data-open-cart aria-label="${tx("cart")}">
-              ${zIcon("cart")}<span class="z-cart-badge" data-cart-count hidden>0</span>
-            </button>
+            <a class="z-icon-button z-home-notification-link" href="./notifications.html" aria-label="${language()==="sw"?"Arifa":"Notifications"}" title="${language()==="sw"?"Arifa":"Notifications"}">${zIcon("notification")}<span class="zune-bell-count" data-notification-count hidden>0</span></a>
+            <button type="button" class="z-icon-button z-global-account" data-nav="me" aria-label="${language()==="sw"?"Akaunti":"Account"}" title="${language()==="sw"?"Akaunti":"Account"}">${zIcon("account")}</button>
           </div>
         </div>
         <label class="z-search-box z-explore-search-box">
@@ -5122,10 +5130,13 @@ export async function renderMarketplaceHome({
   applyZuneTheme(localStorage.getItem("zune_theme") || "emerald");
   addHomeStyles();
 
-  // Fungua tab iliyoombwa na kiungo cha Account, kama ipo.
-  const requestedTab = new URLSearchParams(window.location.search).get("tab");
+  // Fungua sehemu iliyoombwa na kiungo cha Marketplace, kama ipo.
+  const queryParams = new URLSearchParams(window.location.search);
+  const requestedTab = queryParams.get("tab");
+  const requestedSearch = queryParams.get("q");
+  if (requestedSearch) homeState.search = requestedSearch.slice(0, 160);
   const allowedTabs = new Set(["home", "live", "reels", "explore", "stores", "categories", "cart", "saved", "wallet", "me", "features"]);
-  const initialTab = allowedTabs.has(requestedTab) ? requestedTab : "home";
+  const initialTab = allowedTabs.has(requestedTab) ? requestedTab : (requestedSearch ? "explore" : "home");
 
   // Onyesha ukurasa ulioombwa mara moja.
   renderMarketplacePage(initialTab);
