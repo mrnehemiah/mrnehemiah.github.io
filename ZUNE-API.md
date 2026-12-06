@@ -1,0 +1,52 @@
+# ZUNE API Contract — v1
+
+This repository is one client surface of the ZUNE ecosystem. API access is provided by the existing shared Supabase project; this document defines the repository's supported scope and safe integration rules. It does **not** create a separate database or expose privileged credentials.
+
+## Shared API base
+
+- Project: `https://rpkogiieegqgxqbzwxwo.supabase.co`
+- REST Data API: `/rest/v1`
+- Authentication: `/auth/v1`
+- Realtime: `/realtime/v1`
+- Storage: `/storage/v1`
+- Edge Functions: `/functions/v1/{function-slug}`
+
+Use the existing Supabase JavaScript client already configured by this repository. Send the public publishable key as the `apikey` header and the signed-in user's access token as `Authorization: Bearer <access_token>` when calling user-authorized endpoints. Let Supabase RLS enforce row-level access.
+
+## Common response and error rules
+
+- Treat successful Supabase responses as data returned by the requested operation; do not assume a write succeeded until the response has no error.
+- Surface safe, localized messages to users; keep technical details in diagnostics.
+- Handle `401` as an expired/missing session and `403` as insufficient permission.
+- Use bounded pagination, explicit selected columns, and request timeouts where appropriate.
+- Do not retry non-idempotent writes automatically unless an idempotency mechanism is present.
+
+## Security rules
+
+- Browser/mobile code may contain only the Supabase publishable key.
+- Never place a Supabase secret/service-role key, SMTP credential, payment-provider secret, or private signing key in this repository's client assets.
+- Never authorize based on editable `user_metadata`; use verified auth claims, trusted server-side role checks, and RLS.
+- Admin-only actions must be performed by a server-side Edge Function that independently verifies the caller's admin role.
+- Do not expose generic unrestricted table CRUD as an external public API.
+- Keep sensitive tables protected by RLS. A publishable key is not an authorization mechanism.
+
+## Versioning and compatibility
+
+This is the client contract label `v1`, not a claim that a new public gateway route has already been deployed. Existing Supabase REST, Auth, Realtime, Storage and Edge Function routes remain the actual transport. Breaking contract changes require a documented version update and coordinated client rollout.
+
+## Operational status
+
+The shared Supabase project and existing Edge Functions are already present. A dedicated ZUNE API Gateway, per-repository public API keys, external partner access, and API usage dashboard are **not yet deployed**. Do not advertise those as available until implementation, security review and deployment are complete.
+
+## Repository scope — Marketplace
+
+Owns public customer-facing catalog discovery, store browsing, checkout initiation, order status presentation, Reels/live discovery, and customer notifications.
+
+### Existing backend function integrations
+- `zune-shopping-assistant` — shopping assistant requests.
+- `marketplace-live` — marketplace live-shopping operations.
+- `zune-send-push` — push delivery (server-side authorization required).
+- `zune-order-payment-webhook` — payment-provider webhook receiver; never call it from a browser.
+
+### Data access
+Use the existing REST resources and RLS policies for public products/stores and the authenticated customer's own orders, profile and notification data. Never let the client set trusted order ownership, payment confirmation, seller verification, or delivery completion fields.
