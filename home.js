@@ -5130,7 +5130,7 @@ export async function renderMarketplaceHome({
   applyZuneTheme(localStorage.getItem("zune_theme") || "emerald");
   addHomeStyles();
 
-  // Fungua tab iliyoombwa na kiungo cha Account, kama ipo.
+  // Fungua sehemu iliyoombwa na kiungo cha Marketplace, kama ipo.
   const queryParams = new URLSearchParams(window.location.search);
   const requestedTab = queryParams.get("tab");
   const requestedSearch = queryParams.get("q");
