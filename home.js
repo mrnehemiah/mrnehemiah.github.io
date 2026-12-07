@@ -2883,8 +2883,7 @@ function renderHomePage() {
       '<header class="z-home-header z-global-header">',
         '<div class="z-global-topbar">',
           '<button type="button" class="z-global-brand" data-nav="home" aria-label="ZUNE Home"><span class="z-global-logo">ZUNE</span><span class="z-global-brand-caption">MARKETPLACE</span></button>',
-          '<div class="z-home-actions"><button type="button" class="z-icon-button z-global-cart" data-open-cart aria-label="' + (sw ? "Kikapu" : "Cart") + '" title="' + (sw ? "Kikapu" : "Cart") + '">'+ zIcon("cart") +'<span class="zune-cart-count" data-cart-count hidden>0</span></button><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("bellModern") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a>',
-          '<button type="button" class="z-icon-button z-global-account" data-nav="me" aria-label="' + (sw ? "Akaunti" : "Account") + '" title="' + (sw ? "Akaunti" : "Account") + '">' + zIcon("account") + '</button></div>',
+          '<div class="z-home-actions"><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("bellModern") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a></div>',
         '</div>',
         '<div class="z-global-search-row"><div class="z-search-premium" id="z-search-premium"><label class="z-search-box z-search-premium-box">' + zIcon("search") +
           '<input id="z-home-search" type="search" placeholder="' + tx("search") + '" value="' + safe(homeState.search) + '" autocomplete="off" aria-controls="z-search-suggestions" aria-expanded="false">',
@@ -3380,9 +3379,8 @@ function renderBottomNavigation() {
   const items = [
     { id: "home", label: tx("home"), icon: "home" },
     { id: "explore", label: tx("explore"), icon: "explore" },
-    { id: "stores", label: language() === "sw" ? "Maduka" : "Stores", icon: "store" },
-    { id: "saved", label: tx("saved"), icon: "saved" },
-    { id: "orders", label: tx("orders"), icon: "package" },
+    { id: "wallet", label: language() === "sw" ? "Wallet" : "Wallet", icon: "wallet" },
+    { id: "tracking", label: language() === "sw" ? "Ufuatiliaji" : "Tracking", icon: "package" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
   return `
@@ -3420,8 +3418,12 @@ function bindNavigation() {
       window.location.assign("./account.html");
       return;
     }
-    if (page === "orders") {
-      window.location.assign("./orders.html");
+    if (page === "tracking") {
+      window.location.assign("./orders.html#tracking");
+      return;
+    }
+    if (page === "wallet") {
+      void renderMarketplacePage("wallet");
       return;
     }
     if (page === "delivery") {
