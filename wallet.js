@@ -126,6 +126,7 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
     root.querySelector("[data-zw-title]").textContent = title;
     root.querySelector("[data-zw-body]").innerHTML = body;
     modal.hidden = false;
+    bindModalForms();
     modal.querySelector("input,select,button")?.focus();
   };
   const closeModal = () => { const modal = root.querySelector("[data-zw-modal]"); if (modal) modal.hidden = true; };
@@ -182,6 +183,47 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
   const openPin = () => {
     const body = "<form data-zw-pin-form class='zw-form'><label>" + t("PIN mpya (tarakimu 6)","New PIN (6 digits)") + "<input name='new_pin' type='password' inputmode='numeric' pattern='[0-9]{6}' minlength='6' maxlength='6' autocomplete='new-password' required></label><label>" + t("Rudia PIN mpya","Confirm new PIN") + "<input name='confirm_pin' type='password' inputmode='numeric' pattern='[0-9]{6}' minlength='6' maxlength='6' autocomplete='new-password' required></label>" + (state.settings.pin_configured ? "<label>" + t("PIN ya sasa","Current PIN") + "<input name='current_pin' type='password' inputmode='numeric' pattern='[0-9]{6}' minlength='6' maxlength='6' autocomplete='current-password' required></label>" : "") + "<p class='zw-form-hint'>" + t("PIN itahifadhiwa kama hash salama upande wa seva. Usimshirikishe mtu yeyote.","Your PIN is stored as a secure hash on the server. Never share it.") + "</p><button type='submit' class='zw-form-submit'>" + t("Hifadhi PIN","Save PIN") + "</button></form>";
     modalOpen(t("Usalama wa Wallet","Wallet security"),body);
+  };
+
+  const bindModalForms = () => {
+    root.querySelector("[data-zw-topup-form]")?.addEventListener("submit",async event => {
+      event.preventDefault(); const form=event.currentTarget; setBusy(form,true,t("Endelea","Continue"));
+      try {
+        const amount=Number(form.amount.value);
+        if(!Number.isSafeInteger(amount)||amount<1000) throw new Error(t("Weka kiasi sahihi cha angalau TSh 1,000.","Enter a valid amount of at least TZS 1,000."));
+        const result=await callRpc("wallet_create_topup",{p_network_code:form.network.value,p_amount:amount});
+        if(!result?.success) throw new Error(result?.message||t("Ombi la top-up halikukubaliwa.","Top-up request was not accepted."));
+        form.innerHTML="<div class='zw-modal-note'><b>"+t("Ombi limeundwa — halijalipwa bado","Request created — not paid yet")+"</b><span>Reference: "+esc(result.reference_code)+"</span><span>"+t("Lipa kwa: ","Pay to: ")+esc(result.pay_to_number)+(result.pay_to_name?" · "+esc(result.pay_to_name):"")+"</span><span>"+esc(result.instructions||"")+"</span><span>"+t("Muda wa mwisho: ","Expires: ")+esc(dateLabel(result.expires_at))+"</span><p>"+t("Salio litaongezwa baada ya provider kuthibitisha malipo.","Your wallet will be credited after provider confirmation.")+"</p></div>";
+        state.notice=t("Maelekezo ya malipo yameandaliwa. Subiri uthibitisho wa provider.","Payment instructions created. Await provider confirmation."); await load();
+      } catch(e) { setBusy(form,false,t("Endelea","Continue")); formMessage(form,e.message); }
+    });
+    root.querySelector("[data-zw-account-form]")?.addEventListener("submit",async event => {
+      event.preventDefault(); const form=event.currentTarget; setBusy(form,true,t("Hifadhi akaunti","Save account"));
+      try {
+        const result=await callRpc("wallet_add_payout_account",{p_method:form.method.value,p_account_holder_name:form.holder.value.trim(),p_account_reference:form.reference.value.trim(),p_bank_name:form.bank_name?.value.trim()||null,p_bank_branch:form.bank_branch?.value.trim()||null});
+        if(!result?.success) throw new Error(result?.message||t("Akaunti haijahifadhiwa.","Account was not saved."));
+        state.notice=t("Akaunti imehifadhiwa na inasubiri uthibitisho wa Admin.","Account saved and awaiting Admin verification."); await load(); openAccounts();
+      } catch(e) { setBusy(form,false,t("Hifadhi akaunti","Save account")); formMessage(form,e.message); }
+    });
+    root.querySelector("[data-zw-withdraw-form]")?.addEventListener("submit",async event => {
+      event.preventDefault(); const form=event.currentTarget; setBusy(form,true,t("Tuma ombi","Submit request"));
+      try {
+        const amount=Number(form.amount.value);
+        if(!Number.isSafeInteger(amount)||amount<1000) throw new Error(t("Weka kiasi sahihi cha angalau TSh 1,000.","Enter a valid amount of at least TZS 1,000."));
+        const result=await callRpc("wallet_create_withdrawal",{p_account_id:form.account_id.value,p_amount:amount,p_pin:form.pin.value,p_idempotency_key:crypto.randomUUID(),p_passkey_challenge_id:null});
+        if(!result?.success) throw new Error(result?.code==="INVALID_PIN"?t("PIN si sahihi.","Incorrect PIN."):result?.code==="PIN_LOCKED"?t("PIN imefungwa kwa muda. Jaribu tena baadaye.","PIN is temporarily locked. Try again later."):result?.message||t("Ombi halikukubaliwa.","Request was not accepted."));
+        state.notice=t("Ombi limetumwa. Linasubiri idhini ya Admin.","Withdrawal request submitted. Awaiting Admin approval."); await load(); closeModal();
+      } catch(e) { setBusy(form,false,t("Tuma ombi","Submit request")); formMessage(form,e.message); }
+    });
+    root.querySelector("[data-zw-pin-form]")?.addEventListener("submit",async event => {
+      event.preventDefault(); const form=event.currentTarget; setBusy(form,true,t("Hifadhi PIN","Save PIN"));
+      try {
+        if(form.new_pin.value!==form.confirm_pin.value) throw new Error(t("PIN mpya hazifanani.","The new PINs do not match."));
+        const result=await callRpc("wallet_set_pin",{p_new_pin:form.new_pin.value,p_current_pin:form.current_pin?.value||null});
+        if(!result?.success) throw new Error(result?.code==="INVALID_CURRENT_PIN"?t("PIN ya sasa si sahihi.","Current PIN is incorrect."):result?.message||t("PIN haijahifadhiwa.","PIN was not saved."));
+        state.notice=t("PIN ya Wallet imewekwa salama.","Wallet PIN saved securely."); await load(); closeModal();
+      } catch(e) { setBusy(form,false,t("Hifadhi PIN","Save PIN")); formMessage(form,e.message); }
+    });
   };
 
   const bind = () => {
