@@ -19,6 +19,25 @@ CREATE INDEX IF NOT EXISTS account_deletion_requests_auto_due_idx
   ON public.account_deletion_requests (scheduled_for, requested_at)
   WHERE deletion_type = 'permanent' AND status IN ('pending','blocked');
 
+CREATE OR REPLACE FUNCTION public.account_deletion_set_cancelled_at()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $
+BEGIN
+  IF current_setting('zune.account_deletion_worker', true) = 'on' THEN
+    NEW.updated_at := pg_catalog.now();
+    RETURN NEW;
+  END IF;
+  IF OLD.status IN ('pending','blocked') AND NEW.status = 'cancelled' THEN
+    NEW.cancelled_at := pg_catalog.now();
+    NEW.updated_at := pg_catalog.now();
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'Only cancellation of a pending or blocked deletion request is allowed';
+END;
+$;
+
 CREATE OR REPLACE FUNCTION public.zune_cancel_my_account_deletion(p_request_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -64,6 +83,7 @@ DECLARE
   v_blocked integer := 0;
   v_role text;
 BEGIN
+  PERFORM set_config('zune.account_deletion_worker', 'on', true);
   IF p_batch_size < 1 OR p_batch_size > 200 THEN
     RAISE EXCEPTION 'Invalid batch size';
   END IF;
@@ -146,8 +166,6 @@ BEGIN
         date_of_birth = NULL,
         gender = NULL,
         residential_address = NULL,
-        zune_id = NULL,
-        vendor_code = NULL,
         account_status = 'removed',
         removed_at = now(),
         suspended_at = NULL,
