@@ -728,3 +728,25 @@ html[data-theme=light] .z-notifications-page,body[data-theme=light] .z-notificat
 @media(max-width:520px){.z-notifications-page{max-width:none;padding:15px 13px 30px}.z-notification-categories{margin-right:-13px;padding-right:13px}.z-notification-category{min-height:36px;padding:0 12px;font-size:10px}}@media(prefers-reduced-motion:reduce){.z-notification-category{transition:none}}
 /* New Activity entry point and live unread count */
 .z-notification-category.z-notification-new-activity{display:inline-flex;align-items:center;gap:8px;border-color:color-mix(in srgb,var(--notification-primary) 34%,var(--notification-border));color:var(--notification-primary);font-weight:900}.z-notification-category.z-notification-new-activity.active{color:#fff}.z-new-activity-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#d9485f;color:#fff;font-size:10px;font-weight:900;line-height:1}.z-new-activity-count[hidden]{display:none!important}.z-notification-category.z-notification-new-activity.active .z-new-activity-count{background:#fff;color:var(--notification-primary-deep)}
+
+
+/* ZUNE Notifications — unified SVG icon treatment */
+.z-notifications-header svg,.z-notification-category svg,.z-notification-summary-icon svg,
+.z-notification-icon svg,.z-preview-icon svg{
+  width:24px;height:24px;display:block;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+.z-notifications-back svg{width:21px;height:21px}
+.z-notification-settings svg{width:21px;height:21px}
+.z-notification-category{display:inline-flex;align-items:center;gap:8px}
+.z-notification-category svg{width:16px;height:16px;flex:0 0 16px}
+.z-notification-summary-icon svg{width:31px;height:31px}
+.z-notification-icon{display:grid;place-items:center;flex:0 0 56px;transition:transform .18s ease}
+.z-notification-icon svg,.z-preview-icon svg{width:25px;height:25px}
+.z-notification-item{cursor:pointer}
+.z-notification-item:hover .z-notification-icon{transform:translateY(-2px) scale(1.04)}
+.z-notification-item:focus-visible,.z-notification-category:focus-visible,
+.z-notification-tab:focus-visible,.z-notifications-back:focus-visible,
+.z-notification-settings:focus-visible{outline:3px solid color-mix(in srgb,var(--notification-primary) 45%,transparent);outline-offset:3px}
+.z-notifications-page .z-push-copy::before{content:"";background-image:url("./icon.svg");background-size:58%;background-position:center;background-repeat:no-repeat}
+@media(max-width:520px){.z-notification-icon{flex-basis:49px}.z-notification-icon svg{width:23px;height:23px}}
