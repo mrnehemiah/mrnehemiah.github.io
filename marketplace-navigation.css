@@ -21,7 +21,7 @@ body:has(.z-main-marketplace-nav){padding-bottom:calc(104px + env(safe-area-inse
 @media(max-width:390px){.z-main-marketplace-nav{left:7px!important;right:7px!important;gap:1px!important;padding-left:4px!important;padding-right:4px!important}.z-main-marketplace-nav .z-nav-item small{font-size:8px!important}.z-main-marketplace-nav .z-nav-icon{width:33px!important;height:29px!important}.z-main-marketplace-nav .z-nav-icon svg{width:20px!important;height:20px!important}}
 @media(prefers-reduced-motion:reduce){.z-main-marketplace-nav,.z-main-marketplace-nav *,.z-marketplace{transition:none!important;animation:none!important}.z-main-marketplace-nav.is-hidden{transform:none!important;opacity:1!important}}
 
-body:has(.z-main-marketplace-nav){animation:zuneUniversalPageEnter .22s ease both}
+body:has(.z-main-marketplace-nav){animation:zuneUniversalBodyEnter .22s ease both}@keyframes zuneUniversalBodyEnter{from{opacity:.88}to{opacity:1}}
 .z-universal-wallet-header{position:sticky;top:0;z-index:120;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:var(--surface,#fff);border-bottom:1px solid var(--border,#e3eae6)}
 .z-universal-wallet-brand{color:var(--primary,#087a55);font-size:21px;font-weight:950;letter-spacing:.12em;text-decoration:none}
 .z-universal-wallet-header>div{display:flex;align-items:center;gap:9px}
