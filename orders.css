@@ -61,3 +61,9 @@
 .order-return-chip{padding:5px 8px;border-radius:99px;background:color-mix(in srgb,var(--primary) 10%,var(--surface));color:var(--primary);font-size:9px;font-weight:850;text-transform:capitalize}
 .order-return-locked{flex-basis:100%;margin:0 12px 12px;color:var(--text-muted);font-size:10px}
 @media(max-width:520px){.order-return{margin:8px 10px 11px;padding:11px}.order-return form{grid-template-columns:1fr}.order-return label,.order-return button{grid-column:1/-1}}
+
+/* Always-visible live tracking action on each order card with an assigned delivery. */
+.orders-live-track-prominent{width:calc(100% - 28px);justify-content:center;margin:0 14px 13px;padding:13px 16px;border-radius:13px;background:linear-gradient(115deg,#176fc0,#2353a6);box-shadow:0 7px 18px rgba(35,83,166,.16);font-size:12px;letter-spacing:.1px}
+.orders-live-track-prominent span{margin-left:auto;font-size:16px}
+.orders-live-track-prominent:active{transform:translateY(1px)}
+@media(prefers-reduced-motion:reduce){.orders-live-track-prominent:active{transform:none}}
