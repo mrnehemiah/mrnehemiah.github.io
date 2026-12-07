@@ -1,3 +1,28 @@
 <!doctype html>
-<html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101d39"><title>Tracking | ZUNE Marketplace</title><link rel="stylesheet" href="./tracking-marketplace.css?v=20261207-v1"><link rel="stylesheet" href="./marketplace-navigation.css?v=20261207-fixed-navigation-v2"></head>
-<body><header class="track-head"><a href="./index.html" class="brand">ZUNE</a><span>ORDER TRACKING</span></header><main class="track-shell"><section class="intro"><p class="eyebrow">ZUNE DELIVERY</p><h1>Fuatilia oda zako</h1><p>Angalia hali ya oda na ufuatilie delivery zako moja baada ya nyingine.</p></section><div id="trackNotice" class="notice" role="status">Inapakia oda zako...</div><section class="stats" id="trackStats" hidden><article><small>Active deliveries</small><b id="activeCount">0</b></article><article><small>Delivered</small><b id="deliveredCount">0</b></article><article><small>All orders</small><b id="allCount">0</b></article></section><nav class="filters" aria-label="Chuja oda"><button class="selected" data-filter="active">Active</button><button data-filter="delivered">Delivered</button><button data-filter="all">All Orders</button></nav><section id="trackingList" class="tracking-list" aria-live="polite"></section></main><script type="module" src="./tracking-marketplace.js?v=20261207-v1"></script><script type="module" src="./marketplace-navigation.js?v=20261207-live-tracking-v1"></script></body></html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087A55">
+<meta name="description" content="Fuatilia oda, malipo, marejesho na delivery zako za ZUNE Marketplace sehemu moja.">
+<title>Tracking ya oda · ZUNE</title>
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./orders.css?v=20261206-navigation-a">
+<link rel="stylesheet" href="./marketplace-navigation.css?v=20261207-fixed-navigation-v2">
+  <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
+<script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script><script src="./zune-neon-theme.js?v=20261130-2" defer></script>
+  <link rel="stylesheet" href="./marketplace-purchase-flow-premium.css?v=20261204-purchase-flow-v1">\n</head>
+<body class="z-orders-body">
+<header class="orders-topbar">
+  <a href="./index.html" class="orders-brand" aria-label="ZUNE Home">ZUNE</a>
+  <form class="orders-search" action="./index.html" method="get"><input type="hidden" name="tab" value="explore"><input type="search" name="q" placeholder="Tafuta bidhaa au maduka..." aria-label="Tafuta bidhaa au maduka"><button type="submit" aria-label="Tafuta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></button></form>
+  <div class="orders-top-actions"><a class="orders-top-icon" href="./notifications.html" aria-label="Arifa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 4.8-1.6 6.5-2.7 7.8A1 1 0 0 0 4 17.5h16a1 1 0 0 0 .7-1.7C19.6 14.5 18 12.8 18 8ZM9.5 20a2.5 2.5 0 0 0 5 0"/></svg></a><a class="orders-top-icon" href="./account.html" aria-label="Akaunti"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a></div>
+</header>
+<main class="orders-shell" id="orders-app" data-tracking-hub="true" aria-live="polite" aria-busy="true">
+  <div class="orders-loading"><span class="orders-spinner"></span><p>Inapakia oda zako...</p></div>
+</main>
+<script type="module" src="./orders.js?v=20261208-unified-tracking-hub"></script>
+  <script type="module" src="./marketplace-template.js?v=1"></script>
+  <script type="module" src="./marketplace-navigation.js?v=20261207-universal-navigation-v1"></script>
+</body>
+</html>
