@@ -69,10 +69,27 @@ function normalizeKnowledgeText(value) {
  return normalizeSwahiliQuery(value);
 }
 
+// Question scaffolding is not evidence for a Marketplace topic. In particular,
+// "how do I sign in with Google?" must not match checkout just because both
+// contain generic question words expanded by the bilingual synonym lexicon.
+const MATCH_STOP_WORDS = new Set([
+ "a","about","am","an","and","are","as","at","be","been","being","by",
+ "can","could","did","do","does","doing","for","from","had","has","have",
+ "he","her","hers","him","his","how","i","if","in","into","is","it","its",
+ "me","my","of","on","or","our","ours","please","she","should","so","that",
+ "the","their","theirs","them","they","this","to","us","was","we","were",
+ "what","when","where","which","who","whom","why","will","with","would",
+ "you","your","yours"
+]);
+
+function getMeaningfulMatchTokens(value) {
+ return expandSwahiliTokens(value).filter(token => !MATCH_STOP_WORDS.has(token.toLowerCase()));
+}
+
 export function answerZuneKnowledge(question, lang="sw", previousTopic=null) {
  const q=normalizeKnowledgeText(question);
  if(!q) return null;
- const queryTokens=new Set(expandSwahiliTokens(question));
+ const queryTokens=new Set(getMeaningfulMatchTokens(question));
  const follow=/^(?:inafanyikaje|inafanyaje|vipi sasa|endelea|fafanua zaidi|zaidi|hatua zake|how does (?:it|that) work|explain more|tell me more|what next)(?:\s|$)/.test(q);
  if(follow && previousTopic) {
   const item=KNOWLEDGE.find(x=>x.topic===previousTopic);
@@ -89,7 +106,7 @@ export function answerZuneKnowledge(question, lang="sw", previousTopic=null) {
    else if(!t.includes(" ")) {
     if(queryTokens.has(t)) singleScore=Math.max(singleScore,3);
    } else {
-    const termTokens=expandSwahiliTokens(term);
+    const termTokens=getMeaningfulMatchTokens(term);
     const overlap=termTokens.filter(token=>queryTokens.has(token)).length;
     if(overlap) overlapScore=Math.max(overlapScore,Math.min(3,overlap*1.15));
    }
