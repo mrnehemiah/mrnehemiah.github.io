@@ -6,7 +6,7 @@
     'account.html','account-data.html','account-lifecycle.html','addresses.html',
     'orders.html','wallet.html','notifications.html','messages.html',
     'privacy-security.html','settings.html','verification.html','profile.html',
-    'public-profile.html','zune-public-profile.html','qr-code.html',
+    'public-profile.html','zune-public-profile.html','qr-code.html','profile-edit.html',
     'seller-application.html'
   ]);
   const deliveryPages = new Set([
