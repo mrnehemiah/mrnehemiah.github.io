@@ -29,11 +29,12 @@ async function assertActiveCustomer(user) {
   if (!user?.id) return user;
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("account_status, removed_at, removal_type")
+    .select("account_status, removed_at, removal_type, role")
     .eq("id", user.id)
     .maybeSingle();
   if (error) throw error;
   if (
+    String(profile?.role || "").toLowerCase() !== "admin" &&
     profile?.account_status === "suspended" &&
     profile.removal_type === "temporary" &&
     !profile.removed_at
