@@ -18,7 +18,7 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'Not authenticated';
   END IF;
-  IF p_action NOT IN ('deactivate', 'reactivate') THEN
+  IF p_action IS NULL OR p_action NOT IN ('deactivate', 'reactivate') THEN
     RAISE EXCEPTION 'Invalid account lifecycle action';
   END IF;
 
@@ -38,6 +38,9 @@ BEGIN
     END IF;
     IF v_status = 'suspended' AND v_removal_type = 'temporary' THEN
       RETURN jsonb_build_object('ok', true, 'status', 'suspended', 'unchanged', true);
+    END IF;
+    IF v_status = 'suspended' AND v_removal_type IS DISTINCT FROM 'temporary' THEN
+      RAISE EXCEPTION 'An account suspended by Admin or policy cannot be reactivated by the customer.';
     END IF;
     PERFORM set_config('zune.account_lifecycle_rpc', 'on', true);
     UPDATE public.profiles
