@@ -40,12 +40,12 @@ function render(){
  const visible=groups.filter(group=>currentFilter==="all"||groupStatus(group)===currentFilter);
  const filters=["all","pending","confirmed","completed","cancelled"];
  app.setAttribute("aria-busy","false");
- const trackingMode=location.hash.toLowerCase().includes("tracking");
+ const trackingMode=location.pathname.split("/").pop()==="tracking.html"||location.hash.toLowerCase().includes("tracking");
  const headingTitle=trackingMode?(lang==="en"?"Track your deliveries":"Ufuatiliaji wa oda"):t("title");
  const headingSubtitle=trackingMode?(lang==="en"?"See the latest delivery status and timeline for each order.":"Angalia hali ya usafirishaji na hatua za kila oda."):t("subtitle");
  app.innerHTML='<div class="orders-heading"><div><span class="orders-kicker">ⓏⓊⓃⒺ MARKETPLACE</span><h1>'+headingTitle+'</h1><p>'+headingSubtitle+'</p></div><span class="orders-count">'+groups.length+' '+(lang==="en"?"orders":"oda")+'</span></div><nav class="orders-filters" aria-label="Chuja oda">'+filters.map(k=>'<button type="button" class="orders-filter '+(currentFilter===k?"active":"")+'" data-filter="'+k+'">'+t(k)+'</button>').join("")+'</nav><section class="orders-list">'+(visible.length?visible.map(orderCard).join(""):'<div class="orders-empty"><div class="orders-empty-icon">🛍️</div><h2>'+(groups.length?t("notFound"):t("empty"))+'</h2><p>'+(!groups.length?t("emptyText"):"")+'</p><a class="orders-primary" href="./index.html">'+t("shop")+'</a></div>')+'</section>'+renderReturnsHistory();
  app.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;render();}));
- app.querySelectorAll("[data-order-toggle]").forEach(b=>{const panel=document.getElementById("details-"+b.dataset.orderToggle);if(trackingMode&&panel){panel.hidden=false;b.textContent=t("hide");}b.addEventListener("click",()=>{if(!panel)return;const opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?t("hide"):t("details");});});
+ app.querySelectorAll("[data-order-toggle]").forEach(b=>{const panel=document.getElementById("details-"+b.dataset.orderToggle);b.addEventListener("click",()=>{if(!panel)return;const opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?t("hide"):t("details");});});
  app.querySelectorAll("[data-confirm-delivery]").forEach(b=>b.addEventListener("click",async()=>{
   if(!(await window.ZUNE_DIALOG.confirm("Unathibitisha kuwa umepokea bidhaa? Hatua hii itakamilisha delivery.",{title:"Thibitisha kupokea bidhaa",confirmText:"Nimepokea",cancelText:"Ghairi"})))return;
   b.disabled=true;
