@@ -502,3 +502,50 @@ a.account-static-action{text-decoration:none!important}
 [data-account-theme="dark"] .account-page-heading{border-color:rgba(130,205,157,.18);background:linear-gradient(120deg,#172b20,#1b3b2a)}
 [data-account-theme="dark"] .account-page-heading h1{color:#f0fff4}
 [data-account-theme="dark"] .account-page-heading p{color:#b8d1c0}
+
+/* BUYER ACCOUNT PREMIUM REFRESH — 07 DEC 2026 */
+body.z-account-body .account-page-heading{padding:0 3px 16px}
+body.z-account-body .account-page-heading small{font-size:10px;font-weight:850;letter-spacing:2px;color:#16835d}
+body.z-account-body .account-page-heading h1{font-size:clamp(25px,6vw,34px);letter-spacing:-1.2px;margin:5px 0;color:#153528}
+body.z-account-body .account-page-heading p{font-size:13px;color:#718078}
+body.z-account-body .account-root{display:flex;flex-direction:column;gap:20px;padding-bottom:8px}
+body.z-account-body .account-buyer-identity{overflow:hidden;border-radius:25px;background:#fff;box-shadow:0 14px 34px rgba(15,68,43,.10)!important}
+body.z-account-body .account-buyer-cover{height:104px;padding:18px 20px;display:flex;align-items:flex-start;justify-content:space-between;color:#fff;background:radial-gradient(circle at 85% 10%,#38b98266 0 20%,transparent 21%),linear-gradient(120deg,#063b2c,#087a55 58%,#16a875);position:relative;overflow:hidden}
+body.z-account-body .account-buyer-cover:after{content:"";position:absolute;width:180px;height:180px;border:1px solid #ffffff35;border-radius:50%;right:-50px;top:-110px;box-shadow:0 0 0 20px #ffffff0d,0 0 0 42px #ffffff0a}
+body.z-account-body .account-cover-wordmark{font-size:20px;font-weight:950;letter-spacing:-1px;text-shadow:0 3px 8px #001c13}
+body.z-account-body .account-cover-caption{font-size:9px;letter-spacing:1.4px;font-weight:800;opacity:.85}
+body.z-account-body .account-buyer-profile{display:flex;align-items:center;gap:13px;padding:0 17px 12px;margin-top:-33px;position:relative}
+body.z-account-body .account-tanzania-avatar{width:72px;height:72px;flex:0 0 72px;border-radius:50%;padding:3px;background:conic-gradient(#159447 0 34%,#f5d33b 34% 42%,#171717 42% 58%,#1687cb 58% 67%,#159447 67%);box-shadow:0 4px 13px #0b553a35}
+body.z-account-body .account-tanzania-avatar img,body.z-account-body .account-tanzania-avatar>span{width:100%;height:100%;display:grid;place-items:center;border:3px solid #fff;border-radius:50%;object-fit:cover;background:#e8f4ec;color:#087a55;font-weight:900;font-size:22px}
+body.z-account-body .account-buyer-details{flex:1;min-width:0;padding-top:30px;display:flex;flex-direction:column;gap:3px}
+body.z-account-body .account-buyer-details .account-name{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:17px;font-weight:850;color:#18382a}
+body.z-account-body .account-buyer-details>small{font-size:11px;color:#75847b;overflow-wrap:anywhere}
+body.z-account-body .account-verification-line{font-size:10px;font-weight:750;color:#16835d}
+body.z-account-body .account-edit-profile{margin-top:30px;border:1px solid #d8e9de;border-radius:11px;padding:8px 10px;color:#087a55;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}
+body.z-account-body .account-identity-toggle-buyer{display:flex;justify-content:space-between;width:100%;padding:11px 18px;border:0;border-top:1px solid #edf2ee;background:#fbfdfb;color:#087a55;font-size:12px;font-weight:800}
+body.z-account-body .account-identity-details{padding:13px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body.z-account-body .account-identity-details[hidden]{display:none}
+body.z-account-body .account-identity-details>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+body.z-account-body .account-identity-details small{font-size:10px;color:#7b8a81}
+body.z-account-body .account-identity-details b{font-size:12px;overflow-wrap:anywhere}
+body.z-account-body .account-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+body.z-account-body .account-section-heading h2{margin:0}
+body.z-account-body .account-section-heading>a{font-size:11px;color:#087a55;text-decoration:none;font-weight:800}
+body.z-account-body .account-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+body.z-account-body .account-quick-grid a{border-radius:17px!important;min-height:100px;padding:13px 5px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(160deg,#fff,#f7fbf8)}
+body.z-account-body .account-quick-grid a .account-row-icon{width:43px;height:43px;margin:0;border-radius:14px}
+body.z-account-body .account-quick-grid a .account-row-icon svg{width:21px;height:21px}
+body.z-account-body .account-quick-grid a small{font-size:10px;font-weight:800;color:#314b3d;text-align:center}
+body.z-account-body .account-list-section h2,body.z-account-body .account-quick-section h2{font-size:15px;font-weight:850;letter-spacing:-.2px;color:#1d3b2c}
+body.z-account-body .account-list-card{border-radius:19px!important;overflow:hidden;background:#fff}
+body.z-account-body .account-list-row{min-height:68px}
+body.z-account-body .account-row-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;flex:0 0 39px}
+body.z-account-body .account-row-icon svg{width:20px;height:20px}
+body.z-account-body .account-row-copy b{font-size:12px}
+body.z-account-body .account-row-copy small{font-size:10px}
+body.z-account-body .account-row-arrow{font-size:22px;color:#91a198}
+body.z-account-body .account-action-row{width:100%;border:0;text-align:left;background:#fff;color:inherit;cursor:pointer}
+body.z-account-body .account-logout-row .account-row-icon{color:#bd5148!important;background:#fff4f2!important}
+body.z-account-body .account-logout-row .account-row-copy b{color:#b64c43}
+@media(max-width:420px){body.z-account-body .account-quick-grid{gap:6px}body.z-account-body .account-quick-grid a{min-height:91px;padding:10px 2px}body.z-account-body .account-buyer-profile{gap:9px;padding-left:13px;padding-right:13px}body.z-account-body .account-edit-profile{padding:7px 8px;font-size:10px}}
+@media(prefers-reduced-motion:no-preference){body.z-account-body .account-tanzania-avatar{animation:accountFlagGlow 5s ease-in-out infinite}@keyframes accountFlagGlow{0%,100%{filter:saturate(1)}50%{filter:saturate(1.25) brightness(1.04)}}}
