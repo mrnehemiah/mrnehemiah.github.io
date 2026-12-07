@@ -75,7 +75,7 @@ async function init(){
  row("user",t("personal"),lang==="sw"?"Jina, simu na picha ya wasifu":"Name, phone and profile photo","./profile.html"),
  row("pin",t("addresses"),lang==="sw"?"Anwani za kupokea bidhaa":"Where your orders are delivered","./addresses.html"),
  row("qr",t("qr"),lang==="sw"?"Kitambulisho chako cha QR":"Your account QR identity","./qr-code.html"),
- row("store",t("stores"),lang==="sw"?"Maduka unayoyapenda":"Stores you follow","./index.html?tab=stores")
+ row("store",t("stores"),lang==="sw"?"Maduka unayofuatilia na arifa zake":"Followed stores and their updates","./following-stores.html")
  ],"account-personal-section")+
  group(t("settings"),[
  row("shield",t("security"),lang==="sw"?"Password, faragha na vifaa vilivyounganishwa":"Password, privacy and connected devices","./privacy-security.html"),
