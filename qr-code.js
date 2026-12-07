@@ -22,7 +22,6 @@ async function init() {
     if (!profile?.zune_id) throw new Error("ZUNE ID haijapatikana kwenye akaunti yako.");
 
     const publicUrl = new URL("./zune-public-profile.html", location.href);
-    publicUrl.searchParams.set("name", profile.full_name || user.user_metadata?.full_name || "Mtumiaji wa ZUNE");
     publicUrl.searchParams.set("zune_id", profile.zune_id);
 
     await QRCode.toCanvas(canvas, publicUrl.toString(), {
