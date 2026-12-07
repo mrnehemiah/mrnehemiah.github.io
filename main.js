@@ -1548,6 +1548,21 @@ async function startApp() {
           ? "Kuthibitisha akaunti kumechelewa. Angalia intaneti kisha jaribu tena."
           : "Account verification timed out. Check your connection and retry."
       );
+      const { data: lifecycleProfile, error: lifecycleError } = await supabase
+        .from("profiles")
+        .select("account_status, removed_at, removal_type")
+        .eq("id", authUser.id)
+        .maybeSingle();
+      if (lifecycleError) throw lifecycleError;
+      if (
+        lifecycleProfile?.account_status === "suspended" &&
+        lifecycleProfile.removal_type === "temporary" &&
+        !lifecycleProfile.removed_at
+      ) {
+        renderReactivationRequired(authUser);
+        return;
+      }
+
       if (authUser && !authUser.user_metadata?.account_type) {
         const metadataResult = await withStartupTimeout(
           () => supabase.auth.updateUser({ data: { account_type: "buyer" } }),
