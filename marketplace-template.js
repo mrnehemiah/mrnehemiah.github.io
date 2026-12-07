@@ -40,7 +40,9 @@ function applyTheme(theme,title="ZUNE Classic",key="classic") {
   if(theme.cards==="luxury")shadow="0 8px 24px #3b2d2010, inset 0 0 0 1px var(--zune-theme-accent)";
   if(theme.cards==="bold")shadow="0 8px 24px #b52c2c18";
   style.textContent=[
-    ":root{color-scheme:light}",
+    ":root{color-scheme:light;--primary:var(--zune-theme-primary);--primary-dark:var(--zune-theme-primary);--secondary:var(--zune-theme-accent);--background:var(--zune-theme-page);--surface:var(--zune-theme-surface);--text:var(--zune-theme-text);--text-muted:var(--zune-theme-muted);--border:color-mix(in srgb,var(--zune-theme-muted) 22%,transparent);--radius-sm:var(--zune-theme-radius);--radius-md:var(--zune-theme-radius);--radius-lg:var(--zune-theme-radius);--shadow:"+shadow+"}",
+    "body{background:var(--background)!important;color:var(--text)!important;font-family:var(--zune-theme-font)!important}",
+    "#app{background:var(--background)!important;color:var(--text)!important}",
     "#app .z-marketplace{font-family:var(--zune-theme-font)!important;background:var(--zune-theme-page)!important;color:var(--zune-theme-text)!important}",
     "#app .z-marketplace .z-home,#app .z-marketplace .z-global-home-content,#app .z-marketplace .z-explore-page{background:var(--zune-theme-page)!important;color:var(--zune-theme-text)!important}",
     "#app .z-marketplace .z-global-header,#app .z-marketplace .z-header,#app .z-marketplace .z-market-header{background:var(--zune-theme-surface)!important;border-color:color-mix(in srgb,var(--zune-theme-muted) 20%,transparent)!important}",
