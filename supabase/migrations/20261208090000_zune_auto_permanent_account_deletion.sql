@@ -171,6 +171,10 @@ BEGIN
       CONTINUE;
     END IF;
 
+    UPDATE public.account_deletion_requests
+    SET status = 'processing', processing_started_at = now(), updated_at = now()
+    WHERE id = r.id;
+
     -- Keep financial and order references intact. Erase direct identifiers and
     -- permanently disable the Auth identity instead of cascading profile FKs.
     UPDATE public.profiles
