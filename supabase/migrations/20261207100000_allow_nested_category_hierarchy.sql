@@ -18,7 +18,7 @@ as $$
 declare
   v_category public.product_categories%rowtype;
 begin
-  if auth.uid() is null or not public.zune_is_admin() then
+  if auth.uid() is null or not public.zune_is_admin() or not public.zune_current_session_valid() then
     raise exception 'Admin access required' using errcode='42501';
   end if;
 
@@ -84,7 +84,7 @@ declare
   v_category public.product_categories%rowtype;
   v_would_cycle boolean := false;
 begin
-  if auth.uid() is null or not public.zune_is_admin() then
+  if auth.uid() is null or not public.zune_is_admin() or not public.zune_current_session_valid() then
     raise exception 'Admin access required' using errcode='42501';
   end if;
   if p_id is null then raise exception 'Category ID is required'; end if;
