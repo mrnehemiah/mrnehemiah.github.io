@@ -21,3 +21,22 @@
 .orders-top-icon svg,.orders-search button svg,.orders-bottom-nav svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .orders-bottom-nav a span{display:grid;place-items:center}
 .orders-bottom-nav a span svg{width:22px;height:22px}
+
+
+/* Customer return request and refund tracking */
+.order-return{flex-basis:100%;margin:8px 0 2px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--background)}
+.order-return summary{color:var(--primary);font-size:11px;font-weight:900;cursor:pointer}
+.order-return form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.order-return label{display:grid;gap:5px;color:var(--text-muted);font-size:10px;font-weight:800}
+.order-return label:nth-of-type(3),.order-return label:nth-of-type(4),.order-return button{grid-column:1/-1}
+.order-return input,.order-return select,.order-return textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;font-size:11px}
+.order-return textarea{min-height:72px;resize:vertical}
+.returns-history{margin:18px 0;padding:17px;border:1px solid var(--border);border-radius:17px;background:var(--surface)}
+.returns-history>div small{color:var(--primary);font-size:9px;font-weight:900;letter-spacing:.12em}
+.returns-history h2{margin:4px 0 12px;font-size:16px}
+.returns-history article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0;border-top:1px solid var(--border)}
+.returns-history article b,.returns-history article strong{font-size:11px}
+.returns-history article small{display:block;margin-top:4px;color:var(--text-muted);font-size:10px;overflow-wrap:anywhere}
+.returns-history article p{grid-column:1/-1;margin:0;color:var(--text-muted);font-size:10px}
+.return-state{align-self:start;padding:5px 8px;border-radius:99px;background:var(--background);color:var(--primary);font-size:9px;font-weight:900;text-transform:capitalize}
+@media(max-width:420px){.order-return form{grid-template-columns:1fr}.order-return label,.order-return button{grid-column:1/-1}}
