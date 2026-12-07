@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#071d16">
 <title>Privacy & Security · ZUNE</title>
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" href="./privacy-security.css?v=account-preferences-v1-20261129">
+<link rel="stylesheet" href="./privacy-security.css?v=20261207-lifecycle-privacy">
   <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
 <script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script><script src="./zune-neon-theme.js?v=20261130-2" defer></script>
 </head>
@@ -27,17 +27,17 @@
 <section class="zps-view active" id="view-security">
  <div class="zps-section-head"><div><span class="zps-kicker">LAYER 01</span><h2>Account Security</h2><p>Linda akaunti yako dhidi ya ufikiaji usioidhinishwa.</p></div><span class="zps-section-symbol">⌑</span></div>
  <article class="zps-feature-card"><div class="zps-feature-icon">✳</div><div class="zps-feature-copy"><b>Password & access</b><small>Badilisha nenosiri la akaunti yako.</small></div><button class="zps-action" data-action="password">Manage <span>↗</span></button></article>
- <article class="zps-feature-card"><div class="zps-feature-icon">◈</div><div class="zps-feature-copy"><b>Two-factor authentication</b><small id="mfa-detail">Usajili mpya wa 2FA umesitishwa.</small></div><button class="zps-action" data-action="mfa">View policy <span>↗</span></button></article>
+ <article class="zps-feature-card"><div class="zps-feature-icon">◈</div><div class="zps-feature-copy"><b>Two-factor authentication</b><small id="mfa-detail">Usajili mpya wa 2FA umesitishwa kwenye ukurasa huu.</small></div><button class="zps-action" data-action="mfa">View policy <span>↗</span></button></article>
  <article class="zps-feature-card"><div class="zps-feature-icon">▣</div><div class="zps-feature-copy"><b>Devices & active sessions</b><small>Angalia vifaa na funga sessions nyingine.</small></div><button class="zps-action" data-action="sessions">View <span>↗</span></button></article>
  <article class="zps-feature-card"><div class="zps-feature-icon">◷</div><div class="zps-feature-copy"><b>Sign-in activity</b><small>Historia ya matukio ya usalama yaliyorekodiwa.</small></div><button class="zps-action" data-action="activity">View <span>↗</span></button></article>
  <div class="zps-inline-panel" id="security-panel" hidden></div>
 </section>
 <section class="zps-view" id="view-privacy">
  <div class="zps-section-head"><div><span class="zps-kicker">LAYER 02</span><h2>Privacy Controls</h2><p>Wewe ndiye unayechagua taarifa za kushiriki.</p></div><span class="zps-section-symbol">◉</span></div>
- <div class="zps-privacy-card"><div><b>Profile visibility</b><small>Hifadhi chaguo lako la mwonekano wa wasifu kwenye akaunti yako.</small></div><label class="zps-switch"><input type="checkbox" data-pref="profile_public" checked><span></span></label></div>
- <div class="zps-privacy-card"><div><b>Personalized recommendations</b><small>Hifadhi ruhusa ya mapendekezo binafsi kwenye akaunti yako.</small></div><label class="zps-switch"><input type="checkbox" data-pref="personalized" checked><span></span></label></div>
- <div class="zps-privacy-card"><div><b>Activity status</b><small>Hifadhi chaguo la kuonyesha hali yako ya shughuli.</small></div><label class="zps-switch"><input type="checkbox" data-pref="activity" checked><span></span></label></div>
- <div class="zps-info-note">Mapendeleo haya yanahifadhiwa kwenye akaunti yako kupitia Supabase na yanapatikana kwenye vifaa vyako. Utekelezaji wa mwonekano wa wasifu, hali ya shughuli na mapendekezo kwenye sehemu zote za Marketplace bado unahitaji kuunganishwa na mifumo husika; mipangilio hii peke yake haibadilishi RLS.</div>
+ <div class="zps-privacy-card"><div><b>Profile visibility</b><small>Dhibiti kama wasifu wako wa QR wa ZUNE unaweza kuonekana kwa watu wengine.</small></div><label class="zps-switch"><input type="checkbox" data-pref="profile_public" checked><span></span></label></div>
+ <div class="zps-privacy-card"><div><b>Personalized recommendations</b><small>Dhibiti kama historia yako ya kutazama, kuhifadhi na kikapu itumike kupanga mapendekezo.</small></div><label class="zps-switch"><input type="checkbox" data-pref="personalized" checked><span></span></label></div>
+ <div class="zps-privacy-card"><div><b>Activity status</b><small>Hifadhi ruhusa ya kuonyesha hali ya shughuli pale kipengele hicho kinapotumika.</small></div><label class="zps-switch"><input type="checkbox" data-pref="activity" checked><span></span></label></div>
+ <div class="zps-info-note">Mapendeleo huhifadhiwa kwenye Supabase. Profile visibility inadhibiti wasifu wa QR wa umma; personalized recommendations inadhibiti upangaji wa bidhaa kwenye Marketplace. Activity status huhifadhiwa kama chaguo la akaunti, lakini Marketplace bado haina kiashiria cha online/offline kinachoonyeshwa kwa watumiaji.</div>
 </section>
 <section class="zps-view" id="view-data">
  <div class="zps-section-head"><div><span class="zps-kicker">LAYER 03</span><h2>Your Data</h2><p>Fahamu na simamia taarifa zako za ZUNE.</p></div><span class="zps-section-symbol">▤</span></div>
@@ -47,7 +47,7 @@
 </section>
 <section class="zps-view" id="view-account">
  <div class="zps-section-head"><div><span class="zps-kicker">LAYER 04</span><h2>Account Lifecycle</h2><p>Simamisha au futa akaunti yako kwa utaratibu salama.</p></div><span class="zps-section-symbol">⌁</span></div>
- <article class="zps-lifecycle-card"><span class="zps-lifecycle-icon">Ⅱ</span><div><b>Temporarily deactivate</b><small>Simamisha akaunti kwa muda au irejeshe tena kwa uthibitisho wa 2FA.</small></div><button class="zps-action" data-action="deactivate">Manage <span>↗</span></button></article>
+ <article class="zps-lifecycle-card"><span class="zps-lifecycle-icon">Ⅱ</span><div><b>Temporarily deactivate</b><small>Simamisha akaunti kwa muda au irejeshe tena kwa uthibitisho wa maandishi.</small></div><button class="zps-action" data-action="deactivate">Manage <span>↗</span></button></article>
  <article class="zps-lifecycle-card danger"><span class="zps-lifecycle-icon">⌫</span><div><b>Delete my account</b><small>Soft delete au permanent deletion baada ya ukaguzi wa madeni, oda na wajibu wa kisheria.</small></div><button class="zps-action danger-text" data-action="delete">Review <span>↗</span></button></article>
  <div class="zps-warning"><b>Ulinzi wa rekodi za kifedha</b><p>Oda, malipo, wallet, miamala na audit records hazitafutwa kiholela. Ombi la kufuta akaunti lazima likaguliwe na kuhifadhi rekodi zinazotakiwa kisheria.</p></div>
 </section>
@@ -55,5 +55,5 @@
 <footer class="zps-footer">ZUNE MARKETPLACE · PRIVACY BY DESIGN · ENTERPRISE SECURITY</footer>
 </main>
 <div class="zps-modal" id="zps-modal" aria-hidden="true"><div class="zps-modal-card"><button class="zps-modal-close" id="zps-close" aria-label="Close">×</button><div id="zps-modal-content"></div></div></div>
-<script type="module" src="./privacy-security.js?v=account-preferences-v1-20261129"></script>
+<script type="module" src="./privacy-security.js?v=20261207-lifecycle-privacy"></script>
 </body></html>
