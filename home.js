@@ -2883,7 +2883,7 @@ function renderHomePage() {
       '<header class="z-home-header z-global-header">',
         '<div class="z-global-topbar">',
           '<button type="button" class="z-global-brand" data-nav="home" aria-label="ZUNE Home"><span class="z-global-logo">ZUNE</span><span class="z-global-brand-caption">MARKETPLACE</span></button>',
-          '<div class="z-home-actions"><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("bellModern") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a></div>',
+          '<div class="z-home-actions"><a class="z-icon-button z-home-cart-link" href="./cart.html" aria-label="' + tx("cart") + '" title="' + tx("cart") + '">' + zIcon("cart") + '<span class="z-cart-badge" data-cart-count hidden>0</span></a><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("bellModern") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a></div>',
         '</div>',
         '<div class="z-global-search-row"><div class="z-search-premium" id="z-search-premium"><label class="z-search-box z-search-premium-box">' + zIcon("search") +
           '<input id="z-home-search" type="search" placeholder="' + tx("search") + '" value="' + safe(homeState.search) + '" autocomplete="off" aria-controls="z-search-suggestions" aria-expanded="false">',
@@ -3101,7 +3101,7 @@ function bindSearchEvents() {
  const closeSuggestions=()=>{suggestionBox?.classList.remove("open");input.setAttribute("aria-expanded","false");};
  const runSearch=async value=>{
   const q=String(value||"").trim();if(!q)return;
-  clearTimeout(searchTimeout);input.value=q;homeState.search=q;homeState.selectedVendor="";homeState.selectedCategory="";homeState.selectedCategoryId="";homeState.selectedBrand="";homeState.page=0;homeState.products=[];homeState.hasMore=true;saveHistory(q);closeSuggestions();input.blur();await loadProducts(true);
+  clearTimeout(searchTimeout);input.value=q;homeState.search=q;homeState.selectedVendor="";homeState.selectedCategory="";homeState.selectedCategoryId="";homeState.selectedBrand="";homeState.page=0;homeState.products=[];homeState.hasMore=true;saveHistory(q);closeSuggestions();input.blur();if(homeState.activeTab!=="explore")await renderMarketplacePage("explore");await loadProducts(true);
  };
  const renderSuggestions=async()=>{
   if(!suggestionBox)return;const q=input.value.trim();const request=++suggestionRequest;
@@ -3374,8 +3374,11 @@ function ensureMarketplaceNavigationStyles() {
 }
 
 function renderBottomNavigation() {
-  // Bottom navigation intentionally removed from all Marketplace pages.
-  return "";
+  if (homeState.activeTab === "reels") return "";
+  const sw = language() === "sw";
+  const items = [["home","home",sw?"Nyumbani":"Home"],["explore","explore",sw?"Gundua":"Explore"],["stores","store",sw?"Maduka":"Stores"],["wallet","wallet","Wallet"],["tracking","tracking",sw?"Ufuatiliaji":"Tracking"],["me","account",sw?"Akaunti":"Account"]];
+  const icons = {home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',explore:'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M14 8l-2 5-5 2 2-5z"/>',store:'<path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h.01M7 5V3h10v2"/>',tracking:'<path d="M3 6.5 9 3l6 3.5 6-3.5v14L15 20.5 9 17l-6 3.5z"/><path d="M9 3v14M15 6.5v14"/><circle cx="15" cy="10" r="2"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+  return '<nav class="z-bottom-nav z-main-marketplace-nav" aria-label="' + (sw ? "Urambazaji mkuu" : "Main navigation") + '">' + items.map(([id,icon,label]) => '<a class="z-nav-item ' + (homeState.activeTab===id?"active":"") + '" href="' + (id==="me"?"./account.html":id==="tracking"?"./orders.html#tracking":id==="wallet"?"./wallet.html":id==="home"?"./index.html":"./index.html?tab="+id) + '" data-nav="' + id + '" aria-label="' + label + '" ' + (homeState.activeTab===id?'aria-current="page"':"") + '><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icons[icon] + '</svg></span><small>' + label + '</small><span data-nav-badge="' + id + '" hidden></span></a>').join("") + '</nav>';
 }
 
 // --------------------------------------------
@@ -3386,12 +3389,41 @@ function bindNavigation() {
   const app = homeState.app;
   if (!app || app.dataset.navigationBound === "1") return;
   app.dataset.navigationBound = "1";
+  if (!window.__zuneUniversalNavScrollBound) {
+    window.__zuneUniversalNavScrollBound = true;
+    window.addEventListener("zune:navigation-badge", event => {
+      const detail = event.detail || {};
+      const badge = document.querySelector('.z-main-marketplace-nav [data-nav-badge="' + String(detail.destination || "") + '"]');
+      if (!badge) return;
+      const count = Math.max(0, Math.floor(Number(detail.count) || 0));
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.hidden = count === 0;
+    });
+    let previousY = window.scrollY || 0;
+    let pending = false;
+    window.addEventListener("scroll", () => {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(() => {
+        const currentY = window.scrollY || 0;
+        const nav = document.querySelector(".z-main-marketplace-nav");
+        if (nav) { if (currentY < 70 || currentY < previousY - 5) nav.classList.remove("is-hidden"); else if (currentY > previousY + 7) nav.classList.add("is-hidden"); }
+        previousY = currentY; pending = false;
+      });
+    }, { passive: true });
+  }
   app.addEventListener("click", event => {
     const button = event.target.closest("[data-nav]");
     if (!button || !app.contains(button)) return;
     event.preventDefault();
     const page = button.dataset.nav;
     if (!page) return;
+    if (page === homeState.activeTab) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "home" || page === "explore") void loadProducts(true);
+      if (page === "stores") void loadMarketplaceStores();
+      return;
+    }
 
     // Account is a dedicated standalone page.
     if (page === "me") {

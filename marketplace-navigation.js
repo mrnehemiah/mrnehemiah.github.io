@@ -1,25 +1,69 @@
-// ZUNE Marketplace — shared five-item buyer navigation for standalone buyer pages.
-const path = location.pathname.split("/").pop() || "index.html";
-if (path !== "account.html") {
-  const requestedTab = new URLSearchParams(location.search).get("tab") || "home";
-  const active = path === "wallet.html" ? "wallet"
-    : path === "orders.html" ? "tracking"
-    : path === "delivery.html" ? "tracking"
-    : path === "notifications.html" ? ""
-    : ["home","explore","wallet"].includes(requestedTab) ? requestedTab : "home";
-  const labels = localStorage.getItem("zune_language") === "en"
-    ? ["Home","Explore","Wallet","Tracking","Account"]
-    : ["Nyumbani","Gundua","Wallet","Ufuatiliaji","Akaunti"];
-  const tabs = [
-    ["home","./index.html",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>'],
-    ["explore","./index.html?tab=explore",'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.6M10.8 8v5.6"/>'],
-    ["wallet","./wallet.html",'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18M16 14h2"/>'],
-    ["tracking","./orders.html#tracking",'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h4"/>'],
-    ["me","./account.html",'<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>']
-  ];
-  const nav=document.createElement("nav");
-  nav.className="z-bottom-nav z-main-marketplace-nav";
-  nav.setAttribute("aria-label",localStorage.getItem("zune_language")==="en"?"Main navigation":"Urambazaji mkuu");
-  nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?'active':'')+'" href="'+url+'" '+(active===id?'aria-current="page"':'')+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span><small>'+labels[i]+'</small></a>').join("");
-  document.body.appendChild(nav);
+// ZUNE Universal Marketplace Navigation — shared standalone-page controller.
+const path=location.pathname.split("/").pop()||"index.html";
+const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
+const active=path==="wallet.html"?"wallet":path==="orders.html"||path==="delivery.html"?"tracking":path==="account.html"?"me":path==="index.html"&&["home","explore","stores"].includes(requestedTab)?requestedTab:"";
+const en=localStorage.getItem("zune_language")==="en";
+const labels=en?["Home","Explore","Stores","Wallet","Tracking","Account"]:["Nyumbani","Gundua","Maduka","Wallet","Ufuatiliaji","Akaunti"];
+const tabs=[
+ ["home","./index.html",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>'],
+ ["explore","./index.html?tab=explore",'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M14 8l-2 5-5 2 2-5z"/>'],
+ ["stores","./index.html?tab=stores",'<path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>'],
+ ["wallet","./wallet.html",'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h.01"/>'],
+ ["tracking","./orders.html#tracking",'<path d="M3 6.5 9 3l6 3.5 6-3.5v14L15 20.5 9 17l-6 3.5z"/><path d="M9 3v14M15 6.5v14"/><circle cx="15" cy="10" r="2"/>'],
+ ["me","./account.html",'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
+];
+const nav=document.createElement("nav");
+nav.className="z-bottom-nav z-main-marketplace-nav";
+nav.setAttribute("aria-label",en?"Main navigation":"Urambazaji mkuu");
+nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" href="'+url+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span><small>'+labels[i]+'</small></a>').join("");
+document.body.appendChild(nav);
+nav.addEventListener("click",event=>{
+ const link=event.target.closest(".z-nav-item.active");
+ if(!link)return;
+ event.preventDefault();
+ window.scrollTo({top:0,behavior:"smooth"});
+ window.dispatchEvent(new CustomEvent("zune:refresh-active-page",{detail:{page:active}}));
+});
+// Smart badges are only displayed when a page supplies a real, current count.
+window.addEventListener("zune:navigation-badge",event=>{
+ const detail=event.detail||{},target=nav.querySelector('[data-nav-badge="'+String(detail.destination||"")+'"]');
+ if(!target)return;
+ const count=Math.max(0,Math.floor(Number(detail.count)||0));
+ target.textContent=count>99?"99+":String(count);target.hidden=count===0;
+});
+// Hide the bar while scrolling down; reveal it on upward movement.
+let previousY=window.scrollY||0,scrollLock=false;
+window.addEventListener("scroll",()=>{
+ if(scrollLock)return;scrollLock=true;
+ requestAnimationFrame(()=>{
+  const current=window.scrollY||0,delta=current-previousY;
+  if(current<70||delta< -5)nav.classList.remove("is-hidden");
+  else if(delta>7)nav.classList.add("is-hidden");
+  previousY=current;scrollLock=false;
+ });
+},{passive:true});
+// Wallet has a compact adaptive header; other standalone pages retain their own page headers.
+if(path==="wallet.html"&&!document.querySelector(".z-universal-wallet-header")){
+ const header=document.createElement("header");header.className="z-universal-wallet-header";
+ header.innerHTML='<a href="./index.html" class="z-universal-wallet-brand" aria-label="ZUNE Home">ZUNE</a><div><a href="./cart.html" aria-label="Cart" class="z-universal-wallet-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg></a><a href="./notifications.html" aria-label="Notifications" class="z-universal-wallet-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 4.8-1.6 6.5-2.7 7.8A1 1 0 0 0 4 17.5h16a1 1 0 0 0 .7-1.7C19.6 14.5 18 12.8 18 8ZM9.5 20a2.5 2.5 0 0 0 5 0"/></svg></a></div>';
+ document.body.insertBefore(header,document.body.firstChild);
 }
+// Cart shortcut is placed in the current page header when that header has an action area.
+const actionHost=document.querySelector(".orders-top-actions,.account-top-actions,.z-home-actions,.zdt-top");
+if(actionHost&&!actionHost.querySelector("[data-universal-cart]")&&path!=="cart.html"){
+ const cart=document.createElement("a");cart.href="./cart.html";cart.className="z-icon-button zun-global-cart-shortcut";cart.dataset.universalCart="1";cart.setAttribute("aria-label",en?"Cart":"Kikapu");
+ cart.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="z-cart-badge" data-cart-count hidden>0</span>';
+ actionHost.prepend(cart);
+}
+// Read only the active user's local cart cache; never display another account's cart count.
+(async()=>{
+ try{
+  const {supabase}=await import("./supabase.js?v=jsdelivr-sdk-20261128");
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user?.id)return;
+  const raw=localStorage.getItem("zune_cart:"+user.id);
+  const items=raw?JSON.parse(raw):[];
+  const count=Array.isArray(items)?items.reduce((sum,item)=>sum+Math.max(0,Number(item.quantity)||0),0):0;
+  document.querySelectorAll("[data-cart-count]").forEach(badge=>{badge.textContent=count>99?"99+":String(count);badge.hidden=count===0;});
+ }catch(error){console.warn("ZUNE navigation cart badge:",error?.message||error);}
+})();
