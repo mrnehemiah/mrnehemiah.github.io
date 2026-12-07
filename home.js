@@ -3369,6 +3369,7 @@ function renderBottomNavigation() {
   const items = [
     { id: "home", label: tx("home"), icon: "home" },
     { id: "explore", label: tx("explore"), icon: "explore" },
+    { id: "stores", label: language() === "sw" ? "Maduka" : "Stores", icon: "store" },
     { id: "saved", label: tx("saved"), icon: "saved" },
     { id: "orders", label: tx("orders"), icon: "package" },
     { id: "me", label: tx("me"), icon: "account" }
@@ -3376,7 +3377,7 @@ function renderBottomNavigation() {
   return `
     <nav class="z-bottom-nav" aria-label="${language() === "sw" ? "Urambazaji mkuu" : "Main navigation"}">
       ${items.map(item => {
-        const active = homeState.activeTab === item.id || (item.id === "explore" && ["categories","stores"].includes(homeState.activeTab));
+        const active = homeState.activeTab === item.id || (item.id === "explore" && homeState.activeTab === "categories");
         return `
           <button type="button" class="z-nav-item ${active ? "active" : ""}"
             data-nav="${item.id}" aria-current="${active ? "page" : "false"}">
