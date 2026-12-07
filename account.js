@@ -58,10 +58,9 @@ function row(symbol,title,description,href,disabled=false){return '<a class="acc
 function group(title,rows,extraClass=""){return '<section class="account-section account-list-section '+extraClass+'"><h2>'+title+'</h2><div class="account-list-card">'+rows.join("")+'</div></section>';}
 function renderGuest(){root.innerHTML='<section class="account-guest"><div class="account-guest-mark">Ⓩ</div><h1>Karibu ZUNE</h1><p>'+t("signInText")+'</p><a class="account-primary-button" href="./index.html">'+t("signIn")+'</a></section>';}
 async function init(){
-  const {data:{session},error:sessionError}=await supabase.auth.getSession();
-  if(sessionError)throw sessionError;
-  if(!session?.user){renderGuest();return;}
-  const user=session.user;
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+  if(authError)throw authError;
+  if(!user){renderGuest();return;}
   const [profileResult,applicationResult,storeResult]=await Promise.all([
     supabase.from("profiles").select("full_name,is_verified,zune_id,role,avatar_path,account_status,removed_at").eq("id",user.id).maybeSingle(),
     supabase.from("seller_applications").select("id,store_name,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
