@@ -27,7 +27,8 @@ BEGIN
   FROM public.profiles WHERE id = v_uid FOR UPDATE;
 
   IF NOT FOUND THEN RAISE EXCEPTION 'Account profile not found'; END IF;
-  IF lower(COALESCE(v_role, '')) = 'admin' THEN
+  IF lower(COALESCE(v_role, '')) = 'admin'
+     OR lower(COALESCE(auth.jwt() -> 'app_metadata' ->> 'role', '')) = 'admin' THEN
     RAISE EXCEPTION 'ZUNE_ADMIN_ACCOUNT_PROTECTED: Admin accounts cannot use customer account deactivation.';
   END IF;
 
