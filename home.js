@@ -3391,6 +3391,14 @@ function bindNavigation() {
   app.dataset.navigationBound = "1";
   if (!window.__zuneUniversalNavScrollBound) {
     window.__zuneUniversalNavScrollBound = true;
+    window.addEventListener("zune:navigation-badge", event => {
+      const detail = event.detail || {};
+      const badge = document.querySelector('.z-main-marketplace-nav [data-nav-badge="' + String(detail.destination || "") + '"]');
+      if (!badge) return;
+      const count = Math.max(0, Math.floor(Number(detail.count) || 0));
+      badge.textContent = count > 99 ? "99+" : String(count);
+      badge.hidden = count === 0;
+    });
     let previousY = window.scrollY || 0;
     let pending = false;
     window.addEventListener("scroll", () => {
