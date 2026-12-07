@@ -215,10 +215,11 @@ export function renderCartPage({ cart = [], products = [], language = "sw", load
   const en = language === "en";
   const t = key => text(language,key);
   const {rows,subtotal,count}=computeTotals(cart,products);
-  const selectedRows=rows.filter(row=>selectedKeys==null||selectedKeys.has(row.cartKey));
+  const selectableRows=rows.filter(row=>row.product);
+  const selectedRows=selectableRows.filter(row=>selectedKeys==null||selectedKeys.has(row.cartKey));
   const selectedSubtotal=selectedRows.reduce((sum,row)=>sum+row.lineTotal,0);
   const selectedCount=selectedRows.reduce((sum,row)=>sum+row.quantity,0);
-  const allSelected=rows.length>0&&selectedRows.length===rows.length;
+  const allSelected=selectableRows.length>0&&selectedRows.length===selectableRows.length;
   const groups=new Map();
   rows.forEach(row=>{const p=row.product||{};const key=String(p.store_id||p.seller_id||p.user_id||storeName(row));if(!groups.has(key))groups.set(key,{name:storeName(row),rows:[]});groups.get(key).rows.push(row);});
   const fmt=n=>money(n,language);
@@ -324,7 +325,7 @@ export async function mountStandaloneCart(root) {
   };
   const load=async()=>{const n=++token;if(!cart.length){products=[];selectedKeys.clear();render();return;}render({loading:true});try{products=await loadCartProducts(cart);if(n===token)render();}catch(e){console.error(e);if(n===token){render();const notice=root.querySelector(".z3-notice");if(notice)notice.textContent=text(language,"loadError");}}};
   unbind=bindCartEvents(root,{
-    onQuantityChange:(key,delta)=>{const item=cart.find(x=>cartItemKey(x)===key);if(!item)return;const product=products.find(p=>String(p.id)===String(item.productId));const variant=item.variantId?(product?.__zuneVariants||[]).find(v=>String(v.id)===String(item.variantId)):null;const rawStock=variant?.stock_quantity??product?.stock_quantity;const stock=Number.isFinite(Number(rawStock))?Math.max(0,Number(rawStock)):MAX_QTY;item.quantity=Math.min(MAX_QTY,stock,Math.max(1,item.quantity+delta));if(item.quantity<1)return;cart=writeCart(cart,userId);render();},
+    onQuantityChange:(key,delta)=>{const item=cart.find(x=>cartItemKey(x)===key);if(!item)return;const product=products.find(p=>String(p.id)===String(item.productId));const variant=item.variantId?(product?.__zuneVariants||[]).find(v=>String(v.id)===String(item.variantId)):null;const rawStock=variant?.stock_quantity??product?.stock_quantity;const stock=rawStock==null||rawStock===""?MAX_QTY:(Number.isFinite(Number(rawStock))?Math.max(0,Number(rawStock)):MAX_QTY);item.quantity=Math.min(MAX_QTY,stock,Math.max(1,item.quantity+delta));if(item.quantity<1)return;cart=writeCart(cart,userId);render();},
     onRemove:key=>{selectedKeys.delete(key);cart=writeCart(cart.filter(x=>cartItemKey(x)!==key),userId);void load();},
     onRemoveSelected:keys=>{if(!keys?.length)return;const set=new Set(keys);cart=writeCart(cart.filter(x=>!set.has(cartItemKey(x))),userId);selectedKeys=new Set([...selectedKeys].filter(key=>!set.has(key)));void load();},
     onContinueShopping:()=>window.location.assign("./index.html"),
