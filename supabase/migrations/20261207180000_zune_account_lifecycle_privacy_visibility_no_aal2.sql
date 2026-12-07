@@ -114,7 +114,7 @@ AS $$
   FROM public.profiles p
   LEFT JOIN public.privacy_preferences pref ON pref.user_id=p.id
   WHERE p.zune_id=p_zune_id AND p.account_status='active' AND p.removed_at IS NULL
-    AND COALESCE((pref.preferences #>> '{privacy,profile_public}')::boolean,true)=true
+    AND COALESCE(pref.preferences #>> '{privacy,profile_public}', 'true') IS DISTINCT FROM 'false'
   LIMIT 1;
 $$;
 REVOKE ALL ON FUNCTION public.zune_get_public_profile_by_zune_id(text) FROM PUBLIC;
