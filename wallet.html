@@ -8,21 +8,20 @@
 <title>Wallet yangu · ZUNE</title>
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./account-pro.css?v=1">
-  <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
-<script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script><script src="./zune-neon-theme.js?v=20261130-2" defer></script>
-  <link rel="stylesheet" href="./marketplace-navigation.css?v=20261207-shared-nav-2">
+<script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
+<script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script>
+<script src="./zune-neon-theme.js?v=20261130-2" defer></script>
 </head>
 <body class="z-account-body">
 <main class="account-shell">
-
-<div id="wallet-root" aria-live="polite" aria-busy="true">
-  <div class="account-loading"><span class="account-spinner"></span><p>Inapakia wallet...</p></div>
-</div>
-<footer class="account-footer">ⓏⓊⓃⒺ MARKETPLACE · 2.0</footer>
+  <div id="wallet-root" aria-live="polite" aria-busy="true">
+    <div class="account-loading"><span class="account-spinner"></span><p>Inapakia wallet...</p></div>
+  </div>
+  <footer class="account-footer">ⓏⓊⓃⒺ MARKETPLACE · 2.0</footer>
 </main>
 <script type="module">
   import { supabase } from "./supabase.js";
-  import { mountWallet } from "./wallet.js?v=20261129-wallet-fintech-v3";
+  import { mountWallet } from "./wallet.js?v=20261207-wallet-actions-v1";
 
   const root = document.getElementById("wallet-root");
   try {
