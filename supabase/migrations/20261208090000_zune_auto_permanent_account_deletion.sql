@@ -75,8 +75,8 @@ BEGIN
       AND status IN ('pending','blocked')
       AND scheduled_for <= now()
     ORDER BY scheduled_for, requested_at
-    FOR UPDATE SKIP LOCKED
     LIMIT p_batch_size
+    FOR UPDATE SKIP LOCKED
   LOOP
     v_blockers := '[]'::jsonb;
 
@@ -117,6 +117,9 @@ BEGIN
     END IF;
     IF EXISTS (SELECT 1 FROM public.zune_seller_payout_requests WHERE seller_id = r.user_id AND status IN ('pending','under_review','approved')) THEN
       v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','pending_seller_payouts'));
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.zune_payment_allocations WHERE seller_id = r.user_id AND coalesce(payout_status,'pending') NOT IN ('paid','cancelled','reversed')) THEN
+      v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','unsettled_seller_allocations'));
     END IF;
     IF EXISTS (SELECT 1 FROM public.zune_driver_payment_records WHERE driver_id = r.user_id AND status NOT IN ('paid','completed','rejected','cancelled')) THEN
       v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','pending_driver_payouts'));
