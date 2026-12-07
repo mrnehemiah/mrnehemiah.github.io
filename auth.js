@@ -103,6 +103,24 @@ export async function loginCustomer(email, password) {
     throw error;
   }
 
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("account_status, removed_at, removal_type, role")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    await supabase.auth.signOut({ scope: "local" });
+    throw profileError;
+  }
+
+  // Permit sign-in only to reach the dedicated reactivation screen.
+  if (profile && String(profile.role || "").toLowerCase() !== "admin" &&
+      profile.account_status === "suspended" && profile.removal_type === "temporary" &&
+      !profile.removed_at) {
+    return { ...data, accountNeedsReactivation: true };
+  }
+
   await assertActiveCustomer(data.user);
   return data;
 }
