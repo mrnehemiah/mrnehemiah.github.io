@@ -35,6 +35,7 @@ async function assertActiveCustomer(user) {
   if (error) throw error;
   if (
     String(profile?.role || "").toLowerCase() !== "admin" &&
+    String(user?.app_metadata?.role || "").toLowerCase() !== "admin" &&
     profile?.account_status === "suspended" &&
     profile.removal_type === "temporary" &&
     !profile.removed_at
@@ -126,6 +127,7 @@ export async function loginCustomer(email, password) {
 
   // Permit sign-in only to reach the dedicated reactivation screen.
   if (profile && String(profile.role || "").toLowerCase() !== "admin" &&
+      String(data.user?.app_metadata?.role || "").toLowerCase() !== "admin" &&
       profile.account_status === "suspended" && profile.removal_type === "temporary" &&
       !profile.removed_at) {
     return { ...data, accountNeedsReactivation: true };
