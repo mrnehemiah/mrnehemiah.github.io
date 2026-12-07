@@ -124,7 +124,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM public.zune_driver_payment_records WHERE driver_id = r.user_id AND status NOT IN ('paid','completed','rejected','cancelled')) THEN
       v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','pending_driver_payouts'));
     END IF;
-    IF EXISTS (SELECT 1 FROM public.zune_return_requests WHERE (buyer_id = r.user_id OR seller_id = r.user_id) AND status NOT IN ('completed','rejected','cancelled','closed')) THEN
+    IF EXISTS (SELECT 1 FROM public.zune_return_requests WHERE (buyer_id = r.user_id OR seller_id = r.user_id) AND status IN ('requested','approved','return_in_transit','received')) THEN
       v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','open_return_requests'));
     END IF;
 
