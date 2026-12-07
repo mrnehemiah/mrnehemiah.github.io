@@ -195,34 +195,43 @@ function formatTime(dateValue) {
 ========================================= */
 
 function getNotificationIcon(type) {
-  const icons = {
-    general: "🔔",
-    announcement: "📢",
-    account: "👤",
-    security: "🔐",
-    seller_application: "🏪",
-    seller_approved: "🎉",
-    seller_rejected: "📋",
-    product: "📦",
-    product_published: "🛍️",
-    product_moderation: "📦",
-    order: "🛒",
-    payment: "💳",
-    refund: "↩️",
-    message: "💬",
-    review: "⭐",
-    complaint: "⚠️",
-    wallet: "👛",
-    commission: "💰",
-    promotion: "🎁",
-    new_order: "🛒", order_update: "📦", store_verification: "🏪",
-    store_verification_pending: "⏳", store_verification_approved: "✅",
-    store_verification_rejected: "📋", store_update: "🏪", like: "❤️",
-    comment: "💬", follow: "👥", reel: "🎬", reels: "🎬",
-    device_login: "🔐", new_device_login: "🔐", password_change: "🛡️"
+  const map = {
+    order:"shopping-cart",new_order:"shopping-cart",order_update:"package",payment:"credit-card",
+    refund:"rotate-ccw",wallet:"wallet",wallet_update:"wallet",commission:"coins",
+    message:"message-circle",review:"star",comment:"message-circle",like:"heart",follow:"users",
+    reel:"clapperboard",reels:"clapperboard",promotion:"tag",coupon:"tag",offer:"tag",
+    seller_application:"store",seller_approved:"badge-check",seller_rejected:"file-warning",
+    store:"store",store_update:"store",store_verification:"store",security:"shield-check",
+    login:"shield-check",device_login:"shield-check",new_device_login:"shield-check",
+    password_change:"key",account:"user",announcement:"megaphone",general:"bell"
   };
-
-  return icons[type] || "🔔";
+  return map[String(type || "general").toLowerCase()] || "bell";
+}
+function notificationIconMarkup(type) {
+  const paths = {
+    "shopping-cart":'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M2 3h2l2.5 12h12L21 7H5"/>',
+    package:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="M3 8v9l9 5 9-5V8m-9 5v9"/>',
+    "credit-card":'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+    "rotate-ccw":'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18m-5 5h2"/>',
+    coins:'<circle cx="8" cy="8" r="5"/><path d="M8 5v6m-2-4h4m3 4a5 5 0 1 0 5-5"/>',
+    "message-circle":'<path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 9 9 0 0 1-4-.9L3 21l1.9-4.3A8 8 0 1 1 21 11.5Z"/>',
+    star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
+    heart:'<path d="M20.8 8.8c0 5.5-8.8 11-8.8 11s-8.8-5.5-8.8-11A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.8 2.8Z"/>',
+    users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7a4 4 0 0 1 0 8"/>',
+    clapperboard:'<path d="M3 7h18v14H3zM3 7l2-4h16l-2 4M8 3l3 4m3-4 3 4"/>',
+    tag:'<path d="m20 13-7 7L3 10V3h7l10 10Z"/><circle cx="7.5" cy="7.5" r="1"/>',
+    store:'<path d="M3 10h18l-2-6H5l-2 6Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/>',
+    "badge-check":'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    "file-warning":'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6m-8 4v4m0 3h.01"/>',
+    "shield-check":'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+    key:'<circle cx="8" cy="15" r="5"/><path d="m12 11 8-8m-3 3 3 3"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    megaphone:'<path d="m3 11 18-5v12L3 13v-2Z"/><path d="M7 14l2 6h4"/>',
+    bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'
+  };
+  const key = getNotificationIcon(type);
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (paths[key] || paths.bell) + '</svg>';
 }
 
 /* =========================================
@@ -471,7 +480,7 @@ function renderNotifications() {
     const iconElement = document.createElement("div");
     iconElement.className = "z-notification-icon";
     iconElement.dataset.type = String(notification.type || "general").toLowerCase().replace(/[^a-z0-9_-]/g, "");
-    iconElement.textContent = icon;
+    iconElement.innerHTML = notificationIconMarkup(notification.type);
 
     content.append(heading, description, time);
 
@@ -590,7 +599,7 @@ async function renderNotificationPreview(notification) {
   previewBody.textContent = body || "";
   previewTime.textContent = new Date(notification.created_at).toLocaleString(currentLanguage === "sw" ? "sw-TZ" : "en-US", { dateStyle: "medium", timeStyle: "short" });
   previewIcon.dataset.type = String(notification.type || "general").toLowerCase().replace(/[^a-z0-9_-]/g, "");
-  previewIcon.textContent = getNotificationIcon(notification.type);
+  previewIcon.innerHTML = notificationIconMarkup(notification.type);
   previewType.textContent = String(notification.type || "general").replace(/[_-]+/g, " ").toUpperCase();
   previewUnread.hidden = !(notification.wasUnread ?? !notification.is_read);
   previewDetails.replaceChildren();
