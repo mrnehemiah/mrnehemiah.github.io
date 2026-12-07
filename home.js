@@ -5,6 +5,7 @@
 
 import { supabase, unregisterZunePushToken } from "./supabase.js?v=jsdelivr-sdk-20261128";
 import "./product-card-enhancements.js?v=20261207-product-card-admin-settings";
+import { loadAccountPreferences } from "./account-preferences.js?v=account-preferences-v1-20261129";
 import { openZuneAssistant } from "./smart-assistant.js?v=20261125-composer-cache-3";
 import { renderZuneReelsPage, bindZuneReelsPage } from "./reels-marketplace.js?v=20261125-public-feed-2";
 
@@ -84,6 +85,7 @@ const homeState = {
   app: null,
   onLogout: null,
   accountProfile: null,
+  privacyPreferences: { personalized: false },
   sellerApplication: null,
   sellerStore: null,
   customerVerificationRequest: null,
@@ -2403,6 +2405,9 @@ function readRankingIds(key){
   }catch(_){return [];}
 }
 function rankingSignals(products){
+  if(homeState.privacyPreferences?.personalized!==true){
+    return {savedIds:new Set(),cartIds:new Set(),recentIds:[],categoryWeights:new Map(),brandWeights:new Map(),storeWeights:new Map()};
+  }
   const byId=new Map(products.map(p=>[String(p.id),p]));
   const savedIds=new Set((homeState.saved||[]).map(String));
   const cartIds=new Set((homeState.cart||[]).map(x=>String(x.productId||x.product_id||x.id)));
@@ -5104,6 +5109,19 @@ export async function renderMarketplaceHome({
   homeState.app = app;
   homeState.user = user || null;
   homeState.onLogout = onLogout || null;
+  homeState.privacyPreferences = { personalized: false };
+  if (homeState.user?.id) {
+    const privacyUserId = homeState.user.id;
+    void loadAccountPreferences(supabase, privacyUserId).then(preferences => {
+      const privacy = preferences.privacy && typeof preferences.privacy === "object" ? preferences.privacy : {};
+      homeState.privacyPreferences = { personalized: privacy.personalized !== false };
+      if (homeState.user?.id === privacyUserId && homeState.activeTab === "home") {
+        renderMarketplacePage("home");
+      }
+    }).catch(error => {
+      console.warn("ZUNE privacy preferences unavailable; personalized ranking stays off:", error?.message || error);
+    });
+  }
   // Cart na Wishlist ni za akaunti iliyoingia pekee; cloud ndiyo chanzo kikuu baada ya migration ya kwanza.
   homeState.saved = readUserStorage("zune_saved_products", []);
   homeState.cart = readUserStorage("zune_cart", []);

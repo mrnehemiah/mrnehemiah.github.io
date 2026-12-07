@@ -10,18 +10,17 @@ async function loadPublicProfile() {
   try {
     if (!zuneId) throw new Error("QR Code haina ZUNE ID sahihi.");
 
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("zune_id,full_name,is_verified")
-      .eq("zune_id", zuneId)
-      .maybeSingle();
+    const { data, error } = await supabase.rpc("zune_get_public_profile_by_zune_id", {
+      p_zune_id: zuneId
+    });
 
     if (error) throw error;
-    if (!data) throw new Error("Wasifu huu haupatikani au akaunti haipo hai.");
+    const profile = Array.isArray(data) ? data[0] : data;
+    if (!profile) throw new Error("Wasifu huu umefichwa na mmiliki au akaunti haipo hai.");
 
-    nameNode.textContent = data.full_name || "Mtumiaji wa ZUNE";
-    idNode.textContent = data.zune_id;
-    verifiedNode.hidden = data.is_verified !== true;
+    nameNode.textContent = profile.full_name || "Mtumiaji wa ZUNE";
+    idNode.textContent = profile.zune_id;
+    verifiedNode.hidden = profile.is_verified !== true;
   } catch (error) {
     console.error("ZUNE public profile:", error);
     nameNode.textContent = "Wasifu haupatikani";
