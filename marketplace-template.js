@@ -80,4 +80,5 @@ async function loadMarketplaceTheme() {
 applyTheme(FALLBACK);
 loadMarketplaceTheme();
 window.addEventListener("online",loadMarketplaceTheme);
+try { supabase.channel("zune-marketplace-theme-live").on("postgres_changes",{event:"*",schema:"public",table:"zune_marketplace_theme_settings"},loadMarketplaceTheme).subscribe(); } catch(error) { console.warn("Live theme subscription unavailable; visibility refresh remains enabled.",error); }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMarketplaceTheme();});
