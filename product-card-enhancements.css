@@ -101,3 +101,41 @@
 @media(prefers-reduced-motion:reduce){
   #app .z-product-card,#app .z-product-card *{transition:none!important;animation:none!important}
 }
+
+
+/* Admin-controlled Product Card presentation */
+#app .z-product-card [hidden]{display:none!important}
+#app .z-product-card[data-zpc-image-ratio="square"] .z-product-media{aspect-ratio:1/1!important;height:auto!important}
+#app .z-product-card[data-zpc-image-ratio="portrait"] .z-product-media{aspect-ratio:4/5!important;height:auto!important}
+#app .z-product-card[data-zpc-image-ratio="landscape"] .z-product-media{aspect-ratio:4/3!important;height:auto!important}
+#app .z-product-card[data-zpc-title-lines="1"] .zpc-reference-title{-webkit-line-clamp:1!important;min-height:1.4em!important;max-height:1.4em!important}
+#app .z-product-card[data-zpc-title-lines="2"] .zpc-reference-title{-webkit-line-clamp:2!important;min-height:2.65em!important;max-height:2.65em!important}
+#app .z-product-card[data-zpc-title-lines="3"] .zpc-reference-title{-webkit-line-clamp:3!important;min-height:3.9em!important;max-height:3.9em!important}
+#app .z-product-card[data-zpc-radius="soft"]{border-radius:10px!important}
+#app .z-product-card[data-zpc-radius="rounded"]{border-radius:18px!important}
+#app .z-product-card[data-zpc-radius="sharp"]{border-radius:3px!important}
+#app .z-product-card[data-zpc-density="spacious"] .z-product-info{padding:15px!important;gap:7px!important}
+#app .z-product-card[data-zpc-density="balanced"] .z-product-info{padding:10px!important;gap:4px!important}
+#app .z-product-card[data-zpc-density="dense"] .z-product-info{padding:7px!important;gap:2px!important}
+#app .z-product-card.zpc-tanzania-edge .z-product-media:before{
+ content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border:3px solid transparent;
+ border-radius:inherit;background:linear-gradient(transparent,transparent) padding-box,
+ linear-gradient(135deg,#168c50 0 25%,#f2d34b 25% 50%,#171717 50% 75%,#168c50 75%) border-box;
+ animation:zpc-market-edge 3.6s ease-in-out infinite;
+}
+@keyframes zpc-market-edge{0%,100%{filter:brightness(.85)}50%{filter:brightness(1.35)}}
+#app .z-product-card .zpc-reference-rating{display:flex;align-items:center;gap:5px;color:#d59622;font-size:10px;font-weight:800}
+#app .z-product-card .zpc-reference-rating small{color:#7c8b82;font-weight:600}
+#app .z-product-card .z-product-stock{width:fit-content;max-width:100%;margin:2px 0;padding:4px 7px;border-radius:7px;font-size:9px;font-weight:800}
+#app .z-product-card .z-product-stock-available{background:#eaf7ef;color:#16804e}
+#app .z-product-card .z-product-stock-low{background:#fff3df;color:#a65b08}
+#app .z-product-card .z-product-stock-unavailable{background:#fff0f0;color:#bd3636}
+#app .z-product-card .zpc-reference-actions:has(.zpc-reference-buy[hidden]){grid-template-columns:1fr!important}
+#app .z-product-card .zpc-reference-actions:has(.zpc-reference-buy[hidden]) .zpc-reference-favorite{width:100%}
+#app .z-product-card[data-zpc-desktop-layout="compact"] .zpc-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .z-product-card[data-zpc-mobile-layout="premium"] .zpc-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){
+ #app .z-product-card[data-zpc-mobile-layout="premium"] .zpc-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app .z-product-card[data-zpc-density="spacious"] .z-product-info{padding:12px!important}
+}
+@media(prefers-reduced-motion:reduce){#app .z-product-card.zpc-tanzania-edge .z-product-media:before{animation:none}}
