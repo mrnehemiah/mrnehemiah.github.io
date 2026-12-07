@@ -3256,10 +3256,21 @@ function ensureMarketplaceNavigationStyles() {
       .z-marketplace .z-home-header { top: 0; }
     }
     .z-marketplace .z-bottom-nav {
+      position: fixed; z-index: 180; left: 0; right: 0; bottom: 0;
+      width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      justify-content: stretch; gap: 3px;
+      padding: 7px 7px calc(7px + env(safe-area-inset-bottom));
+      border: 1px solid color-mix(in srgb, var(--border, #e4ebe7) 88%, transparent);
+      border-radius: 20px 20px 0 0;
       background: color-mix(in srgb, var(--surface, #fff) 94%, transparent);
-      border-color: color-mix(in srgb, var(--border, #e4ebe7) 88%, transparent);
+      box-shadow: 0 -8px 28px rgba(12,48,31,.12);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
+    }
+    @media (max-width: 759px) {
+      .z-marketplace { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+      .z-marketplace .z-bottom-nav .z-nav-item { min-width: 0; padding-left: 1px; padding-right: 1px; font-size: 9px; }
+      .z-marketplace .z-bottom-nav .z-nav-icon { width: 34px; }
     }
     .z-marketplace .z-nav-item {
       min-height: 58px;
