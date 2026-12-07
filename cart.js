@@ -211,36 +211,40 @@ const icon = (name, size=20) => {
 };
 const storeName = row => row.product?.store_name || row.product?.seller_name || row.product?.vendor_name || "ZUNE Store";
 const productImage = p => p?.image_url || p?.image || (Array.isArray(p?.images) ? p.images[0] : "") || "";
-export function renderCartPage({ cart = [], products = [], language = "sw", loading = false, error = false } = {}) {
+export function renderCartPage({ cart = [], products = [], language = "sw", loading = false, error = false, selectedKeys = null } = {}) {
   const en = language === "en";
   const t = key => text(language,key);
   const {rows,subtotal,count}=computeTotals(cart,products);
+  const selectableRows=rows.filter(row=>row.product);
+  const selectedRows=selectableRows.filter(row=>selectedKeys==null||selectedKeys.has(row.cartKey));
+  const selectedSubtotal=selectedRows.reduce((sum,row)=>sum+row.lineTotal,0);
+  const selectedCount=selectedRows.reduce((sum,row)=>sum+row.quantity,0);
+  const allSelected=selectableRows.length>0&&selectedRows.length===selectableRows.length;
   const groups=new Map();
   rows.forEach(row=>{const p=row.product||{};const key=String(p.store_id||p.seller_id||p.user_id||storeName(row));if(!groups.has(key))groups.set(key,{name:storeName(row),rows:[]});groups.get(key).rows.push(row);});
-  const selectedCount=rows.length;
   const fmt=n=>money(n,language);
   const productMarkup=row=>{
     const p=row.product;
     if(!p)return `<article class="z3-item z3-item-missing"><div class="z3-product-placeholder">${icon("bag",30)}</div><div class="z3-product-main"><strong>${t("unavailable")}</strong><small>${escapeHTML(row.productId)}</small></div><button class="z3-icon-button z3-remove" data-cart-remove="${escapeHTML(row.cartKey)}" aria-label="${t("remove")}">${icon("trash")}</button></article>`;
     const image=productImage(p), title=escapeHTML(p.title||p.name||(en?"Product":"Bidhaa"));
     return `<article class="z3-item" data-cart-row="${escapeHTML(row.cartKey)}">
-      <label class="z3-check-wrap"><input type="checkbox" data-cart-select="${escapeHTML(row.cartKey)}" checked aria-label="${en?"Select item":"Chagua bidhaa"}"><span></span></label>
+      <label class="z3-check-wrap"><input type="checkbox" data-cart-select="${escapeHTML(row.cartKey)}" ${selectedKeys==null||selectedKeys.has(row.cartKey)?"checked":""} aria-label="${en?"Select item":"Chagua bidhaa"}"><span></span></label>
       ${image?`<img class="z3-product-image" src="${escapeHTML(image)}" alt="${title}" loading="lazy">`:`<div class="z3-product-placeholder">${icon("bag",30)}</div>`}
       <div class="z3-product-main"><div class="z3-product-title-row"><strong>${title}</strong><button class="z3-icon-button z3-remove-inline" data-cart-remove="${escapeHTML(row.cartKey)}" aria-label="${t("remove")}">${icon("trash",17)}</button></div>
       <div class="z3-store-line">${icon("shield",13)}<span>${escapeHTML(storeName(row))}</span>${p.is_verified||p.store_verified||p.seller_verified?`<span class="z3-verified">${icon("check",10)}</span>`:""}</div>
       ${row.variant?`<small class="z3-variant">${escapeHTML(row.variant.label||"")}</small>`:""}
-      <div class="z3-item-bottom"><strong class="z3-price">${fmt(row.unitPrice)}</strong><div class="z3-qty" role="group" aria-label="${t("quantity")}"><button data-cart-minus="${escapeHTML(row.cartKey)}" aria-label="${t("decreaseQty")}" ${row.quantity<=1?"disabled":""}>${icon("minus",14)}</button><b>${row.quantity}</b><button data-cart-plus="${escapeHTML(row.cartKey)}" aria-label="${t("increaseQty")}" ${row.quantity>=Math.min(MAX_QTY,Number(row.variant?.stock_quantity??MAX_QTY))?"disabled":""}>${icon("plus",14)}</button></div></div>
+      <div class="z3-item-bottom"><strong class="z3-price">${fmt(row.unitPrice)}</strong><div class="z3-qty" role="group" aria-label="${t("quantity")}"><button data-cart-minus="${escapeHTML(row.cartKey)}" aria-label="${t("decreaseQty")}" ${row.quantity<=1?"disabled":""}>${icon("minus",14)}</button><b>${row.quantity}</b><button data-cart-plus="${escapeHTML(row.cartKey)}" aria-label="${t("increaseQty")}" ${row.quantity>=Math.min(MAX_QTY,Math.max(0,Number(row.variant?.stock_quantity??row.product?.stock_quantity??MAX_QTY)))?"disabled":""}>${icon("plus",14)}</button></div></div>
       </div><strong class="z3-line-total">${fmt(row.lineTotal)}</strong>
     </article>`;
   };
   if(!cart.length)return `<section class="z3-cart"><header class="z3-header"><a class="z3-back" href="./index.html">${icon("back")}</a><a class="z3-wordmark" href="./index.html">ⓏⓊⓃⒺ</a><span class="z3-header-icon">${icon("cart",21)}</span></header><main class="z3-main"><div class="z3-hero"><div><span class="z3-kicker">ZUNE MARKETPLACE</span><h1>${en?"Your Cart":"Kikapu Chako"}</h1><p>${en?"Everything you love, in one place.":"Bidhaa ulizochagua, sehemu moja."}</p></div><div class="z3-hero-orb">${icon("bag",34)}</div></div><section class="z3-empty"><div class="z3-empty-orb">${icon("cart",42)}</div><h2>${t("empty")}</h2><p>${t("emptyText")}</p><a href="./index.html" class="z3-primary">${icon("shop",18)} ${t("continue")}</a></section></main></section>`;
   const storeSections=[...groups.values()].map(g=>`<section class="z3-store"><header class="z3-store-head"><span class="z3-store-icon">${icon("shop",17)}</span><div><strong>${escapeHTML(g.name)}</strong><small>${g.rows.length} ${en?"items":"bidhaa"}</small></div><span class="z3-store-shield">${icon("shield",17)}</span></header>${g.rows.map(productMarkup).join("")}</section>`).join("");
-  return `<section class="z3-cart"><header class="z3-header"><a class="z3-back" href="./index.html" aria-label="Back">${icon("back")}</a><a class="z3-wordmark" href="./index.html">ⓏⓊⓃⒺ</a><span class="z3-header-count">${count} ${en?"items":"bidhaa"}</span></header>
-  <main class="z3-main"><div class="z3-hero"><div><span class="z3-kicker">ⓏⓊⓃⒺ MARKETPLACE</span><h1>${en?"My Cart":"Kikapu Changu"}</h1><p>${count} ${en?"items selected":"bidhaa zimechaguliwa"}</p></div><div class="z3-hero-orb">${icon("cart",34)}<i>${count}</i></div></div>
+  return `<section class="z3-cart"><header class="z3-header"><a class="z3-back" href="./index.html" aria-label="Back">${icon("back")}</a><a class="z3-wordmark" href="./index.html">ⓏⓊⓃⒺ</a><span class="z3-header-count" data-cart-selected-count>${selectedCount} ${en?"selected":"zimechaguliwa"}</span></header>
+  <main class="z3-main"><div class="z3-hero"><div><span class="z3-kicker">ⓏⓊⓃⒺ MARKETPLACE</span><h1>${en?"My Cart":"Kikapu Changu"}</h1><p data-cart-selection-label>${selectedCount} ${en?"items selected":"bidhaa zimechaguliwa"}</p></div><div class="z3-hero-orb">${icon("cart",34)}<i data-cart-hero-count>${selectedCount}</i></div></div>
   ${loading?`<div class="z3-loader-layer" role="status" aria-label="ZUNE loading"><div class="z3-loader-logo"><span class="z3-loader-letter" style="--fill:#2584E8;--delay:0s">Z</span><span class="z3-loader-letter" style="--fill:#EC4899;--delay:.35s">U</span><span class="z3-loader-letter" style="--fill:#9254DE;--delay:.7s">N</span><span class="z3-loader-letter" style="--fill:#F28C28;--delay:1.05s">E</span></div></div>`:""}${error?`<div class="z3-error">${t("loadError")} <button data-cart-retry>${t("retry")}</button></div>`:""}
-  <div class="z3-content"><section class="z3-products"><div class="z3-selection"><label class="z3-check-wrap"><input type="checkbox" data-cart-select-all checked><span></span></label><strong>${en?"Select all products":"Chagua bidhaa zote"}</strong><button data-cart-remove-selected>${icon("trash",15)} ${en?"Remove selected":"Ondoa zilizochaguliwa"}</button></div>${storeSections}</section>
-  <aside class="z3-summary"><div class="z3-summary-heading"><span class="z3-summary-icon">${icon("bag",19)}</span><div><h2>${t("summary")}</h2><small>${en?"Secure order overview":"Muhtasari wa oda yako"}</small></div></div><div class="z3-summary-row"><span>${t("items")}</span><b>${count}</b></div><div class="z3-summary-row"><span>${t("subtotal")}</span><b data-cart-subtotal>${fmt(subtotal)}</b></div><div class="z3-summary-row"><span>${en?"Delivery fee":"Gharama ya delivery"}</span><b class="z3-muted">${en?"Calculated next":"Itahesabiwa"}</b></div><div class="z3-total"><span>${t("total")}</span><strong data-cart-total>${fmt(subtotal)}</strong></div><button class="z3-primary z3-checkout" data-cart-checkout>${icon("lock",17)} ${t("checkout")} ${icon("arrow",17)}</button><p class="z3-secure-note">${icon("shield",13)} ${en?"Your cart is private and secure":"Kikapu chako kinalindwa kwenye akaunti yako"}</p><a href="./index.html" class="z3-continue">${icon("shop",16)} ${t("continue")}</a></aside></div></main>
-  <nav class="z3-mobile-bar"><div><small>${en?"Items total":"Jumla ya bidhaa"}</small><strong data-cart-total-mobile>${fmt(subtotal)}</strong></div><button data-cart-checkout>${t("checkout")} ${icon("arrow",16)}</button></nav></section>`;
+  <div class="z3-content"><section class="z3-products"><div class="z3-selection"><label class="z3-check-wrap"><input type="checkbox" data-cart-select-all ${allSelected?"checked":""}><span></span></label><strong>${en?"Select all products":"Chagua bidhaa zote"}</strong><button data-cart-remove-selected>${icon("trash",15)} ${en?"Remove selected":"Ondoa zilizochaguliwa"}</button></div>${storeSections}</section>
+  <aside class="z3-summary"><div class="z3-summary-heading"><span class="z3-summary-icon">${icon("bag",19)}</span><div><h2>${t("summary")}</h2><small>${en?"Secure order overview":"Muhtasari wa oda yako"}</small></div></div><div class="z3-summary-row"><span>${t("items")}</span><b data-cart-selected-quantity>${selectedCount}</b></div><div class="z3-summary-row"><span>${t("subtotal")}</span><b data-cart-subtotal>${fmt(selectedSubtotal)}</b></div><div class="z3-summary-row"><span>${en?"Delivery fee":"Gharama ya delivery"}</span><b class="z3-muted">${en?"Calculated next":"Itahesabiwa"}</b></div><div class="z3-total"><span>${t("total")}</span><strong data-cart-total>${fmt(selectedSubtotal)}</strong></div><button class="z3-primary z3-checkout" data-cart-checkout ${selectedCount?"":"disabled"}>${icon("lock",17)} ${t("checkout")} ${icon("arrow",17)}</button><p class="z3-secure-note">${icon("shield",13)} ${en?"Your cart is private and secure":"Kikapu chako kinalindwa kwenye akaunti yako"}</p><a href="./index.html" class="z3-continue">${icon("shop",16)} ${t("continue")}</a></aside></div></main>
+  <nav class="z3-mobile-bar"><div><small>${en?"Items total":"Jumla ya bidhaa"}</small><strong data-cart-total-mobile>${fmt(selectedSubtotal)}</strong></div><button data-cart-checkout ${selectedCount?"":"disabled"}>${t("checkout")} ${icon("arrow",16)}</button></nav></section>`;
 }
 
 /* ---------- Events (delegation + idempotent) ---------- */
@@ -306,15 +310,27 @@ export async function mountStandaloneCart(root) {
     localStorage.setItem(cartStorageKey(userId),JSON.stringify(cart));
   } else console.warn("Cart cloud load:",cloud.error.message);
   let unbind=()=>{},token=0;
-  const render=({loading=false}={})=>{root.innerHTML=renderCartPage({cart,products,language,loading});syncCartCountBadges(cart);};
-  const load=async()=>{const n=++token;if(!cart.length){products=[];render();return;}render({loading:true});try{products=await loadCartProducts(cart);if(n===token)render();}catch(e){console.error(e);if(n===token){render();const notice=root.querySelector(".z3-notice");if(notice)notice.textContent=text(language,"loadError");}}};
-  const selected=()=>[...root.querySelectorAll("[data-cart-select]:checked")].map(x=>x.dataset.cartSelect);
+  let selectedKeys=new Set(cart.map(cartItemKey));
+  const render=({loading=false}={})=>{root.innerHTML=renderCartPage({cart,products,language,loading,selectedKeys});syncCartCountBadges(cart);};
+  const selected=()=>[...selectedKeys];
+  const updateSelectionSummary=()=>{
+    const rows=computeTotals(cart,products).rows.filter(row=>row.product&&selectedKeys.has(row.cartKey));
+    const quantity=rows.reduce((sum,row)=>sum+row.quantity,0);
+    const total=rows.reduce((sum,row)=>sum+row.lineTotal,0);
+    const all=root.querySelector("[data-cart-select-all]");
+    if(all){all.checked=rows.length>0&&rows.length===root.querySelectorAll("[data-cart-select]").length;all.indeterminate=rows.length>0&&!all.checked;}
+    const values={"[data-cart-selected-count]":quantity+" "+(language==="en"?"selected":"zimechaguliwa"),"[data-cart-selection-label]":quantity+" "+(language==="en"?"items selected":"bidhaa zimechaguliwa"),"[data-cart-hero-count]":String(quantity),"[data-cart-selected-quantity]":String(quantity),"[data-cart-subtotal]":money(total,language),"[data-cart-total]":money(total,language),"[data-cart-total-mobile]":money(total,language)};
+    Object.entries(values).forEach(([selector,value])=>{const el=root.querySelector(selector);if(el)el.textContent=value;});
+    root.querySelectorAll("[data-cart-checkout]").forEach(button=>{button.disabled=quantity===0;});
+  };
+  const load=async()=>{const n=++token;if(!cart.length){products=[];selectedKeys.clear();render();return;}render({loading:true});try{products=await loadCartProducts(cart);if(n===token)render();}catch(e){console.error(e);if(n===token){render();const notice=root.querySelector(".z3-notice");if(notice)notice.textContent=text(language,"loadError");}}};
   unbind=bindCartEvents(root,{
-    onQuantityChange:(key,delta)=>{const item=cart.find(x=>cartItemKey(x)===key);if(!item)return;item.quantity=Math.min(MAX_QTY,Math.max(1,item.quantity+delta));cart=writeCart(cart,userId);render();},
-    onRemove:key=>{cart=writeCart(cart.filter(x=>cartItemKey(x)!==key),userId);void load();},
-    onRemoveSelected:keys=>{const set=new Set(keys);cart=writeCart(cart.filter(x=>!set.has(cartItemKey(x))),userId);void load();},
+    onQuantityChange:(key,delta)=>{const item=cart.find(x=>cartItemKey(x)===key);if(!item)return;const product=products.find(p=>String(p.id)===String(item.productId));const variant=item.variantId?(product?.__zuneVariants||[]).find(v=>String(v.id)===String(item.variantId)):null;const rawStock=variant?.stock_quantity??product?.stock_quantity;const stock=rawStock==null||rawStock===""?MAX_QTY:(Number.isFinite(Number(rawStock))?Math.max(0,Number(rawStock)):MAX_QTY);item.quantity=Math.min(MAX_QTY,stock,Math.max(1,item.quantity+delta));if(item.quantity<1)return;cart=writeCart(cart,userId);render();},
+    onRemove:key=>{selectedKeys.delete(key);cart=writeCart(cart.filter(x=>cartItemKey(x)!==key),userId);void load();},
+    onRemoveSelected:keys=>{if(!keys?.length)return;const set=new Set(keys);cart=writeCart(cart.filter(x=>!set.has(cartItemKey(x))),userId);selectedKeys=new Set([...selectedKeys].filter(key=>!set.has(key)));void load();},
     onContinueShopping:()=>window.location.assign("./index.html"),
-    onCheckout:keys=>{if(!keys?.length)return;sessionStorage.setItem("zune_checkout_selected_items:"+userId,JSON.stringify(keys));window.location.assign("./checkout.html");},
+    onCheckout:keys=>{const valid=(keys||[]).filter(key=>selectedKeys.has(key));if(!valid.length)return;sessionStorage.setItem("zune_checkout_selected_items:"+userId,JSON.stringify(valid));window.location.assign("./checkout.html");},
+    onSelectionChange:()=>{selectedKeys=new Set([...root.querySelectorAll("[data-cart-select]:checked")].map(el=>el.dataset.cartSelect));updateSelectionSummary();},
     onRetry:()=>{products=[];void load();}
   });
   const onStorage=e=>{if(e.key===cartStorageKey(userId)){cart=readCart(userId);void load();}};
