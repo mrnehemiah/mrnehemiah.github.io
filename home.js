@@ -3369,7 +3369,7 @@ function renderBottomNavigation() {
   const items = [
     { id: "home", label: tx("home"), icon: "home" },
     { id: "explore", label: tx("explore"), icon: "explore" },
-    { id: "stores", label: language() === "sw" ? "Store" : "Stores", icon: "store" },
+    { id: "saved", label: tx("saved"), icon: "saved" },
     { id: "orders", label: tx("orders"), icon: "package" },
     { id: "me", label: tx("me"), icon: "account" }
   ];
