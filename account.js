@@ -1,10 +1,9 @@
 import { supabase } from "./supabase.js";
 
 const root = document.getElementById("account-root");
-const logoutButton = document.getElementById("account-logout");
 const LANG_KEY = "zune_language";
 const THEME_KEY = "zune_theme";
-const ZUNE_THEMES = [
+const THEMES = [
   {id:"emerald",sw:"Emerald Green",en:"Emerald Green",color:"#087A55"},
   {id:"luxury",sw:"Luxury Dark",en:"Luxury Dark",color:"#C69B36"},
   {id:"ocean",sw:"Ocean Blue",en:"Ocean Blue",color:"#1676C5"},
@@ -14,142 +13,92 @@ const ZUNE_THEMES = [
   {id:"sunset",sw:"Sunset",en:"Sunset",color:"#D65B3C"},
   {id:"minimal",sw:"Minimal Light",en:"Minimal Light",color:"#424B57"}
 ];
-let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "sw";
-const storedTheme = localStorage.getItem(THEME_KEY);
-let themeMode = ["system","light","dark"].includes(storedTheme) || ZUNE_THEMES.some(theme => theme.id === storedTheme) ? storedTheme : "system";
-const copy = {
-  sw: {eyebrow:"AKAUNTI YANGU",profile:"Tazama wasifu",quick:"Njia za haraka",myProfile:"Wasifu",verification:"Uthibitishaji",orders:"Oda zangu",wishlist:"Wishlist",shopping:"Ununuzi",benefits:"Faida za ZUNE",tools:"Zana za ununuzi",cart:"Kikapu cha manunuzi",addresses:"Anwani zangu",recent:"Bidhaa ulizotazama",reviews:"Maoni na tathmini",wallet:"Payments & Wallet",available:"Salio linalopatikana",spending:"Jumla iliyotoka",transactions:"Historia ya miamala",paymentMethods:"Njia za malipo",seller:"Seller Centre",become:"Kuwa Muuzaji",pending:"Maombi yametumwa",pendingText:"Ombi lako la kufungua duka linasubiri kukaguliwa.",approved:"Duka lako limeidhinishwa",sellerText:"Simamia bidhaa, oda na biashara yako.",dashboard:"Fungua Seller Dashboard",settings:"Mipangilio ya Akaunti",personal:"Taarifa binafsi",security:"Password, 2FA na vifaa",notifications:"Notifications",language:"Lugha",appearance:"Muonekano",privacy:"Faragha na usalama",support:"Msaada na Support",about:"Kuhusu ZUNE",logout:"Toka kwenye akaunti",system:"Fuata simu",light:"Light Mode",dark:"Dark Mode",save:"Hifadhi",cancel:"Ghairi",close:"Funga",chooseLanguage:"Chagua lugha",chooseTheme:"Chagua muonekano",active:"Inatumika",customer:"Mteja",sellerRole:"Muuzaji",id:"ZUNE ID",copy:"Nakili",copied:"Imenakiliwa",walletEmpty:"Wallet haijawezeshwa bado.",notReady:"Sehemu hii bado haipatikani.",signIn:"Ingia au jisajili",signInText:"Ingia ili kusimamia akaunti yako.",logoutConfirm:"Una uhakika unataka kutoka kwenye akaunti?",totalIn:"Jumla iliyoingia"},
-  en: {eyebrow:"MY ACCOUNT",profile:"View profile",quick:"Quick Access",myProfile:"My Profile",verification:"Verification",orders:"My Orders",wishlist:"Wishlist",shopping:"Shopping",benefits:"ZUNE Benefits",tools:"Shopping Tools",cart:"Shopping Cart",addresses:"My Addresses",recent:"Recently Viewed",reviews:"Reviews & Ratings",wallet:"Payments & Wallet",available:"Available Balance",spending:"Total Spending",transactions:"Transaction History",paymentMethods:"Payment Methods",seller:"Seller Centre",become:"Become a Seller",pending:"Application submitted",pendingText:"Your seller application is waiting for review.",approved:"Your store is approved",sellerText:"Manage your products, orders and business.",dashboard:"Open Seller Dashboard",settings:"Account Settings",personal:"Personal Information",security:"Password, 2FA and devices",notifications:"Notifications",language:"Language",appearance:"Appearance",privacy:"Privacy & Security",support:"Help & Support",about:"About ZUNE",logout:"Log out",system:"Follow device",light:"Light Mode",dark:"Dark Mode",save:"Save",cancel:"Cancel",close:"Close",chooseLanguage:"Choose language",chooseTheme:"Choose appearance",active:"Active",customer:"Customer",sellerRole:"Seller",id:"ZUNE ID",copy:"Copy",copied:"Copied",walletEmpty:"Wallet is not enabled yet.",notReady:"This feature is not available yet.",signIn:"Sign in or create an account",signInText:"Sign in to manage your account.",logoutConfirm:"Are you sure you want to log out?",totalIn:"Total received"}
+let lang = localStorage.getItem(LANG_KEY)==="en" ? "en" : "sw";
+let themeMode = localStorage.getItem(THEME_KEY) || "system";
+if(!["system","light","dark",...THEMES.map(x=>x.id)].includes(themeMode)) themeMode="system";
+const words={
+ sw:{eyebrow:"AKAUNTI YA MNUNUZI",title:"Akaunti yangu",subtitle:"Simamia ununuzi na taarifa zako zote sehemu moja.",profile:"Tazama wasifu",edit:"Hariri wasifu",quick:"Njia za haraka",orders:"Oda zangu",wishlist:"Wishlist",messages:"Ujumbe",coupons:"Kuponi zangu",shopping:"Ununuzi na Uwasilishaji",cart:"Kikapu cha manunuzi",track:"Fuatilia oda",payments:"Malipo na Wallet",returns:"Marejesho na Refunds",myAccount:"Akaunti yangu",personal:"Taarifa binafsi",addresses:"Anwani zangu",qr:"QR Code yangu",stores:"Maduka ninayofuatilia",settings:"Mipangilio na Msaada",security:"Usalama na Faragha",notifications:"Mipangilio ya arifa",appearance:"Muonekano na Mandhari",support:"Msaada na Support",about:"Kuhusu ZUNE",logout:"Toka kwenye akaunti",id:"ZUNE ID",copy:"Nakili",copied:"Imenakiliwa",verified:"Akaunti imethibitishwa",notVerified:"Akaunti haijathibitishwa",active:"Hali ya akaunti",customer:"Mnunuzi",system:"Fuata simu",light:"Light Mode",dark:"Dark Mode",save:"Hifadhi",cancel:"Ghairi",close:"Funga",chooseLanguage:"Chagua lugha",chooseTheme:"Chagua mandhari",logoutConfirm:"Una uhakika unataka kutoka kwenye akaunti?",signIn:"Ingia au jisajili",signInText:"Ingia ili kuona na kusimamia akaunti yako.",guest:"Karibu ZUNE",error:"Imeshindikana kupakia akaunti. Hakikisha intaneti kisha ujaribu tena.",retry:"Jaribu tena"},
+ en:{eyebrow:"BUYER ACCOUNT",title:"My Account",subtitle:"Manage your shopping and personal details in one place.",profile:"View profile",edit:"Edit profile",quick:"Quick Access",orders:"My Orders",wishlist:"Wishlist",messages:"Messages",coupons:"My Coupons",shopping:"Shopping & Delivery",cart:"Shopping Cart",track:"Track Orders",payments:"Payments & Wallet",returns:"Returns & Refunds",myAccount:"My Account",personal:"Personal Information",addresses:"My Addresses",qr:"My QR Code",stores:"Following Stores",settings:"Settings & Support",security:"Security & Privacy",notifications:"Notification Settings",appearance:"Appearance & Theme",support:"Help & Support",about:"About ZUNE",logout:"Log out",id:"ZUNE ID",copy:"Copy",copied:"Copied",verified:"Account verified",notVerified:"Account not verified",active:"Account status",customer:"Buyer",system:"Follow device",light:"Light Mode",dark:"Dark Mode",save:"Save",cancel:"Cancel",close:"Close",chooseLanguage:"Choose language",chooseTheme:"Choose theme",logoutConfirm:"Are you sure you want to log out?",signIn:"Sign in or create an account",signInText:"Sign in to view and manage your account.",guest:"Welcome to ZUNE",error:"Could not load your account. Check your connection and try again.",retry:"Try again"}
 };
-const t = key => copy[lang][key] || key;
-const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money = value => new Intl.NumberFormat(lang==="sw"?"sw-TZ":"en-TZ",{style:"currency",currency:"TZS",maximumFractionDigits:0}).format(Number(value)||0);
-const systemThemeQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
-function applyTheme(){
-  const selected = ZUNE_THEMES.find(theme => theme.id === themeMode) || ZUNE_THEMES[0];
-  const isSystem = themeMode === "system";
-  const isDark = themeMode === "dark" || (isSystem && !!systemThemeQuery?.matches) || selected.id === "luxury";
-  const themeId = ["system","light","dark"].includes(themeMode) ? "emerald" : selected.id;
-  document.documentElement.setAttribute("data-theme", themeId);
-  document.documentElement.dataset.accountTheme = isDark ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#0a1711" : selected.color);
-}
-systemThemeQuery?.addEventListener?.("change", () => { if (themeMode === "system") applyTheme(); });
+const t=k=>words[lang][k]||k;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icons={
+ orders:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ heart:'<path d="M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/>',
+ chat:'<path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.6-.8L4 20l1.2-3.5A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z"/><path d="M8 11h8M8 14h5"/>',
+ ticket:'<path d="M4 7a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4h16a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4Z"/><path d="M14 7v2m0 3v2m0 3v1"/>',
+ cart:'<path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
+ truck:'<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>',
+ wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/>',
+ return:'<path d="M4 8h10a6 6 0 1 1-5.7 8"/><path d="m8 4-4 4 4 4"/>',
+ user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/>',
+ pin:'<path d="M20 10c0 5.5-8 11-8 11S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v6h-6v-2"/>',
+ store:'<path d="M4 10v10h16V10M3 10l2-6h14l2 6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/>',
+ shield:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+ bell:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3Z"/><path d="M7.5 10h.01M11 7h.01M15.5 8.5h.01"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.4-1.7 3M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+ logout:'<path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
+ search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>'
+};
+function ico(key){return '<span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[key]||icons.info)+'</svg></span>';}
+function row(key,title,desc,url){return '<a class="account-list-row account-link-row" href="'+esc(url)+'">'+ico(key)+'<span class="account-row-copy"><b>'+esc(title)+'</b><small>'+esc(desc)+'</small></span><span class="account-row-arrow" aria-hidden="true">›</span></a>';}
+function group(title,items,cls=""){return '<section class="account-section account-list-section '+cls+'"><h2>'+title+'</h2><div class="account-list-card">'+items.join("")+'</div></section>';}
+function badge(){return '<span class="account-name-verified" role="img" aria-label="Verified account" title="Verified account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#F28C28"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0  -3 6 10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';}
+const media=window.matchMedia?.("(prefers-color-scheme: dark)");
+function applyTheme(){const selected=THEMES.find(x=>x.id===themeMode)||THEMES[0];const dark=themeMode==="dark"||(themeMode==="system"&&!!media?.matches)||selected.id==="luxury";document.documentElement.dataset.theme=["system","light","dark"].includes(themeMode)?"emerald":selected.id;document.documentElement.dataset.accountTheme=dark?"dark":"light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#0a1711":selected.color);}
+media?.addEventListener?.("change",()=>{if(themeMode==="system")applyTheme();});
 applyTheme();
-function verifiedBadge(){return '<span class="account-name-verified" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#F28C28"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';}
-function icon(symbol){
-  const paths={
-    "▣":'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8v8H8z"/>',
-    "⌖":'<path d="M12 22s7-6.2 7-13a7 7 0 1 0-14 0c0 6.8 7 13 7 13Z"/><circle cx="12" cy="9" r="2.3"/>',
-    "♙":'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
-    "⌑":'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-    "♧":'<path d="M12 21v-8"/><path d="M12 13C5 13 4 7 7 5c2-1 4 0 5 3 1-3 3-4 5-3 3 2 2 8-5 8Z"/>',
-    "⛨":'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
-    "?":'<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.8 1.4-1.8 3"/><path d="M12 17h.01"/>',
-    "Ⓩ":'<path d="M5 7h14L5 17h14"/>',
-    "文":'<path d="M4 6h16M8 3h8M10 6c0 7-3 10-6 12m6-7 5 5m-1-5 4 6"/>',
-    "◐":'<path d="M12 3a9 9 0 1 0 0 18V3Z"/><path d="M12 3a9 9 0 0 1 0 18"/>',
-    "↗":'<path d="M7 17 17 7M8 7h9v9"/>',
-    "▦":'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 14h2v6h-6v-2M7 7h.01M17 7h.01M7 17h.01"/>'
-  };
-  return '<span class="account-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(paths[symbol]||'<circle cx="12" cy="12" r="8"/>')+'</svg></span>';
-}
-function row(symbol,title,description,href,disabled=false){return '<a class="account-list-row account-link-row" href="'+esc(href||"./index.html")+'" '+(disabled?'aria-disabled="true" tabindex="-1"':'')+'>'+icon(symbol)+'<span class="account-row-copy"><b>'+title+'</b><small>'+description+'</small></span><span class="account-row-arrow" aria-hidden="true">›</span></a>';}
-function group(title,rows,extraClass=""){return '<section class="account-section account-list-section '+extraClass+'"><h2>'+title+'</h2><div class="account-list-card">'+rows.join("")+'</div></section>';}
-function renderGuest(){root.innerHTML='<section class="account-guest"><div class="account-guest-mark">Ⓩ</div><h1>Karibu ZUNE</h1><p>'+t("signInText")+'</p><a class="account-primary-button" href="./index.html">'+t("signIn")+'</a></section>';}
+function guest(){root.innerHTML='<section class="account-guest"><div class="account-guest-mark">Ⓩ</div><h1>'+t("guest")+'</h1><p>'+t("signInText")+'</p><a class="account-primary-button" href="./index.html">'+t("signIn")+'</a></section>';}
 async function init(){
-  const {data:{user},error:authError}=await supabase.auth.getUser();
-  if(authError)throw authError;
-  if(!user){renderGuest();return;}
-  const [profileResult,applicationResult,storeResult]=await Promise.all([
-    supabase.from("profiles").select("full_name,is_verified,zune_id,role,avatar_path,account_status,removed_at").eq("id",user.id).maybeSingle(),
-    supabase.from("seller_applications").select("id,store_name,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-    supabase.from("stores").select("id,store_name,logo_url,is_active").eq("owner_id",user.id).maybeSingle()
-  ]);
-  for(const result of [profileResult,applicationResult,storeResult])if(result.error)throw result.error;
-  const profile=profileResult.data||{}, application=applicationResult.data, store=storeResult.data;
-  const name=profile.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"ZUNE Customer";
-  const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
-  const verified=profile.is_verified===true;
-  const role=String(profile.role||"customer").toLowerCase();
-  const accountStatus=String(profile.account_status||"active").toLowerCase();
-  const applicationStatus=String(application?.status||"").toLowerCase();
-  const isSeller=role==="vendor"&&accountStatus==="active"&&!profile.removed_at&&applicationStatus==="approved"&&store?.is_active===true;
-  const pending=!!application&&["pending","submitted","under_review"].includes(String(application.status||"").toLowerCase());
-  let avatar='<span>'+esc(initials)+'</span>';
-  if(profile.avatar_path){try{const {data,error}=await supabase.storage.from("zune-avatars").download(profile.avatar_path);if(!error&&data){const url=URL.createObjectURL(data);avatar='<img src="'+url+'" alt="Profile photo">';}}catch(e){console.warn("ZUNE account avatar:",e);}}
-  const storeTitle=esc(store?.store_name||application?.store_name||name+"'s Store");
-  const storePhoto=String(store?.logo_url||"").trim();
-  const safeStorePhoto=/^https:\/\//i.test(storePhoto)?esc(storePhoto):"";
-  const sellerBlock=isSeller?'<section class="account-seller-card account-seller-card-modern"><div class="account-seller-cover">'+(safeStorePhoto?'<img class="account-seller-cover-image" src="'+safeStorePhoto+'" alt="'+t("seller")+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="account-seller-cover-fallback" hidden>'+icon("▣")+'</div>':'<div class="account-seller-cover-fallback">'+icon("▣")+'</div>')+'<span class="account-seller-cover-shade"></span><span class="account-seller-cover-label">ZUNE · SELLER CENTRE</span><span class="account-approved"><b>✓</b> '+t("approved")+'</span></div><div class="account-seller-body"><div class="account-seller-store-mark">'+icon("▣")+'</div><small class="account-seller-eyebrow">'+(lang==="sw"?"BIASHARA YAKO":"YOUR BUSINESS")+'</small><h3>'+storeTitle+'</h3><p>'+t("sellerText")+'</p><a href="https://mrnehemiah.github.io/zuneacts/" class="account-primary-button account-static-action">'+t("dashboard")+' <span aria-hidden="true">↗</span></a></div></section>':role==="vendor"&&applicationStatus==="approved"?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">⚠</span><div><b>'+(lang==="sw"?"Duka linahitaji kuhakikiwa":"Store setup needs attention")+'</b><small>'+esc(application.store_name||"ZUNE Store")+'</small></div></div><p>'+(lang==="sw"?"Ombi limeidhinishwa, lakini duka halijathibitishwa kuwa tayari na hai. Wasiliana na Support.":"Your application is approved, but an active store is not available. Contact Support.")+'</p><a href="./support.html" class="account-primary-button account-static-action">'+t("support")+'</a></section>':applicationStatus==="approved"?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">◷</span><div><b>'+(lang==="sw"?"Ombi limeidhinishwa":"Application approved")+'</b><small>'+(lang==="sw"?"Akaunti ya muuzaji inasubiri kuwekwa tayari":"Seller account setup is still being completed")+'</small></div></div><p>'+(lang==="sw"?"Usitume ombi jingine. Wasiliana na Support ikiwa hali hii itaendelea.":"Do not submit another application. Contact Support if this continues.")+'</p><a href="./support.html" class="account-primary-button account-static-action">'+t("support")+'</a></section>':pending?'<section class="account-seller-card is-pending"><div class="account-seller-top"><span class="account-seller-icon">◷</span><div><b>'+t("pending")+'</b><small>'+esc(application.store_name||"ZUNE Store")+'</small></div></div><p>'+t("pendingText")+'</p><span class="account-status-pill">'+t("pending")+'</span></section>':'<a href="./seller-application.html" class="account-become-seller account-static-action"><span class="account-seller-icon">＋</span><span><b>'+t("become")+'</b><small>'+ (lang==="sw"?"Anzisha duka lako ZUNE":"Start your ZUNE store")+'</small></span><span class="account-row-arrow">›</span></a>';
-  root.innerHTML=
-    '<section class="account-identity-card"><button type="button" class="account-identity-toggle" aria-expanded="false" aria-controls="account-identity-details"><span class="account-avatar">'+avatar+'</span><span class="account-identity-main"><small class="account-eyebrow">'+t("eyebrow")+'</small><span class="account-name">'+esc(name)+(verified?verifiedBadge():"")+'</span><small class="account-identity-hint">'+t("profile")+'</small></span><span class="account-expand-icon" aria-hidden="true">⌄</span></button><div class="account-identity-details" id="account-identity-details" hidden><span><small>'+t("id")+'</small><b>'+esc(profile.zune_id||"—")+'</b><button type="button" class="account-copy-id" data-copy-id="'+esc(profile.zune_id||"")+'" '+(!profile.zune_id?'disabled':'')+'>'+t("copy")+'</button></span><span><small>Email / Phone</small><b>'+esc(user.email||user.phone||"—")+'</b></span><span><small>'+t("active")+'</small><b>'+esc(profile.account_status||"active")+'</b></span><span><small>Account type</small><b>'+ (isSeller?t("sellerRole"):t("customer"))+'</b></span></div></section>'+
-    '<section class="account-section account-quick-section"><h2>'+t("quick")+'</h2><div class="account-quick-grid"><a href="./messages.html" aria-label="Chats">'+icon("▣")+'<small>Chats</small></a><a href="./qr-code.html" aria-label="QR Code">'+icon("▦")+'<small>QR Code</small></a><a href="./orders.html">'+icon("⌑")+'<small>'+t("orders")+'</small></a><a href="./index.html?tab=stores">'+icon("⌖")+'<small>'+(lang==="sw"?"Maduka":"Stores")+'</small></a><a href="./profile.html">'+icon("♙")+'<small>'+t("myProfile")+'</small></a><a href="./verification.html">'+icon("⛨")+'<small>'+t("verification")+'</small></a></div></section>'+
-    group(t("shopping"),[
-      row("⌖",t("addresses"),lang==="sw"?"Anwani za kupokea bidhaa":"Delivery addresses","./addresses.html"),
-      row("♡",t("wishlist"),lang==="sw"?"Bidhaa ulizohifadhi":"Products you have saved","./index.html?tab=saved")
-    ],"account-shopping-section")+
-    group(t("benefits"),[
-      row("◆","ZUNE Rewards",lang==="sw"?"Pointi na zawadi zako":"Your points and rewards","./index.html?tab=features&tool=rewards"),
-      row("↗","Referral Program",lang==="sw"?"Alika marafiki na pata zawadi":"Invite friends and earn rewards","./index.html?tab=features&tool=referrals")
-    ],"account-benefits-section")+
-    group("FINANCE",[row("▤","Finance",lang==="sw"?"Wallet, malipo na historia ya miamala":"Wallet, payments and transaction history","./wallet.html")],"account-finance-section")+
-
-    '<section class="account-section"><h2>'+t("seller")+'</h2>'+sellerBlock+'</section>'+
-    group(t("settings"),[
-      row("♙",t("personal"),lang==="sw"?"Jina, simu na picha ya wasifu":"Name, phone and profile photo","./profile.html"),
-      row("♧",t("notifications"),lang==="sw"?"Taarifa na arifa zako":"Your alerts and updates","./notifications.html"),
-      '<button class="account-list-row account-action-row" type="button" data-account-action="language">'+icon("文")+'<span class="account-row-copy"><b>'+t("language")+'</b><small>'+(lang==="sw"?"Kiswahili":"English")+'</small></span><span class="account-row-arrow">›</span></button>',
-      '<button class="account-list-row account-action-row" type="button" data-account-action="theme">'+icon("◐")+'<span class="account-row-copy"><b>'+t("appearance")+'</b><small>'+t(themeMode)+'</small></span><span class="account-row-arrow">›</span></button>',
-      row("⛨",t("privacy"),lang==="sw"?"Password, 2FA, vifaa, faragha na taarifa zako":"Password, 2FA, devices, privacy and your data","./privacy-security.html")
-    ],"account-settings-section")+
-    group(t("support"),[
-      row("?",t("support"),lang==="sw"?"Pata majibu, tuma ombi na fuatilia msaada":"Find answers, submit a request and track support","./support.html"),
-      row("Ⓩ",t("about"),lang==="sw"?"Taarifa rasmi za ZUNE":"Official ZUNE information","./about-zune.html"),
-      '<button class="account-list-row account-action-row account-logout-row" type="button" data-account-action="logout">'+icon("↗")+'<span class="account-row-copy"><b>'+t("logout")+'</b></span><span class="account-row-arrow">›</span></button>'
-    ],"account-support-section");
-  // Click handling is delegated once on #account-root (outside init) so re-renders
-  // never stack duplicate listeners.
+ const {data:{user},error}=await supabase.auth.getUser();if(error)throw error;if(!user){guest();return;}
+ const {data:profile,error:profileError}=await supabase.from("profiles").select("full_name,is_verified,zune_id,avatar_path,account_status").eq("id",user.id).maybeSingle();if(profileError)throw profileError;
+ const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"ZUNE Customer";
+ const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ let avatar='<span>'+esc(initials)+'</span>';
+ if(profile?.avatar_path){try{const {data,error}=await supabase.storage.from("zune-avatars").download(profile.avatar_path);if(!error&&data)avatar='<img src="'+URL.createObjectURL(data)+'" alt="Profile photo">';}catch(e){console.warn("ZUNE profile image:",e);}}
+ const verified=profile?.is_verified===true;
+ root.innerHTML=
+ '<section class="account-identity-card account-buyer-identity"><div class="account-buyer-cover"><span class="account-cover-wordmark">ⓏⓊⓃⒺ</span><span class="account-cover-caption">'+t("eyebrow")+'</span></div><div class="account-buyer-profile"><div class="account-avatar account-tanzania-avatar">'+avatar+'</div><div class="account-buyer-details"><div class="account-name">'+esc(name)+(verified?badge():"")+'</div><small>'+esc(user.email||user.phone||"")+'</small><span class="account-verification-line">'+(verified?'● '+t("verified"):'○ '+t("notVerified"))+'</span></div><a class="account-edit-profile" href="./profile.html">'+t("edit")+'</a></div><button type="button" class="account-identity-toggle account-identity-toggle-buyer" aria-expanded="false" aria-controls="account-identity-details"><span>'+t("profile")+'</span><span class="account-expand-icon">⌄</span></button><div class="account-identity-details" id="account-identity-details" hidden><span><small>'+t("id")+'</small><b>'+esc(profile?.zune_id||"—")+'</b><button type="button" class="account-copy-id" data-copy-id="'+esc(profile?.zune_id||"")+'" '+(!profile?.zune_id?"disabled":"")+'>'+t("copy")+'</button></span><span><small>'+t("active")+'</small><b>'+esc(profile?.account_status||"active")+'</b></span><span><small>Account type</small><b>'+t("customer")+'</b></span></div></section>'+
+ '<section class="account-section account-quick-section"><div class="account-section-heading"><h2>'+t("quick")+'</h2><a href="./orders.html">'+(lang==="sw"?"Zote":"View all")+' ›</a></div><div class="account-quick-grid">'+
+ '<a href="./orders.html">'+ico("orders")+'<small>'+t("orders")+'</small></a><a href="./index.html?tab=saved">'+ico("heart")+'<small>'+t("wishlist")+'</small></a><a href="./messages.html">'+ico("chat")+'<small>'+t("messages")+'</small></a><a href="./index.html?tab=coupons">'+ico("ticket")+'<small>'+t("coupons")+'</small></a></div></section>'+
+ group(t("shopping"),[
+ row("cart",t("cart"),lang==="sw"?"Bidhaa ulizoweka tayari kununua":"Items ready for checkout","./cart.html"),
+ row("truck",t("track"),lang==="sw"?"Hali ya oda na safari ya mzigo":"Order status and delivery progress","./orders.html"),
+ row("wallet",t("payments"),lang==="sw"?"Salio na historia ya miamala":"Balance and transaction history","./wallet.html"),
+ row("return",t("returns"),lang==="sw"?"Omba au fuatilia marejesho":"Request or track a return","./orders.html")
+ ],"account-shopping-section")+
+ group(t("myAccount"),[
+ row("user",t("personal"),lang==="sw"?"Jina, simu na picha ya wasifu":"Name, phone and profile photo","./profile.html"),
+ row("pin",t("addresses"),lang==="sw"?"Anwani za kupokea bidhaa":"Where your orders are delivered","./addresses.html"),
+ row("qr",t("qr"),lang==="sw"?"Kitambulisho chako cha QR":"Your account QR identity","./qr-code.html"),
+ row("store",t("stores"),lang==="sw"?"Maduka unayoyapenda":"Stores you follow","./index.html?tab=stores")
+ ],"account-personal-section")+
+ group(t("settings"),[
+ row("shield",t("security"),lang==="sw"?"Password, faragha na vifaa vilivyounganishwa":"Password, privacy and connected devices","./privacy-security.html"),
+ row("bell",t("notifications"),lang==="sw"?"Dhibiti arifa za akaunti":"Manage your account alerts","./notifications.html"),
+ '<button class="account-list-row account-action-row" type="button" data-account-action="theme">'+ico("palette")+'<span class="account-row-copy"><b>'+t("appearance")+'</b><small>'+t(themeMode)+'</small></span><span class="account-row-arrow">›</span></button>'
+ ],"account-settings-section")+
+ group(t("support"),[
+ row("help",t("support"),lang==="sw"?"Pata msaada na tuma ombi":"Get help and contact support","./support.html"),
+ row("info",t("about"),lang==="sw"?"Taarifa rasmi za ZUNE":"Official ZUNE information","./about-zune.html"),
+ '<button class="account-list-row account-action-row" type="button" data-account-action="language">'+ico("globe")+'<span class="account-row-copy"><b>'+(lang==="sw"?"Lugha":"Language")+'</b><small>'+(lang==="sw"?"Kiswahili":"English")+'</small></span><span class="account-row-arrow">›</span></button>',
+ '<button class="account-list-row account-action-row account-logout-row" type="button" data-account-action="logout">'+ico("logout")+'<span class="account-row-copy"><b>'+t("logout")+'</b></span><span class="account-row-arrow">›</span></button>'
+ ],"account-support-section");
 }
-function showChoice(type){
-  const isLang=type==="language";
-  const options=isLang?[["sw","Kiswahili"],["en","English"]]:[["system",t("system")],["light",t("light")],["dark",t("dark")],...ZUNE_THEMES.filter(theme=>theme.id!=="emerald").map(theme=>[theme.id,lang==="sw"?theme.sw:theme.en])];
-  const title=isLang?t("chooseLanguage"):(lang==="sw"?"Chagua mandhari ya ZUNE":"Choose ZUNE theme");
-  const current=isLang?lang:themeMode;
-  const dialog=document.createElement("dialog");dialog.className="account-choice-dialog";
-  dialog.innerHTML='<form method="dialog"><header><b>'+title+'</b><button value="cancel" aria-label="'+t("close")+'">×</button></header>'+options.map(([value,label])=>'<label><input type="radio" name="choice" value="'+value+'" '+(current===value?"checked":"")+'><span>'+label+'</span></label>').join("")+'<button class="account-primary-button" value="save">'+t("save")+'</button></form>';
-  document.body.append(dialog);dialog.showModal();
-  dialog.addEventListener("close",()=>{const value=dialog.querySelector('input[name="choice"]:checked')?.value;dialog.remove();if(dialog.returnValue!=="save"||!value)return;if(isLang){lang=value;localStorage.setItem(LANG_KEY,value);}else{themeMode=value;localStorage.setItem(THEME_KEY,value);applyTheme();}init().catch(err=>{console.error(err);});});
+function choose(type){
+ const language=type==="language";const options=language?[["sw","Kiswahili"],["en","English"]]:[["system",t("system")],["light",t("light")],["dark",t("dark")],...THEMES.filter(x=>x.id!=="emerald").map(x=>[x.id,lang==="sw"?x.sw:x.en])];
+ const current=language?lang:themeMode;const dialog=document.createElement("dialog");dialog.className="account-choice-dialog";
+ dialog.innerHTML='<form method="dialog"><header><b>'+(language?t("chooseLanguage"):t("chooseTheme"))+'</b><button value="cancel" aria-label="'+t("close")+'">×</button></header>'+options.map(([v,label])=>'<label><input type="radio" name="choice" value="'+v+'" '+(current===v?"checked":"")+'><span>'+label+'</span></label>').join("")+'<button class="account-primary-button" value="save">'+t("save")+'</button></form>';
+ document.body.append(dialog);dialog.showModal();dialog.addEventListener("close",()=>{const value=dialog.querySelector('input[name="choice"]:checked')?.value;const saved=dialog.returnValue==="save";dialog.remove();if(!saved||!value)return;if(language){lang=value;localStorage.setItem(LANG_KEY,value);}else{themeMode=value;localStorage.setItem(THEME_KEY,value);applyTheme();}init().catch(console.error);});
 }
-async function logout(){const buttons=root.querySelectorAll('[data-account-action="logout"]');buttons.forEach(b=>b.disabled=true);const {error}=await supabase.auth.signOut();if(error){buttons.forEach(b=>b.disabled=false);alert(error.message||"Logout failed");return;}location.replace("./index.html");}
-
-root.addEventListener("click", async event => {
-  const toggle = event.target.closest(".account-identity-toggle");
-  if (toggle && root.contains(toggle)) {
-    const details = document.getElementById(toggle.getAttribute("aria-controls"));
-    const expanded = toggle.getAttribute("aria-expanded") === "true";
-    toggle.setAttribute("aria-expanded", String(!expanded));
-    toggle.closest(".account-identity-card")?.classList.toggle("is-expanded", !expanded);
-    if (details) details.hidden = expanded;
-    return;
-  }
-  const copyButton = event.target.closest("[data-copy-id]");
-  if (copyButton && root.contains(copyButton)) {
-    const id = copyButton.dataset.copyId;
-    if (!id) return;
-    try {
-      await navigator.clipboard.writeText(id);
-      copyButton.textContent = t("copied");
-    } catch {
-      alert(id);
-    }
-    return;
-  }
-  const action = event.target.closest("[data-account-action]")?.dataset.accountAction;
-  if (action === "language") showChoice("language");
-  if (action === "theme") showChoice("theme");
-  if (action === "logout" && await window.ZUNE_DIALOG.confirm(t("logoutConfirm"),{title:t("logout"),confirmText:t("logout"),cancelText:t("cancel")})) await logout();
+async function logout(){if(window.ZUNE_DIALOG?.confirm){if(!await window.ZUNE_DIALOG.confirm(t("logoutConfirm"),{title:t("logout"),confirmText:t("logout"),cancelText:t("cancel")}))return;}else if(!confirm(t("logoutConfirm")))return;const {error}=await supabase.auth.signOut();if(error){alert(error.message);return;}location.replace("./index.html");}
+root.addEventListener("click",async event=>{
+ const toggle=event.target.closest(".account-identity-toggle");if(toggle&&root.contains(toggle)){const details=root.querySelector("#account-identity-details");const expanded=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!expanded));toggle.closest(".account-identity-card")?.classList.toggle("is-expanded",!expanded);if(details)details.hidden=expanded;return;}
+ const copy=event.target.closest("[data-copy-id]");if(copy){try{await navigator.clipboard.writeText(copy.dataset.copyId);copy.textContent=t("copied");}catch{alert(copy.dataset.copyId);}return;}
+ const action=event.target.closest("[data-account-action]")?.dataset.accountAction;if(action==="theme"||action==="language")choose(action);if(action==="logout")await logout();
 });
-
-init().catch(error=>{console.error("ZUNE Account:",error);root.innerHTML='<section class="account-error" role="alert"><p>Imeshindikana kupakia akaunti. Tafadhali hakikisha intaneti kisha ujaribu tena.</p><button type="button" class="account-primary-button" id="account-retry">Jaribu tena</button></section>';
-  root.querySelector("#account-retry")?.addEventListener("click",()=>location.reload());});
+init().catch(error=>{console.error("ZUNE Buyer Account:",error);root.innerHTML='<section class="account-error" role="alert"><p>'+t("error")+'</p><button type="button" class="account-primary-button" id="account-retry">'+t("retry")+'</button></section>';root.querySelector("#account-retry")?.addEventListener("click",()=>location.reload());});
