@@ -49,7 +49,7 @@ if(path==="wallet.html"&&!document.querySelector(".z-universal-wallet-header")){
  document.body.insertBefore(header,document.body.firstChild);
 }
 // Cart shortcut is placed in the current page header when that header has an action area.
-const actionHost=document.querySelector(".orders-top-actions,.account-top-actions,.z-home-actions,.z-notifications-header,.zdt-top");
+const actionHost=document.querySelector(".orders-top-actions,.account-top-actions,.z-home-actions,.zdt-top");
 if(actionHost&&!actionHost.querySelector("[data-universal-cart]")&&path!=="cart.html"){
  const cart=document.createElement("a");cart.href="./cart.html";cart.className="z-icon-button zun-global-cart-shortcut";cart.dataset.universalCart="1";cart.setAttribute("aria-label",en?"Cart":"Kikapu");
  cart.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="z-cart-badge" data-cart-count hidden>0</span>';
