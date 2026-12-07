@@ -17,6 +17,13 @@ nav.className="z-bottom-nav z-main-marketplace-nav";
 nav.setAttribute("aria-label",en?"Main navigation":"Urambazaji mkuu");
 nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" href="'+url+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span><small>'+labels[i]+'</small></a>').join("");
 document.body.appendChild(nav);
+// Smart badges are only displayed when a page supplies a real, current count.
+window.addEventListener("zune:navigation-badge",event=>{
+ const detail=event.detail||{},target=nav.querySelector('[data-nav-badge="'+String(detail.destination||"")+'"]');
+ if(!target)return;
+ const count=Math.max(0,Math.floor(Number(detail.count)||0));
+ target.textContent=count>99?"99+":String(count);target.hidden=count===0;
+});
 // Hide the bar while scrolling down; reveal it on upward movement.
 let previousY=window.scrollY||0,scrollLock=false;
 window.addEventListener("scroll",()=>{
