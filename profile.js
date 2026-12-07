@@ -11,7 +11,8 @@ let user = null;
 let profile = {};
 let avatarUrl = "";
 let selectedPhoto = null;
-let editing = false;
+const isEditPage = location.pathname.toLowerCase().endsWith("profile-edit.html");
+let editing = isEditPage;
 let saving = false;
 
 const genderLabels = {
@@ -98,8 +99,7 @@ function render() {
     $("#personal-form").addEventListener("submit", savePersonal);
     $("#cancel-personal").addEventListener("click", () => {
       selectedPhoto = null;
-      editing = false;
-      render();
+      location.assign("./profile.html");
     });
     $("#profile-photo").addEventListener("change", previewPhoto);
     $("#profile-photo").addEventListener("change", () => {
@@ -119,8 +119,7 @@ function render() {
     });
   } else {
     $("#edit-personal").addEventListener("click", () => {
-      editing = true;
-      render();
+      location.assign("./profile-edit.html");
     });
   }
 }
@@ -280,8 +279,8 @@ async function savePersonal(event) {
     const preview = root.dataset.previewUrl;
     if (preview) URL.revokeObjectURL(preview);
     delete root.dataset.previewUrl;
-    render();
-    showMessage("Mabadiliko yako yamehifadhiwa kikamilifu.");
+    location.replace("./profile.html?updated=1");
+    return;
   } catch (error) {
     if (uploadedPath) await supabase.storage.from("zune-avatars").remove([uploadedPath]);
     console.error("ZUNE personal information save:", error);
@@ -318,6 +317,9 @@ async function init() {
 
     document.documentElement.setAttribute("data-theme", localStorage.getItem("zune_theme") || "emerald");
     render();
+    if (new URLSearchParams(location.search).get("updated") === "1") {
+      showMessage("Mabadiliko yako yamehifadhiwa kikamilifu.");
+    }
   } catch (error) {
     console.error("ZUNE personal information load:", error);
     root.innerHTML = '<div class="load-error">Imeshindikana kupakia taarifa zako. ' + esc(error.message || "") + '</div>';
