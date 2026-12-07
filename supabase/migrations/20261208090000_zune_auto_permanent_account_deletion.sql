@@ -28,7 +28,7 @@ CREATE OR REPLACE FUNCTION public.account_deletion_set_cancelled_at()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   IF current_setting('zune.account_deletion_worker', true) = 'on' THEN
     NEW.updated_at := pg_catalog.now();
@@ -41,7 +41,7 @@ BEGIN
   END IF;
   RAISE EXCEPTION 'Only cancellation of a pending or blocked deletion request is allowed';
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.zune_cancel_my_account_deletion(p_request_id uuid)
 RETURNS jsonb
