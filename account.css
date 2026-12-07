@@ -90,3 +90,17 @@ body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(100px + env(safe-
 /* Keep the account content clear of the fixed marketplace navigation on compact screens. */
 @media(max-width:1040px){.account-shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}}
 @media(max-width:600px){.account-shell{padding-bottom:calc(112px + env(safe-area-inset-bottom))}}
+
+
+/* Account is standalone: no shared Marketplace navigation spacing. */
+body.z-account-body{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+.account-shell{padding-bottom:0!important}
+@media(max-width:1040px){.account-shell{padding-bottom:0!important}}
+@media(max-width:600px){.account-shell{padding-bottom:0!important}}
+.account-id-line{display:flex;align-items:center;gap:10px;margin-top:8px}
+.account-id-line>span{display:grid;gap:2px;min-width:0}
+.account-id-line>span small{font-size:9px;letter-spacing:.8px;opacity:.8}
+.account-id-line>span b{font-size:11px;overflow-wrap:anywhere}
+.account-copy-id{cursor:pointer}
+.account-section-heading>a{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border:1px solid #b8dfc8;border-radius:11px;background:#effaf3;color:#087a55}
+[data-account-theme="dark"] .account-section-heading>a{background:#173b2a;border-color:#345b43;color:#b8f4d0}
