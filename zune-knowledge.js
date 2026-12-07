@@ -83,7 +83,7 @@ const MATCH_STOP_WORDS = new Set([
 ]);
 
 function getMeaningfulMatchTokens(value) {
- const meaningfulText=normalizeKnowledgeText(value).split(/\\s+/)
+ const meaningfulText=normalizeKnowledgeText(value).split(/\s+/)
   .filter(token => token && !MATCH_STOP_WORDS.has(token.toLowerCase())).join(" ");
  if(!meaningfulText) return [];
  return expandSwahiliTokens(meaningfulText)
