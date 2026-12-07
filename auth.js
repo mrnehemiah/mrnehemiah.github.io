@@ -29,10 +29,19 @@ async function assertActiveCustomer(user) {
   if (!user?.id) return user;
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("account_status, removed_at")
+    .select("account_status, removed_at, removal_type")
     .eq("id", user.id)
     .maybeSingle();
   if (error) throw error;
+  if (
+    profile?.account_status === "suspended" &&
+    profile.removal_type === "temporary" &&
+    !profile.removed_at
+  ) {
+    // Keep the authenticated session only so the app can show the reactivation
+    // gate. The Marketplace itself must not render until the lifecycle RPC succeeds.
+    return user;
+  }
   if (!profile || (profile.account_status && profile.account_status !== "active") || profile.removed_at) {
     await supabase.auth.signOut({ scope: "local" });
     throw new Error("Akaunti hii imesimamishwa au imeondolewa kwa muda. Wasiliana na ZUNE Support au Admin.");
