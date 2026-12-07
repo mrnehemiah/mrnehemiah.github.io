@@ -69,7 +69,7 @@ async function init(){
  row("cart",t("cart"),lang==="sw"?"Bidhaa ulizoweka tayari kununua":"Items ready for checkout","./cart.html"),
  row("truck",t("track"),lang==="sw"?"Hali ya oda na safari ya mzigo":"Order status and delivery progress","./orders.html"),
  row("wallet",t("payments"),lang==="sw"?"Salio na historia ya miamala":"Balance and transaction history","./wallet.html"),
- row("return",t("returns"),lang==="sw"?"Omba au fuatilia marejesho":"Request or track a return","./orders.html")
+ row("return",t("returns"),lang==="sw"?"Omba au fuatilia marejesho na refunds":"Request or track returns and refunds","./returns.html")
  ],"account-shopping-section")+
  group(t("myAccount"),[
  row("user",t("personal"),lang==="sw"?"Jina, simu na picha ya wasifu":"Name, phone and profile photo","./profile.html"),
