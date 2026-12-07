@@ -154,24 +154,48 @@ async function bindPrivacyPreferences(){
   });
  });
 }
+async function readAccountProfile(){
+ const result=await supabase.from("profiles")
+  .select("full_name,role,account_status,removed_at,removal_type")
+  .eq("id",user.id).maybeSingle();
+ if(result.error)throw result.error;
+ return result.data;
+}
 async function init(){
  try{
-  const {data,error}=await supabase.auth.getUser();
-  if(error)throw error;
-  if(!data.user){location.replace("./");return}
-  user=data.user;
-  const result=await supabase.from("profiles")
-   .select("full_name,role,account_status,removed_at,removal_type")
-   .eq("id",user.id).maybeSingle();
-  if(result.error)throw result.error;
-  if(!result.data)throw new Error("Wasifu wa akaunti haujapatikana.");
-  profile=result.data;
+  let auth=await supabase.auth.getUser();
+  if(auth.error)throw auth.error;
+  if(!auth.data.user){location.replace("./");return}
+  user=auth.data.user;
+  let profileError=null;
+  try{profile=await readAccountProfile()}catch(error){profileError=error}
+  // The profile policy validates the JWT session against auth.sessions. Refresh
+  // once before reporting failure so a rotated/expired access token can recover.
+  if(profileError || !profile){
+   const refreshed=await supabase.auth.refreshSession();
+   if(!refreshed.error && refreshed.data?.user){
+    user=refreshed.data.user;
+    const verified=await supabase.auth.getUser();
+    if(verified.error)throw verified.error;
+    if(!verified.data.user){location.replace("./");return}
+    user=verified.data.user;
+    profileError=null;
+    try{profile=await readAccountProfile()}catch(error){profileError=error}
+   }else if(refreshed.error){
+    const sessionError=new Error("Session ya ZUNE imeisha au haiwezi kuthibitishwa. Ingia tena kwa email na password.");
+    sessionError.cause=refreshed.error;
+    throw sessionError;
+   }
+  }
+  if(profileError)throw profileError;
+  if(!profile)throw new Error("Wasifu haujasomeka kwa session hii. Toka kwenye akaunti kisha ingia tena.");
   // Account status depends only on the authenticated profile query.
   $("#account-status").textContent=profile.removed_at?"Restricted":(profile.account_status||"Active");
   $("#email-summary").textContent=user.email_confirmed_at?"Verified":"Pending";
  }catch(e){
-  $("#account-status").textContent="Unable to verify";
-  toast("Account status: "+(e.message||"Imeshindikana kuthibitisha akaunti."));
+  const message=e.message||"Imeshindikana kuthibitisha akaunti.";
+  $("#account-status").textContent=/session|token|jwt/i.test(message)?"Sign in required":"Unable to verify";
+  toast("Account status: "+message);
   return;
  }
  // Other panels must fail independently; they must never overwrite a valid account status.
