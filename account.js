@@ -55,7 +55,7 @@ applyTheme();
 function guest(){root.innerHTML='<section class="account-guest"><div class="account-guest-mark">Ⓩ</div><h1>'+t("guest")+'</h1><p>'+t("signInText")+'</p><a class="account-primary-button" href="./index.html">'+t("signIn")+'</a></section>';}
 async function init(){
  const {data:{user},error}=await supabase.auth.getUser();if(error)throw error;if(!user){guest();return;}
- const {data:profile,error:profileError}=await supabase.from("profiles").select("full_name,is_verified,zune_id,avatar_path,account_status").eq("id",user.id).maybeSingle();if(profileError)throw profileError;
+ const {data:profile,error:profileError}=await supabase.from("profiles").select("full_name,is_verified,zune_id,avatar_path,account_status").eq("id",user.id).maybeSingle();if(profileError){console.warn("ZUNE profile details unavailable; using signed-in account metadata.",profileError);profile=null;}
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"ZUNE Customer";
  const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
  let avatar='<span>'+esc(initials)+'</span>';
