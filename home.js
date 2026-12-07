@@ -3388,8 +3388,8 @@ function bindNavigation() {
   const app = homeState.app;
   if (!app || app.dataset.navigationBound === "1") return;
   app.dataset.navigationBound = "1";
-  if (!window.__zuneUniversalNavScrollBound) {
-    window.__zuneUniversalNavScrollBound = true;
+  if (!window.__zuneUniversalNavBadgeBound) {
+    window.__zuneUniversalNavBadgeBound = true;
     window.addEventListener("zune:navigation-badge", event => {
       const detail = event.detail || {};
       const badge = document.querySelector('.z-main-marketplace-nav [data-nav-badge="' + String(detail.destination || "") + '"]');
@@ -3398,18 +3398,6 @@ function bindNavigation() {
       badge.textContent = count > 99 ? "99+" : String(count);
       badge.hidden = count === 0;
     });
-    let previousY = window.scrollY || 0;
-    let pending = false;
-    window.addEventListener("scroll", () => {
-      if (pending) return;
-      pending = true;
-      window.requestAnimationFrame(() => {
-        const currentY = window.scrollY || 0;
-        const nav = document.querySelector(".z-main-marketplace-nav");
-        if (nav) { if (currentY < 70 || currentY < previousY - 5) nav.classList.remove("is-hidden"); else if (currentY > previousY + 7) nav.classList.add("is-hidden"); }
-        previousY = currentY; pending = false;
-      });
-    }, { passive: true });
   }
   app.addEventListener("click", event => {
     const button = event.target.closest("[data-nav]");
