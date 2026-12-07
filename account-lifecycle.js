@@ -19,14 +19,31 @@ async function init(){
  const title=temporary?text("Ombi la kusitisha akaunti kwa muda","Temporary deactivation request"):text("Ombi la kufuta akaunti kabisa","Permanent account deletion request");
  document.getElementById("life-title").textContent=title;
  document.getElementById("life-subtitle").textContent=text("Ukurasa wa usimamizi wa akaunti yako","Manage your account");
- root.innerHTML='<section class="life-panel"><h2>'+title+'</h2><p class="life-copy">'+(temporary?text("Akaunti haitazimwa moja kwa moja hapa. Ombi litatumwa kwa timu ya ZUNE ili lithibitishwe na kushughulikiwa kwa usalama. Unaweza kuomba kurejesha akaunti kupitia Support.","This page does not deactivate your account immediately. Your request will be sent to ZUNE for review and safe handling. You can contact Support to request reactivation."):text("Kutuma ombi hakufuti akaunti papo hapo. ZUNE itakagua utambulisho na rekodi zinazopaswa kuhifadhiwa kisheria au kwa ajili ya oda na miamala. Usitume ombi hili kama unataka tu kupumzika kwa muda.","Submitting this request does not instantly erase your account. ZUNE must review identity and records that may need to be retained for orders, transactions or legal obligations. Choose temporary deactivation if you only need a break."))+'</p><div class="life-warning">'+(temporary?text("Bidhaa, oda na historia hazitafutwa kwa kutuma ombi hili.","Submitting this request will not erase products, orders or history."):text("Historia ya oda na miamala haitafutwa kiholela. Ombi linaweza kuhitaji hatua za ziada za uthibitishaji.","Order and transaction history will not be indiscriminately deleted. Additional verification may be required."))+'</div><form id="life-form"><label class="life-field">'+text("Sababu (si lazima)","Reason (optional)")+'<textarea name="reason" maxlength="1500" placeholder="'+text("Andika sababu yako...","Tell us why...")+'"></textarea></label><button class="life-btn '+(temporary?"":"danger")+'" type="submit">'+text("Tuma ombi","Submit request")+'</button><p class="life-message" id="life-message" role="status"></p></form><p class="life-copy"><a href="./account-lifecycle.html">'+text("← Rudi kwenye chaguo za akaunti","← Back to account options")+'</a></p></section>';
+ root.innerHTML='<section class="life-panel"><h2>'+title+'</h2><p class="life-copy">'+(temporary?text("Akaunti haitazimwa moja kwa moja hapa. Ombi litatumwa kwa timu ya ZUNE ili lithibitishwe na kushughulikiwa kwa usalama. Unaweza kuomba kurejesha akaunti kupitia Support.","This page does not deactivate your account immediately. Your request will be sent to ZUNE for review and safe handling. You can contact Support to request reactivation."):text("Kutuma ombi hakufuti akaunti papo hapo. ZUNE itakagua utambulisho na rekodi zinazopaswa kuhifadhiwa kisheria au kwa ajili ya oda na miamala. Usitume ombi hili kama unataka tu kupumzika kwa muda.","Submitting this request does not instantly erase your account. ZUNE must review identity and records that may need to be retained for orders, transactions or legal obligations. Choose temporary deactivation if you only need a break."))+'</p><div class="life-warning">'+(temporary?text("Bidhaa, oda na historia hazitafutwa kwa kutuma ombi hili.","Submitting this request will not erase products, orders or history."):text("Historia ya oda na miamala haitafutwa kiholela. Ombi linaweza kuhitaji hatua za ziada za uthibitishaji.","Order and transaction history will not be indiscriminately deleted. Additional verification may be required."))+'</div><form id="life-form"><label class="life-field">'+text("Sababu (si lazima)","Reason (optional)")+'<textarea name="reason" maxlength="1500" placeholder="'+text("Andika sababu yako...","Tell us why...")+'"></textarea></label>'+(temporary?'<label class="life-field">'+text("Andika DEACTIVATE kuthibitisha","Type DEACTIVATE to confirm")+'<input name="confirm" autocomplete="off" required></label>':'')+'<button class="life-btn '+(temporary?"":"danger")+'" type="submit">'+text("Tuma ombi","Submit request")+'</button><p class="life-message" id="life-message" role="status"></p></form><p class="life-copy"><a href="./account-lifecycle.html">'+text("← Rudi kwenye chaguo za akaunti","← Back to account options")+'</a></p></section>';
  document.getElementById("life-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const button=e.currentTarget.querySelector("button"),message=document.getElementById("life-message");
-  const reason=new FormData(e.currentTarget).get("reason")||"";
+  const formData=new FormData(e.currentTarget);
+  const reason=formData.get("reason")||"";
+  if(temporary && String(formData.get("confirm")||"").trim()!=="DEACTIVATE"){
+   message.textContent=text("Andika DEACTIVATE ili kuthibitisha.","Type DEACTIVATE to confirm.");
+   return;
+  }
   button.disabled=true;button.textContent=text("Inatuma...","Sending...");
   try{
-   const category=temporary?"account_deactivation":"account_deletion";
+   if(temporary){
+    const {data,error}=await supabase.rpc("zune_set_my_account_lifecycle",{p_action:"deactivate"});
+    if(error)throw error;
+    if(data?.ok===false)throw new Error(data.message||text("Ombi limekataliwa.","The request was rejected."));
+    const globalSignOut=await supabase.auth.signOut({scope:"global"});
+    if(globalSignOut.error)await supabase.auth.signOut({scope:"local"});
+    message.style.color="var(--primary)";
+    message.textContent=text("Akaunti yako imesimamishwa. Itabaki hivyo hadi utakapoingia tena na kuchagua Reactivate My Account. Taarifa, oda na rekodi za kifedha hazijafutwa.","Your account is deactivated until you sign in again and choose Reactivate My Account. Your profile, orders and financial records have not been deleted.");
+    button.textContent=text("Akaunti imesimamishwa","Account deactivated");
+    button.disabled=true;
+    return;
+   }
+   const category="account_deletion";
    const body=(temporary?"TEMPORARY ACCOUNT DEACTIVATION REQUEST":"PERMANENT ACCOUNT DELETION REQUEST")+"\nUser ID: "+user.id+"\nEmail: "+(user.email||"not provided")+"\nReason: "+String(reason).trim();
    const {error}=await supabase.from("support_tickets").insert({user_id:user.id,customer_name:user.user_metadata?.full_name||user.email||"ZUNE User",category,message:body,status:"open"});
    if(error)throw error;
