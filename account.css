@@ -476,3 +476,17 @@
 .account-identity-hint{display:none!important}
 .account-identity-toggle .account-expand-icon{opacity:.65}
 @media(max-width:600px){.account-shell{padding:14px!important;padding-bottom:28px!important}.account-page-heading{padding:15px;border-radius:18px}.account-heading-mark{width:47px;height:47px;flex-basis:47px;border-radius:14px}.account-page-heading p{font-size:11px}}
+
+
+/* ZUNE ACCOUNT — interactive destinations and touch targets */
+.account-identity-toggle{cursor:pointer!important}
+.account-static-row,.account-quick-grid>div,.account-static-action{pointer-events:auto}
+.account-link-row{display:flex;align-items:center;text-decoration:none;color:inherit;cursor:pointer;pointer-events:auto}
+.account-link-row:focus-visible,.account-quick-grid>a:focus-visible{outline:3px solid #f28c28;outline-offset:3px}
+.account-quick-grid>a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:88px;padding:12px 7px;border:1px solid var(--account-border,#e7ece8);border-radius:18px;background:var(--account-card,#fff);color:var(--account-text,#26372d);text-decoration:none;box-shadow:0 7px 18px rgba(12,66,39,.07);cursor:pointer;transition:transform .18s,box-shadow .18s}
+.account-quick-grid>a .account-row-icon{width:43px;height:43px;flex:0 0 43px}
+.account-quick-grid>a small{font-size:10px;font-weight:800}
+.account-link-row .account-row-arrow{margin-left:auto}
+.account-list-row.account-link-row:hover,.account-quick-grid>a:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(12,66,39,.11)}
+[data-account-theme="dark"] .account-quick-grid>a{background:#17251e;border-color:rgba(255,255,255,.1);color:#edf8f0}
+@media(prefers-reduced-motion:reduce){.account-link-row,.account-quick-grid>a{transition:none!important}}
