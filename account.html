@@ -7,6 +7,7 @@
   <meta name="description" content="Akaunti ya mnunuzi wa ZUNE Marketplace. Simamia oda, malipo na taarifa zako.">
   <title>Akaunti yangu · ZUNE</title>
   <link rel="stylesheet" href="./account.css?v=buyer-premium-hybrid-20261207">
+  <link rel="stylesheet" href="./marketplace-navigation.css?v=20261207-shared-nav-1">
   <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
   <script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script>
 </head>
@@ -23,12 +24,7 @@
     <section id="account-root" class="account-root" aria-live="polite"><div class="account-loading">Inapakia akaunti...</div></section>
     <footer class="account-footer">ZUNE MARKETPLACE · 2.0</footer>
   </main>
-  <nav class="account-bottom-nav z-main-marketplace-nav" aria-label="Main marketplace navigation">
-    <a href="./index.html" data-account-tab="home"><span class="account-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg></span><small>Home</small></a>
-    <a href="./index.html?tab=explore" data-account-tab="explore"><span class="account-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.6M10.8 8v5.6"/></svg></span><small>Explore</small></a>
-    <a href="./cart.html" data-account-tab="cart"><span class="account-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></span><small>Cart</small></a>
-    <a href="./account.html" class="active" aria-current="page" data-account-tab="account"><span class="account-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span><small>Account</small></a>
-  </nav>
+  <script type="module" src="./marketplace-navigation.js?v=20261207-shared-nav-1"></script>
   <script type="module" src="./account.js?v=buyer-account-premium-20261207"></script>
 </body>
 </html>
