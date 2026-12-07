@@ -13,7 +13,12 @@ CREATE TABLE IF NOT EXISTS public.account_deletion_audit (
 );
 
 ALTER TABLE public.account_deletion_audit ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON public.account_deletion_audit FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.account_deletion_audit FROM PUBLIC, anon;
+GRANT SELECT ON public.account_deletion_audit TO authenticated;
+DROP POLICY IF EXISTS "Admins can view account deletion audit" ON public.account_deletion_audit;
+CREATE POLICY "Admins can view account deletion audit"
+  ON public.account_deletion_audit FOR SELECT TO authenticated
+  USING (public.zune_is_admin() AND public.zune_current_session_valid());
 
 CREATE INDEX IF NOT EXISTS account_deletion_requests_auto_due_idx
   ON public.account_deletion_requests (scheduled_for, requested_at)
@@ -194,6 +199,9 @@ BEGIN
     DELETE FROM auth.sessions WHERE user_id = r.user_id;
     DELETE FROM auth.refresh_tokens WHERE user_id = r.user_id;
     DELETE FROM auth.identities WHERE user_id = r.user_id;
+    UPDATE public.user_roles
+    SET is_active = false, updated_at = now()
+    WHERE user_id = r.user_id;
 
     -- Remove buyer delivery contact details while retaining order amounts,
     -- statuses, identifiers, payment links and seller/driver financial history.
