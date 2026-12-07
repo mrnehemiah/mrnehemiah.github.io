@@ -194,7 +194,7 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
         const result=await callRpc("wallet_create_topup",{p_network_code:form.network.value,p_amount:amount});
         if(!result?.success) throw new Error(result?.message||t("Ombi la top-up halikukubaliwa.","Top-up request was not accepted."));
         form.innerHTML="<div class='zw-modal-note'><b>"+t("Ombi limeundwa — halijalipwa bado","Request created — not paid yet")+"</b><span>Reference: "+esc(result.reference_code)+"</span><span>"+t("Lipa kwa: ","Pay to: ")+esc(result.pay_to_number)+(result.pay_to_name?" · "+esc(result.pay_to_name):"")+"</span><span>"+esc(result.instructions||"")+"</span><span>"+t("Muda wa mwisho: ","Expires: ")+esc(dateLabel(result.expires_at))+"</span><p>"+t("Salio litaongezwa baada ya provider kuthibitisha malipo.","Your wallet will be credited after provider confirmation.")+"</p></div>";
-        state.notice=t("Maelekezo ya malipo yameandaliwa. Subiri uthibitisho wa provider.","Payment instructions created. Await provider confirmation."); await load();
+        state.notice=t("Maelekezo ya malipo yameandaliwa. Subiri uthibitisho wa provider.","Payment instructions created. Await provider confirmation.");
       } catch(e) { setBusy(form,false,t("Endelea","Continue")); formMessage(form,e.message); }
     });
     root.querySelector("[data-zw-account-form]")?.addEventListener("submit",async event => {
