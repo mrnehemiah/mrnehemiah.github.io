@@ -21,7 +21,7 @@ function cleanTheme(raw={}) {
   theme.preset=PRESETS[raw.preset]?raw.preset:"classic";
   return theme;
 }
-function applyTheme(theme,title="ZUNE Classic",key="classic") {
+function applyTheme(theme,title="ZUNE Classic",key="classic",surfaceThemes={}) {
   const root=document.documentElement;
   root.dataset.zuneTemplate=key;
   if(document.body)document.body.dataset.zuneTemplate=key;
@@ -70,30 +70,38 @@ function applyTheme(theme,title="ZUNE Classic",key="classic") {
     hero:'#app .z-global-hero{min-height:420px!important;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr)!important;border-radius:28px!important;padding:48px!important}#app .z-home-carousel{min-height:250px!important}@media(max-width:760px){#app .z-global-hero{min-height:240px!important;grid-template-columns:minmax(0,1fr) 90px!important;padding:20px!important}}'
   };
   style.textContent += layoutRules[key] || "";
+  const store=surfaceThemes.storefront, product=surfaceThemes.product;
+  if(store){
+    style.textContent += ["#app :is(.z-store-profile,.z-storefront,.z-store-page,.z-store-header,.z-store-banner){background:var(--zune-store-page)!important;color:var(--zune-store-text)!important;font-family:var(--zune-store-font)!important}","#app :is(.z-store-profile,.z-storefront,.z-store-page) :is(.z-store-card,.z-store-product-card,.z-store-info-card){background:var(--zune-store-surface)!important;color:var(--zune-store-text)!important;border-radius:var(--zune-store-radius)!important;box-shadow:var(--zune-store-shadow)!important}","#app :is(.z-store-profile,.z-storefront,.z-store-page) :is(button,.z-primary-button,.z-follow-button){background:var(--zune-store-primary)!important;color:#fff!important;border-radius:var(--zune-store-radius)!important}","#app :is(.z-store-profile,.z-storefront,.z-store-page) :is(.z-store-name,.z-store-title,.z-store-product-price){color:var(--zune-store-primary)!important}"].join("\n");
+    root.style.setProperty("--zune-store-primary",store.primary);root.style.setProperty("--zune-store-page",store.page);root.style.setProperty("--zune-store-surface",store.surface);root.style.setProperty("--zune-store-text",store.text);root.style.setProperty("--zune-store-radius",store.radius);root.style.setProperty("--zune-store-font",'"'+store.font+'",sans-serif');root.style.setProperty("--zune-store-shadow",store.cards==="flat"?"none":"0 8px 20px #0002");
+  }
+  if(product){
+    style.textContent += ["#app :is(.z-product-detail,.z-product-page,.z-product-view){background:var(--zune-product-page)!important;color:var(--zune-product-text)!important;font-family:var(--zune-product-font)!important}","#app :is(.z-product-card,.zpc-reference-card,.z-product-detail-card,.z-product-info,.z-product-specifications){background:var(--zune-product-surface)!important;color:var(--zune-product-text)!important;border-radius:var(--zune-product-radius)!important;box-shadow:var(--zune-product-shadow)!important}","#app :is(.z-product-card,.zpc-reference-card) :is(.zpc-reference-price,.z-price,.z-discount-price){color:var(--zune-product-primary)!important}","#app :is(.z-product-detail,.z-product-page,.z-product-view) :is(button,.z-buy-now,.z-add-to-cart){background:var(--zune-product-primary)!important;color:#fff!important;border-radius:var(--zune-product-radius)!important}"].join("\n");
+    root.style.setProperty("--zune-product-primary",product.primary);root.style.setProperty("--zune-product-page",product.page);root.style.setProperty("--zune-product-surface",product.surface);root.style.setProperty("--zune-product-text",product.text);root.style.setProperty("--zune-product-radius",product.radius);root.style.setProperty("--zune-product-font",'"'+product.font+'",sans-serif');root.style.setProperty("--zune-product-shadow",product.cards==="flat"?"none":product.cards==="bold"?"0 8px 24px #b52c2c18":"0 8px 20px #0002");
+  }
   root.dataset.zuneThemeName=title;
   window.ZUNE_ACTIVE_MARKETPLACE_THEME={key,title,theme};
   window.dispatchEvent(new CustomEvent("zune:marketplace-theme-applied",{detail:{key,title,theme}}));
 }
 async function loadMarketplaceTheme() {
   try {
-    const setting=await supabase.from("zune_marketplace_theme_settings").select("theme_asset_id").eq("id",1).maybeSingle();
-    if(setting.error)throw setting.error;
-    if(!setting.data?.theme_asset_id){applyTheme(FALLBACK);return;}
-    const result=await supabase.from("zune_theme_assets").select("id,title,config,layout,status,version").eq("id",setting.data.theme_asset_id).eq("asset_kind","theme").eq("scope","official").eq("status","published").maybeSingle();
+    const {data:deployments,error}=await supabase.from("zune_template_deployments").select("surface,theme_asset_id,is_active").eq("is_active",true).in("surface",["marketplace","storefront","product"]);
+    if(error)throw error;
+    const active=Object.fromEntries((deployments||[]).map(x=>[x.surface,x.theme_asset_id]));
+    if(!active.marketplace){const legacy=await supabase.from("zune_marketplace_theme_settings").select("theme_asset_id").eq("id",1).maybeSingle();if(legacy.error)throw legacy.error;active.marketplace=legacy.data?.theme_asset_id||null;}
+    const ids=[...new Set(Object.values(active).filter(Boolean))];
+    if(!ids.length){applyTheme(FALLBACK);return;}
+    const result=await supabase.from("zune_theme_assets").select("id,title,config,layout,status,version,asset_kind,scope").in("id",ids).eq("asset_kind","theme").eq("scope","official").eq("status","published");
     if(result.error)throw result.error;
-    if(!result.data){applyTheme(FALLBACK);return;}
-    const meta=result.data.config?.admin_manager||{};
-    const key=String(meta.template_key||result.data.config?.template_id||result.data.layout?.template_id||"classic").toLowerCase().replace(/[^a-z0-9-]/g,"");
-    const legacyPreset={catalog:"emerald",compact:"minimal",stories:"stories",minimal:"minimal",boutique:"boutique",editorial:"luxury",deals:"deals",showcase:"emerald",hero:"midnight",classic:"classic"};
-    const theme=cleanTheme(meta.marketplace_theme||{preset:legacyPreset[key]||key});
-    applyTheme(theme,result.data.title||"ZUNE Marketplace",key||"classic");
-  } catch(error) {
-    console.warn("ZUNE marketplace theme could not be loaded; using built-in theme.",error);
-    applyTheme(FALLBACK);
-  }
+    const rows=Object.fromEntries((result.data||[]).map(row=>[row.id,row]));
+    const themeFor=id=>{const row=rows[id];if(!row)return null;const meta=row.config?.admin_manager||{};const key=String(meta.template_key||row.config?.template_id||row.layout?.template_id||"classic").toLowerCase().replace(/[^a-z0-9-]/g,"");const legacyPreset={catalog:"emerald",compact:"minimal",stories:"stories",minimal:"minimal",boutique:"boutique",editorial:"luxury",deals:"deals",showcase:"emerald",hero:"midnight",classic:"classic"};return {title:row.title,key,theme:cleanTheme(meta.marketplace_theme||{preset:legacyPreset[key]||key})};};
+    const market=themeFor(active.marketplace),store=themeFor(active.storefront),product=themeFor(active.product);
+    const base=market||{title:"ZUNE Classic",key:"classic",theme:FALLBACK};
+    applyTheme(base.theme,base.title,base.key,{storefront:store?.theme,product:product?.theme});
+  } catch(error) {console.warn("ZUNE universal template deployments could not be loaded; using built-in theme.",error);applyTheme(FALLBACK);}
 }
 applyTheme(FALLBACK);
 loadMarketplaceTheme();
 window.addEventListener("online",loadMarketplaceTheme);
-try { supabase.channel("zune-marketplace-theme-live").on("postgres_changes",{event:"*",schema:"public",table:"zune_marketplace_theme_settings"},loadMarketplaceTheme).subscribe(); } catch(error) { console.warn("Live theme subscription unavailable; visibility refresh remains enabled.",error); }
+try { supabase.channel("zune-universal-template-live").on("postgres_changes",{event:"*",schema:"public",table:"zune_template_deployments"},loadMarketplaceTheme).on("postgres_changes",{event:"*",schema:"public",table:"zune_marketplace_theme_settings"},loadMarketplaceTheme).subscribe(); } catch(error) { console.warn("Live theme subscription unavailable; visibility refresh remains enabled.",error); }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMarketplaceTheme();});
