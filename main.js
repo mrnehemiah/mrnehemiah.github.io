@@ -1555,6 +1555,7 @@ async function startApp() {
         .maybeSingle();
       if (lifecycleError) throw lifecycleError;
       if (
+        String(authUser.app_metadata?.role || "").toLowerCase() !== "admin" &&
         lifecycleProfile?.account_status === "suspended" &&
         lifecycleProfile.removal_type === "temporary" &&
         !lifecycleProfile.removed_at
