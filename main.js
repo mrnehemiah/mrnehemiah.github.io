@@ -806,9 +806,15 @@ async function handleLogin(event) {
   try {
     // loginCustomer() applies optional MFA only when the user has enrolled it.
     // Accounts without a verified factor continue directly to the Marketplace.
-    await loginCustomer(state.loginIdentity, state.loginPassword);
+    const loginResult = await loginCustomer(state.loginIdentity, state.loginPassword);
     state.loading = false;
     state.loginPassword = "";
+
+    if (loginResult?.accountNeedsReactivation) {
+      renderReactivationRequired(loginResult.user);
+      return;
+    }
+
     await renderAccount();
 
   } catch (error) {
@@ -816,6 +822,59 @@ async function handleLogin(event) {
 
     renderLogin(error.message || t("loginError"));
   }
+}
+
+/* =========================================
+   TEMPORARY ACCOUNT REACTIVATION
+========================================= */
+
+function renderReactivationRequired(user) {
+  const sw = state.language === "sw";
+  const email = escapeHTML(user?.email || state.loginIdentity || "");
+  app.innerHTML = `
+    <section class="page">
+      <div class="panel">
+        <div class="brand-area">
+          ${logo()}
+          <h1 class="page-title">${sw ? "Akaunti imesimamishwa kwa muda" : "Your account is temporarily deactivated"}</h1>
+          <p class="page-description">${sw ? "Taarifa zako bado zipo salama. Ili kutumia ZUNE tena, thibitisha kuwa unataka kurejesha akaunti yako." : "Your information is still safe and has not been deleted. Confirm below if you want to reactivate your ZUNE account."}</p>
+          <p class="account-reactivation-email">${email}</p>
+        </div>
+        <div class="account-reactivation-note">
+          <p>${sw ? "Akaunti yako itarejeshwa mara moja baada ya uthibitisho. Hakuna 2FA inayohitajika." : "Your account will be restored after confirmation. No 2FA is required."}</p>
+          <p>${sw ? "Oda, wallet na historia ya miamala havikufutwa." : "Your orders, wallet and transaction history were not deleted."}</p>
+        </div>
+        <p class="form-error" id="reactivationError" role="alert"></p>
+        <button class="btn btn-primary full-button" id="reactivateAccountBtn" type="button">${sw ? "Rejesha akaunti yangu" : "Reactivate my account"}</button>
+        <button class="text-button full-button" id="cancelReactivationBtn" type="button">${sw ? "Sio sasa — toka" : "Not now — sign out"}</button>
+      </div>
+    </section>
+  `;
+  document.getElementById("reactivateAccountBtn").onclick = async () => {
+    const button = document.getElementById("reactivateAccountBtn");
+    const errorBox = document.getElementById("reactivationError");
+    button.disabled = true;
+    button.textContent = sw ? "Inarejesha akaunti..." : "Reactivating account...";
+    errorBox.textContent = "";
+    try {
+      const { data, error } = await supabase.rpc("zune_set_my_account_lifecycle", { p_action: "reactivate" });
+      if (error) throw error;
+      if (data?.ok === false) throw new Error(data.message || (sw ? "Akaunti haikuweza kurejeshwa." : "The account could not be reactivated."));
+      const activeUser = await getCurrentCustomer();
+      state.loginIdentity = "";
+      state.loginPassword = "";
+      await renderAccount(activeUser);
+    } catch (error) {
+      errorBox.textContent = error.message || (sw ? "Imeshindikana kurejesha akaunti. Jaribu tena." : "Could not reactivate the account. Please try again.");
+      button.disabled = false;
+      button.textContent = sw ? "Rejesha akaunti yangu" : "Reactivate my account";
+    }
+  };
+  document.getElementById("cancelReactivationBtn").onclick = async () => {
+    await supabase.auth.signOut({ scope: "local" });
+    state.loginPassword = "";
+    renderWelcome();
+  };
 }
 
 /* =========================================
@@ -1489,6 +1548,22 @@ async function startApp() {
           ? "Kuthibitisha akaunti kumechelewa. Angalia intaneti kisha jaribu tena."
           : "Account verification timed out. Check your connection and retry."
       );
+      const { data: lifecycleProfile, error: lifecycleError } = await supabase
+        .from("profiles")
+        .select("account_status, removed_at, removal_type")
+        .eq("id", authUser.id)
+        .maybeSingle();
+      if (lifecycleError) throw lifecycleError;
+      if (
+        String(authUser.app_metadata?.role || "").toLowerCase() !== "admin" &&
+        lifecycleProfile?.account_status === "suspended" &&
+        lifecycleProfile.removal_type === "temporary" &&
+        !lifecycleProfile.removed_at
+      ) {
+        renderReactivationRequired(authUser);
+        return;
+      }
+
       if (authUser && !authUser.user_metadata?.account_type) {
         const metadataResult = await withStartupTimeout(
           () => supabase.auth.updateUser({ data: { account_type: "buyer" } }),
