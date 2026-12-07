@@ -200,7 +200,7 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
     root.querySelector("[data-zw-account-form]")?.addEventListener("submit",async event => {
       event.preventDefault(); const form=event.currentTarget; setBusy(form,true,t("Hifadhi akaunti","Save account"));
       try {
-        const result=await callRpc("wallet_add_payout_account",{p_method:form.method.value,p_account_holder_name:form.holder.value.trim(),p_account_reference:form.reference.value.trim(),p_bank_name:form.bank_name?.value.trim()||null,p_bank_branch:form.bank_branch?.value.trim()||null});
+        const result=await callRpc("wallet_add_payout_account",{p_method:form.elements.namedItem('method').value,p_account_holder_name:form.holder.value.trim(),p_account_reference:form.reference.value.trim(),p_bank_name:form.bank_name?.value.trim()||null,p_bank_branch:form.bank_branch?.value.trim()||null});
         if(!result?.success) throw new Error(result?.message||t("Akaunti haijahifadhiwa.","Account was not saved."));
         state.notice=t("Akaunti imehifadhiwa na inasubiri uthibitisho wa Admin.","Account saved and awaiting Admin verification."); await load(); openAccounts();
       } catch(e) { setBusy(form,false,t("Hifadhi akaunti","Save account")); formMessage(form,e.message); }
@@ -255,7 +255,7 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
     root.querySelector("[data-zw-account-form]")?.addEventListener("submit",async event => {
       event.preventDefault(); const form = event.currentTarget; setBusy(form,true,t("Hifadhi akaunti","Save account"));
       try {
-        const result = await callRpc("wallet_add_payout_account",{p_method:form.method.value,p_account_holder_name:form.holder.value.trim(),p_account_reference:form.reference.value.trim(),p_bank_name:form.bank_name?.value.trim() || null,p_bank_branch:form.bank_branch?.value.trim() || null});
+        const result = await callRpc("wallet_add_payout_account",{p_method:form.elements.namedItem('method').value,p_account_holder_name:form.holder.value.trim(),p_account_reference:form.reference.value.trim(),p_bank_name:form.bank_name?.value.trim() || null,p_bank_branch:form.bank_branch?.value.trim() || null});
         if (!result?.success) throw new Error(result?.message || t("Akaunti haijahifadhiwa.","Account was not saved."));
         state.notice = t("Akaunti imehifadhiwa na inasubiri uthibitisho wa Admin.","Account saved and awaiting Admin verification.");
         await load(); openAccounts();
