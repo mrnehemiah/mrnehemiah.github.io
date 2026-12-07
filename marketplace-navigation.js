@@ -17,6 +17,13 @@ nav.className="z-bottom-nav z-main-marketplace-nav";
 nav.setAttribute("aria-label",en?"Main navigation":"Urambazaji mkuu");
 nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" href="'+url+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span><small>'+labels[i]+'</small></a>').join("");
 document.body.appendChild(nav);
+nav.addEventListener("click",event=>{
+ const link=event.target.closest(".z-nav-item.active");
+ if(!link)return;
+ event.preventDefault();
+ window.scrollTo({top:0,behavior:"smooth"});
+ window.dispatchEvent(new CustomEvent("zune:refresh-active-page",{detail:{page:active}}));
+});
 // Smart badges are only displayed when a page supplies a real, current count.
 window.addEventListener("zune:navigation-badge",event=>{
  const detail=event.detail||{},target=nav.querySelector('[data-nav-badge="'+String(detail.destination||"")+'"]');
@@ -35,6 +42,12 @@ window.addEventListener("scroll",()=>{
   previousY=current;scrollLock=false;
  });
 },{passive:true});
+// Wallet has a compact adaptive header; other standalone pages retain their own page headers.
+if(path==="wallet.html"&&!document.querySelector(".z-universal-wallet-header")){
+ const header=document.createElement("header");header.className="z-universal-wallet-header";
+ header.innerHTML='<a href="./index.html" class="z-universal-wallet-brand" aria-label="ZUNE Home">ZUNE</a><div><a href="./cart.html" aria-label="Cart" class="z-universal-wallet-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg></a><a href="./notifications.html" aria-label="Notifications" class="z-universal-wallet-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 4.8-1.6 6.5-2.7 7.8A1 1 0 0 0 4 17.5h16a1 1 0 0 0 .7-1.7C19.6 14.5 18 12.8 18 8ZM9.5 20a2.5 2.5 0 0 0 5 0"/></svg></a></div>';
+ document.body.insertBefore(header,document.body.firstChild);
+}
 // Cart shortcut is placed in the current page header when that header has an action area.
 const actionHost=document.querySelector(".orders-top-actions,.account-top-actions,.z-home-actions,.z-notifications-header,.zdt-top");
 if(actionHost&&!actionHost.querySelector("[data-universal-cart]")&&path!=="cart.html"){
