@@ -1,5 +1,4 @@
 import { supabase } from "./supabase.js?v=phase6-push-token-ownership-20261128";
-import QRCode from "https://esm.sh/qrcode@1.5.4";
 
 const root = document.getElementById("profile-root");
 const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -83,18 +82,6 @@ function render() {
     <p class="page-footnote">ⓏⓊⓃⒺ MARKETPLACE · 2.0</p>
   `;
 
-  if (!editing && profile.zune_id) {
-    const canvas = $("#zune-id-qr");
-    QRCode.toCanvas(canvas, `ZUNE:${profile.zune_id}`, { width: 148, margin: 1, errorCorrectionLevel: "M", color: { dark: "#123d2c", light: "#ffffff" } }).catch(error => {
-      console.warn("ZUNE ID QR generation failed:", error);
-      const context = canvas?.getContext("2d");
-      if (context) { context.clearRect(0, 0, canvas.width, canvas.height); context.fillStyle = "#64756b"; context.font = "11px sans-serif"; context.textAlign = "center"; context.fillText("QR haipatikani", 74, 74); }
-    });
-    $("#copy-zune-id")?.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(String(profile.zune_id)); showMessage("ZUNE ID imenakiliwa."); }
-      catch { showMessage("Imeshindikana kunakili. Nakili ZUNE ID mwenyewe.", true); }
-    });
-  }
   if (editing) {
     $("#personal-form").addEventListener("submit", savePersonal);
     $("#cancel-personal").addEventListener("click", () => {
@@ -134,19 +121,6 @@ function readOnlyMarkup() {
       <div class="detail-item"><span>Tarehe ya kuzaliwa</span><strong>${display(profile.date_of_birth)}</strong></div>
       <div class="detail-item"><span>Jinsia</span><strong>${display(genderLabels[profile.gender] || profile.gender)}</strong></div>
       <div class="detail-item detail-wide"><span>Anwani ya makazi</span><strong>${display(profile.residential_address)}</strong></div>
-    </div>
-    <div class="details-heading secondary-heading">UTAMBULISHO WA ZUNE</div>
-    <section class="zune-id-card" aria-label="ZUNE ID QR Code">
-      <div class="zune-id-copy">
-        <span class="zune-id-label">ZUNE ID YAKO</span>
-        <strong id="zune-id-value">${display(profile.zune_id)}</strong>
-        <button type="button" class="copy-zune-id" id="copy-zune-id" ${profile.zune_id ? "" : "disabled"}>Nakili ZUNE ID</button>
-      </div>
-      <div class="zune-qr-wrap"><canvas id="zune-id-qr" width="148" height="148" aria-label="QR Code ya ZUNE ID"></canvas><small>Scan ZUNE ID</small></div>
-    </section>
-    <div class="details-grid identity-grid">
-      <div class="detail-item"><span>ZUNE ID</span><strong>${display(profile.zune_id)}</strong></div>
-      <div class="detail-item"><span>Tarehe ya kufungua akaunti</span><strong>${profile.created_at ? esc(new Date(profile.created_at).toLocaleDateString("sw-TZ", {day:"numeric",month:"long",year:"numeric"})) : '<span class="muted">Haijulikani</span>'}</strong></div>
     </div>
   `;
 }
