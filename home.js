@@ -4,6 +4,7 @@
 // ============================================
 
 import { supabase, unregisterZunePushToken } from "./supabase.js?v=jsdelivr-sdk-20261128";
+import "./product-card-enhancements.js?v=20261207-product-card-admin-settings";
 import { openZuneAssistant } from "./smart-assistant.js?v=20261125-composer-cache-3";
 import { renderZuneReelsPage, bindZuneReelsPage } from "./reels-marketplace.js?v=20261125-public-feed-2";
 
@@ -1799,6 +1800,9 @@ function productCard(product) {
   const basePrice = Number(product.price || 0);
   const listedOldPrice = Number(product.compare_at_price || product.original_price || 0);
   const discountPercent = Math.min(100, Math.max(0, Number(product.discount_percent || 0)));
+  const stockQuantity = product.stock_quantity == null ? "" : Math.max(0, Number(product.stock_quantity));
+  const ratingValue = Number(product.average_rating || product.rating_average || product.rating || 0);
+  const reviewCount = Number(product.review_count || product.reviews_count || 0);
   const discountBase = basePrice > 0 ? basePrice : listedOldPrice;
   const currentPrice = discountPercent > 0 ? discountBase * (1 - discountPercent / 100) : (basePrice > 0 ? basePrice : listedOldPrice);
   const oldPrice = discountPercent > 0 ? discountBase : listedOldPrice;
@@ -1827,7 +1831,7 @@ function productCard(product) {
     ? `<img class="zpc-reference-brand-logo" src="${safe(brandLogo)}" alt="${safe(brand)}" loading="lazy" onerror="this.style.display='none'">`
     : brand ? `<span class="zpc-reference-brand-word">${safe(brand)}</span>` : "";
   return `
-    <article class="z-product-card zpc-reference-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
+    <article class="z-product-card zpc-reference-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" data-card-stock="${stockQuantity}" data-card-discount-percent="${discountPercent}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
       <div class="z-product-media zpc-reference-media">
         ${productImage(product)}
         ${badge ? `<span class="zpc-reference-badge ${discount ? "is-discount" : ""}">${safe(badge)}</span>` : ""}
@@ -1839,6 +1843,8 @@ function productCard(product) {
         <p class="zpc-reference-store">${safe(storeName)}${verifiedAccountBadge(product)}</p>
         ${subtitle ? `<p class="zpc-reference-subtitle">${safe(subtitle)}</p>` : ""}
         ${description ? `<p class="zpc-reference-description">${safe(description)}</p>` : ""}
+        ${ratingValue > 0 ? `<div class="zpc-reference-rating" aria-label="Rating ${ratingValue.toFixed(1)}">★ <strong>${ratingValue.toFixed(1)}</strong> <small>(${reviewCount})</small></div>` : ""}
+        ${stockQuantity !== "" ? `<p class="z-product-stock ${stockQuantity <= 0 ? "z-product-stock-unavailable" : stockQuantity <= 5 ? "z-product-stock-low" : "z-product-stock-available"}">${stockQuantity <= 0 ? (language()==="sw" ? "Bidhaa imeisha" : "Out of stock") : stockQuantity <= 5 ? (language()==="sw" ? "Stock inakaribia kuisha · " : "Low stock · ") + stockQuantity : (language()==="sw" ? "Inapatikana" : "In stock")}</p>` : ""}
         <div class="zpc-reference-footer">
           <div class="zpc-reference-price">
             <strong>${money(currentPrice)}</strong>
