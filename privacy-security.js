@@ -154,5 +154,34 @@ async function bindPrivacyPreferences(){
   });
  });
 }
-async function init(){try{const {data,error}=await supabase.auth.getUser();if(error)throw error;if(!data.user){location.replace("./");return}user=data.user;const result=await supabase.from("profiles").select("full_name,role,account_status,removed_at,removal_type").eq("id",user.id).maybeSingle();if(result.error)throw result.error;profile=result.data||{};await bindPrivacyPreferences();$("#account-status").textContent=profile.removed_at?"Restricted":(profile.account_status||"Active");$("#email-summary").textContent=user.email_confirmed_at?"Verified":"Pending";await loadSecurity();if(location.hash==="#account")tab("account")}catch(e){$("#account-status").textContent="Unable to verify";$("#mfa-summary").textContent="Unavailable";toast(e.message||"Security status haipatikani.")}}
+async function init(){
+ try{
+  const {data,error}=await supabase.auth.getUser();
+  if(error)throw error;
+  if(!data.user){location.replace("./");return}
+  user=data.user;
+  const result=await supabase.from("profiles")
+   .select("full_name,role,account_status,removed_at,removal_type")
+   .eq("id",user.id).maybeSingle();
+  if(result.error)throw result.error;
+  if(!result.data)throw new Error("Wasifu wa akaunti haujapatikana.");
+  profile=result.data;
+  // Account status depends only on the authenticated profile query.
+  $("#account-status").textContent=profile.removed_at?"Restricted":(profile.account_status||"Active");
+  $("#email-summary").textContent=user.email_confirmed_at?"Verified":"Pending";
+ }catch(e){
+  $("#account-status").textContent="Unable to verify";
+  toast("Account status: "+(e.message||"Imeshindikana kuthibitisha akaunti."));
+  return;
+ }
+ // Other panels must fail independently; they must never overwrite a valid account status.
+ try{await bindPrivacyPreferences()}catch(e){console.warn("ZUNE privacy preferences:",e);toast("Privacy preferences hazijapakia: "+(e.message||"Jaribu tena."))}
+ try{await loadSecurity()}catch(e){
+  $("#mfa-summary").textContent="Unavailable";
+  $("#mfa-detail").textContent="Taarifa za usalama hazijapatikana kwa sasa.";
+  $("#session-summary").textContent="—";
+  console.warn("ZUNE security activity:",e);
+ }
+ if(location.hash==="#account")tab("account");
+}
 init();
