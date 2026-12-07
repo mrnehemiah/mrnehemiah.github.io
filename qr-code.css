@@ -13,7 +13,7 @@
 
 
 /* Minimal personal QR-only screen */
-.zqr-only-shell{width:min(100% - 28px,520px);min-height:100svh;min-height:100vh;justify-content:center;padding:16px 0;}
+.zqr-only-shell{position:relative;width:min(100% - 28px,520px);min-height:100svh;min-height:100vh;justify-content:center;padding:16px 0;}
 .zqr-only-header{width:100%;padding:0 2px;position:absolute;top:18px;left:0;right:0;box-sizing:border-box;}
 .zqr-back-link{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--zqr-line);border-radius:14px;background:#fff;color:var(--zqr-green);text-decoration:none;font-size:24px;font-weight:800;box-shadow:0 5px 15px #173d2d0a;}
 .zqr-only-content{display:grid;place-items:center;gap:12px;margin:auto;}
