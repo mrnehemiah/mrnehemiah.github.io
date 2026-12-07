@@ -1,7 +1,10 @@
 // ZUNE Universal Marketplace Navigation — shared standalone-page controller.
 const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
+// Reels keeps its agreed independent full-screen experience without bottom navigation.
+if(path==="index.html"&&requestedTab==="reels") document.documentElement.classList.add("zune-reels-navigation-independent");
 const active=path==="wallet.html"?"wallet":path==="orders.html"||path==="delivery.html"?"tracking":path==="account.html"?"me":path==="index.html"&&["home","explore","stores"].includes(requestedTab)?requestedTab:"";
+if(!(path==="index.html"&&requestedTab==="reels")){
 const en=localStorage.getItem("zune_language")==="en";
 const labels=en?["Home","Explore","Stores","Wallet","Tracking","Account"]:["Nyumbani","Gundua","Maduka","Wallet","Ufuatiliaji","Akaunti"];
 const tabs=[
@@ -81,3 +84,5 @@ if(actionHost&&!actionHost.querySelector("[data-universal-cart]")&&path!=="cart.
 
 // Account-scoped adaptive counts, realtime refresh and offline read-only fallback.
 import("./marketplace-navigation-state.js?v=20261207-adaptive-state-1").catch(error=>console.warn("ZUNE navigation state module:",error));
+
+}
