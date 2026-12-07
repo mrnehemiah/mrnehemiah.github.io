@@ -640,7 +640,14 @@ async function renderNotificationPreview(notification) {
   });
   previewDetails.hidden = !previewDetails.childElementCount;
   previewActions.replaceChildren();
-  const candidates = Array.isArray(data.actions) && data.actions.length ? data.actions : (notification.action_url ? [{ url: notification.action_url }] : []);
+  const existingActions = Array.isArray(data.actions) && data.actions.length ? data.actions : (notification.action_url ? [{ url: notification.action_url }] : []);
+  const trackingAction = data.delivery_id ? {
+    url: "https://mrnehemiah.github.io/Zune-delivery-/tracking.html?delivery_id=" + encodeURIComponent(String(data.delivery_id)),
+    label: currentLanguage === "en" ? "Track live delivery" : "Fuatilia delivery moja kwa moja"
+  } : null;
+  const candidates = trackingAction
+    ? [trackingAction, ...existingActions.filter(action => !String(action.url || action.action_url || "").includes("/tracking.html"))]
+    : existingActions;
   candidates.slice(0, 2).forEach((action, index) => {
     const target = safeInternalUrl(action.url || action.action_url);
     if (!target) return;

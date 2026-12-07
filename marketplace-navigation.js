@@ -3,7 +3,7 @@ const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
 // Reels keeps its agreed independent full-screen experience without bottom navigation.
 if(path==="index.html"&&requestedTab==="reels") document.documentElement.classList.add("zune-reels-navigation-independent");
-const active=path==="wallet.html"?"wallet":path==="orders.html"||path==="delivery.html"?"tracking":path==="account.html"?"me":path==="index.html"&&["home","explore","stores"].includes(requestedTab)?requestedTab:"";
+const active=path==="wallet.html"?"wallet":path==="orders.html"||path==="delivery.html"||path==="tracking.html"?"tracking":path==="account.html"?"me":path==="index.html"&&["home","explore","stores"].includes(requestedTab)?requestedTab:"";
 if(!(path==="index.html"&&requestedTab==="reels")){
 const en=localStorage.getItem("zune_language")==="en";
 const labels=en?["Home","Explore","Stores","Wallet","Tracking","Account"]:["Nyumbani","Gundua","Maduka","Wallet","Ufuatiliaji","Akaunti"];
@@ -12,7 +12,7 @@ const tabs=[
  ["explore","./index.html?tab=explore",'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M14 8l-2 5-5 2 2-5z"/>'],
  ["stores","./index.html?tab=stores",'<path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>'],
  ["wallet","./wallet.html",'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h.01"/>'],
- ["tracking","./orders.html#tracking",'<path d="M3 6.5 9 3l6 3.5 6-3.5v14L15 20.5 9 17l-6 3.5z"/><path d="M9 3v14M15 6.5v14"/><circle cx="15" cy="10" r="2"/>'],
+ ["tracking","./tracking.html",'<path d="M3 6.5 9 3l6 3.5 6-3.5v14L15 20.5 9 17l-6 3.5z"/><path d="M9 3v14M15 6.5v14"/><circle cx="15" cy="10" r="2"/>'],
  ["me","./account.html",'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
 ];
 const nav=document.createElement("nav");
