@@ -86,3 +86,7 @@ body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(100px + env(safe-
 @media(min-width:650px){.account-root{gap:26px}.account-quick-grid{gap:13px}.account-quick-grid>a{min-height:118px}.account-list-row{min-height:74px;padding:12px 17px}}
 @media(max-width:420px){.account-shell{width:calc(100% - 22px)}.account-buyer-profile{gap:9px;padding-left:13px;padding-right:13px}.account-avatar{width:64px;height:64px;flex-basis:64px}.account-edit-profile{padding:8px 9px;font-size:9px}.account-quick-grid{gap:6px}.account-quick-grid>a{min-height:94px;padding:9px 2px}.account-quick-grid .account-row-icon{width:42px;height:42px;flex-basis:42px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Keep the account content clear of the fixed marketplace navigation on compact screens. */
+@media(max-width:1040px){.account-shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.account-shell{padding-bottom:calc(112px + env(safe-area-inset-bottom))}}
