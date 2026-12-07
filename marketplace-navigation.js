@@ -31,17 +31,28 @@ window.addEventListener("zune:navigation-badge",event=>{
  const count=Math.max(0,Math.floor(Number(detail.count)||0));
  target.textContent=count>99?"99+":String(count);target.hidden=count===0;
 });
-// Hide the bar while scrolling down; reveal it on upward movement.
-let previousY=window.scrollY||0,scrollLock=false;
+// Keep navigation out of the way during movement in either direction.
+// Reveal it as soon as scrolling settles, with scrollend plus a short fallback.
+let scrollStopTimer=null;
+const revealNavigation=()=>nav.classList.remove("is-hidden");
+const hideNavigation=()=>nav.classList.add("is-hidden");
 window.addEventListener("scroll",()=>{
- if(scrollLock)return;scrollLock=true;
- requestAnimationFrame(()=>{
-  const current=window.scrollY||0,delta=current-previousY;
-  if(current<70||delta< -5)nav.classList.remove("is-hidden");
-  else if(delta>7)nav.classList.add("is-hidden");
-  previousY=current;scrollLock=false;
- });
+ hideNavigation();
+ if(scrollStopTimer!==null)window.clearTimeout(scrollStopTimer);
+ scrollStopTimer=window.setTimeout(revealNavigation,140);
 },{passive:true});
+window.addEventListener("scrollend",()=>{
+ if(scrollStopTimer!==null){window.clearTimeout(scrollStopTimer);scrollStopTimer=null;}
+ revealNavigation();
+},{passive:true});
+// A tap near the bottom edge is an explicit, easy-to-find navigation reveal.
+const revealFromBottomEdge=event=>{
+ const y=event.clientY??event.touches?.[0]?.clientY;
+ if(typeof y==="number"&&y>=window.innerHeight-112)revealNavigation();
+};
+document.addEventListener("pointerdown",revealFromBottomEdge,{passive:true});
+document.addEventListener("touchstart",revealFromBottomEdge,{passive:true});
+nav.addEventListener("focusin",revealNavigation);
 // Wallet has a compact adaptive header; other standalone pages retain their own page headers.
 if(path==="wallet.html"&&!document.querySelector(".z-universal-wallet-header")){
  const header=document.createElement("header");header.className="z-universal-wallet-header";
