@@ -70,7 +70,8 @@ async function loadMarketplaceTheme() {
     if(!result.data){applyTheme(FALLBACK);return;}
     const meta=result.data.config?.admin_manager||{};
     const key=String(meta.template_key||result.data.config?.template_id||result.data.layout?.template_id||"classic").toLowerCase().replace(/[^a-z0-9-]/g,"");
-    const theme=cleanTheme(meta.marketplace_theme||{preset:key});
+    const legacyPreset={catalog:"emerald",compact:"minimal",stories:"stories",minimal:"minimal",boutique:"boutique",editorial:"luxury",deals:"deals",showcase:"emerald",hero:"midnight",classic:"classic"};
+    const theme=cleanTheme(meta.marketplace_theme||{preset:legacyPreset[key]||key});
     applyTheme(theme,result.data.title||"ZUNE Marketplace",key||"classic");
   } catch(error) {
     console.warn("ZUNE marketplace theme could not be loaded; using built-in theme.",error);
