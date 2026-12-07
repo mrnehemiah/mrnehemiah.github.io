@@ -139,3 +139,6 @@
  #app .z-product-card[data-zpc-density="spacious"] .z-product-info{padding:12px!important}
 }
 @media(prefers-reduced-motion:reduce){#app .z-product-card.zpc-tanzania-edge .z-product-media:before{animation:none}}
+
+#app .z-product-card[data-zpc-badge-mode="minimal"] .zpc-reference-badge:not(.is-discount){display:none!important}
+#app .z-product-card[data-zpc-badge-mode="minimal"] .zpc-reference-brand{display:none!important}
