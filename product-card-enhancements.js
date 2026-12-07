@@ -4,7 +4,9 @@ const DEFAULTS = {
   enabled:true, showWishlist:true, showQuickView:true, showAddToCart:true, showBuyNow:true,
   showShare:true, showCopyLink:true, showReport:true, showFollowStore:true, showStock:true, showBackInStock:true,
   showPriceAlert:true, showCompare:true, lowStockThreshold:5, animations:true,
-  mobileCompact:true, desktopPremium:true
+  mobileCompact:true, desktopPremium:true, showProductImage:true, showProductName:true,
+  showPrice:true, showDiscount:true, showRating:true, showSeller:true, showVerifiedBadge:true,
+  showTanzaniaEdge:true, imageRatio:"square", titleLines:2, cardRadius:"rounded", density:"balanced"
 };
 let config={...DEFAULTS};
 const cache=new Map();
@@ -71,11 +73,26 @@ function actionButton(action,label,id,extra=""){
   const b=document.createElement("button");b.type="button";b.className="zpc-action";b.dataset.zpcAction=action;b.dataset.productId=id;b.textContent=label;b.setAttribute("aria-label",label);if(extra)b.classList.add(extra);return b;
 }
 async function decorate(card){
-  if(!config.enabled){card.querySelector(".zpc-actions")?.remove();card.dataset.zpcReady="";return;}
   const id=card.dataset.openProduct;if(!id)return;
+  const visible=(selector,show)=>card.querySelectorAll(selector).forEach(node=>{node.hidden=!show;});
+  visible(".z-product-media",config.showProductImage!==false);
+  visible(".z-product-name,.zpc-reference-title",config.showProductName!==false);
+  visible(".zpc-reference-store,.z-product-store",config.showSeller!==false);
+  visible(".zpc-reference-price,.z-product-price-line,.zpc-reference-footer",config.showPrice!==false);
+  visible(".zpc-reference-savings,.zpc-reference-badge.is-discount,.z-product-flag.discount",config.showDiscount!==false);
+  visible(".z-product-rating,.zpc-reference-rating",config.showRating!==false);
+  visible(".zpc-reference-buy",false);
+  visible(".z-verified-account-mark,.z-product-store-verified,[data-verified-badge]",config.showVerifiedBadge!==false);
+  card.classList.toggle("zpc-tanzania-edge",config.showTanzaniaEdge!==false);
+  card.dataset.zpcImageRatio=config.imageRatio||"square";
+  card.dataset.zpcTitleLines=String(Math.max(1,Math.min(3,Number(config.titleLines)||2)));
+  card.dataset.zpcRadius=config.cardRadius||"rounded";
+  card.dataset.zpcDensity=config.density||"balanced";
+  card.classList.toggle("zpc-no-motion",config.animations===false);
+  if(!config.enabled){card.querySelector(".zpc-actions")?.remove();visible(".zpc-reference-actions",false);card.dataset.zpcReady="";return;}
+  visible(".zpc-reference-actions",true);
   const saved=$(".z-save-product",card);if(saved)saved.hidden=config.showWishlist===false;
   const stock=$(".z-product-stock",card);if(stock)stock.hidden=config.showStock===false;
-  card.classList.toggle("zpc-no-motion",config.animations===false);
   card.dataset.zpcDesktopLayout=config.desktopPremium===false?"compact":"premium";
   card.dataset.zpcMobileLayout=config.mobileCompact===false?"premium":"compact";
   card.dataset.zpcBadgeMode=config.badgeMode||"smart";
