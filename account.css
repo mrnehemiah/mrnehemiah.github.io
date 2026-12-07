@@ -490,3 +490,7 @@
 .account-list-row.account-link-row:hover,.account-quick-grid>a:hover{transform:translateY(-2px);box-shadow:0 11px 22px rgba(12,66,39,.11)}
 [data-account-theme="dark"] .account-quick-grid>a{background:#17251e;border-color:rgba(255,255,255,.1);color:#edf8f0}
 @media(prefers-reduced-motion:reduce){.account-link-row,.account-quick-grid>a{transition:none!important}}
+
+.account-static-action{pointer-events:auto!important;cursor:pointer!important}
+a.account-static-action{text-decoration:none!important}
+.account-become-seller.account-static-action{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
