@@ -494,3 +494,11 @@
 .account-static-action{pointer-events:auto!important;cursor:pointer!important}
 a.account-static-action{text-decoration:none!important}
 .account-become-seller.account-static-action{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+
+.account-page-heading{border-color:rgba(8,122,85,.16);background:linear-gradient(120deg,#fff 0%,#effaf3 100%);box-shadow:0 12px 30px rgba(8,90,57,.08)}
+.account-heading-mark{background:linear-gradient(145deg,#0da66f,#075c40);box-shadow:0 9px 20px rgba(8,122,85,.24)}
+.account-page-heading small{color:#087a55}
+.account-page-heading h1{color:#18372a}
+[data-account-theme="dark"] .account-page-heading{border-color:rgba(130,205,157,.18);background:linear-gradient(120deg,#172b20,#1b3b2a)}
+[data-account-theme="dark"] .account-page-heading h1{color:#f0fff4}
+[data-account-theme="dark"] .account-page-heading p{color:#b8d1c0}
