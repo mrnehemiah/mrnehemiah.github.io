@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 
 const API_VERSION = "v1";
-const ALLOWED_ROUTES = new Set(["/v1/health", "/v1/me", "/v1/services", "/v1/checkout/quote", "/v1/seller/overview", "/v1/delivery/driver/queue", "/v1/delivery/seller/queue", "/v1/delivery/buyer/tracking"]);
+const ALLOWED_ROUTES = new Set(["/v1/health", "/v1/me", "/v1/services", "/v1/checkout/quote", "/v1/seller/overview", "/v1/delivery/driver/queue", "/v1/delivery/seller/queue", "/v1/delivery/buyer/tracking", "/v1/delivery/admin/tracking"]);
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
@@ -186,6 +186,14 @@ Deno.serve(async (req: Request) => {
     }
     const { data: result, error } = await client.rpc("zune_delivery_buyer_tracking", { p_delivery_id: p.delivery_id });
     if (error) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "TRACKING_ACCESS_DENIED", message: "Tracking is unavailable for this order or account." } }, 403);
+    data = result;
+  } else if (route === "/v1/delivery/admin/tracking") {
+    const p = params as Record<string, unknown>;
+    if (!onlyKeys(["delivery_id"]) || typeof p.delivery_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(p.delivery_id)) {
+      return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "INVALID_PARAMS", message: "A valid delivery_id is required." } }, 400);
+    }
+    const { data: result, error } = await client.rpc("zune_delivery_admin_tracking", { p_delivery_id: p.delivery_id });
+    if (error) return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "ADMIN_TRACKING_ACCESS_DENIED", message: "Admin tracking is unavailable for this delivery or account." } }, 403);
     data = result;
   } else {
     return respond({ ok: false, apiVersion: API_VERSION, requestId, error: { code: "ROUTE_NOT_FOUND", message: "This ZUNE API v1 route is not available." } }, 404);
