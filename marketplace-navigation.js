@@ -1,6 +1,6 @@
 // ZUNE Marketplace — one shared buyer navigation for standalone marketplace pages.
 const path = location.pathname.split("/").pop() || "index.html";
-const active = path === "account.html" ? "me" : path === "orders.html" ? "orders" : path === "cart.html" ? "cart" : path === "wishlist.html" ? "saved" : "home";
+const active = path === "account.html" || path === "notifications.html" || path === "wallet.html" ? "me" : path === "orders.html" || path === "delivery.html" ? "orders" : path === "cart.html" ? "" : path === "wishlist.html" ? "saved" : "home";
 const labels = localStorage.getItem("zune_language") === "en"
   ? ["Home","Explore","Wishlist","Orders","Account"]
   : ["Nyumbani","Gundua","Wishlist","Oda","Akaunti"];
