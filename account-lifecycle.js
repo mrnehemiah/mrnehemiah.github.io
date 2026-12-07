@@ -19,14 +19,14 @@ async function init(){
  const title=temporary?text("Sitisha akaunti kwa muda","Temporary account deactivation"):text("Ombi la kufuta akaunti kabisa","Permanent account deletion request");
  document.getElementById("life-title").textContent=title;
  document.getElementById("life-subtitle").textContent=text("Ukurasa wa usimamizi wa akaunti yako","Manage your account");
- root.innerHTML='<section class="life-panel"><h2>'+title+'</h2><p class="life-copy">'+(temporary?text("Kuthibitisha hapa kutasimamisha akaunti yako mara moja. Itabaki imesimamishwa hadi utakapoingia tena na kuchagua kurejesha akaunti.","Confirming here deactivates your account immediately. It stays deactivated until you sign in again and choose to reactivate."):text("Kutuma ombi hakufuti akaunti papo hapo. ZUNE itakagua utambulisho na rekodi zinazopaswa kuhifadhiwa kisheria au kwa ajili ya oda na miamala. Usitume ombi hili kama unataka tu kupumzika kwa muda.","Submitting this request does not instantly erase your account. ZUNE must review identity and records that may need to be retained for orders, transactions or legal obligations. Choose temporary deactivation if you only need a break."))+'</p><div class="life-warning">'+(temporary?text("Wasifu wako hautaonekana kama akaunti hai. Bidhaa, oda, wallet na historia ya miamala hazitafutwa.","Your profile will no longer appear active. Products, orders, wallet and transaction history will not be deleted."):text("Historia ya oda na miamala haitafutwa kiholela. Ombi linaweza kuhitaji hatua za ziada za uthibitishaji.","Order and transaction history will not be indiscriminately deleted. Additional verification may be required."))+'</div><form id="life-form"><label class="life-field">'+text("Sababu (si lazima)","Reason (optional)")+'<textarea name="reason" maxlength="1500" placeholder="'+text("Andika sababu yako...","Tell us why...")+'"></textarea></label>'+(temporary?'<label class="life-field">'+text("Andika DEACTIVATE kuthibitisha","Type DEACTIVATE to confirm")+'<input name="confirm" autocomplete="off" required></label>':'')+'<button class="life-btn '+(temporary?"":"danger")+'" type="submit">'+text(temporary?"Sitisha akaunti":"Tuma ombi",temporary?"Deactivate account":"Submit request")+'</button><p class="life-message" id="life-message" role="status"></p></form><p class="life-copy"><a href="./account-lifecycle.html">'+text("← Rudi kwenye chaguo za akaunti","← Back to account options")+'</a></p></section>';
+ root.innerHTML='<section class="life-panel"><h2>'+title+'</h2><p class="life-copy">'+(temporary?text("Kuthibitisha hapa kutasimamisha akaunti yako mara moja. Itabaki imesimamishwa hadi utakapoingia tena na kuchagua kurejesha akaunti.","Confirming here deactivates your account immediately. It stays deactivated until you sign in again and choose to reactivate."):text("Kutuma ombi hakufuti akaunti papo hapo. ZUNE itakagua utambulisho na rekodi zinazopaswa kuhifadhiwa kisheria au kwa ajili ya oda na miamala. Usitume ombi hili kama unataka tu kupumzika kwa muda.","Submitting this request does not instantly erase your account. ZUNE must review identity and records that may need to be retained for orders, transactions or legal obligations. Choose temporary deactivation if you only need a break."))+'</p><div class="life-warning">'+(temporary?text("Wasifu wako hautaonekana kama akaunti hai. Bidhaa, oda, wallet na historia ya miamala hazitafutwa.","Your profile will no longer appear active. Products, orders, wallet and transaction history will not be deleted."):text("Historia ya oda na miamala haitafutwa kiholela. Ombi linaweza kuhitaji hatua za ziada za uthibitishaji.","Order and transaction history will not be indiscriminately deleted. Additional verification may be required."))+'</div><form id="life-form"><label class="life-field">'+text("Sababu (si lazima)","Reason (optional)")+'<textarea name="reason" maxlength="1500" placeholder="'+text("Andika sababu yako...","Tell us why...")+'"></textarea></label>'+'<label class="life-field">'+text(temporary?"Andika DEACTIVATE kuthibitisha":"Andika DELETE kuthibitisha",temporary?"Type DEACTIVATE to confirm":"Type DELETE to confirm")+'<input name="confirm" autocomplete="off" required></label>'+'<button class="life-btn '+(temporary?"":"danger")+'" type="submit">'+text(temporary?"Sitisha akaunti":"Tuma ombi",temporary?"Deactivate account":"Submit request")+'</button><p class="life-message" id="life-message" role="status"></p></form><p class="life-copy"><a href="./account-lifecycle.html">'+text("← Rudi kwenye chaguo za akaunti","← Back to account options")+'</a></p></section>';
  document.getElementById("life-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const button=e.currentTarget.querySelector("button"),message=document.getElementById("life-message");
   const formData=new FormData(e.currentTarget);
   const reason=formData.get("reason")||"";
-  if(temporary && String(formData.get("confirm")||"").trim()!=="DEACTIVATE"){
-   message.textContent=text("Andika DEACTIVATE ili kuthibitisha.","Type DEACTIVATE to confirm.");
+  if(String(formData.get("confirm")||"").trim()!==(temporary?"DEACTIVATE":"DELETE")){
+   message.textContent=temporary?text("Andika DEACTIVATE ili kuthibitisha.","Type DEACTIVATE to confirm."):text("Andika DELETE ili kuthibitisha.","Type DELETE to confirm.");
    return;
   }
   button.disabled=true;button.textContent=text("Inatuma...","Sending...");
@@ -43,13 +43,15 @@ async function init(){
     button.disabled=true;
     return;
    }
-   const category="account_deletion";
-   const body=(temporary?"TEMPORARY ACCOUNT DEACTIVATION REQUEST":"PERMANENT ACCOUNT DELETION REQUEST")+"\nUser ID: "+user.id+"\nEmail: "+(user.email||"not provided")+"\nReason: "+String(reason).trim();
-   const {error}=await supabase.from("support_tickets").insert({user_id:user.id,customer_name:user.user_metadata?.full_name||user.email||"ZUNE User",category,message:body,status:"open"});
+   const now=new Date(),scheduled=new Date(now.getTime()+30*24*60*60*1000);
+   const {error}=await supabase.from("account_deletion_requests").insert({
+    user_id:user.id,deletion_type:"permanent",reason:String(reason).trim()||null,
+    status:"pending",requested_at:now.toISOString(),scheduled_for:scheduled.toISOString(),blocker_details:[]
+   });
    if(error)throw error;
    message.style.color="var(--primary)";
-   message.textContent=text("Ombi lako limetumwa kwa Support ya ZUNE. Akaunti yako haijafutwa au kusitishwa bado; subiri maelekezo ya timu.","Your request was sent to ZUNE Support. Your account has not yet been deactivated or deleted; wait for the team's instructions.");
-   button.textContent=text("Ombi limetumwa","Request submitted");
+   message.textContent=text("Ombi la Permanent Delete limepokelewa. Siku 30 za kughairi zimeanza. Baada ya hapo mfumo utakagua wajibu wa akaunti kila baada ya dakika 15 na kukamilisha kiotomatiki ikiwa hakuna kizuizi. Rekodi za kifedha zinazotakiwa zitahifadhiwa.","Your Permanent Delete request was received. The 30-day cancellation period has started. Afterwards, the system will check account obligations every 15 minutes and complete automatically if clear. Required financial records will be retained.");
+   button.textContent=text("Ombi limepokelewa","Request received");
   }catch(err){message.style.color="var(--danger)";message.textContent=err.message||text("Imeshindikana kutuma ombi.","Could not submit the request.");button.disabled=false;button.textContent=text("Jaribu tena","Try again");}
  });
 }
