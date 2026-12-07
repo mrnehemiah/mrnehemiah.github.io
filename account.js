@@ -15,7 +15,8 @@ const ZUNE_THEMES = [
   {id:"minimal",sw:"Minimal Light",en:"Minimal Light",color:"#424B57"}
 ];
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "sw";
-let themeMode = ZUNE_THEMES.some(theme => theme.id === localStorage.getItem(THEME_KEY)) ? localStorage.getItem(THEME_KEY) : "emerald";
+const storedTheme = localStorage.getItem(THEME_KEY);
+let themeMode = ["system","light","dark"].includes(storedTheme) || ZUNE_THEMES.some(theme => theme.id === storedTheme) ? storedTheme : "system";
 const copy = {
   sw: {eyebrow:"AKAUNTI YANGU",profile:"Tazama wasifu",quick:"Njia za haraka",myProfile:"Wasifu",verification:"Uthibitishaji",orders:"Oda zangu",wishlist:"Wishlist",shopping:"Ununuzi",benefits:"Faida za ZUNE",tools:"Zana za ununuzi",cart:"Kikapu cha manunuzi",addresses:"Anwani zangu",recent:"Bidhaa ulizotazama",reviews:"Maoni na tathmini",wallet:"Payments & Wallet",available:"Salio linalopatikana",spending:"Jumla iliyotoka",transactions:"Historia ya miamala",paymentMethods:"Njia za malipo",seller:"Seller Centre",become:"Kuwa Muuzaji",pending:"Maombi yametumwa",pendingText:"Ombi lako la kufungua duka linasubiri kukaguliwa.",approved:"Duka lako limeidhinishwa",sellerText:"Simamia bidhaa, oda na biashara yako.",dashboard:"Fungua Seller Dashboard",settings:"Mipangilio ya Akaunti",personal:"Taarifa binafsi",security:"Password, 2FA na vifaa",notifications:"Notifications",language:"Lugha",appearance:"Muonekano",privacy:"Faragha na usalama",support:"Msaada na Support",about:"Kuhusu ZUNE",logout:"Toka kwenye akaunti",system:"Fuata simu",light:"Light Mode",dark:"Dark Mode",save:"Hifadhi",cancel:"Ghairi",close:"Funga",chooseLanguage:"Chagua lugha",chooseTheme:"Chagua muonekano",active:"Inatumika",customer:"Mteja",sellerRole:"Muuzaji",id:"ZUNE ID",copy:"Nakili",copied:"Imenakiliwa",walletEmpty:"Wallet haijawezeshwa bado.",notReady:"Sehemu hii bado haipatikani.",signIn:"Ingia au jisajili",signInText:"Ingia ili kusimamia akaunti yako.",logoutConfirm:"Una uhakika unataka kutoka kwenye akaunti?",totalIn:"Jumla iliyoingia"},
   en: {eyebrow:"MY ACCOUNT",profile:"View profile",quick:"Quick Access",myProfile:"My Profile",verification:"Verification",orders:"My Orders",wishlist:"Wishlist",shopping:"Shopping",benefits:"ZUNE Benefits",tools:"Shopping Tools",cart:"Shopping Cart",addresses:"My Addresses",recent:"Recently Viewed",reviews:"Reviews & Ratings",wallet:"Payments & Wallet",available:"Available Balance",spending:"Total Spending",transactions:"Transaction History",paymentMethods:"Payment Methods",seller:"Seller Centre",become:"Become a Seller",pending:"Application submitted",pendingText:"Your seller application is waiting for review.",approved:"Your store is approved",sellerText:"Manage your products, orders and business.",dashboard:"Open Seller Dashboard",settings:"Account Settings",personal:"Personal Information",security:"Password, 2FA and devices",notifications:"Notifications",language:"Language",appearance:"Appearance",privacy:"Privacy & Security",support:"Help & Support",about:"About ZUNE",logout:"Log out",system:"Follow device",light:"Light Mode",dark:"Dark Mode",save:"Save",cancel:"Cancel",close:"Close",chooseLanguage:"Choose language",chooseTheme:"Choose appearance",active:"Active",customer:"Customer",sellerRole:"Seller",id:"ZUNE ID",copy:"Copy",copied:"Copied",walletEmpty:"Wallet is not enabled yet.",notReady:"This feature is not available yet.",signIn:"Sign in or create an account",signInText:"Sign in to manage your account.",logoutConfirm:"Are you sure you want to log out?",totalIn:"Total received"}
@@ -23,12 +24,17 @@ const copy = {
 const t = key => copy[lang][key] || key;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = value => new Intl.NumberFormat(lang==="sw"?"sw-TZ":"en-TZ",{style:"currency",currency:"TZS",maximumFractionDigits:0}).format(Number(value)||0);
+const systemThemeQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
 function applyTheme(){
   const selected = ZUNE_THEMES.find(theme => theme.id === themeMode) || ZUNE_THEMES[0];
-  document.documentElement.setAttribute("data-theme", selected.id);
-  document.documentElement.dataset.accountTheme = selected.id === "luxury" ? "dark" : "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", selected.color);
+  const isSystem = themeMode === "system";
+  const isDark = themeMode === "dark" || (isSystem && !!systemThemeQuery?.matches) || selected.id === "luxury";
+  const themeId = ["system","light","dark"].includes(themeMode) ? "emerald" : selected.id;
+  document.documentElement.setAttribute("data-theme", themeId);
+  document.documentElement.dataset.accountTheme = isDark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? "#0a1711" : selected.color);
 }
+systemThemeQuery?.addEventListener?.("change", () => { if (themeMode === "system") applyTheme(); });
 applyTheme();
 function verifiedBadge(){return '<span class="account-name-verified" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#F28C28"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';}
 function icon(symbol){
@@ -108,7 +114,7 @@ async function init(){
 }
 function showChoice(type){
   const isLang=type==="language";
-  const options=isLang?[["sw","Kiswahili"],["en","English"]]:ZUNE_THEMES.map(theme=>[theme.id,lang==="sw"?theme.sw:theme.en]);
+  const options=isLang?[["sw","Kiswahili"],["en","English"]]:[["system",t("system")],["light",t("light")],["dark",t("dark")],...ZUNE_THEMES.filter(theme=>theme.id!=="emerald").map(theme=>[theme.id,lang==="sw"?theme.sw:theme.en])];
   const title=isLang?t("chooseLanguage"):(lang==="sw"?"Chagua mandhari ya ZUNE":"Choose ZUNE theme");
   const current=isLang?lang:themeMode;
   const dialog=document.createElement("dialog");dialog.className="account-choice-dialog";
