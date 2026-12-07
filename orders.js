@@ -77,7 +77,7 @@ function orderCard(group){
  const gps=delivery.last_latitude!=null&&delivery.last_longitude!=null?'<a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat='+Number(delivery.last_latitude)+'&mlon='+Number(delivery.last_longitude)+'#map=16/'+Number(delivery.last_latitude)+'/'+Number(delivery.last_longitude)+'">Angalia eneo la dereva kwenye ramani ↗</a>':'';
  const destinationMap=checkout.latitude!=null&&checkout.longitude!=null?'<a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat='+Number(checkout.latitude)+'&mlon='+Number(checkout.longitude)+'#map=16/'+Number(checkout.latitude)+'/'+Number(checkout.longitude)+'">Angalia anwani ya kufikishia kwenye ramani ↗</a>':'';
  const confirm=deliveryStatus==="delivered"?'<button class="orders-primary" type="button" data-confirm-delivery="'+esc(delivery.id)+'">Nimem pokea bidhaa · Thibitisha</button>':"";
- const liveTracking=delivery.id?'<a class="orders-live-track orders-live-track-prominent" href="https://mrnehemiah.github.io/Zune-delivery-/tracking.html?delivery_id='+encodeURIComponent(delivery.id)+'" aria-label="Fuatilia delivery yako moja kwa moja">📍 Fuatilia Live Delivery <span>↗</span></a>':"";
+ const liveTracking=delivery.id?'<a class="orders-live-track orders-live-track-prominent" href="./delivery.html?delivery_id='+encodeURIComponent(delivery.id)+'" aria-label="Fuatilia delivery yako moja kwa moja">📍 Fuatilia Live Delivery <span>↗</span></a>':"";
  const total=group.orders.reduce((sum,row)=>sum+Number(row.total_price||0),0);
  const qty=group.items.reduce((sum,item)=>sum+Number(item.quantity||0),0);
  const productsHtml=group.items.map(item=>{
