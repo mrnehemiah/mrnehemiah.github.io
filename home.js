@@ -3374,28 +3374,8 @@ function ensureMarketplaceNavigationStyles() {
 }
 
 function renderBottomNavigation() {
-  if (homeState.activeTab === "reels") return "";
-  ensureMarketplaceNavigationStyles();
-  const items = [
-    { id: "home", label: tx("home"), icon: "home" },
-    { id: "explore", label: tx("explore"), icon: "explore" },
-    { id: "wallet", label: language() === "sw" ? "Wallet" : "Wallet", icon: "wallet" },
-    { id: "tracking", label: language() === "sw" ? "Ufuatiliaji" : "Tracking", icon: "package" },
-    { id: "me", label: tx("me"), icon: "account" }
-  ];
-  return `
-    <nav class="z-bottom-nav" aria-label="${language() === "sw" ? "Urambazaji mkuu" : "Main navigation"}">
-      ${items.map(item => {
-        const active = homeState.activeTab === item.id || (item.id === "explore" && homeState.activeTab === "categories");
-        return `
-          <button type="button" class="z-nav-item ${active ? "active" : ""}"
-            data-nav="${item.id}" aria-current="${active ? "page" : "false"}">
-            <span class="z-nav-icon">${zIcon(item.icon)}</span>
-            <span>${item.label}</span>
-          </button>`;
-      }).join("")}
-    </nav>
-  `;
+  // Bottom navigation intentionally removed from all Marketplace pages.
+  return "";
 }
 
 // --------------------------------------------
