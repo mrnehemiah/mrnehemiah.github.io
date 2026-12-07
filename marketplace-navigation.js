@@ -67,3 +67,6 @@ if(actionHost&&!actionHost.querySelector("[data-universal-cart]")&&path!=="cart.
   document.querySelectorAll("[data-cart-count]").forEach(badge=>{badge.textContent=count>99?"99+":String(count);badge.hidden=count===0;});
  }catch(error){console.warn("ZUNE navigation cart badge:",error?.message||error);}
 })();
+
+// Account-scoped adaptive counts, realtime refresh and offline read-only fallback.
+import("./marketplace-navigation-state.js?v=20261207-adaptive-state-1").catch(error=>console.warn("ZUNE navigation state module:",error));
