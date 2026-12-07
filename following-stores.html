@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07134b">
+  <meta name="description" content="Simamia maduka unayoyafuatilia na arifa zake kwenye ZUNE Marketplace.">
+  <title>Following Stores · ZUNE</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./marketplace-navigation.css?v=20261207-fixed-navigation-v2">
+  <link rel="stylesheet" href="./following-stores.css?v=20261207-following-stores-v1">
+  <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
+  <script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script>
+</head>
+<body>
+  <main class="z-following-shell">
+    <header class="z-following-topbar">
+      <a href="./account.html" class="z-following-back" aria-label="Rudi kwenye akaunti">←</a>
+      <a href="./index.html" class="z-following-brand" aria-label="ZUNE Marketplace">ⓏⓊⓃⒺ</a>
+      <a href="./notifications.html" class="z-following-bell" aria-label="Arifa">♧</a>
+    </header>
+    <section class="z-following-heading">
+      <span class="z-following-eyebrow">ZUNE STORE CONNECTIONS</span>
+      <h1 data-follow-title>Maduka ninayofuatilia</h1>
+      <p data-follow-subtitle>Fuatilia maduka unayopenda na simamia taarifa zake sehemu moja.</p>
+      <div class="z-following-summary">
+        <div><strong id="z-follow-count">—</strong><span data-follow-count-label>Maduka unayofuatilia</span></div>
+        <a href="./index.html?tab=stores" class="z-following-explore">Gundua maduka <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="z-following-controls" aria-label="Tafuta na chuja maduka">
+      <label class="z-following-search"><span aria-hidden="true">⌕</span><input id="z-follow-search" type="search" placeholder="Tafuta duka..." autocomplete="off"></label>
+      <div class="z-following-filters" role="group" aria-label="Chuja maduka">
+        <button type="button" class="active" data-follow-filter="all">Yote</button>
+        <button type="button" data-follow-filter="verified">Verified</button>
+        <button type="button" data-follow-filter="unverified">Unverified</button>
+      </div>
+    </section>
+    <div id="z-following-message" class="z-following-message" role="status" hidden></div>
+    <section id="z-following-list" class="z-following-list" aria-live="polite" aria-busy="true">
+      <div class="z-following-loading"><span class="z-following-spinner"></span><p>Inapakia maduka yako...</p></div>
+    </section>
+    <footer class="z-following-footer">ZUNE MARKETPLACE · FOLLOWING STORES</footer>
+  </main>
+  <dialog id="z-store-preferences" class="z-store-preferences">
+    <form method="dialog">
+      <header><div><span class="z-following-eyebrow">STORE ALERTS</span><h2 id="z-store-pref-title">Arifa za duka</h2></div><button type="button" class="z-pref-close" data-pref-close aria-label="Funga">×</button></header>
+      <p class="z-pref-intro" id="z-store-pref-intro">Chagua taarifa unazotaka kupokea kutoka dukani.</p>
+      <div id="z-store-pref-options"></div>
+      <div class="z-pref-actions"><button type="button" class="z-pref-save" id="z-store-pref-save">Hifadhi mapendeleo</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./following-stores.js?v=20261207-following-stores-v1"></script>
+  <script type="module" src="./marketplace-navigation.js?v=20261207-fixed-navigation-v2"></script>
+</body>
+</html>
