@@ -3423,7 +3423,7 @@ function bindNavigation() {
       return;
     }
     if (page === "tracking") {
-      window.location.assign("./orders.html#tracking");
+      window.location.assign("./tracking.html");
       return;
     }
     if (page === "wallet") {
