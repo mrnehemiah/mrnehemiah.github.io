@@ -2655,7 +2655,7 @@ function bindCarouselEvents(){
   if(a==="delivery_portal")window.location.assign("https://mrnehemiah.github.io/Zune-delivery-/login.html");
   else if(a==="seller_dashboard")window.location.assign("https://mrnehemiah.github.io/zuneacts/");
   else if(a==="account")renderMarketplacePage("me");
-  else if(a==="orders")window.location.assign("./orders.html");
+  else if(a==="orders")window.location.assign("./tracking.html");
   else if(a==="cart")renderMarketplacePage("cart");
   else if(a==="categories")renderMarketplacePage("explore");
   else if(a==="stores")document.getElementById("z-featured-stores")?.scrollIntoView({behavior:"smooth",block:"start"});
@@ -3423,7 +3423,7 @@ function bindNavigation() {
       return;
     }
     if (page === "tracking") {
-      window.location.assign("./orders.html#tracking");
+      window.location.assign("./tracking.html");
       return;
     }
     if (page === "wallet") {
@@ -4719,7 +4719,7 @@ function bindAccountEvents() {
     const area=document.getElementById("z-account-theme-area");
     area?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
   });
-  document.querySelector("[data-account-orders]")?.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./orders.html")));
+  document.querySelector("[data-account-orders]")?.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./tracking.html")));
   document.querySelector("[data-account-saved]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("saved")));
   document.querySelector("[data-account-cart]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("cart")));
   document.getElementById("z-logout-button")?.addEventListener("click",async()=>{
