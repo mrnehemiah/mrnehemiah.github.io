@@ -97,3 +97,14 @@ test("Wallet security and withdrawal guidance do not claim unverified capabiliti
 test("Google sign-in is not described as available without current repository evidence", () => {
   assert.equal(answerZuneKnowledge("How do I sign in with Google?", "en"), null);
 });
+
+test("unsupported Google authentication questions do not inherit generic checkout matches", () => {
+  for (const question of [
+    "How do I sign in with Google?",
+    "Can I use Google to log in?",
+    "Is Google OAuth available?"
+  ]) {
+    assert.equal(answerZuneKnowledge(question, "en"), null, question);
+  }
+  assert.equal(answerZuneKnowledge("How do I pay for my order?", "en")?.topic, "checkout");
+});
