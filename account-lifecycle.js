@@ -43,6 +43,11 @@ async function init(){
     button.disabled=true;
     return;
    }
+   const {data:existing,error:existingError}=await supabase.from("account_deletion_requests")
+    .select("id").eq("user_id",user.id).eq("deletion_type","permanent")
+    .in("status",["pending","blocked","processing"]).limit(1);
+   if(existingError)throw existingError;
+   if(existing?.length)throw new Error(text("Tayari una ombi la Permanent Delete. Fungua Privacy & Security kulikagua au kulighairi.","You already have a Permanent Delete request. Open Privacy & Security to review or cancel it."));
    const now=new Date(),scheduled=new Date(now.getTime()+30*24*60*60*1000);
    const {error}=await supabase.from("account_deletion_requests").insert({
     user_id:user.id,deletion_type:"permanent",reason:String(reason).trim()||null,
@@ -50,7 +55,7 @@ async function init(){
    });
    if(error)throw error;
    message.style.color="var(--primary)";
-   message.textContent=text("Ombi la Permanent Delete limepokelewa. Siku 30 za kughairi zimeanza. Baada ya hapo mfumo utakagua wajibu wa akaunti kila baada ya dakika 15 na kukamilisha kiotomatiki ikiwa hakuna kizuizi. Rekodi za kifedha zinazotakiwa zitahifadhiwa.","Your Permanent Delete request was received. The 30-day cancellation period has started. Afterwards, the system will check account obligations every 15 minutes and complete automatically if clear. Required financial records will be retained.");
+   message.textContent=text("Ombi la Permanent Delete limepokelewa. Siku 30 za kughairi zimeanza. Baada ya hapo mfumo utakagua wajibu wa akaunti kila baada ya dakika 15 na kukamilisha kiotomatiki ikiwa hakuna kizuizi. Rekodi za kifedha zinazotakiwa zitahifadhiwa. <a href="./privacy-security.html#account">Dhibiti au ghairi ombi</a>.","Your Permanent Delete request was received. The 30-day cancellation period has started. Afterwards, the system will check account obligations every 15 minutes and complete automatically if clear. Required financial records will be retained. <a href="./privacy-security.html#account">Manage or cancel your request</a>.");
    button.textContent=text("Ombi limepokelewa","Request received");
   }catch(err){message.style.color="var(--danger)";message.textContent=err.message||text("Imeshindikana kutuma ombi.","Could not submit the request.");button.disabled=false;button.textContent=text("Jaribu tena","Try again");}
  });
