@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#087A55">
+<meta name="description" content="Huduma zote za akaunti yako ya ZUNE Marketplace.">
+<title>Huduma za Akaunti · ZUNE</title>
+<style>
+:root{color-scheme:light;--ink:#173126;--muted:#71847a;--green:#087a55}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 8% 0%,#d9f4e5,transparent 34%),linear-gradient(145deg,#f5faf7,#edf4ef)}
+main{width:min(100% - 28px,820px);margin:auto;padding:18px 0 36px}
+header{display:flex;align-items:center;gap:13px;padding:10px 0 22px}
+.back{width:42px;height:42px;display:grid;place-items:center;border:1px solid #dcebe2;border-radius:14px;background:#fff;color:var(--green);font-size:23px;text-decoration:none;box-shadow:0 5px 14px #174b3110}
+.brand{font-weight:1000;letter-spacing:.08em;color:var(--green);font-size:17px}
+.hero{padding:22px;border-radius:25px;color:#fff;background:linear-gradient(125deg,#042f23,#087a55 60%,#1aa675);box-shadow:0 16px 32px #06452f28}
+.hero small{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#c8f5dc}.hero h1{margin:7px 0;font-size:25px;letter-spacing:-.8px}.hero p{margin:0;color:#e1f5e9;font-size:12px;line-height:1.6}
+section{margin-top:24px}h2{margin:0 0 11px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+a.service{display:flex;align-items:center;gap:11px;min-height:76px;padding:12px;border:1px solid #fff;border-radius:18px;background:linear-gradient(145deg,#fff,#f1f8f3);box-shadow:0 8px 20px #174b3110;color:var(--ink);text-decoration:none}
+.icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#e8fff1,#cfeedd);color:var(--green);font-size:19px;font-weight:900}
+.copy{display:grid;gap:4px;min-width:0}.copy b{font-size:11px}.copy small{font-size:9px;line-height:1.35;color:var(--muted)}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:28px}.hero h1{font-size:30px}}
+@media(prefers-reduced-motion:no-preference){a.service{transition:transform .18s,box-shadow .18s}a.service:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="back" href="./account.html" aria-label="Rudi kwenye akaunti">‹</a><span class="brand">ZUNE</span></header>
+<div class="hero"><small data-sw="AKAUNTI YAKO" data-en="YOUR ACCOUNT">AKAUNTI YAKO</small><h1 data-sw="Huduma zote" data-en="All services">Huduma zote</h1><p data-sw="Fikia huduma zako zote za ununuzi, taarifa binafsi na mipangilio sehemu moja." data-en="Access all your shopping, personal information and account settings in one place.">Fikia huduma zako zote za ununuzi, taarifa binafsi na mipangilio sehemu moja.</p></div>
+<section><h2 data-sw="Ununuzi na uwasilishaji" data-en="Shopping & delivery">Ununuzi na uwasilishaji</h2><div class="grid">
+<a class="service" href="./orders.html"><span class="icon">▤</span><span class="copy"><b data-sw="Oda zangu" data-en="My orders">Oda zangu</b><small data-sw="Oda zote na historia yake" data-en="All orders and their history">Oda zote na historia yake</small></span></a>
+<a class="service" href="./orders.html#tracking"><span class="icon">⌖</span><span class="copy"><b data-sw="Fuatilia oda" data-en="Track orders">Fuatilia oda</b><small data-sw="Hali ya oda na usafirishaji" data-en="Order and delivery status">Hali ya oda na usafirishaji</small></span></a>
+<a class="service" href="./cart.html"><span class="icon">▣</span><span class="copy"><b data-sw="Kikapu" data-en="Shopping cart">Kikapu</b><small data-sw="Bidhaa ulizochagua" data-en="Items you selected">Bidhaa ulizochagua</small></span></a>
+<a class="service" href="./index.html?tab=saved"><span class="icon">♡</span><span class="copy"><b>Wishlist</b><small data-sw="Bidhaa ulizohifadhi" data-en="Your saved products">Bidhaa ulizohifadhi</small></span></a>
+<a class="service" href="./returns.html"><span class="icon">↶</span><span class="copy"><b data-sw="Returns & Refunds" data-en="Returns & refunds">Returns & Refunds</b><small data-sw="Omba au fuatilia marejesho" data-en="Request or track returns">Omba au fuatilia marejesho</small></span></a>
+<a class="service" href="./wallet.html"><span class="icon">▤</span><span class="copy"><b data-sw="Wallet na malipo" data-en="Wallet & payments">Wallet na malipo</b><small data-sw="Salio na miamala" data-en="Balance and transactions">Salio na miamala</small></span></a>
+</div></section>
+<section><h2 data-sw="Taarifa binafsi" data-en="Personal information">Taarifa binafsi</h2><div class="grid">
+<a class="service" href="./profile.html"><span class="icon">♙</span><span class="copy"><b data-sw="Wasifu wangu" data-en="My profile">Wasifu wangu</b><small data-sw="Jina, simu na picha" data-en="Name, phone and photo">Jina, simu na picha</small></span></a>
+<a class="service" href="./addresses.html"><span class="icon">⌖</span><span class="copy"><b data-sw="Anwani zangu" data-en="My addresses">Anwani zangu</b><small data-sw="Anwani za kupokea bidhaa" data-en="Delivery addresses">Anwani za kupokea bidhaa</small></span></a>
+<a class="service" href="./qr-code.html"><span class="icon">▦</span><span class="copy"><b data-sw="QR Code yangu" data-en="My QR code">QR Code yangu</b><small data-sw="Kitambulisho chako cha ZUNE" data-en="Your ZUNE identity">Kitambulisho chako cha ZUNE</small></span></a>
+<a class="service" href="./following-stores.html"><span class="icon">⌂</span><span class="copy"><b data-sw="Maduka ninayofuatilia" data-en="Following stores">Maduka ninayofuatilia</b><small data-sw="Maduka na taarifa zake" data-en="Stores and their updates">Maduka na taarifa zake</small></span></a>
+<a class="service" href="./messages.html"><span class="icon">✉</span><span class="copy"><b data-sw="Ujumbe" data-en="Messages">Ujumbe</b><small data-sw="Mawasiliano yako" data-en="Your conversations">Mawasiliano yako</small></span></a>
+</div></section>
+<section><h2 data-sw="Mipangilio na msaada" data-en="Settings & support">Mipangilio na msaada</h2><div class="grid">
+<a class="service" href="./privacy-security.html"><span class="icon">◇</span><span class="copy"><b data-sw="Usalama na faragha" data-en="Security & privacy">Usalama na faragha</b><small data-sw="Nenosiri na faragha" data-en="Password and privacy">Nenosiri na faragha</small></span></a>
+<a class="service" href="./notifications.html"><span class="icon">♧</span><span class="copy"><b data-sw="Arifa" data-en="Notifications">Arifa</b><small data-sw="Dhibiti taarifa unazopokea" data-en="Manage your alerts">Dhibiti taarifa unazopokea</small></span></a>
+<a class="service" href="./support.html"><span class="icon">?</span><span class="copy"><b data-sw="Msaada" data-en="Help & support">Msaada</b><small data-sw="Pata msaada wa ZUNE" data-en="Get help from ZUNE">Pata msaada wa ZUNE</small></span></a>
+<a class="service" href="./about-zune.html"><span class="icon">ⓘ</span><span class="copy"><b data-sw="Kuhusu ZUNE" data-en="About ZUNE">Kuhusu ZUNE</b><small data-sw="Taarifa rasmi za ZUNE" data-en="Official ZUNE information">Taarifa rasmi za ZUNE</small></span></a>
+</div></section>
+</main>
+<script>const en=localStorage.getItem("zune_language")==="en";document.documentElement.lang=en?"en":"sw";document.querySelectorAll("[data-sw][data-en]").forEach(el=>el.textContent=el.dataset[en?"en":"sw"]);</script>
+</body></html>
