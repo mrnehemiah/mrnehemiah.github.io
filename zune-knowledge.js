@@ -83,7 +83,11 @@ const MATCH_STOP_WORDS = new Set([
 ]);
 
 function getMeaningfulMatchTokens(value) {
- return expandSwahiliTokens(value).filter(token => !MATCH_STOP_WORDS.has(token.toLowerCase()));
+ const meaningfulText=normalizeKnowledgeText(value).split(/\\s+/)
+  .filter(token => token && !MATCH_STOP_WORDS.has(token.toLowerCase())).join(" ");
+ if(!meaningfulText) return [];
+ return expandSwahiliTokens(meaningfulText)
+  .filter(token => !MATCH_STOP_WORDS.has(token.toLowerCase()));
 }
 
 export function answerZuneKnowledge(question, lang="sw", previousTopic=null) {
