@@ -64,10 +64,10 @@ async function init(){
  root.innerHTML=
  '<section class="account-identity-card account-buyer-identity"><div class="account-buyer-cover"><span class="account-cover-wordmark">ⓏⓊⓃⒺ</span><span class="account-cover-caption">'+t("eyebrow")+'</span></div><div class="account-buyer-profile"><div class="account-avatar account-tanzania-avatar">'+avatar+'</div><div class="account-buyer-details"><div class="account-name">'+esc(name)+(verified?badge():"")+'</div><small>'+esc(user.email||user.phone||"")+'</small><span class="account-verification-line">'+(verified?'● '+t("verified"):'○ '+t("notVerified"))+'</span>'+(profile?.zune_id?'<div class="account-id-line"><span><small>'+t("id")+'</small><b>'+esc(profile.zune_id)+'</b></span><button type="button" class="account-copy-id" data-copy-id="'+esc(profile.zune_id)+'">'+t("copy")+'</button></div>':'')+'</div><a class="account-edit-profile" href="./profile.html">'+t("edit")+'</a></div></section>'+
  '<section class="account-section account-quick-section"><div class="account-section-heading"><h2>'+t("quick")+'</h2><a href="./account-services.html">'+(lang==="sw"?"Zote":"View all")+' ›</a></div><div class="account-quick-grid">'+
- '<a href="./orders.html">'+ico("orders")+'<small>'+t("orders")+'</small></a><a href="./index.html?tab=saved">'+ico("heart")+'<small>'+t("wishlist")+'</small></a><a href="./messages.html">'+ico("chat")+'<small>'+t("messages")+'</small></a><a href="./qr-code.html">'+ico("qr")+'<small>'+t("coupons")+'</small></a></div></section>'+
+ '<a href="./tracking.html">'+ico("orders")+'<small>'+t("orders")+'</small></a><a href="./index.html?tab=saved">'+ico("heart")+'<small>'+t("wishlist")+'</small></a><a href="./messages.html">'+ico("chat")+'<small>'+t("messages")+'</small></a><a href="./qr-code.html">'+ico("qr")+'<small>'+t("coupons")+'</small></a></div></section>'+
  group(t("shopping"),[
  row("cart",t("cart"),lang==="sw"?"Bidhaa ulizoweka tayari kununua":"Items ready for checkout","./cart.html"),
- row("truck",t("track"),lang==="sw"?"Hali ya oda na safari ya mzigo":"Order status and delivery progress","./orders.html"),
+ row("truck",t("track"),lang==="sw"?"Hali ya oda na safari ya mzigo":"Order status and delivery progress","./tracking.html"),
  row("wallet",t("payments"),lang==="sw"?"Salio na historia ya miamala":"Balance and transaction history","./wallet.html"),
  row("return",t("returns"),lang==="sw"?"Omba au fuatilia marejesho na refunds":"Request or track returns and refunds","./returns.html")
  ],"account-shopping-section")+
