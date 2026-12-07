@@ -147,6 +147,16 @@ BEGIN
     IF EXISTS (SELECT 1 FROM public.zune_return_requests WHERE (buyer_id = r.user_id OR seller_id = r.user_id) AND status IN ('requested','approved','return_in_transit','received')) THEN
       v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','open_return_requests'));
     END IF;
+    IF EXISTS (SELECT 1 FROM public.stores WHERE owner_id = r.user_id AND is_active = true) THEN
+      v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','active_storefront'));
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.products WHERE vendor_id = r.user_id AND removed_at IS NULL AND seller_archived_at IS NULL) THEN
+      v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','active_seller_products'));
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.delivery_driver_profiles WHERE user_id = r.user_id)
+       OR EXISTS (SELECT 1 FROM public.delivery_driver_documents WHERE user_id = r.user_id) THEN
+      v_blockers := v_blockers || jsonb_build_array(jsonb_build_object('code','driver_offboarding_review'));
+    END IF;
 
     IF jsonb_array_length(v_blockers) > 0 THEN
       UPDATE public.account_deletion_requests
@@ -187,6 +197,27 @@ BEGIN
 
     -- Remove buyer delivery contact details while retaining order amounts,
     -- statuses, identifiers, payment links and seller/driver financial history.
+    DELETE FROM public.delivery_addresses WHERE user_id = r.user_id;
+
+    UPDATE public.seller_applications
+    SET owner_name = 'Deleted account',
+        phone = NULL,
+        country = NULL,
+        city = NULL,
+        tin_number = NULL,
+        address = NULL,
+        email = NULL,
+        id_number = NULL,
+        id_type = NULL,
+        district = NULL,
+        region = NULL,
+        street = NULL
+    WHERE user_id = r.user_id;
+
+    UPDATE public.stores
+    SET phone = NULL, region = NULL, district = NULL, address = NULL, email = NULL
+    WHERE owner_id = r.user_id AND is_active = false;
+
     UPDATE public.orders
     SET recipient_name = 'Deleted customer',
         recipient_phone = NULL,
