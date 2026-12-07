@@ -30,7 +30,7 @@ LANGUAGE plpgsql
 SET search_path = ''
 AS $$
 BEGIN
-  IF current_setting('zune.account_deletion_worker', true) = 'on' THEN
+  IF current_user = 'postgres' THEN
     NEW.updated_at := pg_catalog.now();
     RETURN NEW;
   END IF;
