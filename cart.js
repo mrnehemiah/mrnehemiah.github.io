@@ -314,7 +314,7 @@ export async function mountStandaloneCart(root) {
   const render=({loading=false}={})=>{root.innerHTML=renderCartPage({cart,products,language,loading,selectedKeys});syncCartCountBadges(cart);};
   const selected=()=>[...selectedKeys];
   const updateSelectionSummary=()=>{
-    const rows=computeTotals(cart,products).rows.filter(row=>selectedKeys.has(row.cartKey));
+    const rows=computeTotals(cart,products).rows.filter(row=>row.product&&selectedKeys.has(row.cartKey));
     const quantity=rows.reduce((sum,row)=>sum+row.quantity,0);
     const total=rows.reduce((sum,row)=>sum+row.lineTotal,0);
     const all=root.querySelector("[data-cart-select-all]");
