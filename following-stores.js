@@ -80,7 +80,7 @@ function render() {
 async function loadStores() {
   root.setAttribute("aria-busy","true");
   root.innerHTML = '<div class="z-following-loading"><span class="z-following-spinner"></span><p>'+t("Inapakia maduka yako...","Loading your stores...")+'</p></div>';
-  const { data: followRows, error: followError } = await supabase.from("zune_store_follows").select("id,store_id,created_at").eq("follower_id",currentUser.id).order("created_at",{ascending:false});
+  const { data: followRows, error: followError } = await supabase.from("zune_store_follows").select("id,store_id").eq("follower_id",currentUser.id);
   if (followError) throw followError;
   const ids = [...new Set((followRows || []).map(row => row.store_id).filter(Boolean))];
   if (!ids.length) { stores = []; render(); return; }
