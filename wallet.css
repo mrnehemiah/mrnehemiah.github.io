@@ -201,3 +201,25 @@
 .zw-payment-logos b{font-size:11px;line-height:1.25}
 .zw-payment-logos small{font-size:9px}
 @media(max-width:560px){.zw-payment-logos article{grid-template-columns:62px minmax(0,1fr);padding:10px 9px;column-gap:8px}.zw-payment-logos .zw-payment-logo{width:62px;height:42px}}
+
+
+/* Functional Wallet forms and payout account controls */
+.zw-form{display:grid;gap:12px;margin-top:16px}
+.zw-form h3{margin:5px 0 0;font-size:14px;color:#f4f6ff}
+.zw-form label{display:grid;gap:6px;color:#dce5ff;font-size:11px;font-weight:800}
+.zw-form input,.zw-form select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #425477;border-radius:12px;background:#111d35;color:#f7f8ff;font:inherit;font-size:13px;outline:none}
+.zw-form input:focus,.zw-form select:focus{border-color:#a99bff;box-shadow:0 0 0 3px #a99bff22}
+.zw-form select option{background:#17233d;color:#fff}
+.zw-form-hint{margin:0;color:#aab9d9;font-size:10px;line-height:1.55}
+.zw-form-submit{width:100%;min-height:46px;padding:11px 14px;border:1px solid #a99bff66;border-radius:13px;background:linear-gradient(135deg,#7662dc,#267b88);color:#fff;font-size:12px;font-weight:900;cursor:pointer}
+.zw-form-submit:disabled{opacity:.55;cursor:wait}
+.zw-form-error,.zw-form-success{margin:0;padding:10px 12px;border-radius:11px;font-size:11px;line-height:1.45}
+.zw-form-error{background:#4d283e;color:#ffd7e7}
+.zw-form-success{background:#123e43;color:#bffff1}
+.zw-account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #2a3858}
+.zw-account-row>div{display:grid;gap:4px;min-width:0}
+.zw-account-row b{font-size:11px;color:#f4f6ff}
+.zw-account-row small{font-size:10px;color:#aab9d9;overflow-wrap:anywhere}
+.zw-account-row button{flex:0 0 auto;padding:8px 10px;border:1px solid #6554c8;border-radius:10px;background:#29205f;color:#fff;font-size:10px;font-weight:800}
+.zw-success{background:#123e43;color:#bffff1;border-color:#50dfbd55}
+@media(max-width:520px){.zw-modal{padding:10px}.zw-modal-card{max-height:90dvh;overflow:auto;padding:19px}.zw-account-row{align-items:flex-start}}
