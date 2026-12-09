@@ -98,6 +98,7 @@ const homeState = {
   lastInfiniteLoadAt: 0,
   requestId: 0,
   carouselIndex: 0,
+  carouselDirection: "next",
   carouselTimer: null
 };
 
@@ -597,25 +598,29 @@ function addHomeStyles() {
     .z-quick-access-item small{font-size:9px;color:var(--text-muted,#718078);line-height:1.2}
     .z-quick-access-unread{position:absolute;top:7px;right:7px;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#e04c4c;color:#fff;font-size:9px;font-weight:900;display:grid;place-items:center}
     @media(max-width:380px){.z-quick-access-grid{gap:6px}.z-quick-access-item{min-height:100px;border-radius:13px}.z-quick-access-icon{width:38px;height:38px}}
-    /* Premium slide transitions: cinematic media reveal + staggered copy entrance */
-    @keyframes zuneSlideMediaReveal{0%{opacity:.58;transform:scale(1.105);filter:saturate(1.18) blur(2px)}100%{opacity:1;transform:scale(1.035);filter:saturate(1.08) blur(0)}}
-    @keyframes zuneSlideCopyReveal{0%{opacity:0;transform:translate3d(0,22px,0)}100%{opacity:1;transform:translate3d(0,0,0)}}
-    @keyframes zuneSlideKickerReveal{0%{opacity:0;transform:translate3d(-12px,0,0) scale(.96)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
-    @keyframes zuneSlideGlowReveal{0%{opacity:.35}100%{opacity:1}}
-    .z-home-carousel{animation:zuneSlideGlowReveal .55s ease both}
-    .z-home-carousel .z-slide-image,.z-home-carousel .z-slide-video{animation:zuneSlideMediaReveal 1.15s cubic-bezier(.2,.7,.2,1) both;will-change:transform,opacity,filter}
-    .z-home-carousel:after{animation:zuneSlideGlowReveal .8s ease both}
-    .z-slide-copy>*{opacity:0;animation:zuneSlideCopyReveal .62s cubic-bezier(.2,.75,.25,1) both}
-    .z-slide-copy .z-slide-kicker{animation-name:zuneSlideKickerReveal;animation-delay:.12s}
-    .z-slide-copy h2{animation-delay:.22s}
-    .z-slide-copy p{animation-delay:.34s}
-    .z-slide-copy .z-slide-cta{animation-delay:.46s}
-    .z-slide-dot{transition:width .32s ease,flex-basis .32s ease,background .32s ease,opacity .32s ease}
-    .z-slide-arrow{transition:transform .2s ease,background .2s ease,border-color .2s ease}
+    /* ZUNE cinematic slide system: directional depth, layered media reveal and editorial copy timing */
+    @keyframes zuneMediaNext{0%{opacity:.35;transform:translate3d(7%,0,0) scale(1.13) rotateY(-5deg)}100%{opacity:1;transform:translate3d(0,0,0) scale(1.035) rotateY(0)}}
+    @keyframes zuneMediaPrev{0%{opacity:.35;transform:translate3d(-7%,0,0) scale(1.13) rotateY(5deg)}100%{opacity:1;transform:translate3d(0,0,0) scale(1.035) rotateY(0)}}
+    @keyframes zuneCopyNext{0%{opacity:0;transform:translate3d(34px,0,0) scale(.985);clip-path:inset(0 0 0 18%)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);clip-path:inset(0)}}
+    @keyframes zuneCopyPrev{0%{opacity:0;transform:translate3d(-34px,0,0) scale(.985);clip-path:inset(0 18% 0 0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);clip-path:inset(0)}}
+    @keyframes zuneKickerReveal{0%{opacity:0;transform:translate3d(0,12px,0) scale(.94)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+    @keyframes zuneSlideLightSweep{0%{opacity:.25;transform:translateX(-12%)}100%{opacity:1;transform:translateX(0)}}
+    .z-home-carousel{perspective:1100px;transform-style:preserve-3d}
+    .z-home-carousel.z-slide-enter-next .z-slide-image,.z-home-carousel.z-slide-enter-next .z-slide-video{animation:zuneMediaNext .95s cubic-bezier(.16,1,.3,1) both;backface-visibility:hidden;will-change:transform,opacity}
+    .z-home-carousel.z-slide-enter-prev .z-slide-image,.z-home-carousel.z-slide-enter-prev .z-slide-video{animation:zuneMediaPrev .95s cubic-bezier(.16,1,.3,1) both;backface-visibility:hidden;will-change:transform,opacity}
+    .z-home-carousel.z-slide-enter-next .z-slide-copy>*{opacity:0;animation:zuneCopyNext .68s cubic-bezier(.16,1,.3,1) both}
+    .z-home-carousel.z-slide-enter-prev .z-slide-copy>*{opacity:0;animation:zuneCopyPrev .68s cubic-bezier(.16,1,.3,1) both}
+    .z-home-carousel .z-slide-copy .z-slide-kicker{animation-name:zuneKickerReveal;animation-delay:.08s}
+    .z-home-carousel .z-slide-copy h2{animation-delay:.17s}
+    .z-home-carousel .z-slide-copy p{animation-delay:.27s}
+    .z-home-carousel .z-slide-copy .z-slide-cta{animation-delay:.37s}
+    .z-home-carousel:after{animation:zuneSlideLightSweep .8s cubic-bezier(.16,1,.3,1) both}
+    .z-slide-dot{transition:width .38s cubic-bezier(.2,.8,.2,1),flex-basis .38s cubic-bezier(.2,.8,.2,1),background .3s ease,opacity .3s ease}
+    .z-slide-arrow{transition:transform .24s cubic-bezier(.2,.8,.2,1),background .2s ease,border-color .2s ease}
     .z-slide-arrow:hover{transform:scale(1.1);background:rgba(255,255,255,.24);border-color:#fff}
-    .z-slide-audio-controls{animation:zuneSlideCopyReveal .5s .2s ease both}
+    .z-slide-audio-controls{animation:zuneCopyNext .5s .18s cubic-bezier(.16,1,.3,1) both}
     @media(prefers-reduced-motion:reduce){
-      .z-home-carousel,.z-home-carousel:after,.z-home-carousel .z-slide-image,.z-home-carousel .z-slide-video,.z-slide-copy>*,.z-slide-audio-controls{animation:none!important;opacity:1!important;transform:none!important;filter:none!important;will-change:auto!important}
+      .z-home-carousel,.z-home-carousel:after,.z-home-carousel .z-slide-image,.z-home-carousel .z-slide-video,.z-slide-copy>*,.z-slide-audio-controls{animation:none!important;opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;will-change:auto!important}
       .z-slide-dot,.z-slide-arrow{transition:none!important}
     }
     .z-home-carousel{position:relative;overflow:hidden;min-height:250px;margin:0 0 25px;border:1px solid rgba(255,255,255,.45);border-radius:24px;isolation:isolate;background:#073d2b;color:#fff;touch-action:pan-y;transform:translateZ(0);box-shadow:0 16px 34px rgba(7,55,36,.22),0 5px 0 rgba(5,70,46,.12),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -2655,7 +2660,7 @@ function renderHomeCarousel(){
  const slide=slides[index],sw=language()==="sw";
  const dotStart=Math.max(0,Math.min(index-2,slides.length-5));
  const visibleDots=slides.slice(dotStart,dotStart+5);
- return `<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions" aria-roledescription="carousel">
+ return `<section class="z-home-carousel ${homeState.carouselDirection === "prev" ? "z-slide-enter-prev" : "z-slide-enter-next"}" id="z-home-carousel" aria-label="ZUNE promotions" aria-roledescription="carousel">
  ${slide.mediaType==="video"?`<video class="z-slide-video" autoplay muted loop playsinline preload="metadata" poster="${safe(slide.poster||"")}"><source src="${safe(slide.img)}"></video>`:`<img class="z-slide-image" src="${safe(slide.img)}" alt="${safe(sw?slide.sw:slide.en)}" loading="${index===0?"eager":"lazy"}" fetchpriority="${index===0?"high":"auto"}">`}
  ${slide.mediaType==="video"?`<div class="z-slide-audio-controls"><button type="button" class="z-slide-audio" data-slide-audio aria-label="Washa sauti" title="Washa sauti">🔇</button><input class="z-slide-volume" data-slide-volume type="range" min="0" max="1" step="0.05" value="1" aria-label="Kiwango cha sauti" title="Kiwango cha sauti"></div>`:""}
  <div class="z-slide-copy"><span class="z-slide-kicker">${slide.k}</span><h2>${sw?slide.sw:slide.en}</h2><p>${sw?slide.sd:slide.ed}</p><button type="button" class="z-slide-cta" data-slide-action="${slide.a}">${sw?slide.sc:slide.ec} →</button></div>
@@ -2663,7 +2668,7 @@ function renderHomeCarousel(){
  <div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></section>`;
 }
 function moveHomeSlide(step){
- const count=ZUNE_ACTIVE_HOME_SLIDES.length;if(!count)return;homeState.carouselIndex=((Number(homeState.carouselIndex)||0)+step+count)%count;
+ const count=ZUNE_ACTIVE_HOME_SLIDES.length;if(!count)return;homeState.carouselDirection=step<0?"prev":"next";homeState.carouselIndex=((Number(homeState.carouselIndex)||0)+step+count)%count;
  const old=document.getElementById("z-home-carousel");if(!old)return;
  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
 }
@@ -2672,7 +2677,7 @@ function bindCarouselEvents(){
  el.querySelector("[data-slide-prev]")?.addEventListener("click",()=>{moveHomeSlide(-1);startCarouselAutoplay();});
  el.querySelector("[data-slide-next]")?.addEventListener("click",()=>{moveHomeSlide(1);startCarouselAutoplay();});
  el.querySelectorAll("[data-slide-index]").forEach(dot=>dot.addEventListener("click",()=>{
-  homeState.carouselIndex=Number(dot.dataset.slideIndex)||0;const old=document.getElementById("z-home-carousel");if(!old)return;
+  homeState.carouselDirection=(Number(dot.dataset.slideIndex)||0)<homeState.carouselIndex?"prev":"next";homeState.carouselIndex=Number(dot.dataset.slideIndex)||0;const old=document.getElementById("z-home-carousel");if(!old)return;
   const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
  }));
  const video=el.querySelector(".z-slide-video");
