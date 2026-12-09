@@ -135,7 +135,8 @@ async function loadPosts(){
  const {data,error}=await supabase.from("zune_profile_posts").select("id,author_id,body,media_path,media_type,visibility,created_at").eq("author_id",user.id).order("created_at",{ascending:false}).limit(40);
  if(error)throw error;posts=data||[];
  for(const p of posts){
-  if(p.media_path){const signed=await supabase.storage.from("zune-profile-posts").createSignedUrl(p.media_path,3600);p.media_url=signed.data?.signedUrl||"";}\n  const [likes,comments]=await Promise.all([
+  if(p.media_path){const signed=await supabase.storage.from("zune-profile-posts").createSignedUrl(p.media_path,3600);p.media_url=signed.data?.signedUrl||""}
+  const [likes,comments]=await Promise.all([
    supabase.from("zune_profile_post_likes").select("user_id",{count:"exact"}).eq("post_id",p.id),
    supabase.from("zune_profile_post_comments").select("id,body,user_id,created_at",{count:"exact"}).eq("post_id",p.id).order("created_at",{ascending:true}).limit(3)
   ]);
