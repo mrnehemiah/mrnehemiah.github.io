@@ -137,9 +137,9 @@ async function loadPosts(){
  for(const p of posts){
   const [likes,comments]=await Promise.all([
    supabase.from("zune_profile_post_likes").select("user_id",{count:"exact"}).eq("post_id",p.id),
-   supabase.from("zune_profile_post_comments").select("id,body,user_id,created_at").eq("post_id",p.id).order("created_at",{ascending:true}).limit(3)
+   supabase.from("zune_profile_post_comments").select("id,body,user_id,created_at",{count:"exact"}).eq("post_id",p.id).order("created_at",{ascending:true}).limit(3)
   ]);
-  p.likes=likes.data||[];p.like_count=likes.count??p.likes.length;p.comments=comments.data||[];p.comment_count=p.comments.length;
+  p.likes=likes.data||[];p.like_count=likes.count??p.likes.length;p.comments=comments.data||[];p.comment_count=comments.count??p.comments.length;
  }
 }
 function applyTheme(){const v=localStorage.getItem(THEME_KEY)||"system";document.documentElement.dataset.accountTheme=(v==="dark"||v==="luxury")?"dark":"light";}
