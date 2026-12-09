@@ -4740,9 +4740,11 @@ function renderAccountPage() {
         <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="notifications"><span class="shortcut-icon">${zIcon("notification")}</span><span><strong>${label("Arifa","Notifications")}</strong><small>${label("Taarifa na masasisho yako","Your alerts and updates")}</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="z-account-menu-row z-account-setting-row" data-account-language><span class="shortcut-icon">${zIcon("languages")}</span><span><strong>${label("Lugha","Language")}</strong><small>${language()==="sw"?"Kiswahili":"English"} · ${label("Gusa kubadilisha lugha","Tap to change language")}</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="z-account-menu-row z-account-setting-row" data-scroll-theme><span class="shortcut-icon">${zIcon("palette")}</span><span><strong>${label("Muonekano","Appearance")}</strong><small>${safe((ZUNE_THEMES.find(theme=>theme.id===(localStorage.getItem("zune_theme")||"emerald"))||ZUNE_THEMES[0])[language()==="sw"?"sw":"en"])} · ${label("Chagua mandhari","Choose your theme")}</small></span><b aria-hidden="true">›</b></button>
+        <button type="button" class="z-account-menu-row z-account-setting-row" data-open-fonts aria-controls="z-account-font-area" aria-expanded="false"><span class="shortcut-icon">${zIcon("type")}</span><span><strong>Font &amp; Typography</strong><small>${label("Chagua aina ya maandishi unayopenda","Choose your preferred font style")}</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="security"><span class="shortcut-icon">${zIcon("shield")}</span><span><strong>Privacy &amp; Security</strong><small>${label("Nenosiri, vifaa, faragha na data yako","Password, devices, privacy and your data")}</small></span><b aria-hidden="true">›</b></button>
       </div>
-      <div class="z-account-theme-area" id="z-account-theme-area">${renderThemeSettings()}${renderFontSettings()}</div>
+      <div class="z-account-font-area" id="z-account-font-area" hidden>${renderFontSettings()}</div>
+      <div class="z-account-theme-area" id="z-account-theme-area">${renderThemeSettings()}</div>
     </section>
     <section class="z-account-section z-account-support-section">
       <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="contact"><span class="shortcut-icon">${zIcon("chat")}</span><span><strong>${label("Msaada na huduma kwa wateja","Help & support")}</strong><small>${label("Wasiliana na timu ya ZUNE","Contact the ZUNE team")}</small></span><b aria-hidden="true">›</b></button>
@@ -4843,6 +4845,15 @@ function bindAccountEvents() {
   document.querySelector("[data-scroll-theme]")?.addEventListener("click",()=>{
     const area=document.getElementById("z-account-theme-area");
     area?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
+  });
+  document.querySelector("[data-open-fonts]")?.addEventListener("click",event=>{
+    const trigger=event.currentTarget;
+    const area=document.getElementById("z-account-font-area");
+    if(!area) return;
+    const opening=area.hidden;
+    area.hidden=!opening;
+    trigger.setAttribute("aria-expanded",String(opening));
+    if(opening) area.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"});
   });
   document.querySelector("[data-account-orders]")?.addEventListener("click",()=>navigateWithZuneWave(()=>window.location.assign("./tracking.html")));
   document.querySelector("[data-account-saved]")?.addEventListener("click",()=>navigateWithZuneWave(()=>renderMarketplacePage("saved")));
