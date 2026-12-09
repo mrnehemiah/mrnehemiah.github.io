@@ -248,3 +248,9 @@ body.z-account-body{padding-bottom:calc(20px + env(safe-area-inset-bottom))!impo
 [data-account-theme="dark"] .fb-review-guidance b,[data-account-theme="dark"] .fb-review-guidance p{color:#d6f0df}
 @media(max-width:700px){.fb-shopping-layout{grid-template-columns:1fr}.fb-shopping-aside{grid-template-columns:repeat(2,minmax(0,1fr))}.fb-shopping-aside .fb-side-card{padding:13px}}
 @media(max-width:480px){.fb-cover{min-height:190px}.fb-shopping-grid{grid-template-columns:1fr}.fb-shopping-aside{grid-template-columns:1fr}.fb-shopping-section,.fb-shopping-panel{padding:13px}.fb-shopping-card{padding:11px}}
+
+/* Buyer profile cover controls and restored orange verification marker */
+.fb-banner-edit{position:absolute;z-index:3;right:16px;bottom:14px;display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #ffffff80;border-radius:999px;background:#082f25c9;color:#fff;font-size:12px;font-weight:750;cursor:pointer;backdrop-filter:blur(10px)}
+.fb-banner-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fb-verified{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:7px;background:#f28c28;color:#fff;font-size:13px;font-weight:950;box-shadow:0 2px 7px #b85d1b55;vertical-align:middle}
+@media(max-width:560px){.fb-banner-edit{right:10px;bottom:10px;padding:8px 10px;font-size:11px}}

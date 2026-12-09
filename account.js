@@ -4,7 +4,7 @@ const root = document.getElementById("account-root");
 const LANG_KEY = "zune_language";
 const THEME_KEY = "zune_theme";
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "sw";
-let user = null, profile = {}, avatarUrl = "", posts = [], busy = false;
+let user = null, profile = {}, avatarUrl = "", bannerUrl = "", posts = [], busy = false;
 const t = (sw,en) => lang === "sw" ? sw : en;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials = name => String(name || "ZUNE").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
@@ -32,6 +32,16 @@ const icons = {
 };
 const ico = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[key]||icons.about)+'</svg>';
 function verified(){return profile.is_verified===true?'<span class="fb-verified" title="Account verified" aria-label="Account verified">✓</span>':'';}
+async function uploadBanner(event){
+ const file=event.currentTarget.files?.[0];if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){notify(t("Chagua JPG, PNG au WebP isiyozidi 5MB.","Choose JPG, PNG or WebP up to 5MB."));event.currentTarget.value="";return;}
+ const path=user.id+"/banner-"+Date.now()+"."+file.type.split("/")[1].replace("jpeg","jpg");
+ const input=event.currentTarget;input.disabled=true;
+ try{const {error:uploadError}=await supabase.storage.from("zune-profile-banners").upload(path,file,{contentType:file.type,upsert:true,cacheControl:"3600"});if(uploadError)throw uploadError;
+ const {error:updateError}=await supabase.from("profiles").update({banner_path:path}).eq("id",user.id);if(updateError)throw updateError;
+ if(profile.banner_path)await supabase.storage.from("zune-profile-banners").remove([profile.banner_path]);profile.banner_path=path;const {data,error}=await supabase.storage.from("zune-profile-banners").download(path);if(error)throw error;if(bannerUrl.startsWith("blob:"))URL.revokeObjectURL(bannerUrl);bannerUrl=URL.createObjectURL(data);const cover=root.querySelector(".fb-cover");if(cover)cover.style.backgroundImage="linear-gradient(180deg,#001b13a8,#001b1366),url("+JSON.stringify(bannerUrl)+")";notify(t("Banner imebadilishwa.","Banner updated."));
+ }catch(error){notify(error.message||t("Imeshindikana kubadilisha banner.","Could not update banner."));}finally{input.disabled=false;input.value="";}
+}
 function avatarMarkup(){return avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="Profile photo">':'<span>'+esc(initials(profile.full_name||user?.email))+'</span>';}
 function formatDate(value){const date=new Date(value);return new Intl.DateTimeFormat(lang==="sw"?"sw-TZ":"en-GB",{day:"numeric",month:"short",year:"numeric"}).format(date);}
 function publicMedia(path){return supabase.storage.from("zune-profile-posts").getPublicUrl(path).data.publicUrl;}
@@ -39,9 +49,9 @@ function publicMedia(path){return supabase.storage.from("zune-profile-posts").ge
 function renderShell(tab="overview"){
  const name=profile.full_name||user.email?.split("@")[0]||"ZUNE Member";
  root.innerHTML = `
- <section class="fb-cover">
+ <section class="fb-cover" ${bannerUrl?'style="background-image:linear-gradient(180deg,#001b13a8,#001b1366),url(\''+esc(bannerUrl)+'\');background-size:cover;background-position:center"':''}>
    <div class="fb-cover-top"><a href="./index.html" aria-label="Back to marketplace">‹</a><strong>ⓏⓊⓃⒺ</strong><div><a href="./index.html" aria-label="Marketplace">⌕</a><a href="./notifications.html" aria-label="Notifications">${ico("bell")}</a><a href="./privacy-security.html" aria-label="Settings">${ico("settings")}</a></div></div>
-   <div class="fb-cover-brand"><span>YOUR SHOPPING ACCOUNT</span><b>ZUNE MARKETPLACE</b></div>
+   <div class="fb-cover-brand"><span>YOUR SHOPPING ACCOUNT</span><b>ZUNE MARKETPLACE</b></div><label class="fb-banner-edit" for="fb-banner-input">✎ ${t("Badilisha banner","Change banner")}</label><input id="fb-banner-input" class="fb-banner-input" type="file" accept="image/jpeg,image/png,image/webp">
  </section>
  <section class="fb-profile-head">
    <div class="fb-avatar-wrap"><div class="fb-avatar">${avatarMarkup()}</div></div>
@@ -53,6 +63,7 @@ function renderShell(tab="overview"){
  </section>
  <section class="fb-content" id="fb-tab-content"></section>`;
  root.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>renderTab(btn.dataset.tab)));
+ const bannerInput=root.querySelector("#fb-banner-input");if(bannerInput)bannerInput.addEventListener("change",uploadBanner);
  renderTab(tab);
 }
 function serviceCard(icon,title,desc,url,tag=""){
@@ -123,9 +134,10 @@ function applyTheme(){const v=localStorage.getItem(THEME_KEY)||"system";document
 async function init(){
  applyTheme();const {data:{user:current},error:authError}=await supabase.auth.getUser();if(authError)throw authError;if(!current){root.innerHTML='<div class="account-guest"><h2>'+t("Karibu ZUNE","Welcome to ZUNE")+'</h2><p>'+t("Ingia ili kuona wasifu wako.","Sign in to view your profile.")+'</p><a class="account-primary-button" href="./index.html">'+t("Ingia","Sign in")+'</a></div>';return;}
  user=current;
- const {data,error}=await supabase.from("profiles").select("full_name,is_verified,zune_id,avatar_path,account_status,created_at").eq("id",user.id).maybeSingle();
+ const {data,error}=await supabase.from("profiles").select("full_name,is_verified,zune_id,avatar_path,banner_path,account_status,created_at").eq("id",user.id).maybeSingle();
  if(error)throw error;profile=data||{};
  if(profile.avatar_path){const {data:blob,error:avatarError}=await supabase.storage.from("zune-avatars").download(profile.avatar_path);if(!avatarError&&blob)avatarUrl=URL.createObjectURL(blob);}
+ if(profile.banner_path){const {data:blob,error:bannerError}=await supabase.storage.from("zune-profile-banners").download(profile.banner_path);if(!bannerError&&blob)bannerUrl=URL.createObjectURL(blob);}
  const tab=new URLSearchParams(location.search).get("tab")||"overview";renderShell(["overview","shopping","reviews","about"].includes(tab)?tab:"overview");
 }
 init().catch(error=>{console.error("ZUNE Social Buyer Profile:",error);root.innerHTML='<div class="account-error" role="alert">'+t("Imeshindikana kupakia wasifu. Jaribu tena.","Could not load profile. Please try again.")+'<br><button class="account-primary-button" onclick="location.reload()">'+t("Jaribu tena","Retry")+'</button></div>';});
