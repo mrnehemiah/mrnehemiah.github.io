@@ -1,4 +1,5 @@
 // ZUNE Universal Marketplace Navigation — shared standalone-page controller.
+import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
 // Reels keeps its agreed independent full-screen experience without bottom navigation.
@@ -79,7 +80,6 @@ async function refreshAccountAvatar(user) {
 
 (async () => {
   try {
-    const { supabase } = await import("./supabase.js?v=jsdelivr-sdk-20261128");
     const { data: { user } } = await supabase.auth.getUser();
     await refreshAccountAvatar(user);
     if (user?.id) {
