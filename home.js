@@ -5,7 +5,7 @@
 
 import { supabase, unregisterZunePushToken } from "./supabase.js?v=jsdelivr-sdk-20261128";
 import "./product-card-enhancements.js?v=20261207-product-card-admin-settings";
-import { loadAccountPreferences } from "./account-preferences.js?v=account-preferences-v1-20261129";
+import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js?v=account-preferences-v1-20261129";
 import { openZuneAssistant } from "./smart-assistant.js?v=20261125-composer-cache-3";
 import { renderZuneReelsPage, bindZuneReelsPage } from "./reels-marketplace.js?v=20261125-public-feed-2";
 
@@ -4584,6 +4584,49 @@ const ZUNE_THEMES = [
   { id: "minimal", sw: "Minimal Light", en: "Minimal Light", color: "#424B57" }
 ];
 
+const ZUNE_FONTS = [
+  { id: "inter", name: "Inter", stack: '"Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif', description: "Clean and balanced" },
+  { id: "poppins", name: "Poppins", stack: '"Poppins",ui-sans-serif,system-ui,sans-serif', description: "Modern and rounded" },
+  { id: "dm-sans", name: "DM Sans", stack: '"DM Sans",ui-sans-serif,system-ui,sans-serif', description: "Simple and premium" },
+  { id: "roboto", name: "Roboto", stack: '"Roboto",Arial,sans-serif', description: "Clear and familiar" },
+  { id: "nunito-sans", name: "Nunito Sans", stack: '"Nunito Sans",ui-sans-serif,system-ui,sans-serif', description: "Friendly and readable" },
+  { id: "playfair", name: "Playfair Display", stack: '"Playfair Display",Georgia,serif', description: "Elegant editorial style" }
+];
+let currentFontPreference = "inter";
+
+function applyZuneFont(fontId, userId = homeState.user?.id) {
+  const selected = ZUNE_FONTS.some(font => font.id === fontId) ? fontId : "inter";
+  const font = ZUNE_FONTS.find(item => item.id === selected) || ZUNE_FONTS[0];
+  currentFontPreference = selected;
+  document.documentElement.style.setProperty("--zune-user-font", font.stack);
+  document.documentElement.setAttribute("data-zune-font", selected);
+  if (userId) {
+    try { localStorage.setItem(`zune_marketplace_font:${userId}`, selected); }
+    catch (error) { console.warn("ZUNE font preference could not be cached:", error); }
+  }
+  return selected;
+}
+
+function renderFontSettings() {
+  const sw = language() === "sw";
+  return `<section class="z-font-panel" aria-labelledby="z-font-panel-title">
+    <div class="z-font-panel-heading">
+      <div><span class="z-account-eyebrow">${sw ? "UBORESHAJI WA MAANDISHI" : "TYPOGRAPHY PERSONALIZATION"}</span>
+      <h3 id="z-font-panel-title">${sw ? "Chagua font yako" : "Choose your font"}</h3>
+      <p>${sw ? "Font utakayochagua itaonekana kwenye Marketplace yako pekee." : "Your selected font changes only your Marketplace experience."}</p></div>
+      <span class="z-font-preview-mark" aria-hidden="true">Aa</span>
+    </div>
+    <div class="z-font-options">
+      ${ZUNE_FONTS.map(font => `<button type="button" class="z-font-option ${currentFontPreference === font.id ? "active" : ""}" data-zune-font="${font.id}" aria-pressed="${currentFontPreference === font.id}">
+        <span class="z-font-option-sample" style="font-family:${font.stack.replace(/"/g, "&quot;")}">Aa</span>
+        <span class="z-font-option-copy"><strong>${font.name}</strong><small>${sw ? ({ "Clean and balanced":"Safi na yenye uwiano","Modern and rounded":"Ya kisasa na laini","Simple and premium":"Rahisi na ya kifahari","Clear and familiar":"Wazi na inayofahamika","Friendly and readable":"Rafiki na rahisi kusoma","Elegant editorial style":"Ya kifahari na ya kiuhariri" }[font.description]) : font.description}</small></span>
+        <span class="z-font-option-check" aria-hidden="true">${currentFontPreference === font.id ? "✓" : ""}</span>
+      </button>`).join("")}
+    </div>
+    <p class="z-font-save-status" id="z-font-save-status" role="status" aria-live="polite">${sw ? "Chaguo lako litahifadhiwa kwenye akaunti yako." : "Your choice will be saved to your account."}</p>
+  </section>`;
+}
+
 function applyZuneTheme(themeId) {
   const valid = ZUNE_THEMES.some(theme => theme.id === themeId);
   const selected = valid ? themeId : "emerald";
@@ -4699,7 +4742,7 @@ function renderAccountPage() {
         <button type="button" class="z-account-menu-row z-account-setting-row" data-scroll-theme><span class="shortcut-icon">${zIcon("palette")}</span><span><strong>${label("Muonekano","Appearance")}</strong><small>${safe((ZUNE_THEMES.find(theme=>theme.id===(localStorage.getItem("zune_theme")||"emerald"))||ZUNE_THEMES[0])[language()==="sw"?"sw":"en"])} · ${label("Chagua mandhari","Choose your theme")}</small></span><b aria-hidden="true">›</b></button>
         <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="security"><span class="shortcut-icon">${zIcon("shield")}</span><span><strong>Privacy &amp; Security</strong><small>${label("Nenosiri, vifaa, faragha na data yako","Password, devices, privacy and your data")}</small></span><b aria-hidden="true">›</b></button>
       </div>
-      <div class="z-account-theme-area" id="z-account-theme-area">${renderThemeSettings()}</div>
+      <div class="z-account-theme-area" id="z-account-theme-area">${renderThemeSettings()}${renderFontSettings()}</div>
     </section>
     <section class="z-account-section z-account-support-section">
       <button type="button" class="z-account-menu-row z-account-setting-row" data-open-settings="contact"><span class="shortcut-icon">${zIcon("chat")}</span><span><strong>${label("Msaada na huduma kwa wateja","Help & support")}</strong><small>${label("Wasiliana na timu ya ZUNE","Contact the ZUNE team")}</small></span><b aria-hidden="true">›</b></button>
@@ -4750,6 +4793,32 @@ function navigateWithZuneWave(destination) {
 }
 
 function bindAccountEvents() {
+  document.querySelectorAll("[data-zune-font]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const fontId = button.dataset.zuneFont;
+      applyZuneFont(fontId, homeState.user?.id);
+      document.querySelectorAll("[data-zune-font]").forEach(option => {
+        const active = option.dataset.zuneFont === fontId;
+        option.classList.toggle("active", active);
+        option.setAttribute("aria-pressed", String(active));
+        const check = option.querySelector(".z-font-option-check");
+        if (check) check.textContent = active ? "✓" : "";
+      });
+      const status = document.getElementById("z-font-save-status");
+      if (!homeState.user?.id) {
+        if (status) status.textContent = language() === "sw" ? "Font imehifadhiwa kwenye kifaa hiki." : "Font saved on this device.";
+        return;
+      }
+      if (status) status.textContent = language() === "sw" ? "Inahifadhi..." : "Saving...";
+      try {
+        await saveAccountPreferenceSection(supabase, homeState.user.id, "appearance", { fontFamily: fontId });
+        if (status) status.textContent = language() === "sw" ? "Font yako imehifadhiwa kwenye akaunti." : "Your font preference is saved to your account.";
+      } catch (error) {
+        console.error("ZUNE font preference sync failed:", error);
+        if (status) status.textContent = language() === "sw" ? "Imehifadhiwa kwenye kifaa hiki; usawazishaji wa akaunti haukufanikiwa." : "Saved on this device; account sync could not be completed.";
+      }
+    });
+  });
   document.querySelectorAll("[data-zune-theme]").forEach(button => {
     button.addEventListener("click", () => {
       applyZuneTheme(button.dataset.zuneTheme);
@@ -5170,7 +5239,12 @@ export async function renderMarketplaceHome({
     const privacyUserId = homeState.user.id;
     void loadAccountPreferences(supabase, privacyUserId).then(preferences => {
       const privacy = preferences.privacy && typeof preferences.privacy === "object" ? preferences.privacy : {};
+      const appearance = preferences.appearance && typeof preferences.appearance === "object" ? preferences.appearance : {};
       homeState.privacyPreferences = { personalized: privacy.personalized !== false };
+      if (homeState.user?.id === privacyUserId && appearance.fontFamily) {
+        applyZuneFont(appearance.fontFamily, privacyUserId);
+        if (homeState.activeTab === "me") renderMarketplacePage("me");
+      }
       if (homeState.user?.id === privacyUserId && homeState.activeTab === "home") {
         renderMarketplacePage("home");
       }
@@ -5239,6 +5313,9 @@ export async function renderMarketplaceHome({
   homeState.cartProductsError = false;
 
   applyZuneTheme(localStorage.getItem("zune_theme") || "emerald");
+  const fontUserId = homeState.user?.id;
+  const cachedFont = fontUserId ? localStorage.getItem(`zune_marketplace_font:${fontUserId}`) : null;
+  applyZuneFont(cachedFont || "inter", fontUserId);
   addHomeStyles();
 
   // Fungua sehemu iliyoombwa na kiungo cha Marketplace, kama ipo.
