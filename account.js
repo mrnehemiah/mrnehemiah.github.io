@@ -81,7 +81,7 @@ function wireTab(tab){
  if(tab==="posts"){
   const form=root.querySelector("#fb-post-form"),file=root.querySelector("#fb-media");
   root.querySelector("[data-open-composer]")?.addEventListener("click",()=>form.querySelector("textarea").focus());
-  file?.addEventListener("change",()=>{const f=file.files?.[0];root.querySelector("#fb-selected-file").textContent=f?f.name+" · "+(f.size/1024/1024).toFixed(1)+" MB":"";});
+  file?.addEventListener("change",()=>{const f=file.files?.[0];root.querySelector("#fb-selected-file").textContent=f?f.name+" · "+(f.size/1024/1024).toFixed(1)+" MB":"";if(f)form.classList.add("is-open");});
   form?.addEventListener("submit",publishPost);
   root.querySelectorAll("[data-like]").forEach(b=>b.addEventListener("click",()=>toggleLike(b.dataset.like)));
   root.querySelectorAll("[data-focus-comment]").forEach(b=>b.addEventListener("click",()=>root.querySelector('[data-comment-form="'+b.dataset.focusComment+'"] input')?.focus()));
