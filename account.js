@@ -67,7 +67,7 @@ function renderPosts(){
  const name=profile.full_name||user.email?.split("@")[0]||"ZUNE Member";
  const list=posts.map(post=>{
   const liked=post.likes?.some(x=>x.user_id===user.id);
-  const media=post.media_path?(post.media_type==="video"?'<video controls playsinline preload="metadata" src="'+esc(publicMedia(post.media_path))+'"></video>':'<img loading="lazy" src="'+esc(publicMedia(post.media_path))+'" alt="Post media">'):"";
+  const media=post.media_path&&post.media_url?(post.media_type==="video"?'<video controls playsinline preload="metadata" src="'+esc(post.media_url)+'"></video>':'<img loading="lazy" src="'+esc(post.media_url)+'" alt="Post media">'):"";
   const comments=(post.comments||[]).map(c=>'<p class="fb-comment"><b>'+esc(c.author_name||"ZUNE Member")+'</b> '+esc(c.body)+'</p>').join("");
   return '<article class="fb-post" data-post="'+post.id+'"><header><div class="fb-mini-avatar">'+esc(initials(name))+'</div><div><b>'+esc(name)+' '+verified()+'</b><small>'+formatDate(post.created_at)+' · '+(post.visibility==="public"?"🌐":"🔒")+'</small></div><button class="fb-post-menu" data-delete-post="'+post.id+'" aria-label="Delete post">•••</button></header>'+(post.body?'<p class="fb-post-body">'+esc(post.body).replace(/\n/g,"<br>")+'</p>':"")+media+'<div class="fb-post-stats"><span>'+post.like_count+' '+t("likes","likes")+'</span><span>'+post.comment_count+' '+t("maoni","comments")+'</span></div><div class="fb-post-actions"><button data-like="'+post.id+'" class="'+(liked?"liked":"")+'">'+ico("like")+t("Like","Like")+'</button><button data-focus-comment="'+post.id+'">'+ico("comment")+t("Maoni","Comment")+'</button><button data-share="'+post.id+'">'+ico("share")+t("Shiriki","Share")+'</button></div><div class="fb-comments">'+comments+'</div><form class="fb-comment-form" data-comment-form="'+post.id+'"><input name="comment" maxlength="2000" placeholder="'+t("Andika maoni...","Write a comment...")+'" required><button type="submit">'+t("Tuma","Send")+'</button></form></article>';
  }).join("");
@@ -135,7 +135,7 @@ async function loadPosts(){
  const {data,error}=await supabase.from("zune_profile_posts").select("id,author_id,body,media_path,media_type,visibility,created_at").eq("author_id",user.id).order("created_at",{ascending:false}).limit(40);
  if(error)throw error;posts=data||[];
  for(const p of posts){
-  const [likes,comments]=await Promise.all([
+  if(p.media_path){const signed=await supabase.storage.from("zune-profile-posts").createSignedUrl(p.media_path,3600);p.media_url=signed.data?.signedUrl||"";}\n  const [likes,comments]=await Promise.all([
    supabase.from("zune_profile_post_likes").select("user_id",{count:"exact"}).eq("post_id",p.id),
    supabase.from("zune_profile_post_comments").select("id,body,user_id,created_at",{count:"exact"}).eq("post_id",p.id).order("created_at",{ascending:true}).limit(3)
   ]);
