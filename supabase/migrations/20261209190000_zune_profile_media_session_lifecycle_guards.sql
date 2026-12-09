@@ -16,15 +16,7 @@ USING (
   )
   AND (
     author_id = (SELECT auth.uid())
-    OR (
-      visibility = 'public' AND status = 'published'
-      AND EXISTS (
-        SELECT 1 FROM public.profiles author
-        WHERE author.id = zune_profile_posts.author_id
-          AND COALESCE(author.account_status, 'active') = 'active'
-          AND author.removed_at IS NULL
-      )
-    )
+    OR (visibility = 'public' AND status = 'published')
   )
 );
 
