@@ -23,6 +23,9 @@ const icons = {
  truck:'<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="1.8"/><circle cx="17.5" cy="18" r="1.8"/>',
  wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/>',
  heart:'<path d="M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/>',
+ refresh:'<path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 1M4 17l2-1a7 7 0 0 0 12.4-3"/>',
+ message:'<path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.6-.8L4 20l1.2-3.5A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z"/>',
+ star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/>',
  qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v6h-6v-2"/>',
  bell:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1a7 7 0 0 1-2 1l-.5 2h-5L9 18a7 7 0 0 1-2-1l-2 1-2-4 2-1a7 7 0 0 1 0-2l-2-1 2-4 2 1a7 7 0 0 1 2-1l.5-2h5L15 6a7 7 0 0 1 2 1l2-1 2 4-2 1a7 7 0 0 1 0 2Z"/>'
@@ -32,64 +35,37 @@ function verified(){return profile.is_verified===true?'<span class="fb-verified"
 function avatarMarkup(){return avatarUrl?'<img src="'+esc(avatarUrl)+'" alt="Profile photo">':'<span>'+esc(initials(profile.full_name||user?.email))+'</span>';}
 function formatDate(value){const date=new Date(value);return new Intl.DateTimeFormat(lang==="sw"?"sw-TZ":"en-GB",{day:"numeric",month:"short",year:"numeric"}).format(date);}
 function publicMedia(path){return supabase.storage.from("zune-profile-posts").getPublicUrl(path).data.publicUrl;}
-function renderShell(tab="posts"){
+
+function renderShell(tab="overview"){
  const name=profile.full_name||user.email?.split("@")[0]||"ZUNE Member";
  root.innerHTML = `
  <section class="fb-cover">
-   <div class="fb-cover-top"><a href="./index.html" aria-label="Back to marketplace">‹</a><strong>ⓏⓊⓃⒺ</strong><div><a href="./index.html" aria-label="Search">⌕</a><a href="./notifications.html" aria-label="Notifications">${ico("bell")}</a><a href="./privacy-security.html" aria-label="Settings">${ico("settings")}</a></div></div>
-   <div class="fb-cover-brand"><span>SHOP SMART. LIVE BETTER.</span><b>ZUNE MARKETPLACE</b></div>
+   <div class="fb-cover-top"><a href="./index.html" aria-label="Back to marketplace">‹</a><strong>ⓏⓊⓃⒺ</strong><div><a href="./index.html" aria-label="Marketplace">⌕</a><a href="./notifications.html" aria-label="Notifications">${ico("bell")}</a><a href="./privacy-security.html" aria-label="Settings">${ico("settings")}</a></div></div>
+   <div class="fb-cover-brand"><span>YOUR SHOPPING ACCOUNT</span><b>ZUNE MARKETPLACE</b></div>
  </section>
  <section class="fb-profile-head">
-   <div class="fb-avatar-wrap"><div class="fb-avatar">${avatarMarkup()}</div><span class="fb-online-dot"></span></div>
+   <div class="fb-avatar-wrap"><div class="fb-avatar">${avatarMarkup()}</div></div>
    <div class="fb-profile-name"><h1>${esc(name)} ${verified()}</h1><p>${esc(user.email||"")}</p><div class="fb-profile-meta"><span>🛡 ${profile.is_verified===true?t("Akaunti imethibitishwa","Verified account"):t("Mwanachama wa ZUNE","ZUNE member")}</span>${profile.zune_id?'<span>· ZUNE ID '+esc(profile.zune_id)+'</span>':''}</div></div>
-   <div class="fb-profile-actions"><a class="fb-primary-action" href="./profile-edit.html">✎ ${t("Hariri wasifu","Edit profile")}</a><button type="button" class="fb-more-action" data-action="more" aria-label="More options">•••</button></div>
-   <nav class="fb-tabs" aria-label="Profile sections">
-    ${["posts","about","activity","friends","more"].map(k=>'<button type="button" class="'+(tab===k?'active':'')+'" data-tab="'+k+'">'+t(({posts:"Machapisho",about:"Kuhusu",activity:"Shughuli",friends:"Marafiki",more:"Zaidi"})[k],({posts:"Posts",about:"About",activity:"Activity",friends:"Friends",more:"More"})[k])+'</button>').join("")}
+   <div class="fb-profile-actions"><a class="fb-primary-action" href="./profile-edit.html">✎ ${t("Hariri wasifu","Edit profile")}</a><a class="fb-more-action" href="./privacy-security.html" aria-label="Account settings">${ico("settings")}</a></div>
+   <nav class="fb-tabs" aria-label="Shopping account sections">
+    ${["overview","shopping","reviews","about"].map(k=>'<button type="button" class="'+(tab===k?'active':'')+'" data-tab="'+k+'">'+t(({overview:"Muhtasari",shopping:"Manunuzi",reviews:"Reviews",about:"Taarifa"})[k],({overview:"Overview",shopping:"Shopping",reviews:"Reviews",about:"About"})[k])+'</button>').join("")}
    </nav>
  </section>
- <section class="fb-content" id="fb-tab-content"></section>
- `;
+ <section class="fb-content" id="fb-tab-content"></section>`;
  root.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>renderTab(btn.dataset.tab)));
- root.querySelector('[data-action="more"]')?.addEventListener("click",()=>renderTab("more"));
  renderTab(tab);
+}
+function serviceCard(icon,title,desc,url,tag=""){
+ return '<a class="fb-shopping-card" href="'+url+'"><span class="fb-shopping-icon">'+ico(icon)+'</span><span class="fb-shopping-copy"><b>'+title+'</b><small>'+desc+'</small></span><span class="fb-shopping-arrow">›</span>'+(tag?'<em>'+tag+'</em>':'')+'</a>';
 }
 function renderTab(tab){
  const host=root.querySelector("#fb-tab-content");if(!host)return;
- if(tab==="posts")host.innerHTML=renderPosts();
- if(tab==="about")host.innerHTML=renderAbout();
- if(tab==="activity")host.innerHTML=renderActivity();
- if(tab==="friends")host.innerHTML=renderFriends();
- if(tab==="more")host.innerHTML=renderMore();
+ const name=esc(profile.full_name||user.email?.split("@")[0]||"ZUNE Member");
+ if(tab==="overview")host.innerHTML='<div class="fb-shopping-layout"><div class="fb-shopping-main"><section class="fb-shopping-welcome"><span>'+t("KARIBU TENA","WELCOME BACK")+'</span><h2>'+t("Ununuzi wako, sehemu moja.","Your shopping, all in one place.")+'</h2><p>'+t("Simamia oda, malipo, maduka unayopenda na huduma za akaunti yako.","Manage orders, payments, followed stores and your account services.")+'</p><a href="./index.html">'+t("Endelea kununua","Continue shopping")+' →</a></section><section class="fb-shopping-section"><h2>'+t("Ununuzi wangu","My shopping")+'</h2><div class="fb-shopping-grid">'+serviceCard("package",t("Oda zangu","My orders"),t("Angalia oda na hali zake","View orders and their status"),"./orders.html")+serviceCard("truck",t("Fuatilia oda","Track orders"),t("Fuatilia usafirishaji","Follow delivery progress"),"./tracking.html")+serviceCard("cart",t("Nunua bidhaa","Browse products"),t("Gundua bidhaa za ZUNE","Discover ZUNE products"),"./index.html")+serviceCard("store",t("Maduka ninayofuatilia","Following stores"),t("Habari za maduka yako","Updates from your stores"),"./following-stores.html")+'</div></section><section class="fb-shopping-section"><h2>'+t("Huduma za manunuzi","Shopping services")+'</h2><div class="fb-shopping-grid">'+serviceCard("refresh",t("Returns & Refunds","Returns & Refunds"),t("Omba au fuatilia marejesho","Request or track a return"),"./returns.html")+serviceCard("wallet","Wallet",t("Salio na miamala","Balance and transactions"),"./wallet.html")+serviceCard("message",t("Messages","Messages"),t("Wasiliana kuhusu manunuzi","Shopping conversations"),"./messages.html")+serviceCard("bell",t("Arifa","Notifications"),t("Taarifa za akaunti na oda","Account and order updates"),"./notifications.html")+'</div></section></div><aside class="fb-shopping-aside"><section class="fb-side-card"><h2>'+t("Akaunti yangu","My account")+'</h2><div class="fb-about-line">✉ '+esc(user.email||"")+'</div><div class="fb-about-line">🛡 '+t("Hali ya uthibitisho","Verification status")+': '+(profile.is_verified===true?t("Imethibitishwa","Verified"):t("Haijathibitishwa","Not verified"))+'</div><a class="fb-see-more" href="./profile.html">'+t("Taarifa za akaunti","Account details")+'</a></section><section class="fb-side-card"><h2>'+t("Usalama","Security")+'</h2><p>'+t("Linda taarifa na mipangilio ya akaunti yako.","Protect your account information and settings.")+'</p><a class="fb-see-more" href="./privacy-security.html">'+t("Faragha na usalama","Privacy & security")+'</a></section></aside></div>';
+ if(tab==="shopping")host.innerHTML='<div class="fb-shopping-panel"><h2>'+t("Shughuli za manunuzi","Shopping activity")+'</h2><p>'+t("Sehemu hii inaunganisha huduma zako za manunuzi za ZUNE.","Access your ZUNE shopping services here.")+'</p><div class="fb-shopping-grid">'+serviceCard("package",t("Oda zangu","My orders"),t("Oda zote ulizoweka","All orders you placed"),"./orders.html")+serviceCard("truck",t("Ufuatiliaji wa oda","Order tracking"),t("Hali ya usafirishaji","Delivery status"),"./tracking.html")+serviceCard("cart",t("Nunua bidhaa","Browse products"),t("Gundua bidhaa za ZUNE","Discover ZUNE products"),"./index.html")+serviceCard("store",t("Following Stores","Following Stores"),t("Maduka unayofuatilia","Stores you follow"),"./following-stores.html")+serviceCard("refresh",t("Returns & Refunds","Returns & Refunds"),t("Marejesho na marejesho ya fedha","Returns and refunds"),"./returns.html")+serviceCard("wallet","Wallet",t("Malipo na miamala","Payments and transactions"),"./wallet.html")+'</div></div>';
+ if(tab==="reviews")host.innerHTML='<div class="fb-shopping-panel"><h2>'+t("Maoni ya bidhaa","Product reviews")+'</h2><div class="fb-review-guidance"><span>'+ico("star")+'</span><div><b>'+t("Shiriki uzoefu wa bidhaa ulizonunua","Share your experience with products you purchased")+'</b><p>'+t("Reviews zinapaswa kuhusishwa na bidhaa halisi. Fungua oda iliyokamilika ili kuchagua bidhaa na kutoa rating, maoni na picha pale huduma hiyo inapopatikana.","Reviews should be tied to real products. Open a completed order to select a product and submit a rating, review and photos where available.")+'</p><a href="./orders.html">'+t("Fungua oda zangu","Open my orders")+' →</a></div></div><p class="fb-note">'+t("Reviews zilizothibitishwa na ununuzi husaidia wanunuzi wengine kufanya maamuzi bora.","Verified-purchase reviews help other customers make better decisions.")+'</p></div>';
+ if(tab==="about")host.innerHTML='<div class="fb-shopping-panel"><h2>'+t("Taarifa za akaunti","Account information")+'</h2><div class="fb-info-row"><span>'+t("Jina kamili","Full name")+'</span><b>'+esc(profile.full_name||"—")+'</b></div><div class="fb-info-row"><span>Email</span><b>'+esc(user.email||"—")+'</b></div><div class="fb-info-row"><span>ZUNE ID</span><b>'+esc(profile.zune_id||"—")+'</b></div><div class="fb-info-row"><span>'+t("Hali ya akaunti","Account status")+'</span><b>'+esc(profile.account_status||"active")+'</b></div><div class="fb-info-row"><span>'+t("Tarehe ya kujiunga","Member since")+'</span><b>'+(profile.created_at?formatDate(profile.created_at):"—")+'</b></div><a class="fb-wide-link" href="./profile-edit.html">'+t("Hariri wasifu","Edit profile")+'</a><a class="fb-wide-link" href="./privacy-security.html">'+t("Faragha na usalama","Privacy & security")+'</a></div>';
  root.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
- wireTab(tab);
-}
-function renderPosts(){
- const name=profile.full_name||user.email?.split("@")[0]||"ZUNE Member";
- const list=posts.map(post=>{
-  const liked=post.likes?.some(x=>x.user_id===user.id);
-  const media=post.media_path&&post.media_url?(post.media_type==="video"?'<video controls playsinline preload="metadata" src="'+esc(post.media_url)+'"></video>':'<img loading="lazy" src="'+esc(post.media_url)+'" alt="Post media">'):"";
-  const comments=(post.comments||[]).map(c=>'<p class="fb-comment"><b>'+esc(c.author_name||"ZUNE Member")+'</b> '+esc(c.body)+'</p>').join("");
-  return '<article class="fb-post" data-post="'+post.id+'"><header><div class="fb-mini-avatar">'+esc(initials(name))+'</div><div><b>'+esc(name)+' '+verified()+'</b><small>'+formatDate(post.created_at)+' · '+(post.visibility==="public"?"🌐":"🔒")+'</small></div><button class="fb-post-menu" data-delete-post="'+post.id+'" aria-label="Delete post">•••</button></header>'+(post.body?'<p class="fb-post-body">'+esc(post.body).replace(/\n/g,"<br>")+'</p>':"")+media+'<div class="fb-post-stats"><span>'+post.like_count+' '+t("likes","likes")+'</span><span>'+post.comment_count+' '+t("maoni","comments")+'</span></div><div class="fb-post-actions" '+(post.visibility!=="public"?'hidden':"")+'><button data-like="'+post.id+'" class="'+(liked?"liked":"")+'">'+ico("like")+t("Like","Like")+'</button><button data-focus-comment="'+post.id+'">'+ico("comment")+t("Maoni","Comment")+'</button><button data-share="'+post.id+'">'+ico("share")+t("Shiriki","Share")+'</button></div><div class="fb-comments">'+comments+'</div><form class="fb-comment-form" '+(post.visibility!=="public"?'hidden':"")+' data-comment-form="'+post.id+'"><input name="comment" maxlength="2000" placeholder="'+t("Andika maoni...","Write a comment...")+'" required><button type="submit">'+t("Tuma","Send")+'</button></form></article>';
- }).join("");
- return '<div class="fb-two-col"><aside class="fb-side-card"><h2>'+t("Kuhusu","About")+'</h2><p>'+t("Mwanachama wa ZUNE Marketplace.","ZUNE Marketplace member.")+'</p><div class="fb-about-line">✉ '+esc(user.email||"")+'</div><div class="fb-about-line">🛡 '+t("Akaunti ya ZUNE","ZUNE account")+'</div><a href="./profile.html" class="fb-see-more">'+t("Tazama taarifa zote","See all details")+'</a></aside><div class="fb-feed"><section class="fb-composer"><div class="fb-composer-top"><div class="fb-mini-avatar">'+esc(initials(name))+'</div><button type="button" data-open-composer>'+t("Una mawazo gani? Shiriki na ZUNE...","What’s on your mind? Share with ZUNE...")+'</button></div><div class="fb-composer-tools"><label>'+ico("photo")+' '+t("Picha / Video","Photo / Video")+'<input id="fb-media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" hidden></label><span>🌐 '+t("Public","Public")+'</span></div><form id="fb-post-form" class="fb-post-form"><textarea name="body" maxlength="5000" rows="3" placeholder="'+t("Andika chapisho lako...","Write your post...")+'"></textarea><div class="fb-selected-file" id="fb-selected-file"></div><div class="fb-form-footer"><select name="visibility" aria-label="Post visibility"><option value="public">'+t("Wote wanaweza kuona","Public")+'</option><option value="private">'+t("Mimi pekee","Only me")+'</option></select><button type="submit" class="fb-publish">'+t("Chapisha","Post")+'</button></div></form></section>'+(list||'<section class="fb-empty"><div>✎</div><h3>'+t("Bado hujaweka chapisho","No posts yet")+'</h3><p>'+t("Shiriki picha, video au mawazo yako na jamii ya ZUNE.","Share a photo, video or thought with the ZUNE community.")+'</p></section>')+'</div></div>';
-}
-function renderAbout(){return '<div class="fb-panel"><h2>'+t("Taarifa za wasifu","Profile information")+'</h2><div class="fb-info-row"><span>'+t("Jina kamili","Full name")+'</span><b>'+esc(profile.full_name||"—")+'</b></div><div class="fb-info-row"><span>Email</span><b>'+esc(user.email||"—")+'</b></div><div class="fb-info-row"><span>ZUNE ID</span><b>'+esc(profile.zune_id||"—")+'</b></div><div class="fb-info-row"><span>'+t("Hali ya akaunti","Account status")+'</span><b>'+esc(profile.account_status||"active")+'</b></div><div class="fb-info-row"><span>'+t("Amejiunga","Joined")+'</span><b>'+ (profile.created_at?formatDate(profile.created_at):"—")+'</b></div><a class="fb-wide-link" href="./profile.html">'+t("Hariri taarifa binafsi","Edit personal information")+' →</a></div>';}
-function renderActivity(){return '<div class="fb-panel"><h2>'+t("Shughuli zako","Your activity")+'</h2><p>'+t("Machapisho yako ya hivi karibuni yataonekana hapa.","Your recent posts appear here.")+'</p>'+(posts.length?posts.slice(0,5).map(p=>'<div class="fb-activity-row"><span>✎</span><div><b>'+t("Umechapisha kwenye wasifu wako","You posted on your profile")+'</b><small>'+formatDate(p.created_at)+'</small></div></div>').join(""):'<div class="fb-empty compact">'+t("Hakuna shughuli mpya bado.","No recent activity yet.")+'</div>')+'</div>';}
-function renderFriends(){return '<div class="fb-panel"><h2>'+t("Marafiki wa ZUNE","ZUNE friends")+'</h2><div class="fb-empty compact"><div>♧</div><h3>'+t("Sehemu ya marafiki","Friends")+'</h3><p>'+t("Muunganisho wa marafiki utaongezwa baada ya mfumo wa Friends kukamilika. Kwa sasa unaweza kushiriki wasifu wako.","Friend connections will be enabled when the Friends feature is ready. You can share your profile for now.")+'</p><button type="button" class="fb-wide-link" data-share-profile>'+t("Shiriki wasifu","Share profile")+'</button></div></div>';}
-function renderMore(){return '<div class="fb-panel"><h2>'+t("Huduma za akaunti","Account services")+'</h2><div class="fb-service-grid"><a href="./tracking.html">'+ico("truck")+'<b>'+t("Fuatilia oda","Track orders")+'</b></a><a href="./wallet.html">'+ico("wallet")+'<b>Wallet</b></a><a href="./following-stores.html">'+ico("heart")+'<b>'+t("Maduka ninayofuatilia","Following stores")+'</b></a><a href="./privacy-security.html">'+ico("settings")+'<b>'+t("Usalama na faragha","Security & privacy")+'</b></a><a href="./notifications.html">'+ico("bell")+'<b>'+t("Arifa","Notifications")+'</b></a><a href="./support.html">'+ico("about")+'<b>'+t("Msaada","Support")+'</b></a></div></div>';}
-function wireTab(tab){
- if(tab==="posts"){
-  const form=root.querySelector("#fb-post-form"),file=root.querySelector("#fb-media");
-  root.querySelector("[data-open-composer]")?.addEventListener("click",()=>form.querySelector("textarea").focus());
-  file?.addEventListener("change",()=>{const f=file.files?.[0];root.querySelector("#fb-selected-file").textContent=f?f.name+" · "+(f.size/1024/1024).toFixed(1)+" MB":"";if(f)form.classList.add("is-open");});
-  form?.addEventListener("submit",publishPost);
-  root.querySelectorAll("[data-like]").forEach(b=>b.addEventListener("click",()=>toggleLike(b.dataset.like)));
-  root.querySelectorAll("[data-focus-comment]").forEach(b=>b.addEventListener("click",()=>root.querySelector('[data-comment-form="'+b.dataset.focusComment+'"] input')?.focus()));
-  root.querySelectorAll("[data-comment-form]").forEach(f=>f.addEventListener("submit",submitComment));
-  root.querySelectorAll("[data-delete-post]").forEach(b=>b.addEventListener("click",()=>deletePost(b.dataset.deletePost)));
-  root.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",()=>sharePost(b.dataset.share)));
- }
- root.querySelector("[data-share-profile]")?.addEventListener("click",shareProfile);
 }
 async function publishPost(event){
  event.preventDefault();if(busy)return;
@@ -150,6 +126,6 @@ async function init(){
  const {data,error}=await supabase.from("profiles").select("full_name,is_verified,zune_id,avatar_path,account_status,created_at").eq("id",user.id).maybeSingle();
  if(error)throw error;profile=data||{};
  if(profile.avatar_path){const {data:blob,error:avatarError}=await supabase.storage.from("zune-avatars").download(profile.avatar_path);if(!avatarError&&blob)avatarUrl=URL.createObjectURL(blob);}
- await loadPosts();const tab=new URLSearchParams(location.search).get("tab")||"posts";renderShell(["posts","about","activity","friends","more"].includes(tab)?tab:"posts");
+ const tab=new URLSearchParams(location.search).get("tab")||"overview";renderShell(["overview","shopping","reviews","about"].includes(tab)?tab:"overview");
 }
 init().catch(error=>{console.error("ZUNE Social Buyer Profile:",error);root.innerHTML='<div class="account-error" role="alert">'+t("Imeshindikana kupakia wasifu. Jaribu tena.","Could not load profile. Please try again.")+'<br><button class="account-primary-button" onclick="location.reload()">'+t("Jaribu tena","Retry")+'</button></div>';});
