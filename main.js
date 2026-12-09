@@ -1417,7 +1417,7 @@ async function renderAccount(knownUser = null) {
       // Ondoa loader ya pili ya full-screen; Home itajionyesha moja kwa moja ikishapakiwa.
       app.setAttribute("aria-busy", "true");
       marketplaceHomeModule = await withStartupTimeout(
-        () => import("./home.js?v=20261207-bottom-nav-6tabs-2"),
+        () => import("./home.js?v=20261209-video-slide-audio-1"),
         7000,
         state.language === "sw"
           ? "Marketplace imechelewa kupakia. Angalia intaneti kisha jaribu tena."

@@ -558,6 +558,10 @@ function addHomeStyles() {
     .z-status-comment-form button,.z-status-message-form button{border:0;border-radius:999px;padding:0 13px;background:#0b9668;color:#fff;font-weight:800}
     .z-status-message-form{display:none}.z-status-message-form.open{display:flex}
     .z-status-hint{font-size:10px;color:#ffffffb8}
+    .z-slide-audio-controls{position:absolute;top:12px;right:12px;z-index:5;display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid #ffffff55;border-radius:999px;background:rgba(4,18,12,.78);backdrop-filter:blur(12px);box-shadow:0 5px 16px #0004;color:#fff}
+    .z-slide-audio{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:#ffffff20;color:#fff;font-size:16px;cursor:pointer}
+    .z-slide-volume{width:76px;accent-color:#fff;cursor:pointer}
+    .z-slide-audio:focus-visible,.z-slide-volume:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
 
     .z-featured-store-logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
@@ -2631,7 +2635,8 @@ function renderHomeCarousel(){
  const dotStart=Math.max(0,Math.min(index-2,slides.length-5));
  const visibleDots=slides.slice(dotStart,dotStart+5);
  return `<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions" aria-roledescription="carousel">
- ${slide.mediaType==="video"?`<video class="z-slide-video" autoplay muted loop playsinline poster="${safe(slide.poster||"")}"><source src="${safe(slide.img)}"></video>`:`<img class="z-slide-image" src="${safe(slide.img)}" alt="${safe(sw?slide.sw:slide.en)}" loading="${index===0?"eager":"lazy"}" fetchpriority="${index===0?"high":"auto"}">`}
+ ${slide.mediaType==="video"?`<video class="z-slide-video" autoplay muted loop playsinline preload="metadata" poster="${safe(slide.poster||"")}"><source src="${safe(slide.img)}"></video>`:`<img class="z-slide-image" src="${safe(slide.img)}" alt="${safe(sw?slide.sw:slide.en)}" loading="${index===0?"eager":"lazy"}" fetchpriority="${index===0?"high":"auto"}">`}
+ ${slide.mediaType==="video"?`<div class="z-slide-audio-controls"><button type="button" class="z-slide-audio" data-slide-audio aria-label="Washa sauti" title="Washa sauti">🔇</button><input class="z-slide-volume" data-slide-volume type="range" min="0" max="1" step="0.05" value="1" aria-label="Kiwango cha sauti" title="Kiwango cha sauti"></div>`:""}
  <div class="z-slide-copy"><span class="z-slide-kicker">${slide.k}</span><h2>${sw?slide.sw:slide.en}</h2><p>${sw?slide.sd:slide.ed}</p><button type="button" class="z-slide-cta" data-slide-action="${slide.a}">${sw?slide.sc:slide.ec} →</button></div>
  <div class="z-slide-controls"><div class="z-slide-dots">${visibleDots.map((x,i)=>{const slideIndex=dotStart+i;return `<button type="button" class="z-slide-dot ${slideIndex===index?"active":""}" data-slide-index="${slideIndex}" aria-label="Slide ${slideIndex+1} of ${slides.length}" aria-current="${slideIndex===index?"true":"false"}"></button>`;}).join("")}</div>
  <div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></section>`;
@@ -2649,6 +2654,31 @@ function bindCarouselEvents(){
   homeState.carouselIndex=Number(dot.dataset.slideIndex)||0;const old=document.getElementById("z-home-carousel");if(!old)return;
   const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
  }));
+ const video=el.querySelector(".z-slide-video");
+ const audioButton=el.querySelector("[data-slide-audio]");
+ const volumeSlider=el.querySelector("[data-slide-volume]");
+ const syncAudioUi=()=>{
+  if(!video||!audioButton)return;
+  audioButton.textContent=video.muted||video.volume===0?"🔇":"🔊";
+  const enabled=!(video.muted||video.volume===0);
+  audioButton.setAttribute("aria-label",enabled?"Zima sauti":"Washa sauti");
+  audioButton.setAttribute("title",enabled?"Zima sauti":"Washa sauti");
+  if(volumeSlider)volumeSlider.value=String(video.muted?0:video.volume);
+ };
+ audioButton?.addEventListener("click",()=>{
+  if(!video)return;
+  video.muted=!(video.muted||video.volume===0);
+  if(!video.muted){video.volume=Math.max(.1,Number(volumeSlider?.value)||1);const playback=video.play();if(playback?.catch)playback.catch(error=>console.warn("ZUNE slide audio playback:",error));}
+  syncAudioUi();
+ });
+ volumeSlider?.addEventListener("input",()=>{
+  if(!video)return;
+  video.volume=Math.max(0,Math.min(1,Number(volumeSlider.value)));
+  video.muted=video.volume===0;
+  if(!video.muted){const playback=video.play();if(playback?.catch)playback.catch(error=>console.warn("ZUNE slide volume playback:",error));}
+  syncAudioUi();
+ });
+ syncAudioUi();
  el.querySelector("[data-slide-action]")?.addEventListener("click",()=>{
   const a=el.querySelector("[data-slide-action]").dataset.slideAction;
   if(a==="none")return;
