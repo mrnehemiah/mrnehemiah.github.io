@@ -210,8 +210,20 @@ document.addEventListener("click",async event=>{
   finally{button.disabled=false;button.closest(".zpc-more")?.removeAttribute("open");}
 },true);
 async function loadConfig(){
-  try{const {data,error}=await supabase.from("zune_product_card_config").select("config").eq("id",true).maybeSingle();if(error&&error.code!=="42P01")throw error;if(data?.config)config={...DEFAULTS,...data.config};}
-  catch(error){console.warn("Product Card config unavailable; safe defaults used.",error.message||error);}
+  try{
+    const {data,error}=await supabase.from("zune_product_card_config").select("config").eq("id",true).maybeSingle();
+    if(error&&error.code!=="42P01")throw error;
+    if(data?.config){
+      config={...DEFAULTS,...data.config};
+      // Admin stores explicit layout names; normalize them to the runtime's legacy flags.
+      config.desktopPremium = config.desktopLayout
+        ? config.desktopLayout !== "compact"
+        : config.desktopPremium !== false;
+      config.mobileCompact = config.mobileLayout
+        ? config.mobileLayout !== "premium"
+        : config.mobileCompact !== false;
+    }
+  }catch(error){console.warn("Product Card config unavailable; safe defaults used.",error.message||error);}
   $(".z-product-card[data-open-product]").forEach(card=>{card.querySelector(".zpc-actions")?.remove();card.dataset.zpcReady="";});
   refresh();
 }
