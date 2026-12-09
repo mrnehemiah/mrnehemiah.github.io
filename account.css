@@ -204,3 +204,5 @@ body.z-account-body{padding-bottom:calc(20px + env(safe-area-inset-bottom))!impo
 [data-account-theme="dark"] .fb-see-more,[data-account-theme="dark"] .fb-wide-link{background:#1b4631;color:#baf0d0}
 @media(max-width:560px){.fb-cover{min-height:205px;margin-left:-11px;margin-right:-11px}.fb-profile-head{margin-left:-11px;margin-right:-11px;padding-left:13px;padding-right:13px}.fb-avatar-wrap{width:98px;height:98px;margin-top:-50px}.fb-profile-actions{margin-top:12px}.fb-tabs button{font-size:9px}.fb-two-col{grid-template-columns:1fr}.fb-side-card{display:none}.fb-content{padding-top:12px}.fb-post,.fb-composer{border-radius:15px}.fb-profile-name h1{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.fb-cover,.fb-profile-head,.fb-post{scroll-behavior:auto}}
+
+.fb-post-form.is-open{display:block}
