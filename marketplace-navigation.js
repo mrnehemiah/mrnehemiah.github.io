@@ -1,4 +1,5 @@
 // ZUNE Universal Marketplace Navigation — shared standalone-page controller.
+import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
 // Reels keeps its agreed independent full-screen experience without bottom navigation.
@@ -20,6 +21,88 @@ nav.className="z-bottom-nav z-main-marketplace-nav";
 nav.setAttribute("aria-label",en?"Main navigation":"Urambazaji mkuu");
 nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" href="'+url+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span><small>'+labels[i]+'</small></a>').join("");
 document.body.appendChild(nav);
+document.body.appendChild(nav);
+
+// Facebook-style Account destination: use the signed-in customer's real
+// private avatar from profiles.avatar_path in the zune-avatars bucket.
+const accountLink = nav.querySelector('.z-nav-item[href="./account.html"]');
+const accountIcon = accountLink?.querySelector(".z-nav-icon");
+let avatarObjectUrl = "";
+let avatarChannel = null;
+let avatarRequest = 0;
+const fallbackInitials = name => String(name || "Z")
+  .trim().split(/\\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "Z";
+
+function paintAccountAvatar(profile, email) {
+  if (!accountLink || !accountIcon) return;
+  const name = profile?.full_name || email?.split("@")[0] || "Account";
+  accountLink.setAttribute("aria-label", (en ? "Account: " : "Akaunti: ") + name);
+  accountLink.title = name;
+  accountIcon.innerHTML = avatarObjectUrl
+    ? '<img class="z-nav-avatar" src="' + avatarObjectUrl + '" alt="" aria-hidden="true">'
+    : '<span class="z-nav-avatar-fallback" aria-hidden="true">' + fallbackInitials(name).replace(/[&<>"]/g, "") + '</span>';
+}
+
+async function refreshAccountAvatar(user) {
+  const request = ++avatarRequest;
+  if (avatarObjectUrl) URL.revokeObjectURL(avatarObjectUrl);
+  avatarObjectUrl = "";
+  if (!user?.id) {
+    paintAccountAvatar(null, "");
+    if (avatarChannel) supabase.removeChannel(avatarChannel);
+    avatarChannel = null;
+    return;
+  }
+  paintAccountAvatar(user.user_metadata || {}, user.email);
+  try {
+    const { data, error } = await supabase.from("profiles")
+      .select("full_name,avatar_path").eq("id", user.id).maybeSingle();
+    if (error) throw error;
+    if (request !== avatarRequest) return;
+    let nextUrl = "";
+    if (data?.avatar_path) {
+      const { data: blob, error: downloadError } = await supabase.storage
+        .from("zune-avatars").download(data.avatar_path);
+      if (!downloadError && blob && request === avatarRequest) nextUrl = URL.createObjectURL(blob);
+      else if (downloadError) console.warn("ZUNE navigation avatar:", downloadError.message);
+    }
+    if (request !== avatarRequest) {
+      if (nextUrl) URL.revokeObjectURL(nextUrl);
+      return;
+    }
+    if (avatarObjectUrl) URL.revokeObjectURL(avatarObjectUrl);
+    avatarObjectUrl = nextUrl;
+    paintAccountAvatar(data || user.user_metadata || {}, user.email);
+  } catch (error) {
+    if (request === avatarRequest) console.warn("ZUNE navigation avatar load:", error?.message || error);
+  }
+}
+
+(async () => {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    await refreshAccountAvatar(user);
+    if (user?.id) {
+      avatarChannel = supabase.channel("zune-nav-profile-" + user.id)
+        .on("postgres_changes", { event: "*", schema: "public", table: "profiles", filter: "id=eq." + user.id }, async payload => {
+          const latest = await supabase.auth.getUser();
+          if (latest.data?.user?.id === user.id) await refreshAccountAvatar(latest.data.user);
+        }).subscribe();
+    }
+    supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (avatarChannel) supabase.removeChannel(avatarChannel);
+      avatarChannel = null;
+      await refreshAccountAvatar(session?.user || null);
+      if (session?.user?.id) {
+        avatarChannel = supabase.channel("zune-nav-profile-" + session.user.id)
+          .on("postgres_changes", { event: "*", schema: "public", table: "profiles", filter: "id=eq." + session.user.id }, () => refreshAccountAvatar(session.user))
+          .subscribe();
+      }
+    });
+  } catch (error) {
+    console.warn("ZUNE navigation avatar startup:", error?.message || error);
+  }
+})();
 nav.addEventListener("click",event=>{
  const link=event.target.closest(".z-nav-item.active");
  if(!link)return;
