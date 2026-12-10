@@ -4,7 +4,7 @@ const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
 // Reels keeps its agreed independent full-screen experience without bottom navigation.
 if(path==="index.html"&&requestedTab==="reels") document.documentElement.classList.add("zune-reels-navigation-independent");
-const active=path==="account.html"?"account":path==="index.html"&&["home","stores","categories","saved"].includes(requestedTab)?requestedTab:"";
+let active=path==="account.html"?"account":path==="index.html"&&["home","stores","categories","saved"].includes(requestedTab)?requestedTab:"";
 if(!(path==="index.html"&&requestedTab==="reels")){
 const en=localStorage.getItem("zune_language")==="en";
 const labels=en?["Home","Stores","Categories","Wishlist","Account"]:["Nyumbani","Maduka","Makundi","Wishlist","Akaunti"];
@@ -23,6 +23,7 @@ document.body.appendChild(nav);
 window.addEventListener("zune:navigation-active",event=>{
  const page=String(event.detail?.page||"home");
  const selected=page==="me"?"account":page==="saved"?"saved":page==="categories"?"categories":page==="stores"?"stores":page==="home"?"home":"";
+ active=selected;
  nav.querySelectorAll(".z-nav-item").forEach(link=>{
   const href=link.getAttribute("href")||"";
   const isActive=selected==="account"?href==="./account.html":selected==="home"?href==="./index.html":selected==="stores"?href==="./index.html?tab=stores":selected==="categories"?href==="./index.html?tab=categories":selected==="saved"?href==="./index.html?tab=saved":false;
