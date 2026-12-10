@@ -20,7 +20,16 @@ nav.className="z-bottom-nav z-main-marketplace-nav";
 nav.setAttribute("aria-label",en?"Main navigation":"Urambazaji mkuu");
 nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" href="'+url+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span><small>'+labels[i]+'</small></a>').join("");
 document.body.appendChild(nav);
-document.body.appendChild(nav);
+window.addEventListener("zune:navigation-active",event=>{
+ const page=String(event.detail?.page||"home");
+ const selected=page==="me"?"account":page==="saved"?"saved":page==="categories"?"categories":page==="stores"?"stores":page==="home"?"home":"";
+ nav.querySelectorAll(".z-nav-item").forEach(link=>{
+  const href=link.getAttribute("href")||"";
+  const isActive=selected==="account"?href==="./account.html":selected==="home"?href==="./index.html":selected==="stores"?href==="./index.html?tab=stores":selected==="categories"?href==="./index.html?tab=categories":selected==="saved"?href==="./index.html?tab=saved":false;
+  link.classList.toggle("active",isActive);
+  if(isActive)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+ });
+});
 
 // Facebook-style Account destination: use the signed-in customer's real
 // private avatar from profiles.avatar_path in the zune-avatars bucket.
