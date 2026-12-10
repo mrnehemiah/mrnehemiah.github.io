@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js";
+import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js?v=account-preferences-v1-20261129";
 
 const root = document.getElementById("account-root");
 const LANG_KEY = "zune_language";
@@ -65,10 +66,57 @@ function renderShell(tab="overview"){
  root.querySelectorAll("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>renderTab(btn.dataset.tab)));
  const bannerInput=root.querySelector("#fb-banner-input");if(bannerInput)bannerInput.addEventListener("change",uploadBanner);
  renderTab(tab);
+ if(tab==="overview") mountFontSettings(root.querySelector("#fb-tab-content"));
 }
 function serviceCard(icon,title,desc,url,tag=""){
  return '<a class="fb-shopping-card" href="'+url+'"><span class="fb-shopping-icon">'+ico(icon)+'</span><span class="fb-shopping-copy"><b>'+title+'</b><small>'+desc+'</small></span><span class="fb-shopping-arrow">›</span>'+(tag?'<em>'+tag+'</em>':'')+'</a>';
 }
+
+const FONT_CHOICES = [
+ ["Inter","Inter"],["Poppins","Poppins"],["DM Sans","DM Sans"],
+ ["Roboto","Roboto"],["Nunito Sans","Nunito Sans"],["Playfair Display","Playfair Display"]
+];
+function applyAccountFont(font){
+ const choice=FONT_CHOICES.some(([id])=>id===font)?font:"Inter";
+ document.documentElement.style.setProperty("--zune-account-font", '"'+choice+'", sans-serif');
+ localStorage.setItem("zune_account_font:"+user.id,choice);
+ return choice;
+}
+async function mountFontSettings(host){
+ if(!host||host.querySelector("#fb-font-settings"))return;
+ const local=localStorage.getItem("zune_account_font:"+user.id)||"Inter";
+ host.insertAdjacentHTML("beforeend",'<section class="fb-shopping-panel fb-font-panel" id="fb-font-settings"><div class="fb-font-heading"><div><span>PERSONALIZATION</span><h2>'+t("Font & Typography","Font & Typography")+'</h2><p>'+t("Chagua mwonekano wa maandishi kwenye akaunti na Marketplace yako.","Choose the typeface used across your account and Marketplace.")+'</p></div><b>Aa</b></div><div class="fb-font-grid">'+FONT_CHOICES.map(([id,label])=>'<button type="button" class="fb-font-choice'+(id===local?' active':'')+'" data-account-font="'+id+'" aria-pressed="'+(id===local?'true':'false')+'"><span style="font-family:\''+id+'\',sans-serif">Aa</span><strong>'+label+'</strong><small>'+t("Mfano wa maandishi","Typography preview")+'</small><i>'+(id===local?"✓":"")+'</i></button>').join("")+'</div><p class="fb-font-status" role="status">'+t("Inatumia font: ","Current font: ")+local+'</p></section>');
+ applyAccountFont(local);
+ try{
+  const prefs=await loadAccountPreferences(supabase,user.id);
+  const selected=applyAccountFont(prefs.appearance?.fontFamily||local);
+  updateFontChoices(host,selected);
+ }catch(error){console.warn("ZUNE font preference load:",error.message);}
+ host.querySelectorAll("[data-account-font]").forEach(button=>button.addEventListener("click",async()=>{
+  const selected=applyAccountFont(button.dataset.accountFont);
+  updateFontChoices(host,selected);
+  const status=host.querySelector(".fb-font-status");
+  status.textContent=t("Inahifadhi...","Saving...");
+  try{
+   await saveAccountPreferenceSection(supabase,user.id,"appearance",{fontFamily:selected});
+   status.textContent=t("Font imehifadhiwa kwenye akaunti yako.","Font saved to your account.");
+  }catch(error){
+   status.textContent=t("Imeshindwa kusawazisha mtandaoni; chaguo limehifadhiwa kwenye kifaa hiki.","Could not sync online; this choice is saved on this device.");
+   console.warn("ZUNE font preference save:",error.message);
+  }
+ }));
+}
+function updateFontChoices(host,selected){
+ host.querySelectorAll("[data-account-font]").forEach(button=>{
+  const active=button.dataset.accountFont===selected;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-pressed",String(active));
+  button.querySelector("i").textContent=active?"✓":"";
+ });
+ const status=host.querySelector(".fb-font-status");
+ if(status)status.textContent=t("Inatumia font: ","Current font: ")+selected;
+}
+
 function renderTab(tab){
  const host=root.querySelector("#fb-tab-content");if(!host)return;
  const name=esc(profile.full_name||user.email?.split("@")[0]||"ZUNE Member");
