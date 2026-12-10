@@ -3,6 +3,7 @@ name: Build ZUNE Android APK
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'android-app/**'
       - '.github/workflows/build-zune-android.yml'
@@ -85,7 +86,7 @@ jobs:
           retention-days: 30
 
       - name: Publish signed versioned GitHub Release
-        if: ${{ env.ZUNE_BUILD_TYPE == 'signed-release' }}
+        if: ${{ github.ref == 'refs/heads/main' && env.ZUNE_BUILD_TYPE == 'signed-release' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.ZUNE_TAG }}
