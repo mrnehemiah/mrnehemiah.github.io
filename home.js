@@ -5053,6 +5053,7 @@ async function renderMarketplacePage(page) {
   ensureHomeVisualEnhancements();
   ensurePremiumSearchStyles();
   homeState.activeTab = page;
+  window.dispatchEvent(new CustomEvent("zune:navigation-active", { detail: { page } }));
   if (page !== "home" && homeState.carouselTimer) {
     clearInterval(homeState.carouselTimer);
     homeState.carouselTimer = null;
