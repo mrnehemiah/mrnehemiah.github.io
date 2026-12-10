@@ -4,17 +4,16 @@ const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
 // Reels keeps its agreed independent full-screen experience without bottom navigation.
 if(path==="index.html"&&requestedTab==="reels") document.documentElement.classList.add("zune-reels-navigation-independent");
-const active=path==="wallet.html"?"wallet":path==="orders.html"||path==="delivery.html"||path==="tracking.html"?"tracking":path==="account.html"?"me":path==="index.html"&&["home","explore","stores"].includes(requestedTab)?requestedTab:"";
+const active=path==="account.html"?"account":path==="index.html"&&["home","stores","categories","saved"].includes(requestedTab)?requestedTab:"";
 if(!(path==="index.html"&&requestedTab==="reels")){
 const en=localStorage.getItem("zune_language")==="en";
-const labels=en?["Home","Explore","Stores","Wallet","Tracking","Account"]:["Nyumbani","Gundua","Maduka","Wallet","Ufuatiliaji","Akaunti"];
+const labels=en?["Home","Stores","Categories","Wishlist","Account"]:["Nyumbani","Maduka","Makundi","Wishlist","Akaunti"];
 const tabs=[
  ["home","./index.html",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>'],
- ["explore","./index.html?tab=explore",'<circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M14 8l-2 5-5 2 2-5z"/>'],
  ["stores","./index.html?tab=stores",'<path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>'],
- ["wallet","./wallet.html",'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h.01"/>'],
- ["tracking","./tracking.html",'<path d="M3 6.5 9 3l6 3.5 6-3.5v14L15 20.5 9 17l-6 3.5z"/><path d="M9 3v14M15 6.5v14"/><circle cx="15" cy="10" r="2"/>'],
- ["me","./account.html",'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
+ ["categories","./index.html?tab=categories",'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
+ ["saved","./index.html?tab=saved",'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>'],
+ ["account","./account.html",'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
 ];
 const nav=document.createElement("nav");
 nav.className="z-bottom-nav z-main-marketplace-nav";
