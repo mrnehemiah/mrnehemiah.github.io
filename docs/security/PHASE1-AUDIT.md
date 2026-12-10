@@ -38,6 +38,9 @@ Current Advisor findings: 76 Auth RLS initialization-plan warnings and 83 multip
 ### P2 — Private tables without policies
 29 RLS-enabled tables have no policies, but current privilege checks found no client-role DML grants. Keep these server-only unless a documented client access use case is approved. Do not add broad policies merely to clear INFO findings.
 
+### P2 — Wishlist aggregate RPC scope
+The SECURITY DEFINER function zune_wishlist_counts(p_product_ids uuid[]) counts wishlist rows for caller-supplied product IDs without joining the product visibility/status rules. Although it returns aggregate counts rather than user identities, a signed-in caller who knows an unpublished or otherwise restricted product UUID may be able to infer its wishlist count. Confirm whether this is intentional; if not, constrain results to the same public/active product predicate used by Marketplace catalogue reads and add an authorization regression test before changing the function.
+
 ### P2 — Client configuration and supply chain
 The Firebase browser API key is public client configuration, not a service-account secret. Restrict it to required APIs/apps and review App Check. Continue least-privilege CI permissions and pin third-party actions to reviewed SHAs where practical.
 
