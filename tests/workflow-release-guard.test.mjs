@@ -9,5 +9,5 @@ test('release APK workflow only auto-runs on main pushes', () => {
 });
 
 test('signed GitHub Releases are published only from main', () => {
-  assert.match(workflow, /if:\s*\$\{\{\s*github\.ref\s*==\s*'refs\\/heads\\/main'\s*&&\s*env\.ZUNE_BUILD_TYPE\s*==\s*'signed-release'\s*\}\}/);
+  assert.ok(workflow.includes("if: ${{ github.ref == 'refs/heads/main' && env.ZUNE_BUILD_TYPE == 'signed-release' }}"));
 });
