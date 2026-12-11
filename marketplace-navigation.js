@@ -18,7 +18,7 @@ const tabs=[
 const nav=document.createElement("nav");
 nav.className="z-bottom-nav z-main-marketplace-nav";
 nav.setAttribute("aria-label",en?"Main navigation":"Urambazaji mkuu");
-nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" data-nav-destination="'+id+'" href="'+url+'" aria-label="'+labels[i]+'" title="'+labels[i]+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span>'+(id==="cart"?'<span class="z-nav-state-badge z-cart-bubble" data-nav-badge="cart" hidden aria-live="polite"></span>':"")+'</a>').join("");
+nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" data-nav-destination="'+id+'" href="'+url+'" aria-label="'+labels[i]+'" title="'+labels[i]+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span><span class="z-nav-state-badge '+(id==="cart"?"z-cart-bubble":"")+'" data-nav-badge="'+id+'" hidden aria-live="polite"></span></a>').join("");
 document.body.appendChild(nav);
 window.addEventListener("zune:navigation-active",event=>{
  const page=String(event.detail?.page||"home");
