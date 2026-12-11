@@ -58,8 +58,6 @@ function render(){
  app.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;render();}));
  const search=app.querySelector("[data-orders-search]");
  search?.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();app.querySelectorAll(".order-card").forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q);});});
- const search=app.querySelector("[data-orders-search]");
- search?.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();app.querySelectorAll(".order-card").forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q);});});
  app.querySelectorAll("[data-order-toggle]").forEach(b=>{const panel=document.getElementById("details-"+b.dataset.orderToggle);b.addEventListener("click",()=>{if(!panel)return;const opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?t("hide"):t("details");});});
  const params=new URLSearchParams(window.location.search);
  const requestedOrderId=params.get("order_id")||params.get("order_uuid");
