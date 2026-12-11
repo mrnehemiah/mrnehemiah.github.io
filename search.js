@@ -59,7 +59,8 @@ function applyFilters(rows){
   const s=storeFor(p),r=ratingFor(p.id),price=finalPrice(p);
   if(f.min&&price<Number(f.min))return false;
   if(f.max&&price>Number(f.max))return false;
-  if(f.category&&String(p.category_id||"")!==f.category)return false;\n  if(Array.isArray(f.categoryIds)&&f.categoryIds.length&&!f.categoryIds.includes(String(p.category_id||"")))return false;
+  if(f.category&&String(p.category_id||"")!==f.category)return false;
+  if(Array.isArray(f.categoryIds)&&f.categoryIds.length&&!f.categoryIds.includes(String(p.category_id||"")))return false;
   if(f.brand&&!normalize(p.brand).includes(normalize(f.brand)))return false;
   if(f.store&&String(p.vendor_id)!==f.store)return false;
   if(f.location&&!normalize([s?.region,s?.district,s?.address].join(" ")).includes(normalize(f.location)))return false;
@@ -368,7 +369,9 @@ async function loadCatalog(){
    supabase.auth.getUser()
   ]);
   if(products.error)throw products.error;
-  state.products=products.data||[];state.stores=stores.error?[]:(stores.data||[]);state.categories=categories.error?[]:(categories.data||[]);\n  const requestedCategory=new URLSearchParams(location.search).get("category_id");\n  if(requestedCategory){const root=state.categories.find(c=>String(c.id)===requestedCategory||c.slug===requestedCategory);if(root){const ids=[String(root.id)],queue=[String(root.id)];while(queue.length){const parent=queue.shift();state.categories.filter(c=>String(c.parent_id||"")===parent).forEach(child=>{if(!ids.includes(String(child.id))){ids.push(String(child.id));queue.push(String(child.id));}});}state.filters.categoryIds=ids;state.query=state.query||root.name;state.tab="products";}}
+  state.products=products.data||[];state.stores=stores.error?[]:(stores.data||[]);state.categories=categories.error?[]:(categories.data||[]);
+  const requestedCategory=new URLSearchParams(location.search).get("category_id");
+  if(requestedCategory){const root=state.categories.find(c=>String(c.id)===requestedCategory||c.slug===requestedCategory);if(root){const ids=[String(root.id)],queue=[String(root.id)];while(queue.length){const parent=queue.shift();state.categories.filter(c=>String(c.parent_id||"")===parent).forEach(child=>{if(!ids.includes(String(child.id))){ids.push(String(child.id));queue.push(String(child.id));}});}state.filters.categoryIds=ids;state.query=state.query||root.name;state.tab="products";}}
   (reviews.data||[]).forEach(r=>{const key=String(r.product_id),old=state.ratings.get(key)||{sum:0,count:0,average:0};old.sum+=Number(r.rating||0);old.count++;old.average=old.sum/old.count;state.ratings.set(key,old);});
   state.user=user.data?.user||null;state.historyKey="zune_search_history:"+(state.user?.id||"guest");
   state.catalogReady=true;renderFilterOptions();discoveryRender();
