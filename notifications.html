@@ -14,9 +14,9 @@
   <title>Notifications | ZUNE Marketplace</title>
 
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./notifications.css?v=notifications-rebuild-icons-20261207">
+  <link rel="stylesheet" href="./notifications.css?v=20261211-premium-shopping-center-1">
 
-  <script type="module" src="./notifications.js?v=notifications-rebuild-icons-20261207"></script>
+  <script type="module" src="./notifications.js?v=20261211-premium-shopping-center-1"></script>
   <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
 <script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script><script src="./zune-neon-theme.js?v=20261130-2" defer></script>
   <link rel="stylesheet" href="./marketplace-navigation.css?v=20261211-ultra3d-bottom-nav">
@@ -117,17 +117,56 @@
 
     </section>
 
-    <nav class="z-notification-categories" aria-label="Notification categories"><button type="button" class="z-notification-category z-notification-new-activity" data-category="new" aria-label="New Activity"><span data-new-activity-label>Shughuli Mpya</span><span class="z-new-activity-count" id="new-activity-count" aria-live="polite">0</span></button><button type="button" class="z-notification-category active" data-category="all">Zote</button><button type="button" class="z-notification-category" data-category="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2 11h11l2-8H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Orders</button><button type="button" class="z-notification-category" data-category="social"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8 8 0 0 1-3.5-.8L4 20l1.5-4A7 7 0 1 1 20 11.5Z"/></svg>Social</button><button type="button" class="z-notification-category" data-category="stores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18l-2-6H5l-2 6Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></svg>Stores</button><button type="button" class="z-notification-category" data-category="promotions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 13-7 7L3 10V3h7l10 10Z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Promotions</button><button type="button" class="z-notification-category" data-category="wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9h18m-5 5h2"/></svg>Wallet</button><button type="button" class="z-notification-category" data-category="security"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></svg>Security</button><button type="button" class="z-notification-category" data-category="updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="5"/></svg>ZUNE Updates</button></nav>
+    <nav class="z-notification-categories z-notification-icon-nav" aria-label="Notification categories">
+      <button type="button" class="z-notification-category active" data-category="all" aria-label="All notifications"><span class="z-category-icon">⌂</span><span>All</span></button>
+      <button type="button" class="z-notification-category" data-category="orders" aria-label="Orders"><span class="z-category-icon">▣</span><span>Orders</span></button>
+      <button type="button" class="z-notification-category" data-category="stores" aria-label="Stores"><span class="z-category-icon">▤</span><span>Stores</span></button>
+      <button type="button" class="z-notification-category" data-category="messages" aria-label="Messages"><span class="z-category-icon">◌</span><span>Messages</span></button>
+      <button type="button" class="z-notification-category" data-category="promotions" aria-label="Offers"><span class="z-category-icon">◇</span><span>Offers</span></button>
+      <button type="button" class="z-notification-category" data-category="account" aria-label="Account"><span class="z-category-icon">◎</span><span>Account</span></button>
+    </nav>
+    <section class="z-notification-search" aria-label="Search notifications">
+      <label for="z-notification-search-input">Tafuta notifications</label>
+      <div class="z-notification-search-row">
+        <input id="z-notification-search-input" type="search" placeholder="Tafuta ujumbe, duka au namba ya oda..." autocomplete="off">
+        <button type="button" id="z-notification-search-clear" aria-label="Futa utafutaji">×</button>
+        <button type="button" id="z-notification-filter-toggle" aria-expanded="false">Filters</button>
+      </div>
+      <div class="z-notification-advanced-filters" id="z-notification-advanced-filters" hidden>
+        <label>Aina <select id="z-notification-search-type"><option value="all">Zote</option><option value="orders">Orders</option><option value="messages">Messages</option><option value="stores">Stores</option><option value="promotions">Offers</option><option value="account">Account</option></select></label>
+        <label>Tarehe <select id="z-notification-search-date"><option value="all">Muda wote</option><option value="today">Leo</option><option value="7">Siku 7</option><option value="30">Siku 30</option><option value="90">Siku 90</option></select></label>
+        <label>Hali <select id="z-notification-search-read"><option value="all">Zote</option><option value="unread">Hazijasomwa</option><option value="read">Zimesomwa</option></select></label>
+      </div>
+    </section>
 
-    <section class="z-notification-preferences" id="notification-settings-panel" aria-labelledby="notification-settings-title" hidden>
+    <section class="z-notification-preferences z-notification-premium-settings" id="notification-settings-panel" aria-labelledby="notification-settings-title" hidden>
       <div class="z-notification-preferences-heading">
-        <div><span class="z-notification-preferences-kicker">PREFERENCES</span><h2 id="notification-settings-title">Notification preferences</h2><p>Chagua aina za arifa unazotaka kuonyesha hapa.</p></div>
+        <div><span class="z-notification-preferences-kicker">ZUNE CONTROL CENTER</span><h2 id="notification-settings-title">Notification Settings</h2><p>Dhibiti alerts, faragha, sauti na historia ya notifications zako.</p></div>
         <button type="button" id="notification-settings-close" aria-label="Close notification settings">×</button>
       </div>
-      <label class="z-notification-preference"><span><b>Orders & payments</b><small>Oda, malipo, marejesho na wallet.</small></span><input type="checkbox" data-notification-pref="orders" checked></label>
-      <label class="z-notification-preference"><span><b>Messages</b><small>Ujumbe na mawasiliano.</small></span><input type="checkbox" data-notification-pref="messages" checked></label>
-      <label class="z-notification-preference"><span><b>Promotions</b><small>Ofa, matangazo na zawadi.</small></span><input type="checkbox" data-notification-pref="promotions" checked></label>
-      <label class="z-notification-preference"><span><b>Account & security</b><small>Taarifa za akaunti, uthibitishaji na usalama.</small></span><input type="checkbox" data-notification-pref="account" checked></label>
+      <div class="z-settings-section">
+        <h3>Notification categories</h3>
+        <label class="z-notification-preference"><span><b>Orders & payments</b><small>Oda, malipo, marejesho na delivery.</small></span><input type="checkbox" data-notification-pref="orders" checked></label>
+        <label class="z-notification-preference"><span><b>Messages</b><small>Ujumbe kutoka kwa wanunuzi na maduka.</small></span><input type="checkbox" data-notification-pref="messages" checked></label>
+        <label class="z-notification-preference"><span><b>Stores & status</b><small>Maduka unayofuatilia na status mpya.</small></span><input type="checkbox" data-notification-pref="stores" checked></label>
+        <label class="z-notification-preference"><span><b>Offers & promotions</b><small>Coupons, ofa na matangazo.</small></span><input type="checkbox" data-notification-pref="promotions" checked></label>
+        <label class="z-notification-preference"><span><b>Account & security</b><small>Akaunti, uthibitishaji na usalama.</small></span><input type="checkbox" data-notification-pref="account" checked></label>
+      </div>
+      <div class="z-settings-section">
+        <h3>Alerts & sound</h3>
+        <label class="z-notification-preference"><span><b>Push notifications</b><small>Arifa za kifaa hiki na vifaa vilivyosajiliwa.</small></span><input type="checkbox" data-notification-setting="push" checked></label>
+        <label class="z-notification-preference"><span><b>Sound</b><small>Ruhusu sauti ya notification.</small></span><input type="checkbox" data-notification-setting="sound" checked></label>
+        <label class="z-notification-preference"><span><b>Vibration</b><small>Ruhusu mtetemo pale kifaa kinapounga mkono.</small></span><input type="checkbox" data-notification-setting="vibration" checked></label>
+        <label class="z-notification-preference"><span><b>Do Not Disturb</b><small>Nyamazisha alerts kwa muda uliopangwa.</small></span><input type="checkbox" data-notification-setting="dnd"></label>
+        <label class="z-notification-preference"><span><b>Private lock-screen preview</b><small>Ficha maudhui nyeti kwenye lock screen.</small></span><input type="checkbox" data-notification-setting="privatePreview" checked></label>
+        <label class="z-notification-preference"><span><b>Group similar notifications</b><small>Unganisha ujumbe na updates zinazofanana.</small></span><input type="checkbox" data-notification-setting="grouping" checked></label>
+      </div>
+      <div class="z-settings-section">
+        <h3>Sound profile</h3>
+        <label class="z-settings-select"><span>Default notification sound</span><select id="z-notification-sound"><option value="zune">ZUNE Signature</option><option value="soft">Soft Chime</option><option value="classic">Classic Bell</option><option value="silent">Silent</option></select></label>
+        <label class="z-settings-select"><span>Notification history</span><select id="z-notification-retention"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="off">Keep until I delete</option></select></label>
+        <p class="z-settings-note">Rekodi za oda na malipo hazifutwi pamoja na notification. Zinaendelea kuhifadhiwa kwenye sehemu zake rasmi.</p>
+      </div>
       <div class="z-notification-preferences-footer"><span id="notification-preferences-status" role="status" aria-live="polite"></span><button type="button" id="notification-preferences-save">Save preferences</button></div>
     </section>
 
