@@ -4,21 +4,21 @@ const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
 // Reels keeps its agreed independent full-screen experience without bottom navigation.
 if(path==="index.html"&&requestedTab==="reels") document.documentElement.classList.add("zune-reels-navigation-independent");
-let active=path==="account.html"?"account":path==="index.html"&&["home","stores","categories","saved"].includes(requestedTab)?requestedTab:"";
+let active=path==="account.html"?"account":path==="cart.html"?"cart":path==="index.html"&&["home","categories","stores"].includes(requestedTab)?requestedTab:"home";
 if(!(path==="index.html"&&requestedTab==="reels")){
 const en=localStorage.getItem("zune_language")==="en";
-const labels=en?["Home","Stores","Categories","Wishlist","Account"]:["Nyumbani","Maduka","Makundi","Wishlist","Akaunti"];
+const labels=en?["Home","Categories","Stores","Cart","Account"]:["Nyumbani","Makundi","Maduka","Kikapu","Akaunti"];
 const tabs=[
  ["home","./index.html",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>'],
+ ["categories","./index.html?tab=categories",'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
  ["stores","./index.html?tab=stores",'<path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>'],
- ["categories","./index.html?tab=categories",'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
- ["saved","./index.html?tab=saved",'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>'],
+ ["cart","./cart.html",'<path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>'],
  ["account","./account.html",'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
 ];
 const nav=document.createElement("nav");
 nav.className="z-bottom-nav z-main-marketplace-nav";
 nav.setAttribute("aria-label",en?"Main navigation":"Urambazaji mkuu");
-nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" href="'+url+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span><small>'+labels[i]+'</small></a>').join("");
+nav.innerHTML=tabs.map(([id,url,svg],i)=>'<a class="z-nav-item '+(active===id?"active":"")+'" data-nav-destination="'+id+'" href="'+url+'" aria-label="'+labels[i]+'" title="'+labels[i]+'" '+(active===id?'aria-current="page"':"")+'><span class="z-nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+svg+'</svg></span>'+(id==="cart"?'<span class="z-nav-state-badge z-cart-bubble" data-nav-badge="cart" hidden aria-live="polite"></span>':"")+'</a>').join("");
 document.body.appendChild(nav);
 window.addEventListener("zune:navigation-active",event=>{
  const page=String(event.detail?.page||"home");
@@ -47,9 +47,9 @@ function paintAccountAvatar(profile, email) {
   const name = profile?.full_name || email?.split("@")[0] || "Account";
   accountLink.setAttribute("aria-label", (en ? "Account: " : "Akaunti: ") + name);
   accountLink.title = name;
-  accountIcon.innerHTML = avatarObjectUrl
+  accountIcon.innerHTML = (avatarObjectUrl
     ? '<img class="z-nav-avatar" src="' + avatarObjectUrl + '" alt="" aria-hidden="true">'
-    : '<span class="z-nav-avatar-fallback" aria-hidden="true">' + fallbackInitials(name).replace(/[&<>"]/g, "") + '</span>';
+    : '<span class="z-nav-avatar-fallback" aria-hidden="true">' + fallbackInitials(name).replace(/[&<>"]/g, "") + '</span>') + (profile?.is_verified ? '<span class="z-nav-verified" aria-label="Verified account">✓</span>' : "");
 }
 
 async function refreshAccountAvatar(user) {
@@ -65,7 +65,7 @@ async function refreshAccountAvatar(user) {
   paintAccountAvatar(user.user_metadata || {}, user.email);
   try {
     const { data, error } = await supabase.from("profiles")
-      .select("full_name,avatar_path").eq("id", user.id).maybeSingle();
+      .select("full_name,avatar_path,is_verified").eq("id", user.id).maybeSingle();
     if (error) throw error;
     if (request !== avatarRequest) return;
     let nextUrl = "";
@@ -112,12 +112,20 @@ async function refreshAccountAvatar(user) {
     console.warn("ZUNE navigation avatar startup:", error?.message || error);
   }
 })();
-nav.addEventListener("click",event=>{
- const link=event.target.closest(".z-nav-item.active");
+nav.addEventListener("click",async event=>{
+ const link=event.target.closest(".z-nav-item");
  if(!link)return;
  event.preventDefault();
- window.scrollTo({top:0,behavior:"smooth"});
- window.dispatchEvent(new CustomEvent("zune:refresh-active-page",{detail:{page:active}}));
+ const destination=link.dataset.navDestination||"";
+ try{
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user&&(destination==="cart"||destination==="account")){
+   location.href="./index.html?auth=login&next="+destination;
+   return;
+  }
+ }catch(error){console.warn("ZUNE navigation auth check:",error?.message||error);}
+ if(link.classList.contains("active")){location.reload();return;}
+ location.href=link.href;
 });
 // Smart badges are only displayed when a page supplies a real, current count.
 window.addEventListener("zune:navigation-badge",event=>{
@@ -126,28 +134,8 @@ window.addEventListener("zune:navigation-badge",event=>{
  const count=Math.max(0,Math.floor(Number(detail.count)||0));
  target.textContent=count>99?"99+":String(count);target.hidden=count===0;
 });
-// Keep navigation out of the way during movement in either direction.
-// Reveal it as soon as scrolling settles, with scrollend plus a short fallback.
-let scrollStopTimer=null;
-const revealNavigation=()=>nav.classList.remove("is-hidden");
-const hideNavigation=()=>nav.classList.add("is-hidden");
-window.addEventListener("scroll",()=>{
- hideNavigation();
- if(scrollStopTimer!==null)window.clearTimeout(scrollStopTimer);
- scrollStopTimer=window.setTimeout(revealNavigation,140);
-},{passive:true});
-window.addEventListener("scrollend",()=>{
- if(scrollStopTimer!==null){window.clearTimeout(scrollStopTimer);scrollStopTimer=null;}
- revealNavigation();
-},{passive:true});
-// A tap near the bottom edge is an explicit, easy-to-find navigation reveal.
-const revealFromBottomEdge=event=>{
- const y=event.clientY??event.touches?.[0]?.clientY;
- if(typeof y==="number"&&y>=window.innerHeight-112)revealNavigation();
-};
-document.addEventListener("pointerdown",revealFromBottomEdge,{passive:true});
-document.addEventListener("touchstart",revealFromBottomEdge,{passive:true});
-nav.addEventListener("focusin",revealNavigation);
+// Approved navigation remains visible while scrolling.
+nav.classList.remove('is-hidden');
 // Wallet has a compact adaptive header; other standalone pages retain their own page headers.
 if(path==="wallet.html"&&!document.querySelector(".z-universal-wallet-header")){
  const header=document.createElement("header");header.className="z-universal-wallet-header";
