@@ -145,7 +145,6 @@ function renderAccount() {
       <div class="account-profile-details" ${profileExpanded ? "" : "hidden"}>
         <div><span>Username</span><strong>@${esc(username)}</strong></div>
         <div><span>${t("Hali ya akaunti","Account status")}</span><strong>${profile.account_status === "active" || !profile.account_status ? t("Hai","Active") : esc(profile.account_status)}</strong></div>
-        <a class="account-edit-profile" href="./profile.html">${icon("edit")} ${t("Hariri Profile","Edit Profile")}</a>
       </div>
     </section>
 
@@ -177,7 +176,6 @@ function renderAccount() {
       <div class="account-menu-group">
         <h2>My Account</h2>
         ${menuRow("user",t("Personal Information","Personal Information"),t("Taarifa zako binafsi","Your personal details"),"./profile.html")}
-        ${menuRow("edit",t("Edit Profile","Edit Profile"),t("Badilisha taarifa za wasifu","Update your profile"),"./profile.html")}
         ${menuRow("pin",t("Address Book","Address Book"),t("Anwani zako za usafirishaji","Your delivery addresses"),"./addresses.html")}
       </div>
       <div class="account-menu-group account-benefits-menu">
