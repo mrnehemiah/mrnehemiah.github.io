@@ -241,7 +241,7 @@ function notificationIconMarkup(type) {
 async function cleanupExpiredReadNotifications() {
   if (!currentUser) return;
   const key = "zune_notification_retention:" + currentUser.id;
-  const allowed = [1,2,3,4,5,6,7];
+  const allowed = [1,2,3,4,5,6,7,30,90];
   const raw = localStorage.getItem(key);
   if (raw === "off") return;
   const saved = Number(raw || 7);
