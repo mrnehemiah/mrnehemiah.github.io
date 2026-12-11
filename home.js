@@ -49,7 +49,7 @@ const homeState = {
   maxSponsoredAdsPerPlacement: 3,
   selectedVendor: "",
   searchSuggestionsOpen: false,
-  searchFilters: { minPrice:"", maxPrice:"", inStock:false, verifiedOnly:false, sort:"newest" },
+  searchFilters: { minPrice:"", maxPrice:"", inStock:false, verifiedOnly:false, sort:"newest", brand:"", condition:"", discountOnly:false, location:"", minRating:"" },
   selectedSearchImage: null,
 
   selectedCategory: "",
@@ -1524,6 +1524,9 @@ async function loadProducts(reset = false) {
     if (homeState.searchFilters.minPrice && Number(homeState.searchFilters.minPrice)>0) query=query.gte("price",Number(homeState.searchFilters.minPrice));
     if (homeState.searchFilters.maxPrice && Number(homeState.searchFilters.maxPrice)>0) query=query.lte("price",Number(homeState.searchFilters.maxPrice));
     if (homeState.searchFilters.inStock) query=query.gt("stock_quantity",0);
+    if (homeState.searchFilters.brand.trim()) query=query.ilike("brand","%"+homeState.searchFilters.brand.trim().replace(/[,%()]/g," ")+"%");
+    if (homeState.searchFilters.condition) query=query.eq("condition",homeState.searchFilters.condition);
+    if (homeState.searchFilters.discountOnly) query=query.gt("discount_percent",0);
 
     if (homeState.search.trim()) {
       const searchValue = homeState.search.trim()
@@ -1571,9 +1574,25 @@ async function loadProducts(reset = false) {
       }
     }
 
-    const visibleProducts=homeState.searchFilters.verifiedOnly
-      ? products.filter(item=>item.__zuneStore?.verification_status==="verified" || item.__zuneOwnerProfile?.is_verified===true)
-      : products;
+    let visibleProducts=products;
+    if(homeState.searchFilters.location.trim()){
+      const location=homeState.searchFilters.location.trim().toLowerCase();
+      visibleProducts=visibleProducts.filter(item=>[item.__zuneStore?.region,item.__zuneStore?.district,item.__zuneStore?.address].some(value=>String(value||"").toLowerCase().includes(location)));
+    }
+    if(homeState.searchFilters.verifiedOnly)visibleProducts=visibleProducts.filter(item=>item.__zuneStore?.verification_status==="verified"||item.__zuneOwnerProfile?.is_verified===true);
+    if(Number(homeState.searchFilters.minRating)>0||homeState.searchFilters.sort==="highest_rated"){
+      if(visibleProducts.length){
+        const ids=visibleProducts.map(item=>item.id);
+        const {data:reviews,error:reviewsError}=await supabase.from("product_reviews").select("product_id,rating").in("product_id",ids).eq("moderation_status","approved").eq("is_visible",true);
+        if(reviewsError)throw reviewsError;
+        const totals=new Map();
+        (reviews||[]).forEach(review=>{const key=String(review.product_id),entry=totals.get(key)||{sum:0,count:0};entry.sum+=Number(review.rating||0);entry.count++;totals.set(key,entry);});
+        visibleProducts.forEach(item=>{const rating=totals.get(String(item.id));item.__zuneRating=rating?.count?rating.sum/rating.count:0;});
+        if(Number(homeState.searchFilters.minRating)>0)visibleProducts=visibleProducts.filter(item=>(item.__zuneRating||0)>=Number(homeState.searchFilters.minRating));
+      }
+    }
+    if(homeState.searchFilters.sort==="highest_rated")visibleProducts.sort((a,b)=>(b.__zuneRating||0)-(a.__zuneRating||0));
+    if(homeState.searchFilters.sort==="biggest_discount")visibleProducts.sort((a,b)=>Number(b.discount_percent||0)-Number(a.discount_percent||0));
     if (reset) {
       homeState.products = visibleProducts;
     } else {
@@ -3113,26 +3132,31 @@ function openSearchFilterSheet(){
     <option value="price_low" ${f.sort==="price_low"?"selected":""}>${sw?"Bei: ndogo hadi kubwa":"Price: low to high"}</option>
     <option value="price_high" ${f.sort==="price_high"?"selected":""}>${sw?"Bei: kubwa hadi ndogo":"Price: high to low"}</option>
     <option value="name_az" ${f.sort==="name_az"?"selected":""}>${sw?"Jina: A hadi Z":"Name: A to Z"}</option>
+    <option value="highest_rated" ${f.sort==="highest_rated"?"selected":""}>${sw?"Rating kubwa":"Highest rated"}</option>
+    <option value="biggest_discount" ${f.sort==="biggest_discount"?"selected":""}>${sw?"Punguzo kubwa":"Biggest discounts"}</option>
    </select></label>
+   <label class="z-search-filter-field">${sw?"Brand / Chapa":"Brand"}<input id="z-filter-brand" type="search" maxlength="80" value="${safe(f.brand||"")}" placeholder="${sw?"Tafuta chapa":"Search brand"}"></label>
+   <label class="z-search-filter-field">${sw?"Hali ya bidhaa":"Condition"}<select id="z-filter-condition"><option value="">${sw?"Zote":"Any condition"}</option><option value="new" ${f.condition==="new"?"selected":""}>${sw?"Mpya":"New"}</option><option value="used" ${f.condition==="used"?"selected":""}>${sw?"Imetumika":"Used"}</option><option value="refurbished" ${f.condition==="refurbished"?"selected":""}>Refurbished</option></select></label>
+   <label class="z-search-filter-field">${sw?"Eneo la duka":"Store location"}<input id="z-filter-location" type="search" maxlength="80" value="${safe(f.location||"")}" placeholder="${sw?"Mkoa au wilaya":"Region or district"}"></label>
+   <label class="z-search-filter-field">${sw?"Rating ya chini":"Minimum rating"}<select id="z-filter-rating"><option value="">${sw?"Rating yoyote":"Any rating"}</option><option value="3" ${f.minRating==="3"?"selected":""}>3+ ★</option><option value="4" ${f.minRating==="4"?"selected":""}>4+ ★</option><option value="4.5" ${f.minRating==="4.5"?"selected":""}>4.5+ ★</option></select></label>
   </div>
   <label class="z-search-filter-check"><input id="z-filter-stock" type="checkbox" ${f.inStock?"checked":""}> ${sw?"Bidhaa zilizopo stokini":"In-stock products only"}</label>
+  <label class="z-search-filter-check"><input id="z-filter-discount" type="checkbox" ${f.discountOnly?"checked":""}> ${sw?"Bidhaa zenye punguzo":"Discounted products only"}</label>
   <label class="z-search-filter-check"><input id="z-filter-verified" type="checkbox" ${f.verifiedOnly?"checked":""}> ${sw?"Maduka yaliyothibitishwa pekee":"Verified stores only"}</label>
-  <div class="z-search-filter-actions"><button type="button" class="z-search-filter-reset" id="z-filter-reset">${sw?"Futa vichujio":"Reset"}</button><button type="button" class="z-search-filter-apply" id="z-filter-apply">${sw?"Tumia vichujio":"Apply filters"}</button></div>
+  <label class="z-search-filter-field">${sw?"Vichujio ulivyohifadhi":"Saved filters"}<select id="z-filter-saved"><option value="">${sw?"Chagua vilivyohifadhiwa":"Choose a saved filter"}</option></select></label>
+  <div class="z-search-filter-actions"><button type="button" class="z-search-filter-reset" id="z-filter-reset">${sw?"Futa vichujio":"Reset"}</button><button type="button" class="z-search-filter-save" id="z-filter-save">${sw?"Hifadhi":"Save filter"}</button><button type="button" class="z-search-filter-apply" id="z-filter-apply">${sw?"Tumia vichujio":"Apply filters"}</button></div>
  </section>`;
  document.body.appendChild(overlay);
  const close=()=>overlay.remove();
  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
  overlay.querySelector(".z-search-sheet-close").addEventListener("click",close);
- overlay.querySelector("#z-filter-reset").addEventListener("click",()=>{
-  overlay.querySelector("#z-filter-min").value="";overlay.querySelector("#z-filter-max").value="";
-  overlay.querySelector("#z-filter-sort").value="newest";overlay.querySelector("#z-filter-stock").checked=false;overlay.querySelector("#z-filter-verified").checked=false;
- });
- overlay.querySelector("#z-filter-apply").addEventListener("click",async()=>{
-  const min=overlay.querySelector("#z-filter-min").value.trim(),max=overlay.querySelector("#z-filter-max").value.trim();
-  if(min&&max&&Number(min)>Number(max)){alert(sw?"Bei ya chini haiwezi kuzidi bei ya juu.":"Minimum price cannot exceed maximum price.");return;}
-  homeState.searchFilters={minPrice:min,maxPrice:max,sort:overlay.querySelector("#z-filter-sort").value,inStock:overlay.querySelector("#z-filter-stock").checked,verifiedOnly:overlay.querySelector("#z-filter-verified").checked};
-  close();homeState.page=0;homeState.products=[];homeState.hasMore=true;await loadProducts(true);
- });
+ const readForm=()=>({minPrice:overlay.querySelector("#z-filter-min").value.trim(),maxPrice:overlay.querySelector("#z-filter-max").value.trim(),sort:overlay.querySelector("#z-filter-sort").value,inStock:overlay.querySelector("#z-filter-stock").checked,verifiedOnly:overlay.querySelector("#z-filter-verified").checked,brand:overlay.querySelector("#z-filter-brand").value.trim(),condition:overlay.querySelector("#z-filter-condition").value,location:overlay.querySelector("#z-filter-location").value.trim(),minRating:overlay.querySelector("#z-filter-rating").value,discountOnly:overlay.querySelector("#z-filter-discount").checked});
+ const writeForm=v=>{v=v||{};overlay.querySelector("#z-filter-min").value=v.minPrice||"";overlay.querySelector("#z-filter-max").value=v.maxPrice||"";overlay.querySelector("#z-filter-sort").value=v.sort||"newest";overlay.querySelector("#z-filter-stock").checked=!!v.inStock;overlay.querySelector("#z-filter-verified").checked=!!v.verifiedOnly;overlay.querySelector("#z-filter-brand").value=v.brand||"";overlay.querySelector("#z-filter-condition").value=v.condition||"";overlay.querySelector("#z-filter-location").value=v.location||"";overlay.querySelector("#z-filter-rating").value=v.minRating||"";overlay.querySelector("#z-filter-discount").checked=!!v.discountOnly;};
+ const savedSelect=overlay.querySelector("#z-filter-saved");
+ if(homeState.selectedCategoryId&&window.ZuneCategorySystem){try{const saved=await window.ZuneCategorySystem.getSavedFilters(homeState.selectedCategoryId);saved.forEach(item=>{const option=document.createElement("option");option.value=item.id;option.textContent=item.label;savedSelect.appendChild(option);});savedSelect.addEventListener("change",()=>{const item=saved.find(row=>row.id===savedSelect.value);if(item)writeForm(item.filters);});}catch(error){console.warn("Saved filters unavailable:",error);}}else{savedSelect.disabled=true;}
+ overlay.querySelector("#z-filter-reset").addEventListener("click",()=>writeForm({}));
+ overlay.querySelector("#z-filter-save").addEventListener("click",async()=>{if(!homeState.selectedCategoryId){alert(sw?"Chagua Category kwanza.":"Select a category first.");return;}const label=prompt(sw?"Jina la kichujio:":"Name this filter:");if(!label?.trim())return;try{const item=await window.ZuneCategorySystem.saveFilter(homeState.selectedCategoryId,label.trim(),readForm());const option=document.createElement("option");option.value=item.id;option.textContent=item.label||label.trim();savedSelect.appendChild(option);savedSelect.value=item.id;alert(sw?"Kimehifadhiwa.":"Filter saved.");}catch(error){alert(error.message||"Unable to save filter.");}});
+ overlay.querySelector("#z-filter-apply").addEventListener("click",async()=>{const next=readForm();if(next.minPrice&&next.maxPrice&&Number(next.minPrice)>Number(next.maxPrice)){alert(sw?"Bei ya chini haiwezi kuzidi bei ya juu.":"Minimum price cannot exceed maximum price.");return;}homeState.searchFilters=next;close();homeState.page=0;homeState.products=[];homeState.hasMore=true;await loadProducts(true);});
 }
 
 function openSearchImagePicker(){
