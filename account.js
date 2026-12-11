@@ -199,8 +199,8 @@ function renderAccount() {
       </div>
       <div class="account-menu-group">
         <h2>Security</h2>
-        ${menuRow("shield",t("Login & Security","Login & Security"),t("Nenosiri na usalama wa akaunti","Password and account security"),"./privacy-security.html")}
-        ${menuRow("settings",t("Privacy Settings","Privacy Settings"),t("Dhibiti faragha ya akaunti","Manage account privacy"),"./privacy-security.html")}
+        ${menuRow("shield",t("Login & Security","Login & Security"),t("Nenosiri na usalama wa akaunti","Password and account security"),"./privacy-security.html#security")}
+        ${menuRow("settings",t("Privacy Settings","Privacy Settings"),t("Dhibiti faragha ya akaunti","Manage account privacy"),"./privacy-security.html#privacy")}
       </div>
       <div class="account-menu-group">
         <h2>Help & Information</h2>
