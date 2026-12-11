@@ -10,6 +10,7 @@ let user = null;
 let profile = {};
 let avatarUrl = "";
 let selectedPhoto = null;
+let avatarLoadWarning = false;
 const isEditPage = location.pathname.toLowerCase().endsWith("profile-edit.html");
 let editing = isEditPage;
 let saving = false;
@@ -20,6 +21,12 @@ const genderLabels = {
   other: "Nyingine",
   prefer_not_to_say: "Sitaki kusema"
 };
+
+function localToday() {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}
 
 function display(value) {
   return value ? esc(value) : '<span class="muted">Haijawekwa</span>';
@@ -108,11 +115,25 @@ function render() {
     $("#edit-personal").addEventListener("click", () => {
       location.assign("./profile-edit.html");
     });
+    $("#copy-zune-id")?.addEventListener("click", async () => {
+      if (!profile.zune_id) return;
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error("Clipboard haipatikani kwenye kifaa hiki.");
+        await navigator.clipboard.writeText(profile.zune_id);
+        showMessage("ZUNE ID imenakiliwa.");
+      } catch (error) {
+        showMessage(error.message || "Imeshindikana kunakili ZUNE ID.", true);
+      }
+    });
   }
 }
 
 function readOnlyMarkup() {
   return `
+    <section class="zune-id-card" aria-label="Utambulisho wa ZUNE">
+      <div class="zune-id-copy"><span class="zune-id-label">ZUNE ID · UTAMBULISHO WAKO</span><strong>${display(profile.zune_id)}</strong></div>
+      <button class="copy-zune-id" id="copy-zune-id" type="button" ${profile.zune_id ? "" : "disabled"}>Nakili ID</button>
+    </section>
     <div class="details-heading">TAARIFA ZA MSINGI</div>
     <div class="details-grid">
       <div class="detail-item"><span>Jina kamili</span><strong>${display(profile.full_name)}</strong></div>
@@ -140,7 +161,7 @@ function editFormMarkup() {
         <input name="phone_number" type="tel" maxlength="25" value="${esc(profile.phone_number || "")}" autocomplete="tel" placeholder="+255...">
       </label>
       <label class="field">Tarehe ya kuzaliwa
-        <input name="date_of_birth" type="date" value="${esc(profile.date_of_birth || "")}" max="${new Date().toISOString().slice(0,10)}">
+        <input name="date_of_birth" type="date" value="${esc(profile.date_of_birth || "")}" max="${localToday()}">
       </label>
       <label class="field">Jinsia
         <select name="gender">
@@ -191,7 +212,7 @@ async function savePersonal(event) {
   if (!fullName) return showMessage("Tafadhali weka jina lako kamili.", true);
 
   const birthDate = String(values.get("date_of_birth") || "");
-  if (birthDate && birthDate > new Date().toISOString().slice(0, 10)) {
+  if (birthDate && birthDate > localToday()) {
     return showMessage("Tarehe ya kuzaliwa haiwezi kuwa ya baadaye.", true);
   }
 
@@ -240,6 +261,7 @@ async function savePersonal(event) {
         if (avatarUrl.startsWith("blob:")) URL.revokeObjectURL(avatarUrl);
         avatarUrl = URL.createObjectURL(blob);
       } else {
+        avatarLoadWarning = true;
         console.warn("Avatar saved but preview could not be refreshed:", downloadError?.message);
       }
       if (oldAvatarPath && oldAvatarPath !== uploadedPath) {
@@ -253,7 +275,7 @@ async function savePersonal(event) {
     const preview = root.dataset.previewUrl;
     if (preview) URL.revokeObjectURL(preview);
     delete root.dataset.previewUrl;
-    location.replace("./profile.html?updated=1");
+    location.replace("./profile.html?updated=1" + (avatarLoadWarning ? "&avatar=unavailable" : ""));
     return;
   } catch (error) {
     if (uploadedPath) await supabase.storage.from("zune-avatars").remove([uploadedPath]);
@@ -287,11 +309,15 @@ async function init() {
     if (profile.avatar_path) {
       const { data: blob, error: avatarError } = await supabase.storage.from("zune-avatars").download(profile.avatar_path);
       if (!avatarError && blob) avatarUrl = URL.createObjectURL(blob);
+      else avatarLoadWarning = true;
     }
 
     document.documentElement.setAttribute("data-theme", localStorage.getItem("zune_theme") || "emerald");
     render();
-    if (new URLSearchParams(location.search).get("updated") === "1") {
+    const params = new URLSearchParams(location.search);
+    if (params.get("avatar") === "unavailable" || avatarLoadWarning) {
+      showMessage("Taarifa zimehifadhiwa, lakini picha haikuweza kuonyeshwa. Jaribu kuipakia tena.", true);
+    } else if (params.get("updated") === "1") {
       showMessage("Mabadiliko yako yamehifadhiwa kikamilifu.");
     }
   } catch (error) {
