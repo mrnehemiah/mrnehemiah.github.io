@@ -665,7 +665,7 @@ function applyHybridGrouping() {
    MARK ONE AS READ
 ========================================= */
 
-async function markAsRead(notification) {
+async async function markAsRead(notification) {
   if (notification.is_read) return true;
 
   const { error } = await supabase
@@ -839,7 +839,7 @@ function setupNotificationPreview() {
    OPEN NOTIFICATION
 ========================================= */
 
-async function openNotification(notification) {
+async async function openNotification(notification) {
   const previewState = { ...notification, wasUnread: !notification.is_read };
   const marked = await markAsRead(notification);
   if (!marked) return;
@@ -896,7 +896,7 @@ async function markAllAsRead() {
    DELETE NOTIFICATION
 ========================================= */
 
-async function deleteNotification(id) {
+async async function deleteNotification(id) {
   const { error } = await supabase
     .from("notifications")
     .delete()
