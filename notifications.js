@@ -360,6 +360,15 @@ async function loadNotificationPreferences() {
   const retentionSelect = document.getElementById("z-notification-retention");
   if (soundSelect) soundSelect.value = notificationPreferences.soundProfile || "zune";
   if (retentionSelect) retentionSelect.value = String(notificationPreferences.retention || "7");
+  const privacySelect = document.getElementById("z-notification-privacy");
+  const dndStart = document.getElementById("z-notification-dnd-start");
+  const dndEnd = document.getElementById("z-notification-dnd-end");
+  if (privacySelect) privacySelect.value = notificationPreferences.privacy || "private";
+  if (dndStart) dndStart.value = notificationPreferences.dndStart || "22:00";
+  if (dndEnd) dndEnd.value = notificationPreferences.dndEnd || "07:00";
+  document.querySelectorAll("[data-notification-sound-category]").forEach(select => {
+    select.value = notificationPreferences.soundProfiles?.[select.dataset.notificationSoundCategory] || notificationPreferences.soundProfile || "zune";
+  });
 }
 async function saveNotificationPreferences() {
   const button = document.getElementById("notification-preferences-save");
@@ -368,6 +377,10 @@ async function saveNotificationPreferences() {
   document.querySelectorAll("[data-notification-setting]").forEach(input => { next[input.dataset.notificationSetting] = input.checked; });
   next.soundProfile = document.getElementById("z-notification-sound")?.value || "zune";
   next.retention = document.getElementById("z-notification-retention")?.value || "7";
+  next.privacy = document.getElementById("z-notification-privacy")?.value || "private";
+  next.dndStart = document.getElementById("z-notification-dnd-start")?.value || "22:00";
+  next.dndEnd = document.getElementById("z-notification-dnd-end")?.value || "07:00";
+  next.soundProfiles = Object.fromEntries([...document.querySelectorAll("[data-notification-sound-category]")].map(select => [select.dataset.notificationSoundCategory, select.value]));
   if (button) button.disabled = true;
   if (status) status.textContent = currentLanguage === "sw" ? "Inahifadhi..." : "Saving...";
   try {
@@ -864,7 +877,35 @@ function setupFilters() {
    SETTINGS BUTTON
 ========================================= */
 
-function setupSettings() { setupNotificationPreferences(); }
+function setupSettings() { setupNotificationPreferences(); setupSoundPreview(); }
+function setupSoundPreview() {
+  const button = document.getElementById("z-notification-sound-preview");
+  if (!button || button.dataset.bound) return;
+  button.dataset.bound = "1";
+  button.addEventListener("click", () => {
+    const profile = document.getElementById("z-notification-sound")?.value || "zune";
+    if (profile === "silent") { showMessage(currentLanguage === "sw" ? "Sauti imewekwa Silent." : "Sound profile is Silent."); return; }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) { showMessage(currentLanguage === "sw" ? "Kifaa hiki hakiungi mkono preview ya sauti." : "Sound preview is not supported on this device."); return; }
+    try {
+      const audio = new AudioContextClass();
+      const notes = profile === "classic" ? [740, 520] : profile === "soft" ? [520, 660] : [660, 880, 990];
+      notes.forEach((frequency, index) => {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = profile === "soft" ? "sine" : "triangle";
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, audio.currentTime + index * 0.13);
+        gain.gain.exponentialRampToValueAtTime(0.08, audio.currentTime + index * 0.13 + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + index * 0.13 + 0.16);
+        oscillator.connect(gain); gain.connect(audio.destination);
+        oscillator.start(audio.currentTime + index * 0.13);
+        oscillator.stop(audio.currentTime + index * 0.13 + 0.18);
+      });
+      window.setTimeout(() => audio.close().catch(() => {}), 900);
+    } catch (error) { console.warn("ZUNE sound preview:", error); }
+  });
+}
 
 /* =========================================
    REALTIME LISTENER
