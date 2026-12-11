@@ -111,13 +111,13 @@ function renderAccount() {
         ${menuRow("edit",t("Edit Profile","Edit Profile"),t("Badilisha taarifa za wasifu","Update your profile"),"./profile.html")}
         ${menuRow("pin",t("Address Book","Address Book"),t("Anwani zako za usafirishaji","Your delivery addresses"),"./addresses.html")}
       </div>
-      <div class="account-menu-group">
+      <div class="account-menu-group account-benefits-menu">
         <h2>My Benefits</h2>
-        <button class="account-menu-row account-menu-button" type="button" data-open-coupons="all">
-          <span class="account-menu-icon">${icon("gift")}</span><span class="account-menu-copy"><strong>My Coupons</strong><small>${t("Coupons na ofa zako za ZUNE","Your ZUNE coupons and offers")}</small></span><span class="account-menu-arrow">${icon("chevron")}</span>
+        <button class="account-menu-row account-menu-button" type="button" data-open-benefits="overview">
+          <span class="account-menu-icon">${icon("gift")}</span><span class="account-menu-copy"><strong>My Benefits</strong><small>${t("Zawadi, punguzo na faida zako za ZUNE","Your ZUNE rewards, savings and exclusive perks")}</small></span><span class="account-menu-arrow">${icon("chevron")}</span>
         </button>
-        <div class="account-coupon-shortcuts">
-          ${["all","available","used","expired"].map((filter,i)=>'<button type="button" data-open-coupons="' + filter + '">' + [t("Coupons zangu","My Coupons"),t("Ofa zilizopo","Available Offers"),t("Zilizotumika","Used Coupons"),t("Zilizoisha muda","Expired Coupons")][i] + '</button>').join("")}
+        <div class="account-benefit-links">
+          ${[["coupons","tag",t("My Coupons","My Coupons"),t("Coupons na ofa zako","Your coupons and offers")],["rewards","star","ZUNE Rewards",t("Pointi na zawadi zako","Your points and rewards")],["cashback","wallet","Cashback",t("Fedha zilizorejeshwa","Money returned to you")],["offers","percent",t("Exclusive Offers","Exclusive Offers"),t("Ofa maalumu za ZUNE","Special ZUNE offers")],["referrals","users",t("Referral Rewards","Referral Rewards"),t("Alika marafiki upate zawadi","Invite friends and earn rewards")],["savings","chart",t("Savings History","Savings History"),t("Historia ya akiba yako","Your savings history")]].map(([key,ico,title,sub])=>'<button type="button" data-open-benefits="'+key+'"><span>'+icon(ico)+'</span><span><strong>'+title+'</strong><small>'+sub+'</small></span><i>'+icon("chevron")+'</i></button>').join("")}
         </div>
       </div>
       <div class="account-menu-group">
@@ -153,7 +153,8 @@ function renderAccount() {
     localStorage.setItem("zune_theme", button.dataset.themeChoice);
     applyTheme();
   }));
-  root.querySelectorAll("[data-open-coupons]").forEach(button => button.addEventListener("click", () => showCoupons(button.dataset.openCoupons)));
+  root.querySelectorAll("[data-open-benefits]").forEach(button => button.addEventListener("click", () => showBenefits(button.dataset.openBenefits)));
+  root.querySelectorAll("[data-open-coupons]").forEach(button => button.addEventListener("click", () => showBenefits("coupons", button.dataset.openCoupons)));
   root.querySelector("#account-logout").addEventListener("click", logout);
   applyTheme();
 }
@@ -175,6 +176,56 @@ function showCoupons(filter) {
   panel.innerHTML = '<div class="account-coupon-head"><button type="button" id="coupons-back">← ' + t("Rudi kwenye Account","Back to Account") + '</button><span>' + icon("gift") + '</span></div><h2>' + labels[filter] + '</h2><p>' + t("Coupons zinazopatikana kwenye akaunti yako zitaonekana hapa. Ofa zinaweza kuwa na masharti na tarehe ya mwisho ya matumizi.","Coupons available to your account will appear here. Offers may include terms and an expiry date.") + '</p><div class="account-empty-coupons"><span>' + icon("tag") + '</span><strong>' + t("Hakuna coupons za kuonyesha kwa sasa","No coupons to display yet") + '</strong><small>' + t("Coupons mpya zikihusishwa na akaunti yako zitaonekana hapa.","New coupons assigned to your account will appear here.") + '</small></div>';
   panel.querySelector("#coupons-back").addEventListener("click", () => { panel.hidden = true; });
   panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function showBenefits(section="overview", couponFilter="all") {
+  activeCouponFilter = couponFilter;
+  const panel = root.querySelector("#account-coupon-view");
+  panel.hidden = false;
+  panel.innerHTML = '<div class="account-benefits-loading">Inapakia My Benefits…</div>';
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+  const labels = {overview:"My Benefits",coupons:"My Coupons",rewards:"ZUNE Rewards",cashback:"Cashback",offers:"Exclusive Offers",referrals:"Referral Rewards",savings:"Savings History"};
+  const tabs = [["overview","Overview"],["coupons","My Coupons"],["rewards","ZUNE Rewards"],["cashback","Cashback"],["offers","Offers"],["referrals","Referrals"],["savings","Savings"]];
+  const tabHtml = tabs.map(([key,label])=>'<button type="button" data-benefit-tab="'+key+'" class="'+(section===key?'active':'')+'">'+label+'</button>').join("");
+  const money = value => "TZS " + Number(value||0).toLocaleString("en-TZ",{maximumFractionDigits:0});
+  const date = value => value ? new Date(value).toLocaleDateString(lang==="en"?"en-TZ":"sw-TZ",{day:"numeric",month:"short",year:"numeric"}) : "—";
+  const empty = (title,desc) => '<div class="account-benefit-empty"><span>'+icon("gift")+'</span><strong>'+title+'</strong><small>'+desc+'</small></div>';
+  try {
+    const [accountResult, ledgerResult, couponResult, redemptionResult, referralResult, codeResult] = await Promise.all([
+      supabase.from("zune_reward_accounts").select("points_balance,lifetime_points").eq("user_id",user.id).maybeSingle(),
+      supabase.from("zune_reward_ledger").select("points,source_type,description,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(30),
+      supabase.from("coupons").select("id,code,description,discount_type,discount_value,min_order_amount,max_discount_amount,starts_at,expires_at,status,coupon_scope").eq("status","active").order("expires_at",{ascending:true}).limit(100),
+      supabase.from("coupon_redemptions").select("id,coupon_id,discount_amount,created_at,refunded_at,coupons(code,discount_type,discount_value,expires_at)").eq("buyer_id",user.id).order("created_at",{ascending:false}).limit(100),
+      supabase.from("zune_referrals").select("id,status,created_at,rewarded_at").eq("referrer_id",user.id).order("created_at",{ascending:false}).limit(100),
+      supabase.rpc("zune_create_referral_code")
+    ]);
+    for (const result of [ledgerResult,couponResult,redemptionResult,referralResult,codeResult]) if(result.error) throw result.error;
+    const account=accountResult.data||{points_balance:0,lifetime_points:0};
+    const ledger=ledgerResult.data||[], coupons=couponResult.data||[], redemptions=redemptionResult.data||[], referrals=referralResult.data||[];
+    const now=Date.now();
+    const available=coupons.filter(c=>c.coupon_scope==="platform" && new Date(c.starts_at).getTime()<=now && (!c.expires_at||new Date(c.expires_at).getTime()>now));
+    const expired=redemptions.filter(r=>r.coupons?.expires_at && new Date(r.coupons.expires_at).getTime()<=now);
+    const used=redemptions.filter(r=>!r.refunded_at);
+    const discount=c=>c.discount_type==="percentage"?Number(c.discount_value)+"% OFF":money(c.discount_value)+" OFF";
+    const couponCards=list=>list.map(c=>'<article class="account-benefit-coupon"><div><b>'+esc(c.code||"ZUNE OFFER")+'</b><span>'+esc(c.discount_type==="percentage"?Number(c.discount_value)+"% OFF":money(c.discount_value)+" OFF")+'</span></div><p>'+esc(c.description||"ZUNE Marketplace offer")+'</p><small>Minimum order: '+money(c.min_order_amount)+' · Expires: '+date(c.expires_at)+'</small></article>').join("");
+    const ledgerRows=ledger.map(x=>'<div class="account-benefit-ledger"><span class="account-ledger-icon">'+icon(x.points>0?"plus":"minus")+'</span><span><b>'+esc(x.description)+'</b><small>'+esc(x.source_type.replaceAll("_"," "))+' · '+date(x.created_at)+'</small></span><strong class="'+(x.points>0?"positive":"negative")+'">'+(x.points>0?"+":"")+Number(x.points).toLocaleString()+' pts</strong></div>').join("");
+    let content="";
+    if(section==="overview") content='<div class="account-benefit-balance"><small>ZUNE REWARDS BALANCE</small><strong>'+Number(account.points_balance||0).toLocaleString()+' <em>Points</em></strong><span>Lifetime earned: '+Number(account.lifetime_points||0).toLocaleString()+' points</span></div><div class="account-benefit-stats"><div><b>'+available.length+'</b><small>Available offers</small></div><div><b>'+used.length+'</b><small>Coupons used</small></div><div><b>'+referrals.filter(x=>x.status==="rewarded").length+'</b><small>Successful referrals</small></div></div><div class="account-benefit-grid">'+tabs.slice(1).map(([key,label])=>'<button type="button" data-benefit-tab="'+key+'"><strong>'+label+'</strong><small>View your '+label.toLowerCase()+'</small>'+icon("chevron")+'</button>').join("")+'</div>';
+    if(section==="coupons") content='<div class="account-coupon-filters">'+[["all","My Coupons"],["available","Available Offers"],["used","Used Coupons"],["expired","Expired Coupons"]].map(([key,label])=>'<button type="button" data-coupon-filter="'+key+'" class="'+(couponFilter===key?'active':'')+'">'+label+'</button>').join("")+'</div>'+(couponFilter==="used"?(used.length?couponCards(used.map(r=>({...r.coupons,code:r.coupons?.code||"Used coupon",description:"Saved "+money(r.discount_amount),expires_at:r.coupons?.expires_at}))):empty("No used coupons yet","Coupons you use at checkout will appear here.")):couponFilter==="expired"?(expired.length?couponCards(expired.map(r=>({...r.coupons,description:"Expired coupon"}))):empty("No expired coupons","Expired coupons linked to your account will appear here.")):(available.length?couponCards(available):empty("No available coupons","New ZUNE offers will appear here when available.")));
+    if(section==="rewards") content='<div class="account-benefit-balance"><small>ZUNE REWARDS BALANCE</small><strong>'+Number(account.points_balance||0).toLocaleString()+' <em>Points</em></strong><span>Lifetime earned: '+Number(account.lifetime_points||0).toLocaleString()+' points</span></div><div class="account-benefit-note"><b>How you earn points</b><p>Points are credited after an eligible order is marked Completed. Cancelled orders do not earn points.</p><p>Redeeming points for coupons will appear here once the reward conversion rate and checkout redemption are enabled by ZUNE Admin.</p></div><h3>Points History</h3>'+(ledgerRows||empty("No points activity yet","Your earned and used points will appear here."));
+    if(section==="cashback") content=empty("Cashback is not active yet","Cashback balances and transactions will appear here once ZUNE enables the cashback programme.");
+    if(section==="offers") content=available.length?couponCards(available):empty("No exclusive offers yet","Special offers from ZUNE will appear here.");
+    if(section==="referrals") content='<div class="account-referral-card"><small>YOUR REFERRAL CODE</small><strong>'+esc(codeResult.data||"")+'</strong><button type="button" id="copy-referral-code">Copy code</button><p>Invite a friend. Referral rewards are credited after their first eligible completed order, subject to ZUNE programme rules.</p></div><div class="account-benefit-stats"><div><b>'+referrals.length+'</b><small>Invited friends</small></div><div><b>'+referrals.filter(x=>x.status==="rewarded").length+'</b><small>Rewarded</small></div><div><b>'+referrals.filter(x=>x.status==="pending").length+'</b><small>Pending</small></div></div>';
+    if(section==="savings") content=empty("Savings history will appear here","Verified coupon discounts and cashback credits will be listed here when recorded at checkout.");
+    panel.innerHTML='<div class="account-coupon-head"><button type="button" id="benefits-back">← '+t("Rudi kwenye Account","Back to Account")+'</button><span>'+icon("gift")+'</span></div><h2>'+labels[section]+'</h2><div class="account-benefit-tabs">'+tabHtml+'</div><div class="account-benefit-content">'+content+'</div>';
+    panel.querySelector("#benefits-back").addEventListener("click",()=>{panel.hidden=true;});
+    panel.querySelectorAll("[data-benefit-tab]").forEach(b=>b.addEventListener("click",()=>showBenefits(b.dataset.benefitTab,"all")));
+    panel.querySelectorAll("[data-coupon-filter]").forEach(b=>b.addEventListener("click",()=>showBenefits("coupons",b.dataset.couponFilter)));
+    panel.querySelector("#copy-referral-code")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(codeResult.data);notify("Referral code copied.");}catch{notify("Unable to copy referral code.");}});
+  } catch(error) {
+    panel.innerHTML='<div class="account-coupon-head"><button type="button" id="benefits-back">← '+t("Rudi kwenye Account","Back to Account")+'</button></div><h2>'+labels[section]+'</h2><div class="account-error"><p>'+esc(error.message||"Could not load benefits.")+'</p><button type="button" id="benefits-retry">Try again</button></div>';
+    panel.querySelector("#benefits-back").addEventListener("click",()=>{panel.hidden=true;});
+    panel.querySelector("#benefits-retry").addEventListener("click",()=>showBenefits(section,couponFilter));
+  }
 }
 async function logout() {
   const button = root.querySelector("#account-logout");
