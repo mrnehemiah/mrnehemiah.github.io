@@ -240,12 +240,10 @@ function notificationIconMarkup(type) {
 
 async function cleanupExpiredReadNotifications() {
   if (!currentUser) return;
-  const key = "zune_notification_retention:" + currentUser.id;
-  const allowed = [1,2,3,4,5,6,7,30,90];
-  const raw = localStorage.getItem(key);
+  const raw = String(notificationPreferences.retention ?? "7");
   if (raw === "off") return;
-  const saved = Number(raw || 7);
-  const days = allowed.includes(saved) ? saved : 7;
+  const days = Number(raw);
+  if (!Number.isFinite(days) || days < 1 || days > 365) return;
   const cutoff = new Date(Date.now() - days * 86400000).toISOString();
   const { error } = await supabase
     .from("notifications")
@@ -308,26 +306,16 @@ async function loadNotifications() {
   renderNotifications();
 }
 
-function notificationGroup(notification) {
-  const type = String(notification.type || "").toLowerCase();
-  const orderTypes = ["order","new_order","order_update","payment","refund","wallet","wallet_update","wallet_transaction","commission"];
-  const messageTypes = ["message","review","comment","like","follow","reel","reels","reel_like","reel_comment"];
-  const storeTypes = ["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"];
-  const promotionTypes = ["promotion","promotions","coupon","offer"];
-  if (orderTypes.includes(type)) return "orders";
-  if (messageTypes.includes(type)) return "messages";
-  if (storeTypes.includes(type)) return "stores";
-  if (promotionTypes.includes(type)) return "promotions";
-  return "account";
-}
 function notificationCategory(notification) {
   const type = String(notification.type || "").toLowerCase();
-  if (["order","new_order","order_update","payment","refund","commission"].includes(type)) return "orders";
-  if (["wallet","wallet_update","wallet_transaction","security","login","device_login","new_device_login","password_change","account_security","account"].includes(type)) return "account";
-  if (["message","review","comment","like","follow","reel","reels","reel_like","reel_comment"].includes(type)) return "messages";
-  if (["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"].includes(type)) return "stores";
-  if (["promotion","promotions","coupon","offer"].includes(type)) return "promotions";
+  if (/^(order|new_order|order_|payment|refund|commission|driver_delivery_|delivery_order)/.test(type)) return "orders";
+  if (/^(message|chat|review|comment|like|follow|reel)/.test(type)) return "messages";
+  if (/^(seller_application|seller_approved|seller_rejected|store|store_|status_)/.test(type)) return "stores";
+  if (/^(promotion|promotions|coupon|offer|campaign|sponsored)/.test(type)) return "promotions";
   return "account";
+}
+function notificationGroup(notification) {
+  return notificationCategory(notification);
 }
 function notificationPreferenceEnabled(notification) {
   const type = String(notification.type || "").toLowerCase();
@@ -977,7 +965,10 @@ function setupSoundPreview() {
   if (!button || button.dataset.bound) return;
   button.dataset.bound = "1";
   button.addEventListener("click", () => {
-    const profile = document.getElementById("z-notification-sound")?.value || "zune";
+    const category = document.querySelector("[data-notification-sound-category]:focus")?.dataset.notificationSoundCategory;
+    const profile = category
+      ? (document.querySelector('[data-notification-sound-category="' + category + '"]')?.value || "zune")
+      : (document.getElementById("z-notification-sound")?.value || "zune");
     if (profile === "silent") { showMessage(currentLanguage === "sw" ? "Sauti imewekwa Silent." : "Sound profile is Silent."); return; }
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) { showMessage(currentLanguage === "sw" ? "Kifaa hiki hakiungi mkono preview ya sauti." : "Sound preview is not supported on this device."); return; }
@@ -1005,6 +996,55 @@ function setupSoundPreview() {
    REALTIME LISTENER
 ========================================= */
 
+function isZuneDndActive(now = new Date()) {
+  if (notificationPreferences.dnd !== true) return false;
+  const start = String(notificationPreferences.dndStart || "22:00");
+  const end = String(notificationPreferences.dndEnd || "07:00");
+  const toMinutes = value => {
+    const match = /^(\d{2}):(\d{2})$/.exec(value);
+    return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+  };
+  const startMinutes = toMinutes(start), endMinutes = toMinutes(end);
+  if (startMinutes === null || endMinutes === null || startMinutes === endMinutes) return true;
+  const current = now.getHours() * 60 + now.getMinutes();
+  return startMinutes < endMinutes
+    ? current >= startMinutes && current < endMinutes
+    : current >= startMinutes || current < endMinutes;
+}
+function playIncomingNotificationAlert(notification) {
+  if (notificationPreferences.sound === false && notificationPreferences.vibration === false) return;
+  const type = String(notification.type || "").toLowerCase();
+  const critical = type.startsWith("security") || /^(payment|order|refund)/.test(type) || notification.data?.priority === "critical";
+  if (isZuneDndActive() && !(critical && notificationPreferences.emergencyExceptions !== false)) return;
+  if (notificationPreferences.sound !== false) {
+    const category = notificationCategory(notification);
+    const profile = notificationPreferences.soundProfiles?.[category] || notificationPreferences.soundProfile || "zune";
+    if (profile !== "silent") {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        try {
+          const audio = new AudioContextClass();
+          const notes = profile === "classic" ? [740, 520] : profile === "soft" ? [520, 660] : [660, 880, 990];
+          notes.forEach((frequency, index) => {
+            const oscillator = audio.createOscillator(), gain = audio.createGain();
+            oscillator.type = profile === "soft" ? "sine" : "triangle";
+            oscillator.frequency.value = frequency;
+            gain.gain.setValueAtTime(0.0001, audio.currentTime + index * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.055, audio.currentTime + index * 0.12 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + index * 0.12 + 0.14);
+            oscillator.connect(gain); gain.connect(audio.destination);
+            oscillator.start(audio.currentTime + index * 0.12);
+            oscillator.stop(audio.currentTime + index * 0.12 + 0.16);
+          });
+          window.setTimeout(() => audio.close().catch(() => {}), 800);
+        } catch (error) { console.warn("ZUNE notification sound:", error); }
+      }
+    }
+  }
+  if (notificationPreferences.vibration !== false && navigator.vibrate) {
+    try { navigator.vibrate(critical ? [90, 45, 90] : [55]); } catch (_) {}
+  }
+}
 function setupRealtime() {
   if (!currentUser) return;
 
@@ -1031,6 +1071,7 @@ function setupRealtime() {
 
         if (!exists) {
           notifications.unshift(newNotification);
+          if (notificationPreferenceEnabled(newNotification)) playIncomingNotificationAlert(newNotification);
 
           notifications = notifications.slice(0, 100);
 
