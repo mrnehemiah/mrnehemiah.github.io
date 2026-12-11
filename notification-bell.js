@@ -264,8 +264,8 @@ function showPriorityAlert(notification) {
   if (!notification || document.visibilityState !== "visible") return;
   const type = String(notification.type || "").toLowerCase();
   const group = notificationGroup(type);
-  if (notificationPreferences[group] === false) return;
   const security = type.startsWith("security") || ["account_locked","account_password_changed","account_password_reset"].includes(type);
+  if (notificationPreferences[group] === false && !security) return;
   const priority = String(notification.data?.priority || "").toLowerCase();
   const important = security || ["critical","high"].includes(priority) || group === "orders" || type.startsWith("driver_delivery_");
   if (!important || (isQuietHours() && !security)) return;
@@ -282,7 +282,12 @@ function showPriorityAlert(notification) {
   const body = notification.body_sw || notification.body_en || "Una taarifa mpya muhimu.";
   banner.querySelector("strong").textContent = title;
   banner.querySelector("small").textContent = body;
-  banner.onclick = () => { window.location.href = notification.action_url || "./notifications.html"; };
+  banner.onclick = () => {
+    try {
+      const target = new URL(notification.action_url || "./notifications.html", window.location.origin);
+      window.location.href = target.origin === window.location.origin ? target.href : "./notifications.html";
+    } catch { window.location.href = "./notifications.html"; }
+  };
   banner.classList.add("show");
   window.clearTimeout(banner._hideTimer);
   banner._hideTimer = window.setTimeout(() => banner.classList.remove("show"), 6500);
