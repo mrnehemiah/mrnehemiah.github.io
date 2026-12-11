@@ -47,9 +47,15 @@
     }
     root.dataset.transition = config.transition || 'zoom';
   };
+  let durationDone = false;
+  let appReady = window.__zuneSplashAppReady === true;
+  const maybeFinish = () => { if (durationDone && appReady) finish(); };
+  window.addEventListener('zune:splash-app-ready', () => { appReady = true; maybeFinish(); }, {once:true});
+  window.addEventListener('zune:app-ready', () => { appReady = true; maybeFinish(); }, {once:true});
   const reveal = () => {
     const duration = Math.max(2500, Math.min(12000, Number(config.duration_ms)||6000));
-    window.setTimeout(finish, duration);
+    trySound();
+    window.setTimeout(() => { durationDone = true; maybeFinish(); }, duration);
   };
   // Supabase public read only. The database policy exposes only the active config.
   fetch('https://rpkogiieegqgxqbzwxwo.supabase.co/rest/v1/zune_splash_settings?id=eq.1&select=config', {
@@ -64,8 +70,8 @@
     audio.dataset.started = '1';
     audio.play().catch(() => { audio.dataset.started = ''; });
   };
-  root.addEventListener('pointerdown', trySound, {once:true});
-  root.addEventListener('touchstart', trySound, {once:true, passive:true});
+  root.addEventListener('pointerdown', trySound);
+  root.addEventListener('touchstart', trySound, {passive:true});
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') trySound(); });
   apply(defaults);
 })();
