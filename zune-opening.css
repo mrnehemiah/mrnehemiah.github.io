@@ -1,8 +1,8 @@
 #zune-splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#101a42,#6a1b9a,#007c91,#101a42);background-size:240% 240%;animation:zuneGradient 7s ease infinite;color:#fff;isolation:isolate}
-#zune-splash .zune-splash-bg{position:absolute;inset:0;z-index:-2;background:inherit;overflow:hidden}
+#zune-splash .zune-splash-bg{position:absolute;inset:0;z-index:0;background:inherit;overflow:hidden}
 #zune-splash .zune-splash-media{width:100%;height:100%;object-fit:cover}
-#zune-splash:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 45%,#ffffff18,transparent 45%),linear-gradient(180deg,#06091d30,#05081780)}
-#zune-splash .zune-splash-stage{width:min(88vw,440px);display:grid;justify-items:center;gap:17px;text-align:center;animation:zuneStageIn .8s cubic-bezier(.2,.8,.2,1) both}
+#zune-splash:after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 45%,#ffffff18,transparent 45%),linear-gradient(180deg,#06091d30,#05081780)}
+#zune-splash .zune-splash-stage{width:min(88vw,440px);position:relative;z-index:2;display:grid;justify-items:center;gap:17px;text-align:center;animation:zuneStageIn .8s cubic-bezier(.2,.8,.2,1) both}
 #zune-splash .zune-splash-art{width:min(64vw,260px);aspect-ratio:1;position:relative;display:grid;place-items:center}
 #zune-splash .zune-splash-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #zune-splash .zune-splash-art path{fill:none;stroke:url(#zuneSpectrum);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:360;stroke-dashoffset:360;filter:drop-shadow(0 0 7px #fff9);animation:zuneDraw 1.65s cubic-bezier(.5,0,.2,1) forwards}
@@ -19,3 +19,7 @@
 #zune-splash.zune-splash-exit{animation:zuneZoomOut .7s cubic-bezier(.2,.7,.2,1) forwards;pointer-events:none}
 @keyframes zuneDraw{to{stroke-dashoffset:0}}@keyframes zuneGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes zuneStageIn{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}@keyframes zuneBrandGlow{from{filter:drop-shadow(0 0 4px #fff5)}to{filter:drop-shadow(0 0 22px #fff)}}@keyframes zuneLetterGlow{from{color:#fff;text-shadow:0 0 5px #fff5}to{color:#fff;text-shadow:0 0 18px #fff,0 0 32px #ff63c8}}@keyframes zuneProgress{to{transform:scaleX(1)}}@keyframes zuneZoomOut{to{opacity:0;transform:scale(3.2);visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#zune-splash,#zune-splash *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+#zune-splash[data-transition="fade"].zune-splash-exit{animation:zuneFadeOut .7s ease forwards}
+#zune-splash[data-transition="direct"].zune-splash-exit{animation:none;opacity:0;visibility:hidden}
+@keyframes zuneFadeOut{to{opacity:0;visibility:hidden}}
