@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
+import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js?v=20261212-preferences-v2";
 
 const root = document.getElementById("account-root");
 const lang = localStorage.getItem("zune_language") === "en" ? "en" : "sw";
@@ -9,6 +10,68 @@ let profile = {};
 let avatarUrl = "";
 let profileExpanded = false;
 let activeCouponFilter = "all";
+let preferenceSaveQueue = Promise.resolve();
+const FONT_OPTIONS = [
+  ["inter","Inter"],["dm-sans","DM Sans"],["poppins","Poppins"],["roboto","Roboto"],
+  ["montserrat","Montserrat"],["nunito","Nunito"],["nunito-sans","Nunito Sans"],["open-sans","Open Sans"],
+  ["lato","Lato"],["ubuntu","Ubuntu"],["rubik","Rubik"],["raleway","Raleway"],
+  ["outfit","Outfit"],["plus-jakarta-sans","Plus Jakarta Sans"],["manrope","Manrope"],
+  ["work-sans","Work Sans"],["source-sans-3","Source Sans 3"],["fira-sans","Fira Sans"],
+  ["barlow","Barlow"],["mulish","Mulish"],["karla","Karla"],["quicksand","Quicksand"],
+  ["lexend","Lexend"],["archivo","Archivo"],["oswald","Oswald"],["merriweather","Merriweather"],
+  ["playfair-display","Playfair Display"],["lora","Lora"],["libre-baskerville","Libre Baskerville"],
+  ["noto-sans","Noto Sans"],["arial","Arial"],["system","System Default"]
+];
+const readAppearance = () => ({
+  fontFamily: localStorage.getItem("zune_font_family") || "inter",
+  fontSize: localStorage.getItem("zune_font_size") || "medium",
+  fontWeight: localStorage.getItem("zune_font_weight") || "normal",
+  letterSpacing: localStorage.getItem("zune_letter_spacing") || "normal"
+});
+function applyPreferences() {
+  applyTheme();
+  window.dispatchEvent(new CustomEvent("zune:preferences-changed"));
+}
+function persistAppearance(patch) {
+  preferenceSaveQueue = preferenceSaveQueue.then(async () => {
+    if (user?.id) await saveAccountPreferenceSection(supabase, user.id, "appearance", patch);
+  }).catch(error => {
+    console.warn("ZUNE preferences save:", error?.message || error);
+    notify(t("Mipangilio imehifadhiwa kwenye kifaa; usawazishaji wa akaunti haukufaulu.","Settings are saved on this device; account sync could not complete."));
+  });
+  return preferenceSaveQueue;
+}
+function languageControls() {
+  const selected = localStorage.getItem("zune_language") === "en" ? "en" : "sw";
+  return '<div class="account-language-controls" role="group" aria-label="Language">' +
+    [["sw","🇹🇿 Kiswahili"],["en","English"]].map(([value,label]) =>
+      '<button type="button" data-language-choice="' + value + '" class="' + (selected === value ? "selected" : "") + '" aria-pressed="' + (selected === value) + '">' + label + '</button>'
+    ).join("") + '</div>';
+}
+function fontControls() {
+  const prefs = readAppearance();
+  const sizes = [["small",t("Ndogo","Small")],["medium",t("Wastani","Medium")],["large",t("Kubwa","Large")],["xlarge",t("Kubwa zaidi","Extra Large")],["maximum",t("Kiwango cha juu","Maximum")]];
+  const weights = [["normal",t("Kawaida","Regular")],["medium",t("Wastani","Medium")],["bold",t("Nzito","Bold")]];
+  const spacing = [["tight",t("Finyo","Tight")],["normal",t("Kawaida","Normal")],["wide",t("Pana","Wide")]];
+  return '<div class="account-font-panel" id="account-font-panel">' +
+    '<div class="account-font-heading"><div><strong>' + t("Chagua aina ya font","Choose a font family") + '</strong><small>' + t("Font itatumika kwenye kurasa zote za Marketplace.","The selected font applies across Marketplace pages.") + '</small></div><span class="account-font-aa">Aa</span></div>' +
+    '<div class="account-font-grid">' + FONT_OPTIONS.map(([id,label]) =>
+      '<button type="button" class="account-font-option ' + (prefs.fontFamily === id ? "selected" : "") + '" data-font-family="' + id + '" aria-pressed="' + (prefs.fontFamily === id) + '" style="--font-sample:' + (id === "system" ? "system-ui" : id.replace(/-/g," ")) + '"><span class="account-font-sample" style="font-family:' + (id === "system" ? "system-ui" : id.replace(/-/g," ")) + '">Aa</span><span>' + label + '</span><i></i></button>'
+    ).join("") + '</div>' +
+    '<div class="account-font-subsection"><strong>' + t("Ukubwa wa maandishi","Text size") + '</strong><div class="account-choice-row">' + sizes.map(([id,label]) =>
+      '<button type="button" data-font-size="' + id + '" class="' + (prefs.fontSize === id ? "selected" : "") + '" aria-pressed="' + (prefs.fontSize === id) + '">' + label + '</button>'
+    ).join("") + '</div></div>' +
+    '<div class="account-font-subsection"><strong>' + t("Uzito wa maandishi","Font weight") + '</strong><div class="account-choice-row">' + weights.map(([id,label]) =>
+      '<button type="button" data-font-weight="' + id + '" class="' + (prefs.fontWeight === id ? "selected" : "") + '" aria-pressed="' + (prefs.fontWeight === id) + '">' + label + '</button>'
+    ).join("") + '</div></div>' +
+    '<div class="account-font-subsection"><strong>' + t("Nafasi kati ya herufi","Letter spacing") + '</strong><div class="account-choice-row">' + spacing.map(([id,label]) =>
+      '<button type="button" data-letter-spacing="' + id + '" class="' + (prefs.letterSpacing === id ? "selected" : "") + '" aria-pressed="' + (prefs.letterSpacing === id) + '">' + label + '</button>'
+    ).join("") + '</div></div>' +
+    '<div class="account-font-preview"><small>' + t("MUONEKANO WA MFANO","LIVE PREVIEW") + '</small><strong>' + t("Karibu ZUNE Marketplace","Welcome to ZUNE Marketplace") + '</strong><span>' + t("Nunua na uuze kwa urahisi. Chagua unachopenda.","Buy and sell with ease. Choose what you love.") + '</span></div>' +
+    '<button type="button" class="account-font-reset" id="account-font-reset">' + t("Rudisha mipangilio ya awali","Reset typography") + '</button>' +
+    '<p class="account-font-status" id="account-font-status" role="status">' + t("Mabadiliko yanatumika kwenye Marketplace nzima.","Changes apply across the Marketplace.") + '</p>' +
+  '</div>';
+}
 
 const paths = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -127,9 +190,12 @@ function renderAccount() {
       </div>
       <div class="account-menu-group">
         <h2>Preferences</h2>
-        ${menuRow("globe",t("Language","Language"),t("Kiswahili / English","Kiswahili / English"),"./account-services.html")}
+        <div class="account-theme-row"><span class="account-menu-icon">${icon("globe")}</span><span class="account-menu-copy"><strong>${t("Language","Language")}</strong><small>${t("Kiswahili / English","Kiswahili / English")}</small></span></div>
+        ${languageControls()}
         <div class="account-theme-row"><span class="account-menu-icon">${icon("settings")}</span><span class="account-menu-copy"><strong>Appearance / Theme</strong><small>${t("Automatic au chagua mwenyewe","Automatic or choose manually")}</small></span></div>
         ${themeControls()}
+        <div class="account-font-entry"><span class="account-menu-icon">${icon("type")}</span><span class="account-menu-copy"><strong>Font & Text Size</strong><small>${t("Badilisha font na ukubwa wa maandishi kwenye ZUNE nzima","Change fonts and text size across all of ZUNE")}</small></span></div>
+        ${fontControls()}
       </div>
       <div class="account-menu-group">
         <h2>Security</h2>
@@ -156,8 +222,54 @@ function renderAccount() {
   });
   root.querySelectorAll("[data-theme-choice]").forEach(button => button.addEventListener("click", () => {
     localStorage.setItem("zune_theme", button.dataset.themeChoice);
-    applyTheme();
+    applyPreferences();
+    persistAppearance({ theme: button.dataset.themeChoice });
   }));
+  root.querySelectorAll("[data-language-choice]").forEach(button => button.addEventListener("click", async () => {
+    const next = button.dataset.languageChoice;
+    if (!["sw","en"].includes(next) || next === (localStorage.getItem("zune_language") || "sw")) return;
+    localStorage.setItem("zune_language", next);
+    await persistAppearance({ language: next });
+    location.reload();
+  }));
+  const updateTypography = (key, value, storageKey, selector) => {
+    localStorage.setItem(storageKey, value);
+    applyPreferences();
+    root.querySelectorAll(selector).forEach(button => {
+      const selected = button.dataset[key] === value;
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    const status = root.querySelector("#account-font-status");
+    if (status) status.textContent = t("Mabadiliko yametumika kwenye Marketplace nzima.","Your changes are active across the Marketplace.");
+    persistAppearance({ [key]: value });
+  };
+  root.querySelectorAll("[data-font-family]").forEach(button => button.addEventListener("click", () =>
+    updateTypography("fontFamily", button.dataset.fontFamily, "zune_font_family", "[data-font-family]")));
+  root.querySelectorAll("[data-font-size]").forEach(button => button.addEventListener("click", () =>
+    updateTypography("fontSize", button.dataset.fontSize, "zune_font_size", "[data-font-size]")));
+  root.querySelectorAll("[data-font-weight]").forEach(button => button.addEventListener("click", () =>
+    updateTypography("fontWeight", button.dataset.fontWeight, "zune_font_weight", "[data-font-weight]")));
+  root.querySelectorAll("[data-letter-spacing]").forEach(button => button.addEventListener("click", () =>
+    updateTypography("letterSpacing", button.dataset.letterSpacing, "zune_letter_spacing", "[data-letter-spacing]")));
+  root.querySelector("#account-font-reset")?.addEventListener("click", () => {
+    const defaults = { fontFamily:"inter", fontSize:"medium", fontWeight:"normal", letterSpacing:"normal" };
+    localStorage.setItem("zune_font_family", defaults.fontFamily);
+    localStorage.setItem("zune_font_size", defaults.fontSize);
+    localStorage.setItem("zune_font_weight", defaults.fontWeight);
+    localStorage.setItem("zune_letter_spacing", defaults.letterSpacing);
+    applyPreferences();
+    root.querySelectorAll("[data-font-family],[data-font-size],[data-font-weight],[data-letter-spacing]").forEach(button => {
+      const key = button.hasAttribute("data-font-family") ? "fontFamily" : button.hasAttribute("data-font-size") ? "fontSize" : button.hasAttribute("data-font-weight") ? "fontWeight" : "letterSpacing";
+      const value = button.dataset.fontFamily || button.dataset.fontSize || button.dataset.fontWeight || button.dataset.letterSpacing;
+      const selected = value === defaults[key];
+      button.classList.toggle("selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    persistAppearance(defaults);
+    const status = root.querySelector("#account-font-status");
+    if (status) status.textContent = t("Mipangilio ya awali imerejeshwa.","Default typography has been restored.");
+  });
   root.querySelectorAll("[data-open-benefits]").forEach(button => button.addEventListener("click", () => showBenefits(button.dataset.openBenefits)));
   root.querySelectorAll("[data-open-coupons]").forEach(button => button.addEventListener("click", () => showBenefits("coupons", button.dataset.openCoupons)));
   root.querySelector("#account-logout").addEventListener("click", logout);
@@ -267,6 +379,19 @@ async function init() {
     .eq("id", user.id).maybeSingle();
   if (error) throw error;
   profile = data || {};
+  try {
+    const saved = await loadAccountPreferences(supabase, user.id);
+    const appearance = saved.appearance && typeof saved.appearance === "object" ? saved.appearance : {};
+    if (["sw","en"].includes(appearance.language)) localStorage.setItem("zune_language", appearance.language);
+    if (["system","light","dark"].includes(appearance.theme)) localStorage.setItem("zune_theme", appearance.theme);
+    if (FONT_OPTIONS.some(([id]) => id === appearance.fontFamily)) localStorage.setItem("zune_font_family", appearance.fontFamily);
+    if (["small","medium","large","xlarge","maximum"].includes(appearance.fontSize)) localStorage.setItem("zune_font_size", appearance.fontSize);
+    if (["normal","medium","bold"].includes(appearance.fontWeight)) localStorage.setItem("zune_font_weight", appearance.fontWeight);
+    if (["tight","normal","wide"].includes(appearance.letterSpacing)) localStorage.setItem("zune_letter_spacing", appearance.letterSpacing);
+    applyPreferences();
+  } catch (preferenceError) {
+    console.warn("ZUNE account preferences load:", preferenceError?.message || preferenceError);
+  }
   if (profile.avatar_path) {
     const { data: blob, error: avatarError } = await supabase.storage.from("zune-avatars").download(profile.avatar_path);
     if (!avatarError && blob) avatarUrl = URL.createObjectURL(blob);
