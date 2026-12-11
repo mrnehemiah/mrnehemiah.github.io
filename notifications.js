@@ -520,6 +520,7 @@ function renderNotifications() {
       (notification.is_read ? "" : " unread");
 
     item.dataset.id = notification.id;
+    item.dataset.category = notificationCategory(notification);
 
     const title =
       currentLanguage === "en"
@@ -570,9 +571,34 @@ function renderNotifications() {
     item.setAttribute("role", "button");
     item.setAttribute("aria-label", (title || "ZUNE") + (notification.is_read ? "" : ", unread"));
     item.addEventListener("click", (event) => {
-      if (event.target.closest(".z-notification-more")) return;
+      if (event.target.closest(".z-notification-more") || item.dataset.skipClick === "1") return;
       openNotification(notification);
     });
+    let gesture = null;
+    item.addEventListener("pointerdown", event => {
+      if (event.target.closest("button")) return;
+      gesture = { x: event.clientX, y: event.clientY, at: Date.now() };
+    });
+    item.addEventListener("pointerup", event => {
+      if (!gesture) return;
+      const deltaX = event.clientX - gesture.x;
+      const elapsed = Date.now() - gesture.at;
+      gesture = null;
+      if (elapsed >= 600 && Math.abs(deltaX) < 45) {
+        item.dataset.skipClick = "1";
+        openNotification(notification);
+        window.setTimeout(() => { delete item.dataset.skipClick; }, 0);
+      } else if (deltaX <= -70) {
+        item.dataset.skipClick = "1";
+        deleteNotification(notification.id);
+        window.setTimeout(() => { delete item.dataset.skipClick; }, 0);
+      } else if (deltaX >= 70) {
+        item.dataset.skipClick = "1";
+        markAsRead(notification);
+        window.setTimeout(() => { delete item.dataset.skipClick; }, 0);
+      }
+    });
+    item.addEventListener("pointercancel", () => { gesture = null; });
     item.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openNotification(notification); }
     });
@@ -594,6 +620,23 @@ function renderNotifications() {
     });
     item.appendChild(more);
     list.appendChild(item);
+  });
+  applyHybridGrouping();
+}
+function applyHybridGrouping() {
+  if (notificationPreferences.grouping === false) return;
+  const labels = { messages: currentLanguage === "sw" ? "Ujumbe" : "Messages", stores: currentLanguage === "sw" ? "Maduka" : "Stores", promotions: currentLanguage === "sw" ? "Ofa na matangazo" : "Offers & promotions" };
+  ["messages","stores","promotions"].forEach(category => {
+    const cards = [...list.querySelectorAll('.z-notification-item[data-category="' + category + '"]')];
+    if (cards.length < 2) return;
+    const group = document.createElement("details");
+    group.className = "z-notification-group";
+    const summary = document.createElement("summary");
+    const unread = cards.filter(card => card.classList.contains("unread")).length;
+    summary.textContent = labels[category] + " · " + cards.length + (unread ? " · " + unread + (currentLanguage === "sw" ? " mpya" : " unread") : "");
+    group.appendChild(summary);
+    list.insertBefore(group, cards[0]);
+    cards.forEach(card => group.appendChild(card));
   });
 }
 
