@@ -86,7 +86,7 @@ function renderAccount() {
         <a class="account-quick-action" href="./orders.html"><span>${icon("package")}</span><strong>My Orders</strong></a>
         <a class="account-quick-action" href="./wallet.html"><span>${icon("wallet")}</span><strong>Wallet</strong></a>
         <a class="account-quick-action" href="./index.html?tab=saved"><span>${icon("heart")}</span><strong>Wishlist</strong></a>
-        <a class="account-quick-action" href="./profile.html"><span>${icon("pin")}</span><strong>Address Book</strong></a>
+        <a class="account-quick-action" href="./addresses.html"><span>${icon("pin")}</span><strong>Address Book</strong></a>
         <a class="account-quick-action" href="./account.html?section=reviews"><span>${icon("star")}</span><strong>My Reviews</strong></a>
         <a class="account-quick-action" href="./support.html"><span>${icon("support")}</span><strong>Support</strong></a>
       </div>
