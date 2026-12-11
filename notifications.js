@@ -289,7 +289,7 @@ async function loadNotifications() {
     `)
     .eq("user_id", currentUser.id)
     .order("created_at", { ascending: false })
-    .limit(100);
+    .limit(500);
 
   list.setAttribute("aria-busy", "false");
 
