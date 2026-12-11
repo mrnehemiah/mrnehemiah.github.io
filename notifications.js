@@ -196,7 +196,7 @@ function formatTime(dateValue) {
 
 function getNotificationIcon(type) {
   const map = {
-    order:"shopping-cart",new_order:"shopping-cart",order_update:"package",payment:"credit-card",
+    order:"shopping-cart",order_received:"shopping-cart",new_order:"shopping-cart",order_update:"package",seller_new_order:"shopping-cart",payment:"credit-card",
     refund:"rotate-ccw",wallet:"wallet",wallet_update:"wallet",commission:"coins",
     message:"message-circle",review:"star",comment:"message-circle",like:"heart",follow:"users",
     reel:"clapperboard",reels:"clapperboard",promotion:"tag",coupon:"tag",offer:"tag",
@@ -722,7 +722,7 @@ function actionLabel(notification, action, index) {
   if (data.action_label) return String(data.action_label);
   const sw = currentLanguage !== "en";
   const labels = {
-    order: sw ? "Fungua oda" : "View order", payment: sw ? "Angalia malipo" : "View payment",
+    order: sw ? "Fungua oda" : "View order", order_received: sw ? "Fungua oda" : "View order", payment: sw ? "Angalia malipo" : "View payment",
     refund: sw ? "Angalia marejesho" : "View refund", wallet: sw ? "Fungua wallet" : "Open wallet",
     commission: sw ? "Angalia kamisheni" : "View commission",
     seller_application: sw ? "Angalia ombi" : "View application",
@@ -761,10 +761,10 @@ async function renderNotificationPreview(notification) {
   previewType.textContent = String(notification.type || "general").replace(/[_-]+/g, " ").toUpperCase();
   previewUnread.hidden = !(notification.wasUnread ?? !notification.is_read);
   previewDetails.replaceChildren();
-  let displayOrderId=data.public_order_id||data.order_number||null;
-  if(!displayOrderId&&(data.order_id||data.checkout_id)){
+  let displayOrderId=data.public_order_id||data.order_number||data.order_id||null;
+  if(!displayOrderId&&(data.order_uuid||data.checkout_id)){
     let orderLookup=supabase.from("orders").select("public_order_id,order_number").limit(1);
-    orderLookup=data.order_id?orderLookup.eq("id",data.order_id):orderLookup.eq("checkout_id",data.checkout_id);
+    orderLookup=data.order_uuid?orderLookup.eq("id",data.order_uuid):orderLookup.eq("checkout_id",data.checkout_id);
     const {data:matchedOrder,error:orderLookupError}=await orderLookup.maybeSingle();
     if(orderLookupError)console.warn("Notification Order ID lookup:",orderLookupError.message);
     displayOrderId=matchedOrder?.public_order_id||matchedOrder?.order_number||null;
@@ -787,7 +787,7 @@ async function renderNotificationPreview(notification) {
     created_by:sw?"Imetolewa na":"Created by",due_date:sw?"Tarehe ya mwisho":"Due date"
   };
   addPreviewDetail("Order ID",displayOrderId||(!data.order_id&&!data.checkout_id?data.reference:null));
-  const skip=new Set(["order_id","checkout_id","public_order_id","order_number","actions","action_url","action_label","user_id","seller_id","driver_id","product_id","store_id","id"]);
+  const skip=new Set(["order_id","order_uuid","checkout_id","public_order_id","order_number","actions","action_url","action_label","user_id","seller_id","driver_id","product_id","store_id","id"]);
   Object.entries(data).forEach(([key,value])=>{
     if(skip.has(key)||value===undefined||value===null||value==="")return;
     if(typeof value==="object")return;
@@ -799,13 +799,24 @@ async function renderNotificationPreview(notification) {
   previewDetails.hidden = !previewDetails.childElementCount;
   previewActions.replaceChildren();
   const existingActions = Array.isArray(data.actions) && data.actions.length ? data.actions : (notification.action_url ? [{ url: notification.action_url }] : []);
+  const orderType = ["order","order_received","order_update","new_order","order_status","order_completed"].includes(String(notification.type||"").toLowerCase());
+  let orderAction = null;
+  if (orderType && (data.order_uuid || data.order_id || data.checkout_id)) {
+    const orderUrl = new URL("./orders.html", window.location.href);
+    if (data.order_uuid) orderUrl.searchParams.set("order_id", String(data.order_uuid));
+    else if (data.checkout_id) orderUrl.searchParams.set("checkout_id", String(data.checkout_id));
+    if (data.order_id) orderUrl.searchParams.set("public_order_id", String(data.order_id));
+    else if (data.public_order_id) orderUrl.searchParams.set("public_order_id", String(data.public_order_id));
+    else if (data.order_number) orderUrl.searchParams.set("order_number", String(data.order_number));
+    orderAction = { url: orderUrl.href, label: currentLanguage === "en" ? "View order details" : "Fungua maelezo ya oda" };
+  }
   const trackingAction = data.delivery_id ? {
     url: "https://mrnehemiah.github.io/Zune-delivery-/tracking.html?delivery_id=" + encodeURIComponent(String(data.delivery_id)),
     label: currentLanguage === "en" ? "Track live delivery" : "Fuatilia delivery moja kwa moja"
   } : null;
   const candidates = trackingAction
     ? [trackingAction, ...existingActions.filter(action => !String(action.url || action.action_url || "").includes("/tracking.html"))]
-    : existingActions;
+    : orderAction ? [orderAction] : existingActions;
   candidates.slice(0, 2).forEach((action, index) => {
     const target = safeInternalUrl(action.url || action.action_url);
     if (!target) return;
