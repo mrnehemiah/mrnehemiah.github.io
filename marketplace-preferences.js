@@ -1,4 +1,6 @@
 // ZUNE Marketplace-wide appearance and typography preferences.
+import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
+import { loadAccountPreferences } from "./account-preferences.js?v=20261212-preferences-v2";
 const FONT_STACKS = {
   inter:'"Inter",sans-serif', 'dm-sans':'"DM Sans",sans-serif', poppins:'"Poppins",sans-serif',
   roboto:'"Roboto",sans-serif', montserrat:'"Montserrat",sans-serif', nunito:'"Nunito",sans-serif',
@@ -37,8 +39,34 @@ function ensureFontStyles(){
     link.href="./marketplace-font-preferences.css?v=20261212-preferences-v2";document.head.appendChild(link);
   }
 }
+
+async function syncAccountPreferences(){
+  try{
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user?.id)return;
+    const saved=await loadAccountPreferences(supabase,user.id);
+    const p=saved?.appearance;
+    if(!p||typeof p!=="object")return;
+    let languageChanged=false;
+    if(["sw","en"].includes(p.language)&&localStorage.getItem("zune_language")!==p.language){
+      localStorage.setItem("zune_language",p.language);languageChanged=true;
+    }
+    if(["system","light","dark"].includes(p.theme))localStorage.setItem("zune_theme",p.theme);
+    if(FONT_STACKS[p.fontFamily])localStorage.setItem("zune_font_family",p.fontFamily);
+    if(["small","medium","large","xlarge","maximum"].includes(p.fontSize))localStorage.setItem("zune_font_size",p.fontSize);
+    if(["normal","medium","bold"].includes(p.fontWeight))localStorage.setItem("zune_font_weight",p.fontWeight);
+    if(["tight","normal","wide"].includes(p.letterSpacing))localStorage.setItem("zune_letter_spacing",p.letterSpacing);
+    applyZunePreferences();
+    if(languageChanged){
+      root.lang=p.language;
+      if(location.pathname.split("/").pop()!=="account.html")location.reload();
+    }
+  }catch(error){console.warn("ZUNE preference sync:",error?.message||error);}
+}
+
 ensureFontStyles();
 applyZunePreferences();
+syncAccountPreferences();
 window.addEventListener("storage",applyZunePreferences);
 window.addEventListener("zune:preferences-changed",applyZunePreferences);
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{
