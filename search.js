@@ -315,21 +315,27 @@ async function applyQuery(q,surface="marketplace"){
  render();if(state.query)$("#zs-results-section").scrollIntoView({behavior:"smooth",block:"start"});
  if(state.query.length<2)return;
  try{
-  const [productSearch,storeSearch]=await Promise.all([
+  const [productSearch,storeSearch,semanticSearch]=await Promise.all([
    supabase.from("products").select("*").eq("moderation_status","approved").is("removed_at",null).is("seller_archived_at",null).textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(180),
-   supabase.from("stores").select("owner_id,store_name,description,category,region,district,address,logo_url,verification_status,is_active").eq("is_active",true).textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(80)
+   supabase.from("stores").select("owner_id,store_name,description,category,region,district,address,logo_url,verification_status,is_active").eq("is_active",true).textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(80),
+   supabase.functions.invoke("zune-semantic-search",{body:{query:state.query,limit:40}})
   ]);
   if(requestId!==state.requestId)return;
-  if(!productSearch.error&&Array.isArray(productSearch.data)&&productSearch.data.length){
-   state.remoteMatches=productSearch.data;state.remoteQuery=state.query;
-   const byId=new Map(state.products.map(p=>[String(p.id),p]));productSearch.data.forEach(p=>byId.set(String(p.id),p));state.products=[...byId.values()];
+  const semanticRows=!semanticSearch.error&&Array.isArray(semanticSearch.data?.products)?semanticSearch.data.products:[];
+  if(semanticSearch.error)console.warn("ZUNE semantic search fallback:",semanticSearch.error.message);
+  const lexicalRows=!productSearch.error&&Array.isArray(productSearch.data)?productSearch.data:[];
+  const mergedRows=[...semanticRows,...lexicalRows];
+  if(mergedRows.length){
+   const unique=new Map();mergedRows.forEach(p=>unique.set(String(p.id),p));
+   state.remoteMatches=[...unique.values()];state.remoteQuery=state.query;
+   const byId=new Map(state.products.map(p=>[String(p.id),p]));state.remoteMatches.forEach(p=>byId.set(String(p.id),p));state.products=[...byId.values()];
   }
   if(!storeSearch.error&&Array.isArray(storeSearch.data)&&storeSearch.data.length){
    state.remoteStores=storeSearch.data;state.remoteStoreQuery=state.query;
    const byOwner=new Map(state.stores.map(x=>[String(x.owner_id),x]));storeSearch.data.forEach(x=>byOwner.set(String(x.owner_id),x));state.stores=[...byOwner.values()];
   }
   render();
-  const productCount=productSearch.error||!(productSearch.data||[]).length?applyFilters(getMatches(state.query)).length:productSearch.data.length;
+  const productCount=state.remoteQuery===state.query?applyFilters(getMatches(state.query)).length:applyFilters(getMatches(state.query)).length;
   const storeCount=storeSearch.error||!(storeSearch.data||[]).length?filteredStores().length:storeSearch.data.length;
   const categoryCount=filteredCategories().length;
   const brandCount=filteredBrands().length;
