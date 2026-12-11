@@ -14,9 +14,9 @@
   <title>Notifications | ZUNE Marketplace</title>
 
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./notifications.css?v=20261211-premium-shopping-center-1">
+  <link rel="stylesheet" href="./notifications.css?v=20261211-premium-shopping-center-2">
 
-  <script type="module" src="./notifications.js?v=20261211-premium-shopping-center-1"></script>
+  <script type="module" src="./notifications.js?v=20261211-premium-shopping-center-2"></script>
   <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
 <script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script><script src="./zune-neon-theme.js?v=20261130-2" defer></script>
   <link rel="stylesheet" href="./marketplace-navigation.css?v=20261211-ultra3d-bottom-nav">
@@ -158,12 +158,20 @@
         <label class="z-notification-preference"><span><b>Sound</b><small>Ruhusu sauti ya notification.</small></span><input type="checkbox" data-notification-setting="sound" checked></label>
         <label class="z-notification-preference"><span><b>Vibration</b><small>Ruhusu mtetemo pale kifaa kinapounga mkono.</small></span><input type="checkbox" data-notification-setting="vibration" checked></label>
         <label class="z-notification-preference"><span><b>Do Not Disturb</b><small>Nyamazisha alerts kwa muda uliopangwa.</small></span><input type="checkbox" data-notification-setting="dnd"></label>
+        <div class="z-settings-select"><span>Muda wa DND</span><div class="z-dnd-times"><input id="z-notification-dnd-start" type="time" value="22:00" aria-label="DND start time"><input id="z-notification-dnd-end" type="time" value="07:00" aria-label="DND end time"></div></div>
+        <label class="z-notification-preference"><span><b>Allow critical alerts</b><small>Ruhusu usalama na malipo muhimu kupita DND.</small></span><input type="checkbox" data-notification-setting="emergencyExceptions" checked></label>
+        <label class="z-settings-select"><span>Lock-screen privacy</span><select id="z-notification-privacy"><option value="full">Full Preview</option><option value="private" selected>Private Preview</option><option value="hide">Hide All</option></select></label>
         <label class="z-notification-preference"><span><b>Private lock-screen preview</b><small>Ficha maudhui nyeti kwenye lock screen.</small></span><input type="checkbox" data-notification-setting="privatePreview" checked></label>
         <label class="z-notification-preference"><span><b>Group similar notifications</b><small>Unganisha ujumbe na updates zinazofanana.</small></span><input type="checkbox" data-notification-setting="grouping" checked></label>
       </div>
       <div class="z-settings-section">
         <h3>Sound profile</h3>
         <label class="z-settings-select"><span>Default notification sound</span><select id="z-notification-sound"><option value="zune">ZUNE Signature</option><option value="soft">Soft Chime</option><option value="classic">Classic Bell</option><option value="silent">Silent</option></select></label>
+        <label class="z-settings-select"><span>Orders sound</span><select data-notification-sound-category="orders"><option value="zune">ZUNE Signature</option><option value="soft">Soft Chime</option><option value="classic">Classic Bell</option><option value="silent">Silent</option></select></label>
+        <label class="z-settings-select"><span>Messages sound</span><select data-notification-sound-category="messages"><option value="zune">ZUNE Signature</option><option value="soft">Soft Chime</option><option value="classic">Classic Bell</option><option value="silent">Silent</option></select></label>
+        <label class="z-settings-select"><span>Stores sound</span><select data-notification-sound-category="stores"><option value="zune">ZUNE Signature</option><option value="soft">Soft Chime</option><option value="classic">Classic Bell</option><option value="silent">Silent</option></select></label>
+        <label class="z-settings-select"><span>Offers sound</span><select data-notification-sound-category="promotions"><option value="zune">ZUNE Signature</option><option value="soft">Soft Chime</option><option value="classic">Classic Bell</option><option value="silent">Silent</option></select></label>
+        <button type="button" id="z-notification-sound-preview" class="z-notification-sound-preview">▶ Sikiliza sauti uliyochagua</button>
         <label class="z-settings-select"><span>Notification history</span><select id="z-notification-retention"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="off">Keep until I delete</option></select></label>
         <p class="z-settings-note">Rekodi za oda na malipo hazifutwi pamoja na notification. Zinaendelea kuhifadhiwa kwenye sehemu zake rasmi.</p>
       </div>
