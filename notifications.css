@@ -786,3 +786,8 @@ html[data-theme=light] .z-notifications-page,body[data-theme=light] .z-notificat
 .z-notification-preference{padding:11px 0}.z-notification-preference input{accent-color:#087a55;width:18px;height:18px}
 @media(max-width:420px){.z-notification-icon-nav{gap:5px}.z-notification-icon-nav .z-notification-category{min-height:70px;font-size:9px}.z-category-icon{width:31px;height:31px}.z-notification-advanced-filters{grid-template-columns:1fr 1fr}.z-notification-advanced-filters label:last-child{grid-column:1/-1}.z-settings-select{grid-template-columns:1fr}}
 @media(prefers-color-scheme:dark){.z-notification-icon-nav .z-notification-category.active{background:#103b2b;color:#a6e4c1}.z-category-icon{background:#18372a;color:#a6e4c1}.z-notification-item.unread{background:#12281e;border-color:#284b37}.z-notification-search-row input{background:#111d17}.z-notification-premium-settings,.z-settings-section{background:#101b15;border-color:#2b4435}}
+
+.z-notification-more{position:relative;z-index:2;align-self:flex-start;flex:0 0 30px;width:30px;height:30px;border:1px solid var(--notification-border);border-radius:10px;background:var(--notification-card);color:var(--notification-muted);font-size:20px;line-height:1;cursor:pointer}
+.z-notification-action-menu{position:absolute;z-index:20;right:8px;top:42px;display:grid;min-width:165px;padding:6px;border:1px solid var(--notification-border);border-radius:13px;background:var(--notification-bg);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.z-notification-action-menu button{border:0;border-radius:8px;background:transparent;color:var(--notification-text);padding:10px;text-align:left;font-size:11px;font-weight:700}
+.z-notification-action-menu button:hover{background:var(--notification-card)}
