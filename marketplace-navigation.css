@@ -120,3 +120,8 @@ html[data-theme="dark"] .z-main-marketplace-nav,body[data-theme="dark"] .z-main-
 html[data-theme="dark"] .z-main-marketplace-nav .z-nav-item,body[data-theme="dark"] .z-main-marketplace-nav .z-nav-item,.dark .z-main-marketplace-nav .z-nav-item{color:#80b69a!important}
 html[data-theme="dark"] .z-main-marketplace-nav .z-nav-item.active .z-nav-icon,body[data-theme="dark"] .z-main-marketplace-nav .z-nav-item.active .z-nav-icon,.dark .z-main-marketplace-nav .z-nav-item.active .z-nav-icon{background:linear-gradient(145deg,#164b36,#0c3828)!important}
 @media(prefers-reduced-motion:reduce){.z-main-marketplace-nav .z-nav-item.active .z-nav-icon{animation:none!important}}
+
+/* Smooth horizontal page entrance for the approved tab transition. */
+.z-marketplace{animation:zuneBottomNavSlideIn .24s cubic-bezier(.22,.72,.25,1) both!important}
+@keyframes zuneBottomNavSlideIn{from{opacity:.72;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.z-marketplace{animation:none!important}}
