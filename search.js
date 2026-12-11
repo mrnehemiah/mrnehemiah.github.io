@@ -220,16 +220,26 @@ function stopScanner(){
 }
 async function lookupBarcode(code){
  const value=String(code||"").trim();if(!value)return toast("Ingiza barcode kwanza.");
- const {data,error}=await supabase.from("products").select("*").eq("barcode",value).eq("moderation_status","approved").is("removed_at",null).limit(1);
- if(error){toast("Imeshindikana kutafuta barcode. Jaribu tena.");return;}
- let product=data?.[0];
+ let lookup=value,qrProductId="";
+ try{const url=new URL(value);lookup=url.searchParams.get("barcode")||url.searchParams.get("sku")||url.searchParams.get("code")||value;const candidate=url.searchParams.get("id")||url.searchParams.get("product");if(candidate&&/^[0-9a-f-]{36}$/i.test(candidate))qrProductId=candidate;}catch(_){}
+ let product=null;
+ if(qrProductId){const byId=await supabase.from("products").select("*").eq("id",qrProductId).eq("moderation_status","approved").is("removed_at",null).maybeSingle();if(!byId.error)product=byId.data||null;}
  if(!product){
-  const variant=await supabase.from("product_variants").select("product_id").eq("barcode",value).eq("is_active",true).maybeSingle();
-  if(variant.data?.product_id)product=state.products.find(p=>String(p.id)===String(variant.data.product_id));
+  const byBarcode=await supabase.from("products").select("*").eq("barcode",lookup).eq("moderation_status","approved").is("removed_at",null).limit(1);
+  if(byBarcode.error){toast("Imeshindikana kutafuta barcode. Jaribu tena.");return;}
+  product=byBarcode.data?.[0]||null;
+ }
+ if(!product){
+  const bySku=await supabase.from("products").select("*").eq("sku",lookup).eq("moderation_status","approved").is("removed_at",null).limit(1);
+  if(!bySku.error)product=bySku.data?.[0]||null;
+ }
+ if(!product){
+  const variant=await supabase.from("product_variants").select("product_id").eq("barcode",lookup).eq("is_active",true).maybeSingle();
+  if(variant.data?.product_id){const cached=state.products.find(p=>String(p.id)===String(variant.data.product_id));if(cached)product=cached;else{const fetched=await supabase.from("products").select("*").eq("id",variant.data.product_id).eq("moderation_status","approved").is("removed_at",null).maybeSingle();if(!fetched.error)product=fetched.data||null;}}
  }
  closeOverlay("#zs-scanner-view");
- if(product){state.query=product.title;historySave(product.title);render();quickView(product.id);}
- else{state.query=value;$("#zs-query").value=value;render();toast("Barcode haijapatikana kwenye bidhaa zilizopo.");}
+ if(product){state.query=product.title;$("#zs-query").value=product.title;historySave(product.title);render();quickView(product.id);}
+ else{state.query=lookup;$("#zs-query").value=lookup;render();toast("Barcode au QR haijaunganishwa na bidhaa ya ZUNE.");}
 }
 function openVisualPicker(){$("#zs-image-file").click();}
 function descriptor(image){
@@ -285,7 +295,7 @@ async function askAi(prompt){
  finally{submit.disabled=false;messages.scrollTop=messages.scrollHeight;}
 }
 async function applyQuery(q){
- state.query=String(q||"").trim();$("#zs-query").value=state.query;state.tab="all";state.sort="relevance";state.filters={};state.visibleCount=30;state.remoteMatches=[];state.remoteQuery="";state.remoteStores=[];state.remoteStoreQuery="";
+ state.query=String(q||"").trim();$("#zs-query").value=state.query;state.tab="all";state.sort="relevance";state.filters={};state.visibleCount=30;state.remoteMatches=[];state.remoteQuery="";state.remoteStores=[];state.remoteStoreQuery="";state.requestId=(state.requestId||0)+1;const requestId=state.requestId;$("#zs-tabs").hidden=false;
  if(state.query)historySave(state.query);
  render();if(state.query)$("#zs-results-section").scrollIntoView({behavior:"smooth",block:"start"});
  if(state.query.length<2)return;
@@ -294,6 +304,7 @@ async function applyQuery(q){
    supabase.from("products").select("*").eq("moderation_status","approved").is("removed_at",null).is("seller_archived_at",null).textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(180),
    supabase.from("stores").select("owner_id,store_name,description,category,region,district,address,logo_url,verification_status,is_active").eq("is_active",true).textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(80)
   ]);
+  if(requestId!==state.requestId)return;
   if(!productSearch.error&&Array.isArray(productSearch.data)&&productSearch.data.length){state.remoteMatches=productSearch.data;state.remoteQuery=state.query;}
   if(!storeSearch.error&&Array.isArray(storeSearch.data)&&storeSearch.data.length){state.remoteStores=storeSearch.data;state.remoteStoreQuery=state.query;}
   render();
