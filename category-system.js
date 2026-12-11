@@ -83,7 +83,7 @@ function smartCategoryMatches(query){
   };
   return [...categoryCache.values()].map(row=>{
     const name=String(row.name||"").toLowerCase(),slug=String(row.slug||"").toLowerCase();
-    const terms=[name,slug,...(synonyms[slug]||[])];
+    const related=Object.entries(synonyms).filter(([key])=>slug.includes(key)||name.includes(key)).flatMap(([,values])=>values);\n    const terms=[name,slug,...(synonyms[slug]||[]),...related];
     const score=terms.reduce((n,term)=>n+(term.includes(q)||q.includes(term)?(term===q?4:2):0),0);
     return {row,score};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.row);
