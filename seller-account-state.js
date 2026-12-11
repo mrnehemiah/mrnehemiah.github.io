@@ -1,6 +1,10 @@
 import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 
 const root = document.getElementById("account-root");
+const sellerStateStyles = document.createElement("link");
+sellerStateStyles.rel = "stylesheet";
+sellerStateStyles.href = "./seller-account-state.css?v=20261212-1";
+document.head.append(sellerStateStyles);
 const lang = localStorage.getItem("zune_language") === "en" ? "en" : "sw";
 const t = (sw, en) => lang === "sw" ? sw : en;
 let sellerState = { key: "new", title: t("Become a Seller","Become a Seller"), subtitle: t("Omba kufungua duka lako ZUNE","Apply to open your ZUNE store"), href: "./seller-application.html" };
