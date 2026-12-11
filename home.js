@@ -2686,13 +2686,13 @@ function renderHomeCarousel(){
  const index=((Number(homeState.carouselIndex)||0)%count+count)%count;
  homeState.carouselIndex=index;
  const sw=language()==="sw";
- const visible=[0,1,2].map(offset=>({slide:slides[(index+offset)%count],slideIndex:(index+offset)%count,active:offset===0}));
+ const visible=[-1,0,1].map(offset=>({slide:slides[(index+offset+count)%count],slideIndex:(index+offset+count)%count,active:offset===0}));
  const panels=visible.map(({slide,slideIndex,active})=>{
   const media=slide.mediaType==="video"
    ? (active?'<video class="z-slide-video" autoplay muted loop playsinline preload="metadata" poster="'+safe(slide.poster||"")+'"><source src="'+safe(slide.img)+'"></video>':'<img class="z-slide-image" src="'+safe(slide.poster||slide.img)+'" alt="" loading="lazy">')
    : '<img class="z-slide-image" src="'+safe(slide.img)+'" alt="'+safe(active?(sw?slide.sw:slide.en):"")+'" loading="'+(active&&index===0?"eager":"lazy")+'" fetchpriority="'+(active&&index===0?"high":"auto")+'">';
-  if(!active)return '<button type="button" class="z-slide-panel z-slide-preview" data-slide-preview="'+slideIndex+'" aria-label="'+(sw?"Fungua tangazo: ":"Open promotion: ")+safe(sw?slide.sw:slide.en)+'">'+media+'<span class="z-slide-preview-shade"></span></button>';
-  return '<article class="z-slide-panel z-slide-active">'+media+
+  if(!active)return '<button type="button" class="z-slide-panel z-slide-preview" data-slide-id="'+slideIndex+'" data-slide-preview="'+slideIndex+'" aria-label="'+(sw?"Fungua tangazo: ":"Open promotion: ")+safe(sw?slide.sw:slide.en)+'">'+media+'<span class="z-slide-preview-shade"></span></button>';
+  return '<article class="z-slide-panel z-slide-active" data-slide-id="'+slideIndex+'">'+media+
    (slide.mediaType==="video"?'<div class="z-slide-audio-controls"><button type="button" class="z-slide-audio" data-slide-audio aria-label="Washa sauti" title="Washa sauti">🔇</button><input class="z-slide-volume" data-slide-volume type="range" min="0" max="1" step="0.05" value="1" aria-label="Kiwango cha sauti" title="Kiwango cha sauti"></div>':"")+
    '<div class="z-slide-copy"><span class="z-slide-kicker">'+safe(slide.k||"ZUNE")+'</span><h2>'+safe(sw?slide.sw:slide.en)+'</h2><p>'+safe(sw?slide.sd:slide.ed)+'</p><button type="button" class="z-slide-cta" data-slide-action="'+safe(slide.a||"products")+'">'+safe(sw?slide.sc:slide.ec)+' →</button></div>'+
    '<div class="z-slide-controls"><div class="z-slide-dots">'+slides.slice(0,Math.min(count,7)).map((item,dotIndex)=>'<button type="button" class="z-slide-dot '+(dotIndex===index?"active":"")+'" data-slide-index="'+dotIndex+'" aria-label="Slide '+(dotIndex+1)+' of '+count+'" aria-current="'+(dotIndex===index?"true":"false")+'"></button>').join("")+'</div><div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></article>';
@@ -2707,15 +2707,37 @@ function updateHomeSlide(nextIndex,direction,resetAutoplay=false){
  if(next===homeState.carouselIndex)return;
  homeCarouselTransitioning=true;
  homeState.carouselDirection=direction||"next";
- old.classList.add("z-slide-exit");
+ const previousRects=new Map();
+ old.querySelectorAll("[data-slide-id]").forEach(panel=>{
+  const id=panel.dataset.slideId;
+  if(!previousRects.has(id))previousRects.set(id,panel.getBoundingClientRect());
+ });
+ homeState.carouselIndex=next;
+ const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();
+ const fresh=holder.firstElementChild;
+ if(fresh){
+  old.replaceWith(fresh);
+  const duration=760;
+  fresh.querySelectorAll("[data-slide-id]").forEach(panel=>{
+   const before=previousRects.get(panel.dataset.slideId);
+   const after=panel.getBoundingClientRect();
+   if(before&&after.width&&after.height&&typeof panel.animate==="function"){
+    const dx=before.left-after.left,dy=before.top-after.top;
+    const sx=before.width/after.width,sy=before.height/after.height;
+    panel.animate([
+     {translate:dx+"px "+dy+"px",scale:sx+" "+sy,opacity:.92},
+     {translate:"0px 0px",scale:"1 1",opacity:1}
+    ],{duration,easing:"cubic-bezier(.22,.75,.18,1)",fill:"both"});
+   }else if(typeof panel.animate==="function"){
+    panel.animate([{opacity:.2,scale:"0.94 1"},{opacity:1,scale:"1 1"}],{duration:520,easing:"cubic-bezier(.16,1,.3,1)"});
+   }
+  });
+  bindCarouselEvents();
+ }
  window.setTimeout(()=>{
-  homeState.carouselIndex=next;
-  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();
-  const fresh=holder.firstElementChild;
-  if(fresh){fresh.classList.add("z-slide-arrive");old.replaceWith(fresh);bindCarouselEvents();}
   homeCarouselTransitioning=false;
   if(resetAutoplay)startCarouselAutoplay();
- },190);
+ },800);
 }
 function moveHomeSlide(step){
  const count=ZUNE_ACTIVE_HOME_SLIDES.length;if(!count)return;
