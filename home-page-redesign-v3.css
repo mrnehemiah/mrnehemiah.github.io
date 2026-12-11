@@ -104,3 +104,7 @@
  #app .z-home-benefit-card p{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){#app .z-home-redesign-v3 *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+#app .z-home-footer-pending{color:#a9c0da;font-size:10px;opacity:.9}
+#app .z-home-redesign-v3 #z-flash-deals-products>.z-product-card:first-child{min-width:54vw!important}
+@media(min-width:700px){#app .z-home-redesign-v3 #z-flash-deals-products>.z-product-card:first-child{min-width:30vw!important}}
