@@ -1,329 +1,137 @@
-import { supabase } from "./supabase.js?v=phase6-push-token-ownership-20261128";
+import { supabase } from "./supabase.js?v=profile-control-20261212";
 
 const root = document.getElementById("profile-root");
-const $ = (selector, scope = document) => scope.querySelector(selector);
-const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-}[char]));
+const $ = (s, scope=document) => scope.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const page = location.pathname.toLowerCase();
+const mode = page.endsWith("profile-field-edit.html") ? "field" : page.endsWith("profile-edit.html") ? "list" : "info";
+const field = new URLSearchParams(location.search).get("field") || "";
+let user=null, profile={}, status={}, avatarUrl="", pendingOtp=false, saving=false;
 
-let user = null;
-let profile = {};
-let avatarUrl = "";
-let selectedPhoto = null;
-let avatarLoadWarning = false;
-const isEditPage = location.pathname.toLowerCase().endsWith("profile-edit.html");
-let editing = isEditPage;
-let saving = false;
-
-const genderLabels = {
-  male: "Mwanaume",
-  female: "Mwanamke",
-  other: "Nyingine",
-  prefer_not_to_say: "Sitaki kusema"
+const fields = {
+  full_name:{label:"Full Name",sw:"Jina Kamili",icon:"user",kind:"approval",value:()=>profile.full_name||"",hint:"Mabadiliko ya jina yanahitaji sababu na idhini ya Admin."},
+  date_of_birth:{label:"Date of Birth",sw:"Tarehe ya Kuzaliwa",icon:"calendar",kind:"approval",value:()=>profile.date_of_birth||"",hint:"Mabadiliko ya tarehe ya kuzaliwa yanahitaji mapitio ya Admin."},
+  gender:{label:"Gender",sw:"Jinsia",icon:"users",kind:"approval",value:()=>profile.gender||"",hint:"Mabadiliko ya jinsia yanahitaji mapitio ya Admin."},
+  email:{label:"Email Address",sw:"Barua Pepe",icon:"mail",kind:"otp",value:()=>user.email||"",hint:"OTP itatumwa kuthibitisha barua pepe mpya."},
+  phone_number:{label:"Phone Number",sw:"Namba ya Simu",icon:"phone",kind:"otp",value:()=>profile.phone_number||"",hint:"OTP ya SMS itatumwa kuthibitisha namba mpya."},
+  avatar_path:{label:"Profile Picture",sw:"Picha ya Wasifu",icon:"image",kind:"photo",value:()=>profile.avatar_path||"",hint:"Picha mpya itatumika baada ya kuhifadhi."}
 };
-
-function localToday() {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
+const labels={male:"Mwanaume",female:"Mwanamke",other:"Nyingine",prefer_not_to_say:"Sitaki kusema"};
+const dateToday=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const lockFor=k=>status[k]?.locked_until && new Date(status[k].locked_until)>new Date() ? new Date(status[k].locked_until) : null;
+const pendingFor=k=>status[k]?.pending===true;
+const dateLabel=d=>new Date(d).toLocaleDateString("sw-TZ",{day:"numeric",month:"long",year:"numeric"});
+const badgeFor=k=>pendingFor(k)?'<span class="profile-state pending">Inasubiri Admin</span>':lockFor(k)?'<span class="profile-state locked">Imefungwa · '+status[k].days_remaining+' siku</span>':'<span class="profile-state ready">Inaweza kuhaririwa</span>';
+function avatar(name){return avatarUrl?'<img class="personal-avatar" src="'+esc(avatarUrl)+'" alt="Profile photo">':'<div class="personal-avatar personal-avatar-fallback">'+esc((name||"ZUNE").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase())+'</div>';}
+function showMessage(message,error=false){const el=$("#personal-message");if(el){el.textContent=message;el.className="form-message "+(error?"error-message":"success-message");}}
+function topbar(title,back){return '<header class="personal-topbar"><a href="'+back+'" class="personal-back" aria-label="Rudi">‹</a><div class="personal-topcopy"><div class="personal-brand">ⓏⓊⓃⒺ</div><h1>'+title+'</h1></div><a class="personal-toplink" href="./account.html">Akaunti</a></header>';}
+function renderInfo(){
+ const name=profile.full_name||user.email?.split("@")[0]||"Mtumiaji wa ZUNE";
+ root.innerHTML=topbar("Personal Information","./account.html")+'
+ <section class="personal-card">
+  <div class="personal-card-heading"><div><span class="eyebrow">AKAUNTI YAKO</span><h2>Taarifa Binafsi</h2><p>Angalia taarifa zako na hali ya mabadiliko.</p></div>
+   <div class="profile-menu-wrap"><button class="profile-more" id="profile-more" type="button" aria-label="Chaguo zaidi" aria-expanded="false">⋮</button><div class="profile-more-menu" id="profile-more-menu" hidden><button type="button" id="profile-edit-open">✎ &nbsp; Edit</button></div></div>
+  </div>
+  <div class="personal-identity"><div class="avatar-wrap">'+avatar(name)+'</div><div class="identity-copy"><h3>'+esc(name)+'</h3><p>ZUNE ID · '+esc(profile.zune_id||"—")+'</p><div class="identity-badges"><span class="status-pill">'+esc(profile.role==="vendor"?"MUUZAJI":profile.role==="admin"?"ADMIN":"MTEJA")+'</span><span class="status-pill active-pill">'+(profile.is_verified?"Verified":"Account")+'</span></div></div></div>
+  <div class="details-heading">PERSONAL DETAILS</div>
+  <div class="details-grid">
+   '+[
+    ["full_name","Jina Kamili",profile.full_name],
+    ["email","Barua Pepe",user.email],
+    ["phone_number","Namba ya Simu",profile.phone_number],
+    ["date_of_birth","Tarehe ya Kuzaliwa",profile.date_of_birth],
+    ["gender","Jinsia",labels[profile.gender]||profile.gender]
+   ].map(([k,l,v])=>'<div class="detail-item profile-detail"><span>'+l+'</span><strong>'+ (v?esc(v):'<span class="muted">Haijawekwa</span>')+'</strong><div class="profile-detail-status">'+badgeFor(k)+'</div></div>').join("")+'
+  </div>
+  <div class="profile-policy-note"><span>⏳</span><div><strong>Sera ya mabadiliko ya taarifa</strong><p>Kila taarifa inaweza kubadilishwa tena baada ya siku 60. Jina, tarehe ya kuzaliwa na jinsia vinahitaji idhini ya Admin.</p></div></div>
+  <p class="form-message" id="personal-message" role="status" aria-live="polite"></p>
+ </section><p class="page-footnote">ⓏⓊⓃⒺ MARKETPLACE · 2.0</p>';
+ $("#profile-more").addEventListener("click",()=>{const menu=$("#profile-more-menu");menu.hidden=!menu.hidden;$("#profile-more").setAttribute("aria-expanded",String(!menu.hidden));});
+ $("#profile-edit-open").addEventListener("click",()=>location.assign("./profile-edit.html"));
 }
-
-function display(value) {
-  return value ? esc(value) : '<span class="muted">Haijawekwa</span>';
+function renderList(){
+ const order=["full_name","email","phone_number","date_of_birth","gender","avatar_path"];
+ root.innerHTML=topbar("Edit Information","./profile.html")+'<section class="personal-card"><div class="personal-card-heading"><div><span class="eyebrow">PROFILE MANAGEMENT</span><h2>Chagua taarifa ya kuhariri</h2><p>Gusa taarifa unayotaka kubadilisha ili kufungua ukurasa wake.</p></div></div><div class="profile-edit-list">'+order.map(k=>{const f=fields[k];const locked=lockFor(k);return '<a class="profile-edit-row '+(locked||pendingFor(k)?"is-locked":"")+'" href="./profile-field-edit.html?field='+k+'"><span class="profile-edit-icon">'+f.icon+'</span><span class="profile-edit-copy"><strong>'+f.sw+'</strong><small>'+esc(f.value()||"Haijawekwa")+'</small><span class="profile-edit-hint">'+(pendingFor(k)?"Ombi linasubiri Admin":locked?"Inafunguliwa "+dateLabel(locked):f.hint)+'</span></span><span class="profile-edit-trailing">'+(pendingFor(k)?"◷":locked?"🔒":"›")+'</span></a>';}).join("")+'</div><p class="profile-policy-note"><span>ⓘ</span><span>Muda wa siku 60 huhesabiwa baada ya mabadiliko kukamilika. Kila taarifa ina muda wake tofauti.</span></p></section>';
 }
-
-function initials(name) {
-  return String(name || "ZUNE").trim().split(/\s+/).slice(0, 2)
-    .map(part => part[0] || "").join("").toUpperCase();
+function renderField(){
+ const f=fields[field];
+ if(!f){root.innerHTML=topbar("Edit Information","./profile-edit.html")+'<section class="personal-card"><p>Taarifa uliyochagua haipo.</p><a href="./profile-edit.html">Rudi kwenye orodha</a></section>';return;}
+ const locked=lockFor(field), pending=pendingFor(field);
+ const current=f.value();
+ let form="";
+ if(f.kind==="approval"){
+  form='<form id="field-form" class="personal-form"><div class="details-heading field-wide">TAARIFA MPYA</div>'+
+   (field==="full_name"?'<label class="field field-wide">Jina jipya<input name="new_value" maxlength="100" minlength="2" required value="'+esc(current)+'" autocomplete="name"></label>':
+    field==="date_of_birth"?'<label class="field field-wide">Tarehe mpya<input name="new_value" type="date" required max="'+dateToday()+'" value="'+esc(current)+'"></label>':
+    '<label class="field field-wide">Chagua jinsia<select name="new_value" required><option value="">Chagua</option><option value="male" '+(current==="male"?"selected":"")+'>Mwanaume</option><option value="female" '+(current==="female"?"selected":"")+'>Mwanamke</option><option value="other" '+(current==="other"?"selected":"")+'>Nyingine</option><option value="prefer_not_to_say" '+(current==="prefer_not_to_say"?"selected":"")+'>Sitaki kusema</option></select></label>')+
+   '<label class="field field-wide">Sababu ya mabadiliko <textarea name="reason" minlength="15" maxlength="1000" required placeholder="Eleza kwa nini unahitaji kubadilisha taarifa hii (angalau herufi 15)."></textarea><small>Admin atakagua sababu kabla ya kuidhinisha ombi.</small></label><div class="form-actions field-wide"><button class="save-button" type="submit" id="field-submit">Tuma Ombi kwa Admin</button><a class="cancel-button" href="./profile-edit.html">Ghairi</a></div></form>';
+ }else if(f.kind==="otp"){
+  form='<form id="field-form" class="personal-form"><label class="field field-wide">'+f.sw+' mpya<input name="new_value" required '+(field==="email"?'type="email" autocomplete="email"':'type="tel" autocomplete="tel" placeholder="+255..."')+' value="'+esc(pendingOtp?"":current)+'"></label><div class="field-wide otp-panel" id="otp-panel" '+(pendingOtp?"":"hidden")+'><label class="field">OTP ya uthibitisho<input name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Ingiza OTP"></label></div><div class="form-actions field-wide"><button class="save-button" id="field-submit" type="submit">'+(pendingOtp?"Thibitisha OTP":"Tuma OTP")+'</button><a class="cancel-button" href="./profile-edit.html">Ghairi</a></div></form>';
+ }else{
+  form='<form id="field-form" class="personal-form"><label class="field field-wide">Chagua picha mpya<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG au WebP · hadi 5MB. Mabadiliko yanafungwa kwa siku 60.</small></label><div class="form-actions field-wide"><button class="save-button" id="field-submit" type="submit">Hifadhi Picha</button><a class="cancel-button" href="./profile-edit.html">Ghairi</a></div></form>';
+ }
+ root.innerHTML=topbar(f.sw,"./profile-edit.html")+'<section class="personal-card"><div class="personal-card-heading"><div><span class="eyebrow">EDIT INFORMATION</span><h2>'+f.sw+'</h2><p>'+f.hint+'</p></div></div><div class="selected-field-current"><small>TAARIFA YA SASA</small><strong>'+esc(current||"Haijawekwa")+'</strong></div>'+
+ (locked?'<div class="profile-lock-alert">🔒 Taarifa hii imefungwa hadi <strong>'+dateLabel(locked)+'</strong>. Bado siku '+status[field].days_remaining+'.</div>':pending?'<div class="profile-pending-alert">◷ Ombi lako linasubiri mapitio ya Admin. Taarifa ya zamani itaendelea kuonekana hadi uamuzi ufanyike.</div>':form)+
+ '<p class="form-message" id="personal-message" role="status" aria-live="polite"></p></section>';
+ if(!locked&&!pending) $("#field-form").addEventListener("submit",submitField);
 }
-
-function avatarMarkup(name, extraClass = "") {
-  return avatarUrl
-    ? '<img class="personal-avatar ' + extraClass + '" src="' + esc(avatarUrl) + '" alt="Picha ya akaunti">'
-    : '<div class="personal-avatar personal-avatar-fallback ' + extraClass + '">' + esc(initials(name)) + '</div>';
-}
-
-function verifiedBadge() {
-  if (profile.is_verified !== true) return "";
-  return `<span class="personal-verified-badge" role="img" aria-label="Akaunti imethibitishwa" title="Verified Account"><svg viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#F28C28"><rect x="-22" y="-22" width="44" height="44" rx="6"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(30)"/><rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(60)"/></g><path d="M-9 0 L-3 6 L10 -7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
-}
-function statusLabel() {
-  const status = String(profile.account_status || "active").toLowerCase();
-  if (status === "suspended") return "Akaunti imesitishwa";
-  if (status === "removed") return "Akaunti imeondolewa";
-  return "Akaunti hai";
-}
-
-function render() {
-  const name = profile.full_name || user.email?.split("@")[0] || "Mtumiaji wa ZUNE";
-  root.innerHTML = `
-    <section class="personal-card">
-      <div class="personal-card-heading">
-        <div>
-          <span class="eyebrow">AKAUNTI YAKO</span>
-          <h2>${editing ? "Hariri Taarifa Binafsi" : "Taarifa Binafsi"}</h2>
-          <p>${editing ? "Sasisha taarifa zako kisha hifadhi mabadiliko." : "Hizi ndizo taarifa zilizosajiliwa kwenye akaunti yako ya ZUNE."}</p>
-        </div>
-        ${editing ? "" : '<button class="edit-button" id="edit-personal" type="button"><span aria-hidden="true">✎</span> Hariri</button>'}
-      </div>
-
-      <div class="personal-identity">
-        <div class="avatar-wrap">
-          ${avatarMarkup(name)}
-          ${editing ? '<label class="photo-edit" for="profile-photo" title="Badilisha picha" aria-label="Badilisha picha">✎</label><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden>' : ""}
-        </div>
-        <div class="identity-copy">
-          <h3>${esc(name)}${verifiedBadge()}</h3>
-          <p>${esc(user.email || "")}</p>
-          <div class="identity-badges">
-            <span class="status-pill">${esc(profile.role === "vendor" ? "MUUZAJI" : profile.role === "admin" ? "ADMIN" : "MTEJA")}</span>
-            <span class="status-pill active-pill">${esc(statusLabel())}</span>
-          </div>
-          ${editing ? '<small class="photo-hint">JPG, PNG au WebP · hadi 5MB</small>' : ""}
-        </div>
-      </div>
-
-      ${editing ? editFormMarkup() : readOnlyMarkup()}
-      <p class="form-message" id="personal-message" role="status" aria-live="polite"></p>
-    </section>
-    <p class="page-footnote">ⓏⓊⓃⒺ MARKETPLACE · 2.0</p>
-  `;
-
-  if (editing) {
-    $("#personal-form").addEventListener("submit", savePersonal);
-    $("#cancel-personal").addEventListener("click", () => {
-      selectedPhoto = null;
-      location.assign("./profile.html");
-    });
-    $("#profile-photo").addEventListener("change", previewPhoto);
-    $("#profile-photo").addEventListener("change", () => {
-      const file = $("#profile-photo").files?.[0];
-      if (file) {
-        const preview = URL.createObjectURL(file);
-        const oldPreview = root.dataset.previewUrl;
-        if (oldPreview) URL.revokeObjectURL(oldPreview);
-        root.dataset.previewUrl = preview;
-        const current = $(".personal-avatar", root);
-        const img = document.createElement("img");
-        img.className = "personal-avatar";
-        img.alt = "Picha mpya ya akaunti";
-        img.src = preview;
-        current.replaceWith(img);
-      }
-    });
-  } else {
-    $("#edit-personal").addEventListener("click", () => {
-      location.assign("./profile-edit.html");
-    });
-    $("#copy-zune-id")?.addEventListener("click", async () => {
-      if (!profile.zune_id) return;
-      try {
-        if (!navigator.clipboard?.writeText) throw new Error("Clipboard haipatikani kwenye kifaa hiki.");
-        await navigator.clipboard.writeText(profile.zune_id);
-        showMessage("ZUNE ID imenakiliwa.");
-      } catch (error) {
-        showMessage(error.message || "Imeshindikana kunakili ZUNE ID.", true);
-      }
-    });
+async function submitField(event){
+ event.preventDefault();if(saving)return;
+ const form=event.currentTarget, data=new FormData(form), btn=$("#field-submit");
+ saving=true;btn.disabled=true;btn.textContent="Inachakata...";
+ try{
+  if(fields[field].kind==="approval"){
+   const {error}=await supabase.rpc("zune_submit_profile_change",{p_field:field,p_new_value:String(data.get("new_value")||""),p_reason:String(data.get("reason")||"")});
+   if(error)throw error;
+   location.replace("./profile.html?request=submitted");return;
   }
-}
-
-function readOnlyMarkup() {
-  return `
-    <section class="zune-id-card" aria-label="Utambulisho wa ZUNE">
-      <div class="zune-id-copy"><span class="zune-id-label">ZUNE ID · UTAMBULISHO WAKO</span><strong>${display(profile.zune_id)}</strong></div>
-      <button class="copy-zune-id" id="copy-zune-id" type="button" ${profile.zune_id ? "" : "disabled"}>Nakili ID</button>
-    </section>
-    <div class="details-heading">TAARIFA ZA MSINGI</div>
-    <div class="details-grid">
-      <div class="detail-item"><span>Jina kamili</span><strong>${display(profile.full_name)}</strong></div>
-      <div class="detail-item"><span>Barua pepe</span><strong>${display(user.email)}</strong></div>
-      <div class="detail-item"><span>Namba ya simu</span><strong>${display(profile.phone_number)}</strong></div>
-      <div class="detail-item"><span>Tarehe ya kuzaliwa</span><strong>${display(profile.date_of_birth)}</strong></div>
-      <div class="detail-item"><span>Jinsia</span><strong>${display(genderLabels[profile.gender] || profile.gender)}</strong></div>
-      <div class="detail-item detail-wide"><span>Anwani ya makazi</span><strong>${display(profile.residential_address)}</strong></div>
-    </div>
-  `;
-}
-
-function editFormMarkup() {
-  return `
-    <form id="personal-form" class="personal-form" novalidate>
-      <div class="details-heading">HARIRI TAARIFA ZAKO</div>
-      <label class="field field-wide">Jina kamili
-        <input name="full_name" type="text" maxlength="100" required value="${esc(profile.full_name || "")}" autocomplete="name">
-      </label>
-      <label class="field field-wide">Barua pepe
-        <input type="email" value="${esc(user.email || "")}" disabled>
-        <small>Barua pepe inahitaji utaratibu maalumu wa uthibitishaji ili kubadilishwa.</small>
-      </label>
-      <label class="field">Namba ya simu
-        <input name="phone_number" type="tel" maxlength="25" value="${esc(profile.phone_number || "")}" autocomplete="tel" placeholder="+255...">
-      </label>
-      <label class="field">Tarehe ya kuzaliwa
-        <input name="date_of_birth" type="date" value="${esc(profile.date_of_birth || "")}" max="${localToday()}">
-      </label>
-      <label class="field">Jinsia
-        <select name="gender">
-          <option value="">Chagua jinsia</option>
-          <option value="male" ${profile.gender === "male" ? "selected" : ""}>Mwanaume</option>
-          <option value="female" ${profile.gender === "female" ? "selected" : ""}>Mwanamke</option>
-          <option value="other" ${profile.gender === "other" ? "selected" : ""}>Nyingine</option>
-          <option value="prefer_not_to_say" ${profile.gender === "prefer_not_to_say" ? "selected" : ""}>Sitaki kusema</option>
-        </select>
-      </label>
-      <label class="field field-wide">Anwani ya makazi
-        <textarea name="residential_address" maxlength="500" rows="3" placeholder="Weka anwani yako ya makazi">${esc(profile.residential_address || "")}</textarea>
-      </label>
-      <div class="form-actions field-wide">
-        <button class="save-button" id="save-personal" type="submit">Hifadhi Mabadiliko</button>
-        <button class="cancel-button" id="cancel-personal" type="button">Ghairi</button>
-      </div>
-    </form>
-  `;
-}
-
-function previewPhoto(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
-    event.target.value = "";
-    showMessage("Chagua JPG, PNG au WebP isiyozidi 5MB.", true);
+  if(fields[field].kind==="otp"){
+   const value=String(data.get("new_value")||"").trim();
+   if(!pendingOtp){
+    const payload=field==="email"?{email:value}:{phone:value};
+    const {error}=await supabase.auth.updateUser(payload);
+    if(error)throw error;
+    pendingOtp=true;$("#otp-panel").hidden=false;$("#field-form [name=new_value]").disabled=true;
+    btn.disabled=false;btn.textContent="Thibitisha OTP";showMessage("OTP imetumwa. Ingiza msimbo uliotumwa kwenye "+(field==="email"?"barua pepe mpya.":"namba mpya."));
     return;
+   }
+   const token=String(data.get("otp")||"").trim();
+   if(!token)throw new Error("Weka OTP uliyopokea.");
+   const verify=field==="email"?{email:$("#field-form [name=new_value]").value,token,type:"email_change"}:{phone:$("#field-form [name=new_value]").value,token,type:"phone_change"};
+   const {error:verifyError}=await supabase.auth.verifyOtp(verify);
+   if(verifyError)throw verifyError;
+   const {error:syncError}=await supabase.rpc("zune_sync_verified_contact_change",{p_field:field,p_value:verify[field==="email"?"email":"phone"]});
+   if(syncError)throw syncError;
+   location.replace("./profile.html?contact=verified");return;
   }
-  selectedPhoto = file;
+  const file=data.get("photo");
+  if(!file||!file.size)throw new Error("Chagua picha kwanza.");
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("Chagua JPG, PNG au WebP isiyozidi 5MB.");
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=user.id+"/"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await supabase.storage.from("zune-avatars").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
+  if(uploadError)throw uploadError;
+  const {error:syncError}=await supabase.rpc("zune_sync_profile_avatar",{p_avatar_path:path});
+  if(syncError){await supabase.storage.from("zune-avatars").remove([path]);throw syncError;}
+  if(profile.avatar_path)await supabase.storage.from("zune-avatars").remove([profile.avatar_path]);
+  location.replace("./profile.html?avatar=updated");return;
+ }catch(error){showMessage(error.message||"Imeshindikana kutekeleza ombi.",true);btn.disabled=false;btn.textContent=fields[field].kind==="approval"?"Tuma Ombi kwa Admin":fields[field].kind==="photo"?"Hifadhi Picha":pendingOtp?"Thibitisha OTP":"Tuma OTP";}
+ finally{saving=false;}
 }
-
-function showMessage(text, isError = false) {
-  const target = $("#personal-message");
-  if (!target) return;
-  target.textContent = text;
-  target.className = "form-message " + (isError ? "error-message" : "success-message");
+async function init(){
+ try{
+  const {data:{user:current},error:authError}=await supabase.auth.getUser();if(authError)throw authError;
+  if(!current){location.replace("./index.html");return;}user=current;
+  const {data,error}=await supabase.from("profiles").select("id,zune_id,full_name,email,phone_number,avatar_path,role,is_verified,account_status,date_of_birth,gender").eq("id",user.id).single();
+  if(error)throw error;profile=data||{};
+  const {data:locks,error:lockError}=await supabase.rpc("zune_get_profile_change_status");if(lockError)throw lockError;status=locks||{};
+  if(profile.avatar_path){const {data:blob}=await supabase.storage.from("zune-avatars").download(profile.avatar_path);if(blob)avatarUrl=URL.createObjectURL(blob);}
+  document.documentElement.setAttribute("data-theme",localStorage.getItem("zune_theme")||"emerald");
+  if(mode==="info")renderInfo();else if(mode==="list")renderList();else renderField();
+  const params=new URLSearchParams(location.search);
+  if(params.get("request")==="submitted")showMessage("Ombi limetumwa kwa Admin. Taarifa yako ya sasa itaendelea kuonekana wakati wa ukaguzi.");
+  if(params.get("contact")==="verified")showMessage("Mawasiliano yamethibitishwa na kuhifadhiwa. Taarifa hiyo imefungwa kwa siku 60.");
+  if(params.get("avatar")==="updated")showMessage("Picha imebadilishwa. Huwezi kubadilisha tena kwa siku 60.");
+ }catch(error){console.error("ZUNE profile management:",error);root.innerHTML=topbar("Personal Information","./account.html")+'<section class="personal-card"><div class="load-error">Imeshindikana kupakia taarifa. '+esc(error.message||"")+'</div></section>';}
 }
-
-async function savePersonal(event) {
-  event.preventDefault();
-  if (saving) return;
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-
-  const values = new FormData(form);
-  const fullName = String(values.get("full_name") || "").trim();
-  if (!fullName) return showMessage("Tafadhali weka jina lako kamili.", true);
-
-  const birthDate = String(values.get("date_of_birth") || "");
-  if (birthDate && birthDate > localToday()) {
-    return showMessage("Tarehe ya kuzaliwa haiwezi kuwa ya baadaye.", true);
-  }
-
-  const updates = {
-    full_name: fullName,
-    phone_number: String(values.get("phone_number") || "").trim() || null,
-    date_of_birth: birthDate || null,
-    gender: String(values.get("gender") || "") || null,
-    residential_address: String(values.get("residential_address") || "").trim() || null
-  };
-
-  saving = true;
-  const saveButton = $("#save-personal");
-  saveButton.disabled = true;
-  saveButton.textContent = "Inahifadhi...";
-
-  let uploadedPath = null;
-  const oldAvatarPath = profile.avatar_path;
-  try {
-    if (selectedPhoto) {
-      const extension = selectedPhoto.type === "image/png" ? "png" : selectedPhoto.type === "image/webp" ? "webp" : "jpg";
-      uploadedPath = user.id + "/" + crypto.randomUUID() + "." + extension;
-      const { error: uploadError } = await supabase.storage.from("zune-avatars")
-        .upload(uploadedPath, selectedPhoto, {
-          contentType: selectedPhoto.type,
-          upsert: false,
-          cacheControl: "3600"
-        });
-      if (uploadError) throw uploadError;
-      updates.avatar_path = uploadedPath;
-    }
-
-    const { data, error } = await supabase.from("profiles")
-      .update(updates)
-      .eq("id", user.id)
-      .select("id,full_name,phone_number,date_of_birth,gender,residential_address,avatar_path")
-      .single();
-
-    if (error) throw error;
-    if (!data) throw new Error("Taarifa hazikuhifadhiwa. Tafadhali jaribu tena.");
-
-    profile = { ...profile, ...data };
-    if (uploadedPath) {
-      const { data: blob, error: downloadError } = await supabase.storage.from("zune-avatars").download(uploadedPath);
-      if (!downloadError && blob) {
-        if (avatarUrl.startsWith("blob:")) URL.revokeObjectURL(avatarUrl);
-        avatarUrl = URL.createObjectURL(blob);
-      } else {
-        avatarLoadWarning = true;
-        console.warn("Avatar saved but preview could not be refreshed:", downloadError?.message);
-      }
-      if (oldAvatarPath && oldAvatarPath !== uploadedPath) {
-        const { error: removeError } = await supabase.storage.from("zune-avatars").remove([oldAvatarPath]);
-        if (removeError) console.warn("Old avatar cleanup failed:", removeError.message);
-      }
-    }
-
-    selectedPhoto = null;
-    editing = false;
-    const preview = root.dataset.previewUrl;
-    if (preview) URL.revokeObjectURL(preview);
-    delete root.dataset.previewUrl;
-    location.replace("./profile.html?updated=1" + (avatarLoadWarning ? "&avatar=unavailable" : ""));
-    return;
-  } catch (error) {
-    if (uploadedPath) await supabase.storage.from("zune-avatars").remove([uploadedPath]);
-    console.error("ZUNE personal information save:", error);
-    showMessage(error.message || "Imeshindikana kuhifadhi taarifa. Jaribu tena.", true);
-    saveButton.disabled = false;
-    saveButton.textContent = "Hifadhi Mabadiliko";
-  } finally {
-    saving = false;
-  }
-}
-
-async function init() {
-  try {
-    const { data: { user: currentUser }, error: authError } = await supabase.auth.getUser();
-    if (authError) throw authError;
-    if (!currentUser) {
-      location.replace("./index.html");
-      return;
-    }
-    user = currentUser;
-
-    const { data, error } = await supabase.from("profiles")
-      .select("id,zune_id,full_name,phone_number,avatar_path,role,is_verified,account_status,created_at,date_of_birth,gender,residential_address")
-      .eq("id", user.id)
-      .single();
-
-    if (error) throw error;
-    profile = data || {};
-
-    if (profile.avatar_path) {
-      const { data: blob, error: avatarError } = await supabase.storage.from("zune-avatars").download(profile.avatar_path);
-      if (!avatarError && blob) avatarUrl = URL.createObjectURL(blob);
-      else avatarLoadWarning = true;
-    }
-
-    document.documentElement.setAttribute("data-theme", localStorage.getItem("zune_theme") || "emerald");
-    render();
-    const params = new URLSearchParams(location.search);
-    if (params.get("avatar") === "unavailable" || avatarLoadWarning) {
-      showMessage("Taarifa zimehifadhiwa, lakini picha haikuweza kuonyeshwa. Jaribu kuipakia tena.", true);
-    } else if (params.get("updated") === "1") {
-      showMessage("Mabadiliko yako yamehifadhiwa kikamilifu.");
-    }
-  } catch (error) {
-    console.error("ZUNE personal information load:", error);
-    root.innerHTML = '<div class="load-error">Imeshindikana kupakia taarifa zako. ' + esc(error.message || "") + '</div>';
-  }
-}
-
 init();
