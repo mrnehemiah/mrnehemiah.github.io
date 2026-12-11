@@ -2899,15 +2899,19 @@ function category3DIcon(name) {
 // --------------------------------------------
 
 function renderCategories() {
-  const categories = homeState.categories || [];
+  const categories = (homeState.categories || []).slice(0,6);
+  const themes = ["fashion","electronics","beauty","groceries","living","sports"];
   return `
-    <div class="z-category-directory z-home-category-images">
-      ${categories.slice(0,8).map((category,index) => `
-        <button type="button" class="z-home-category-card ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}" aria-label="${safe(category.name)}">
-          <img src="${categoryImage(category,index)}" alt="" loading="lazy" decoding="async">
-          <span class="z-home-category-shade"></span><span class="z-home-category-icon" aria-hidden="true">${category3DIcon(category.name)}</span><strong>${safe(category.name)}</strong><span class="z-home-category-arrow" aria-hidden="true">↗</span>
+    <div class="z-category-directory z-home-category-images zune-category-grid" aria-label="${language()==="sw"?"Makundi makuu":"Main categories"}">
+      ${categories.map((category,index) => `
+        <button type="button" class="z-home-category-card zune-category-card zune-category-${themes[index] || "other"} ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}" aria-label="${safe(category.name)}">
+          <span class="zune-category-card-glow" aria-hidden="true"></span>
+          <span class="z-home-category-icon zune-category-3d-icon" aria-hidden="true">${category3DIcon(category.name)}</span>
+          <span class="zune-category-card-copy"><strong>${safe(category.name)}</strong><small>${(homeState.categoryTree||[]).filter(item=>String(item.parent_id)===String(category.id)).length} ${language()==="sw"?"makundi":"subcategories"}</small></span>
+          <span class="z-home-category-arrow" aria-hidden="true">↗</span>
         </button>
       `).join("")}
+      ${categories.length ? "" : `<div class="zune-category-loading-grid" aria-label="Loading categories"><i></i><i></i><i></i><i></i><i></i><i></i></div>`}
     </div>
   `;
 }
@@ -3697,7 +3701,9 @@ function renderCategoryChildren(parentId) {
   if (!children.length) return "";
   return `<div class="z-category-subcategory-list z-category-tree-children">${children.map(child => `
     <div class="z-category-tree-node">
-      <button type="button" class="z-category-subcategory" data-category-page="${safe(child.name)}" data-category-page-id="${safe(child.id)}" data-category-name="${safe(child.name.toLowerCase())}">${safe(child.name)}</button>
+      <button type="button" class="z-category-subcategory zune-subcategory-card" data-category-page="${safe(child.name)}" data-category-page-id="${safe(child.id)}" data-category-name="${safe(child.name.toLowerCase())}">
+        <span class="zune-subcategory-icon" aria-hidden="true">${category3DIcon(child.name)}</span><span>${safe(child.name)}</span><span class="zune-subcategory-arrow" aria-hidden="true">↗</span>
+      </button>
       ${renderCategoryChildren(child.id)}
     </div>
   `).join("")}</div>`;
@@ -3705,8 +3711,9 @@ function renderCategoryChildren(parentId) {
 
 function renderCategoriesPage() {
   const categories = homeState.categories || [];
+  const sw = language()==="sw";
   return `
-    <section class="z-home z-all-categories-page">
+    <section class="z-home z-all-categories-page zune-category-explorer">
       <header class="z-home-header">
         <div class="z-home-top">
           <div class="z-home-brand"><div class="zune-logo">ⓏⓊⓃⒺ</div></div>
@@ -3717,38 +3724,43 @@ function renderCategoriesPage() {
         </div>
         <label class="z-search-box z-category-search">
           ${zIcon("search")}
-          <input id="z-all-categories-search" type="search" placeholder="${language()==="sw"?"Tafuta kundi...":"Search categories..."}">
+          <input id="z-all-categories-search" type="search" placeholder="${sw?"Tafuta kundi au bidhaa...":"Search categories or products..."}">
         </label>
       </header>
       <main class="z-home-content">
-        <div class="z-category-page-intro">
-          <span>${language()==="sw"?"GUNDUA ZUNE":"DISCOVER ZUNE"}</span>
-          <h1 class="z-page-title">${tx("categories")}</h1>
-          <p>${language()==="sw"?"Chagua kundi ili kuona bidhaa zake.":"Choose a category to explore its products."}</p>
+        <div class="z-category-page-intro zune-category-hero">
+          <span>ZUNE • DISCOVERY</span>
+          <h1 class="z-page-title">${sw?"Gundua Makundi":"Explore Categories"}</h1>
+          <p>${sw?"Chunguza makundi, fungua aina ndogo na upate bidhaa zinazokufaa.":"Explore departments, browse subcategories and find products that fit your needs."}</p>
+          <div class="zune-category-hero-meta"><b>${categories.length} ${sw?"makundi makuu":"main categories"}</b><span>3D COLLECTION</span></div>
         </div>
-        <div class="z-categories-image-grid" id="z-all-categories-grid">
+        <nav class="zune-category-quick-nav" aria-label="${sw?"Makundi":"Categories"}">
+          ${categories.map(category=>`<button type="button" data-category-jump="${safe(category.id)}">${category3DIcon(category.name)}<span>${safe(category.name)}</span></button>`).join("")}
+        </nav>
+        <div class="z-categories-image-grid zune-category-explorer-grid" id="z-all-categories-grid">
           ${categories.map((category,index) => `
-            <div class="z-category-group">
-              <button type="button" class="z-category-image-card" data-category-page="${safe(category.name)}" data-category-page-id="${safe(category.id)}" data-category-name="${safe(category.name.toLowerCase())}">
-                <img src="${categoryImage(category,index)}" alt="${safe(category.name)}" loading="lazy" decoding="async">
-                <span class="z-category-image-shade"></span>
-                <span class="z-category-image-icon" aria-hidden="true">${category3DIcon(category.name)}</span>
-                <strong>${safe(category.name)}</strong>
+            <section class="z-category-group zune-category-group" id="z-category-group-${safe(category.id)}">
+              <button type="button" class="z-category-image-card zune-category-explorer-card zune-category-tone-${index%6}" data-category-page="${safe(category.name)}" data-category-page-id="${safe(category.id)}" data-category-name="${safe(category.name.toLowerCase())}">
+                <span class="zune-category-orb" aria-hidden="true"></span>
+                <span class="z-category-image-icon zune-category-explorer-icon" aria-hidden="true">${category3DIcon(category.name)}</span>
+                <span class="zune-category-card-text"><strong>${safe(category.name)}</strong><small>${(homeState.categoryTree||[]).filter(item=>String(item.parent_id)===String(category.id)).length} ${sw?"makundi madogo":"subcategories"}</small></span>
                 <span class="z-category-image-arrow">↗</span>
               </button>
-              <div class="z-category-subcategory-list">
-                ${renderCategoryChildren(category.id)}
-              </div>
-            </div>
+              <div class="z-category-subcategory-list zune-subcategory-grid">${renderCategoryChildren(category.id)}</div>
+            </section>
           `).join("")}
         </div>
-        ${categories.length ? "" : `<div class="z-empty-state" style="margin-top:14px">${tx("empty")}</div>`}
+        ${categories.length ? "" : `<div class="zune-category-empty"><span>✦</span><h3>${sw?"Makundi yanapakia":"Categories are loading"}</h3><p>${sw?"Tafadhali subiri kidogo au jaribu tena.":"Please wait a moment or try again."}</p><button type="button" data-back-home>${sw?"Rudi nyumbani":"Back home"}</button></div>`}
       </main>
     </section>
   `;
 }
 
 function bindCategoriesPage() {
+  document.querySelectorAll("[data-category-jump]").forEach(button => button.addEventListener("click",()=>{
+    const target=document.getElementById("z-category-group-"+button.dataset.categoryJump);
+    target?.scrollIntoView({behavior:"smooth",block:"start"});
+  }));
   document.querySelectorAll("[data-category-page]").forEach(button => {
     button.addEventListener("click", async () => {
       homeState.selectedCategory = button.dataset.categoryPage || "";
