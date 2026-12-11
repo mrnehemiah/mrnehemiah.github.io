@@ -3818,20 +3818,35 @@ function bindCategoriesPage() {
 }
 
 function renderStoresPage() {
+  const sw=language()==="sw";
   return `
-    <section class="z-home z-stores-directory">
+    <section class="z-home z-stores-directory z-stores-v2">
       <header class="z-home-header">
         <div class="z-home-top">
-          <button type="button" class="z-icon-button" data-stores-back aria-label="${language()==="sw"?"Rudi nyuma":"Back"}">←</button>
+          <button type="button" class="z-icon-button" data-stores-back aria-label="${sw?"Rudi nyuma":"Back"}">←</button>
           <div class="z-home-brand"><div class="zune-logo">ⓏⓊⓃⒺ</div></div>
           <button type="button" class="z-icon-button" data-open-cart aria-label="${tx("cart")}">${zIcon("cart")}<span class="z-cart-badge" data-cart-count hidden>0</span></button>
         </div>
-        <label class="z-search-box">${zIcon("search")}<input id="z-stores-search" type="search" placeholder="${language()==="sw"?"Tafuta duka...":"Search stores..."}"></label>
+        <label class="z-search-box z-stores-search-box">${zIcon("search")}<input id="z-stores-search" type="search" placeholder="${sw?"Tafuta duka, category au eneo...":"Search stores, category or location..."}"></label>
       </header>
-      <main class="z-home-content">
-        <div class="z-explore-intro"><span>ZUNE MARKETPLACE</span><h1 class="z-page-title">${language()==="sw"?"Gundua Maduka":"Discover Stores"}</h1><p>${language()==="sw"?"Chunguza maduka yanayopatikana ZUNE na upate bidhaa unazozipenda sehemu moja.":"Explore ZUNE stores and find products you love, all in one place."}</p></div>
-        <div class="z-store-filter-tabs" role="group" aria-label="${language()==="sw"?"Chuja maduka":"Filter stores"}"><button type="button" class="is-active" data-store-filter="all" aria-pressed="true">${language()==="sw"?"Yote":"All"}</button><button type="button" data-store-filter="verified" aria-pressed="false">${language()==="sw"?"Yaliyothibitishwa":"Verified"}</button><button type="button" data-store-filter="unverified" aria-pressed="false">${language()==="sw"?"Yasiyothibitishwa":"Unverified"}</button></div><div class="z-stores-grid-heading"><strong>${language()==="sw"?"Maduka yote":"All stores"}</strong><div class="z-stores-directory-count" id="z-stores-count"></div></div>
-        <div class="z-stores-grid" id="z-stores-grid"><div class="z-empty-state">${language()==="sw"?"Inapakia maduka...":"Loading stores..."}</div></div>
+      <main class="z-home-content z-stores-content">
+        <section class="z-store-status-section" aria-labelledby="z-store-status-title">
+          <div class="z-stores-section-head"><div><span class="z-stores-eyebrow">ZUNE STORIES</span><h2 id="z-store-status-title">${sw?"Status za Maduka":"Store Status"}</h2></div><span class="z-stores-live-label"><i></i>${sw?"Saa 24":"24 HOURS"}</span></div>
+          <div class="z-store-status-rail" id="z-store-status-rail"><div class="z-status-loading"><span class="z-status-ring">Z</span><small>${sw?"Inapakia status...":"Loading stories..."}</small></div></div>
+        </section>
+        <section class="z-stores-intro"><div><span class="z-stores-eyebrow">ZUNE MARKETPLACE</span><h1>${sw?"Gundua maduka":"Discover stores"}</h1><p>${sw?"Maduka bora, bidhaa na ofa sehemu moja.":"Discover trusted stores, products and offers in one place."}</p></div><span class="z-stores-intro-mark" aria-hidden="true">Z</span></section>
+        <section class="z-stores-tools" aria-label="${sw?"Tafuta na chuja maduka":"Search and filter stores"}">
+          <label class="z-stores-filter-field"><span>${sw?"Category":"Category"}</span><select id="z-stores-category"><option value="">${sw?"Makundi yote":"All categories"}</option></select></label>
+          <label class="z-stores-filter-field"><span>${sw?"Eneo":"Location"}</span><input id="z-stores-location" type="search" placeholder="${sw?"Mf. Dar es Salaam":"e.g. Dar es Salaam"}"></label>
+          <label class="z-stores-filter-field"><span>${sw?"Mpangilio":"Sort by"}</span><select id="z-stores-sort"><option value="verified">${sw?"Yaliyothibitishwa kwanza":"Verified first"}</option><option value="newest">${sw?"Mapya kwanza":"Newest first"}</option><option value="name">${sw?"Jina A–Z":"Name A–Z"}</option></select></label>
+        </section>
+        <div class="z-store-filter-tabs" role="group" aria-label="${sw?"Chuja maduka":"Filter stores"}">
+          <button type="button" class="is-active" data-store-filter="all" aria-pressed="true">${sw?"Yote":"All"}</button>
+          <button type="button" data-store-filter="verified" aria-pressed="false">${sw?"Verified":"Verified"}</button>
+          <button type="button" data-store-filter="unverified" aria-pressed="false">${sw?"Bila badge":"Unverified"}</button>
+        </div>
+        <div class="z-stores-grid-heading"><div><span class="z-stores-eyebrow">${sw?"CHAGUO LA MADUKA":"STORE COLLECTION"}</span><strong>${sw?"Maduka yote":"All stores"}</strong></div><div class="z-stores-directory-count" id="z-stores-count"></div></div>
+        <div class="z-stores-grid" id="z-stores-grid"><div class="z-empty-state">${sw?"Inapakia maduka...":"Loading stores..."}</div></div>
       </main>
     </section>`;
 }
@@ -3840,14 +3855,64 @@ async function loadMarketplaceStores() {
   const host=homeState.app?.querySelector("#z-stores-grid");
   if(!host)return;
   try {
-    const {data,error}=await supabase.from("stores").select("id,owner_id,store_name,verification_status,logo_url,region,district,is_active").eq("is_active",true).order("store_name",{ascending:true}).limit(1000);
+    const {data,error}=await supabase.from("stores").select("id,owner_id,store_name,description,category,verification_status,logo_url,cover_image_url,region,district,is_active,created_at").eq("is_active",true).order("store_name",{ascending:true}).limit(1000);
     if(error)throw error;
     homeState.marketplaceStores=data||[];
+    const categorySelect=homeState.app?.querySelector("#z-stores-category");
+    if(categorySelect){
+      const categories=[...new Set(homeState.marketplaceStores.map(s=>String(s.category||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      categorySelect.innerHTML='<option value="">'+(language()==="sw"?"Makundi yote":"All categories")+'</option>'+categories.map(c=>'<option value="'+safe(c)+'">'+safe(c)+'</option>').join("");
+    }
     renderMarketplaceStores();
+    void loadStoreStatusStories();
   } catch(error) {
     console.error("ZUNE stores directory:",error);
     host.innerHTML='<div class="z-empty-state" role="alert">'+(language()==="sw"?"Maduka hayakuweza kupakiwa. Tafadhali jaribu tena.":"Stores could not be loaded. Please try again.")+' <button type="button" data-stores-retry>'+(language()==="sw"?"Jaribu tena":"Retry")+'</button></div>';
   }
+}
+
+async function loadStoreStatusStories(){
+  const host=homeState.app?.querySelector("#z-store-status-rail");
+  if(!host)return;
+  try{
+    const {data,error}=await supabase.from("store_statuses")
+      .select("id,store_id,owner_id,media_url,media_type,caption,created_at,expires_at,visibility,stores!inner(store_name,logo_url,verification_status,is_active)")
+      .eq("is_active",true).gt("expires_at",new Date().toISOString())
+      .eq("stores.is_active",true).order("created_at",{ascending:false}).limit(80);
+    if(error)throw error;
+    const rows=data||[];
+    const grouped=new Map();
+    rows.forEach(row=>{const key=String(row.store_id);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(row);});
+    if(!grouped.size){host.innerHTML='<div class="z-status-empty"><span class="z-status-empty-icon">◉</span><span>'+(language()==="sw"?"Status mpya za maduka zitaonekana hapa.":"New store stories will appear here.")+'</span></div>';return;}
+    host.innerHTML=[...grouped.entries()].map(([storeId,items])=>{
+      const first=items[0],store=first.stores||{},name=store.store_name||"ZUNE Store";
+      const logo=store.logo_url||"";
+      const initials=name.trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+      return '<button type="button" class="z-store-status-item" data-open-store-status="'+safe(storeId)+'" data-status-owner="'+safe(first.owner_id)+'"><span class="z-status-avatar-ring"><span class="z-status-avatar">'+(logo?'<img src="'+safe(logo)+'" alt="" loading="lazy">':safe(initials||"Z"))+'</span></span><strong>'+safe(name)+'</strong></button>';
+    }).join("");
+    host.querySelectorAll("[data-open-store-status]").forEach(button=>button.addEventListener("click",()=>openStoreStatusViewer(grouped.get(button.dataset.openStoreStatus)||[])));
+  }catch(error){
+    console.info("ZUNE Store Status is not available yet:",error?.message||error);
+    host.innerHTML='<div class="z-status-empty"><span class="z-status-empty-icon">◉</span><span>'+(language()==="sw"?"Status za maduka zitaonekana hapa.":"Store stories will appear here.")+'</span></div>';
+  }
+}
+
+function openStoreStatusViewer(items){
+  if(!items?.length)return;
+  let index=0;
+  const overlay=document.createElement("div");
+  overlay.className="z-store-story-viewer";
+  const close=()=>overlay.remove();
+  const render=()=>{
+    const item=items[index],store=item.stores||{};
+    const media=String(item.media_url||"");
+    const isVideo=String(item.media_type||"").toLowerCase().includes("video");
+    overlay.innerHTML='<div class="z-story-progress">'+items.map((_,i)=>'<span class="'+(i<=index?"is-done":"")+'"></span>').join("")+'</div><button type="button" class="z-story-close" aria-label="Close">×</button><div class="z-story-head"><strong>'+(safe(store.store_name||"ZUNE Store"))+'</strong><small>'+(index+1)+' / '+items.length+'</small></div><div class="z-story-media">'+(isVideo?'<video src="'+safe(media)+'" autoplay playsinline controls></video>':'<img src="'+safe(media)+'" alt="'+safe(item.caption||"Store status")+'">')+'</div><div class="z-story-caption">'+safe(item.caption||"")+'</div><div class="z-story-controls"><button type="button" data-story-prev '+(index===0?"disabled":"")+'>‹</button><button type="button" data-story-next>'+(index===items.length-1?(language()==="sw"?"Funga":"Close"):"›")+'</button></div>';
+    overlay.querySelector(".z-story-close")?.addEventListener("click",close);
+    overlay.querySelector("[data-story-prev]")?.addEventListener("click",()=>{index=Math.max(0,index-1);render();});
+    overlay.querySelector("[data-story-next]")?.addEventListener("click",()=>{if(index<items.length-1){index++;render();}else close();});
+  };
+  document.body.appendChild(overlay);render();
 }
 
 function renderMarketplaceStores(query="") {
@@ -3856,37 +3921,51 @@ function renderMarketplaceStores(query="") {
   if(!host)return;
   const needle=String(query||"").trim().toLowerCase();
   const filter=homeState.storeVerificationFilter||"all";
+  const category=homeState.app?.querySelector("#z-stores-category")?.value||"";
+  const location=String(homeState.app?.querySelector("#z-stores-location")?.value||"").trim().toLowerCase();
+  const sort=homeState.app?.querySelector("#z-stores-sort")?.value||"verified";
   const stores=(homeState.marketplaceStores||[]).filter(store=>{
     const verified=["verified","approved"].includes(String(store.verification_status||"").toLowerCase());
     const matchesStatus=filter==="all"||(filter==="verified"&&verified)||(filter==="unverified"&&!verified);
-    const matchesSearch=!needle||[store.store_name,store.region,store.district].some(value=>String(value||"").toLowerCase().includes(needle));
-    return matchesStatus&&matchesSearch;
+    const matchesSearch=!needle||[store.store_name,store.category,store.region,store.district].some(value=>String(value||"").toLowerCase().includes(needle));
+    const matchesCategory=!category||String(store.category||"")===category;
+    const matchesLocation=!location||[store.region,store.district].some(value=>String(value||"").toLowerCase().includes(location));
+    return matchesStatus&&matchesSearch&&matchesCategory&&matchesLocation;
+  });
+  stores.sort((a,b)=>{
+    if(sort==="newest")return new Date(b.created_at||0)-new Date(a.created_at||0);
+    if(sort==="name")return String(a.store_name||"").localeCompare(String(b.store_name||""));
+    const av=["verified","approved"].includes(String(a.verification_status||"").toLowerCase())?1:0;
+    const bv=["verified","approved"].includes(String(b.verification_status||"").toLowerCase())?1:0;
+    return bv-av||String(a.store_name||"").localeCompare(String(b.store_name||""));
   });
   if(count)count.textContent=language()==="sw"?stores.length+" duka"+(stores.length===1?"":""):stores.length+" store"+(stores.length===1?"":"s");
-  if(!stores.length){host.innerHTML='<div class="z-empty-state">'+(needle?(language()==="sw"?"Hakuna duka lililopatikana.":"No stores found."):(language()==="sw"?"Bado hakuna maduka yaliyo tayari kuonekana.":"No active stores are available yet."))+'</div>';return;}
+  if(!stores.length){host.innerHTML='<div class="z-empty-state">'+(needle||category||location?(language()==="sw"?"Hakuna duka linalolingana na vichujio.":"No stores match these filters."):(language()==="sw"?"Bado hakuna maduka yaliyo tayari kuonekana.":"No active stores are available yet."))+'</div>';return;}
   host.innerHTML=stores.map(store=>{
     const name=store.store_name||"ZUNE Store";
     const initials=String(name).trim().split(/\\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase()||"Z";
     const logo=store.logo_url||"";
     const verified=["verified","approved"].includes(String(store.verification_status||"").toLowerCase());
-    const statusLabel=verified?(language()==="sw"?"Imethibitishwa":"Verified"):(language()==="sw"?"Haijathibitishwa":"Unverified");
-    return '<button type="button" class="z-directory-store-card" data-explore-store="'+safe(store.owner_id)+'"><span class="z-directory-store-cover"><span class="z-directory-store-cover-mark" aria-hidden="true">'+zIcon("store")+'</span><span class="z-directory-store-logo">'+(logo?'<img src="'+safe(logo)+'" alt="" loading="lazy" onerror="this.remove()">':safe(initials))+'</span></span><span class="z-directory-store-info"><strong>'+safe(name)+(verified?'<span class="store-verified" aria-label="Verified Store" title="Verified Store">✓</span>':"")+'</strong><span class="z-store-verification '+(verified?"is-verified":"is-unverified")+'">'+statusLabel+'</span><small>'+zIcon("map-pin")+' '+safe([store.district,store.region].filter(Boolean).join(", ")||(language()==="sw"?"Duka la ZUNE":"ZUNE Store"))+'</small><em class="z-directory-store-visit">'+(language()==="sw"?"Tembelea duka":"Visit store")+' '+zIcon("arrow-up-right")+'</em></span></button>';
+    const locationText=[store.district,store.region].filter(Boolean).join(", ");
+    const cover=store.cover_image_url||"";
+    return '<button type="button" class="z-directory-store-card z-store-glass-card" data-explore-store="'+safe(store.owner_id)+'"><span class="z-directory-store-cover">'+(cover?'<img class="z-store-card-cover-image" src="'+safe(cover)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'<span class="z-directory-store-cover-mark" aria-hidden="true">'+zIcon("store")+'</span><span class="z-directory-store-logo">'+(logo?'<img src="'+safe(logo)+'" alt="" loading="lazy" onerror="this.remove()">':safe(initials))+'</span></span><span class="z-directory-store-info"><strong>'+safe(name)+(verified?'<span class="store-verified" aria-label="Verified Store" title="Verified Store">✓</span>':"")+'</strong><span class="z-store-verification '+(verified?"is-verified":"is-unverified")+'">'+(verified?(language()==="sw"?"Imethibitishwa":"Verified"):(language()==="sw"?"Haijathibitishwa":"Unverified"))+'</span><small>'+zIcon("map-pin")+' '+safe(locationText||(language()==="sw"?"Duka la ZUNE":"ZUNE Store"))+'</small><em class="z-directory-store-visit">'+(language()==="sw"?"Tembelea duka":"Visit store")+' '+zIcon("arrow-up-right")+'</em></span></button>';
   }).join("");
 }
 
 function bindStoresPage() {
   const search=homeState.app?.querySelector("#z-stores-search");
-  search?.addEventListener("input",()=>renderMarketplaceStores(search.value));
+  const refresh=()=>renderMarketplaceStores(search?.value||"");
+  search?.addEventListener("input",refresh);
+  ["#z-stores-category","#z-stores-location","#z-stores-sort"].forEach(selector=>homeState.app?.querySelector(selector)?.addEventListener("input",refresh));
+  ["#z-stores-category","#z-stores-location","#z-stores-sort"].forEach(selector=>homeState.app?.querySelector(selector)?.addEventListener("change",refresh));
   homeState.app?.querySelectorAll("[data-store-filter]").forEach(button=>button.addEventListener("click",()=>{
     homeState.storeVerificationFilter=button.dataset.storeFilter||"all";
     homeState.app?.querySelectorAll("[data-store-filter]").forEach(item=>{
-      const active=item===button;
-      item.classList.toggle("is-active",active);
-      item.setAttribute("aria-pressed",String(active));
+      const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));
     });
-    renderMarketplaceStores(search?.value||"");
+    refresh();
   }));
-  homeState.app?.querySelector("[data-stores-back]")?.addEventListener("click",()=>renderMarketplacePage("me"));
+  homeState.app?.querySelector("[data-stores-back]")?.addEventListener("click",()=>renderMarketplacePage("home"));
   homeState.app?.querySelector("[data-open-cart]")?.addEventListener("click",()=>renderMarketplacePage("cart"));
   homeState.app?.addEventListener("click",event=>{
     if(event.target.closest("[data-stores-retry]"))void loadMarketplaceStores();
