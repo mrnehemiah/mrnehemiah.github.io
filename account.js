@@ -27,7 +27,12 @@ const paths = {
   logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
   tag: '<path d="M20 13 13 20 3 10V3h7l10 10Z"/><circle cx="7.5" cy="7.5" r="1"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>'
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  chart: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/>',
+  percent: '<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>'
 };
 const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || paths.info) + '</svg>';
 
@@ -206,7 +211,7 @@ async function showBenefits(section="overview", couponFilter="all") {
     const expired=redemptions.filter(r=>r.coupons?.expires_at && new Date(r.coupons.expires_at).getTime()<=now);
     const used=redemptions.filter(r=>!r.refunded_at);
     const discount=c=>c.discount_type==="percentage"?Number(c.discount_value)+"% OFF":money(c.discount_value)+" OFF";
-    const couponCards=list=>list.map(c=>'<article class="account-benefit-coupon"><div><b>'+esc(c.code||"ZUNE OFFER")+'</b><span>'+esc(c.discount_type==="percentage"?Number(c.discount_value)+"% OFF":money(c.discount_value)+" OFF")+'</span></div><p>'+esc(c.description||"ZUNE Marketplace offer")+'</p><small>Minimum order: '+money(c.min_order_amount)+' · Expires: '+date(c.expires_at)+'</small></article>').join("");
+    const couponCards=list=>list.map(c=>'<article class="account-benefit-coupon"><div><b>'+esc(c.code||"ZUNE OFFER")+'</b><span>'+esc(c.discount_type==="percentage"?Number(c.discount_value)+"% OFF":money(c.discount_value)+" OFF")+'</span></div><p>'+esc(c.description||"ZUNE Marketplace offer")+'</p><small>Minimum order: '+money(c.min_order_amount)+' · Expires: '+date(c.expires_at)+'</small><button type="button" data-copy-coupon="'+esc(c.code||"")+'">Copy coupon code</button></article>').join("");
     const ledgerRows=ledger.map(x=>'<div class="account-benefit-ledger"><span class="account-ledger-icon">'+icon(x.points>0?"plus":"minus")+'</span><span><b>'+esc(x.description)+'</b><small>'+esc(x.source_type.replaceAll("_"," "))+' · '+date(x.created_at)+'</small></span><strong class="'+(x.points>0?"positive":"negative")+'">'+(x.points>0?"+":"")+Number(x.points).toLocaleString()+' pts</strong></div>').join("");
     let content="";
     if(section==="overview") content='<div class="account-benefit-balance"><small>ZUNE REWARDS BALANCE</small><strong>'+Number(account.points_balance||0).toLocaleString()+' <em>Points</em></strong><span>Lifetime earned: '+Number(account.lifetime_points||0).toLocaleString()+' points</span></div><div class="account-benefit-stats"><div><b>'+available.length+'</b><small>Available offers</small></div><div><b>'+used.length+'</b><small>Coupons used</small></div><div><b>'+referrals.filter(x=>x.status==="rewarded").length+'</b><small>Successful referrals</small></div></div><div class="account-benefit-grid">'+tabs.slice(1).map(([key,label])=>'<button type="button" data-benefit-tab="'+key+'"><strong>'+label+'</strong><small>View your '+label.toLowerCase()+'</small>'+icon("chevron")+'</button>').join("")+'</div>';
@@ -220,6 +225,7 @@ async function showBenefits(section="overview", couponFilter="all") {
     panel.querySelector("#benefits-back").addEventListener("click",()=>{panel.hidden=true;});
     panel.querySelectorAll("[data-benefit-tab]").forEach(b=>b.addEventListener("click",()=>showBenefits(b.dataset.benefitTab,"all")));
     panel.querySelectorAll("[data-coupon-filter]").forEach(b=>b.addEventListener("click",()=>showBenefits("coupons",b.dataset.couponFilter)));
+    panel.querySelectorAll("[data-copy-coupon]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.copyCoupon);notify("Coupon code copied.");}catch{notify("Unable to copy coupon code.");}}));
     panel.querySelector("#copy-referral-code")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(codeResult.data);notify("Referral code copied.");}catch{notify("Unable to copy referral code.");}});
   } catch(error) {
     panel.innerHTML='<div class="account-coupon-head"><button type="button" id="benefits-back">← '+t("Rudi kwenye Account","Back to Account")+'</button></div><h2>'+labels[section]+'</h2><div class="account-error"><p>'+esc(error.message||"Could not load benefits.")+'</p><button type="button" id="benefits-retry">Try again</button></div>';
