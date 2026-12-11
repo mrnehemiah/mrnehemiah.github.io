@@ -77,13 +77,16 @@ async function submitField(event){
   }
   if(fields[field].kind==="otp"){
    if(!pendingOtp){
-    const value=String(data.get("new_value")||"").trim();const payload=field==="email"?{email:value}:{phone:value};
+    const value=String(data.get("new_value")||"").trim();const normalized=field==="email"?value.toLowerCase():value.replace(/[\\s()-]/g,"").replace(/^0(?=\\d{9}$)/,"+255").replace(/^255(?=\\d{9}$)/,"+255");
+    if(field==="phone_number"&&!/^\\+[1-9]\\d{7,14}$/.test(normalized))throw new Error("Tumia namba ya kimataifa, mfano +2557XXXXXXXX.");
+    if(field==="email"&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalized))throw new Error("Weka barua pepe sahihi.");
+    const payload=field==="email"?{email:normalized}:{phone:normalized};
     const {error}=await supabase.auth.updateUser(payload);if(error)throw error;
     pendingOtp=true;$("#otp-panel").hidden=false;$("#field-form [name=new_value]").disabled=true;
-    btn.disabled=false;btn.textContent="Thibitisha OTP";showMessage("OTP imetumwa. Ingiza msimbo uliotumwa kwenye "+(field==="email"?"barua pepe mpya.":"namba mpya."));return;
+    btn.disabled=false;btn.textContent="Thibitisha OTP";showMessage("OTP imetumwa. Ingiza msimbo uliotumwa kwenye "+(field==="email"?"barua pepe mpya.":"namba mpya.")+" Kama hujauona, angalia Spam/Junk.");return;
    }
    const token=String(data.get("otp")||"").trim();if(!token)throw new Error("Weka OTP uliyopokea.");
-   const value=$("#field-form [name=new_value]").value;
+   const raw=$("#field-form [name=new_value]").value;const value=field==="email"?raw.trim().toLowerCase():raw.replace(/[\\s()-]/g,"").replace(/^0(?=\\d{9}$)/,"+255").replace(/^255(?=\\d{9}$)/,"+255");
    const verify=field==="email"?{email:value,token,type:"email_change"}:{phone:value,token,type:"phone_change"};
    const {error:verifyError}=await supabase.auth.verifyOtp(verify);if(verifyError)throw verifyError;
    const {error:syncError}=await supabase.rpc("zune_sync_verified_contact_change",{p_field:field,p_value:value});if(syncError)throw syncError;
