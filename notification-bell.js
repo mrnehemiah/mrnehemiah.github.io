@@ -129,6 +129,9 @@ function renderBell() {
       if (badge.textContent !== "") badge.textContent = "";
       badge.setAttribute("aria-label", label);
       badge.title = label;
+      badge.style.cssText = shouldHide
+        ? "display:none!important"
+        : "display:block!important;position:absolute;top:-2px;right:-2px;width:9px;min-width:9px;height:9px;padding:0;border:2px solid #fff;border-radius:50%;background:#e54848;color:transparent;font-size:0;line-height:0;box-shadow:0 0 0 2px rgba(229,72,72,.10)";
     }
     return;
   }
