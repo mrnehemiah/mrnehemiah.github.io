@@ -94,6 +94,18 @@ function renderAccount() {
 
     <section class="account-menu" aria-label="Account menu">
       <div class="account-menu-group">
+        <h2>ZUNE Opportunities</h2>
+        ${menuRow("package",t("Become a Seller","Become a Seller"),t("Omba kufungua duka lako ZUNE","Apply to open your ZUNE store"),"./seller-application.html")}
+        ${menuRow("shield",t("Omba Verified Badge","Request Verified Badge"),t("Omba beji ya uthibitisho wa akaunti","Apply for account verification"),"./verification.html")}
+        ${menuRow("pin",t("Jiunge na ZUNE Delivery","Join ZUNE Delivery"),t("Maombi ya kuwa dereva wa ZUNE","Apply to become a ZUNE driver"),"https://mrnehemiah.github.io/Zune-delivery-/")}
+      </div>
+      <div class="account-menu-group">
+        <h2>My Activity</h2>
+        ${menuRow("heart",t("Following Stores","Following Stores"),t("Maduka unayofuatilia","Stores you follow"),"./following-stores.html")}
+        ${menuRow("support",t("My Support Requests","My Support Requests"),t("Fuatilia malalamiko na majibu ya ZUNE","Track your support tickets and replies"),"./support-requests.html")}
+        ${menuRow("globe",t("All Account Services","All Account Services"),t("Oda, marejesho, QR Code, ujumbe na huduma nyingine","Orders, returns, QR code, messages and more"),"./account-services.html")}
+      </div>
+      <div class="account-menu-group">
         <h2>My Account</h2>
         ${menuRow("user",t("Personal Information","Personal Information"),t("Taarifa zako binafsi","Your personal details"),"./profile.html")}
         ${menuRow("edit",t("Edit Profile","Edit Profile"),t("Badilisha taarifa za wasifu","Update your profile"),"./profile-edit.html")}
