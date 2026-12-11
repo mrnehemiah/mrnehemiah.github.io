@@ -28,6 +28,7 @@ AS $$
           END
         ) = 'registered'
         AND auth.uid() IS NOT NULL
+        AND auth.jwt() ->> 'is_anonymous' = 'false'
       )
     )
   LIMIT 1;
