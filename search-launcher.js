@@ -80,9 +80,6 @@ function enhance(){
  },true);
  const hint=document.querySelector(".z-search-premium .z-search-hint");
  if(hint)hint.textContent=isEnglish?"Open full search for all tools and filters":"Fungua Search kuona zana na vichujio vyote";
- const rotate=()=>{};
- const timer=window.setInterval(rotate,4300);
- window.addEventListener("pagehide",()=>clearInterval(timer),{once:true});
 }
 const observer=new MutationObserver(enhance);
 observer.observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
