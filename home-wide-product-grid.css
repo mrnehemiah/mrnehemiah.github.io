@@ -1,0 +1,83 @@
+/* ZUNE Home — Wide Premium Grid (Option A)
+   Two spacious product cards per row on phones. Product data and actions stay unchanged. */
+#app .z-home-redesign-v3 .z-home-content{padding-left:12px!important;padding-right:12px!important}
+#app .z-home-redesign-v3 .z-product-row,
+#app .z-home-redesign-v3 .z-home-skeleton-row{
+  display:grid!important;
+  grid-auto-flow:row!important;
+  grid-auto-columns:unset!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:13px!important;
+  width:100%!important;
+  overflow:visible!important;
+  padding:3px 0 8px!important;
+  scroll-snap-type:none!important;
+}
+#app .z-home-redesign-v3 .z-product-row>.z-product-card,
+#app .z-home-redesign-v3 .z-product-grid>.z-product-card{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:100%!important;
+  border-radius:19px!important;
+  overflow:hidden!important;
+}
+#app .z-home-redesign-v3 .z-home-skeleton-row{overflow:hidden!important}
+#app .z-home-redesign-v3 .z-home-skeleton-card{
+  min-width:0!important;
+  min-height:245px!important;
+  padding:9px!important;
+  border-radius:18px!important;
+}
+#app .z-home-redesign-v3 .z-home-skeleton-card span{aspect-ratio:4/5!important}
+#app .z-home-redesign-v3 .z-product-row .z-product-card .z-product-media,
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-reference-media,
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-card-media{
+  width:100%!important;
+  aspect-ratio:4/5!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:hidden!important;
+}
+#app .z-home-redesign-v3 .z-product-row .z-product-card .z-product-info,
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-reference-content,
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-card-content{
+  padding:11px 10px 9px!important;
+  gap:6px!important;
+}
+#app .z-home-redesign-v3 .z-product-row .z-product-card .z-product-name,
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-reference-title,
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-card-title{
+  font-size:13px!important;
+  line-height:1.35!important;
+  min-height:2.7em!important;
+  max-height:2.7em!important;
+  overflow-wrap:anywhere!important;
+}
+#app .z-home-redesign-v3 .z-product-row .z-product-card .z-product-price,
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-reference-price strong,
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-card-price{
+  font-size:15px!important;
+  line-height:1.25!important;
+}
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-actions{padding:0 10px 10px!important}
+#app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-actions .zpc-action{min-height:36px!important;font-size:10px!important}
+#app .z-home-redesign-v3 .z-global-section{padding:15px!important}
+@media(min-width:760px){
+ #app .z-home-redesign-v3 .z-product-row,
+ #app .z-home-redesign-v3 .z-home-skeleton-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+ #app .z-home-redesign-v3 .z-home-content{padding-left:24px!important;padding-right:24px!important}
+}
+@media(min-width:1100px){
+ #app .z-home-redesign-v3 .z-product-row,
+ #app .z-home-redesign-v3 .z-home-skeleton-row{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ #app .z-home-redesign-v3 .z-product-row,
+ #app .z-home-redesign-v3 .z-home-skeleton-row{gap:9px!important}
+ #app .z-home-redesign-v3 .z-product-row .z-product-card .z-product-info,
+ #app .z-home-redesign-v3 .z-product-row .z-product-card .zpc-reference-content{padding:9px 8px 8px!important}
+}
