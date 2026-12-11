@@ -7,7 +7,7 @@ const state = {
   query: new URLSearchParams(location.search).get("q") || "",
   tab: "all", view: "grid", sort: "relevance",
   products: [], stores: [], categories: [], ratings: new Map(),
-  visibleProducts: [], compare: [], filters: {},
+  visibleProducts: [], compare: [], filters: {}, remoteMatches: [], remoteQuery: "", visibleCount: 30,
   user: null, historyKey: "zune_search_history:guest",
   catalogReady: false, currentMatches: [], scannerStream: null, scannerFrame: 0
 };
@@ -49,7 +49,8 @@ function rankScore(product,q){
 function getMatches(q){
  const query=normalize(q);
  if(!query)return [...state.products];
- return state.products.map(p=>({...p,__score:rankScore(p,query)})).filter(p=>p.__score>0).sort((a,b)=>b.__score-a.__score);
+ const source=state.remoteQuery===String(q||"").trim()&&state.remoteMatches.length?state.remoteMatches:state.products;
+ return source.map(p=>({...p,__score:rankScore(p,query)})).filter(p=>p.__score>0).sort((a,b)=>b.__score-a.__score);
 }
 function applyFilters(rows){
  const f=state.filters;
@@ -116,14 +117,16 @@ function render(){
  $$("#zs-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));
  const host=$("#zs-results");host.className="zs-product-grid"+(state.view==="list"?" list":"");
  let html="";
- if(state.tab==="all"||state.tab==="products")html+=productRows.slice(0,120).map(productCard).join("");
+ if(state.tab==="all"||state.tab==="products")html+=productRows.slice(0,state.visibleCount).map(productCard).join("");
  if(state.tab==="all"||state.tab==="stores")html+=stores.slice(0,60).map(storeCard).join("");
  if(state.tab==="all"||state.tab==="categories")html+=categories.slice(0,60).map(categoryCard).join("");
  if(state.tab==="all"||state.tab==="brands")html+=brands.slice(0,60).map(([b,n])=>brandCard(b,n)).join("");
  host.innerHTML=html;
+ const canLoadMore=(state.tab==="all"||state.tab==="products")&&productRows.length>state.visibleCount;
+ $("#zs-load-more").hidden=!canLoadMore;
  const noRows=!html;
  $("#zs-empty").hidden=!noRows;
- $("#zs-load-more").hidden=true;
+ 
  if(noRows){
   const tokens=q.split(/\s+/).filter(x=>x.length>2);
   $("#zs-recovery").innerHTML=[...new Set(tokens)].map(x=>'<button type="button" data-run-query="'+esc(x)+'">'+esc(x)+'</button>').join("");
@@ -279,10 +282,17 @@ async function askAi(prompt){
  }catch(error){messages.insertAdjacentHTML("beforeend",'<div class="zs-ai-message assistant">AI Assistant haipatikani sasa. Hakikisha umeingia kwenye akaunti, kisha jaribu tena.</div>');}
  finally{submit.disabled=false;messages.scrollTop=messages.scrollHeight;}
 }
-function applyQuery(q){
- state.query=String(q||"").trim();$("#zs-query").value=state.query;state.tab="all";state.sort="relevance";state.filters={};
+async function applyQuery(q){
+ state.query=String(q||"").trim();$("#zs-query").value=state.query;state.tab="all";state.sort="relevance";state.filters={};state.visibleCount=30;state.remoteMatches=[];state.remoteQuery="";
  if(state.query)historySave(state.query);
  render();if(state.query)$("#zs-results-section").scrollIntoView({behavior:"smooth",block:"start"});
+ if(state.query.length<2)return;
+ try{
+  const {data,error}=await supabase.from("products").select("*")
+   .eq("moderation_status","approved").is("removed_at",null).is("seller_archived_at",null)
+   .textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(180);
+  if(!error&&Array.isArray(data)&&data.length){state.remoteMatches=data;state.remoteQuery=state.query;render();}
+ }catch(error){console.warn("ZUNE indexed search fallback:",error);}
 }
 async async function loadCatalog(){
  $("#zs-results").innerHTML='<div class="zs-loading">Inapakia bidhaa...</div>';
@@ -351,6 +361,7 @@ function bindEvents(){
  });
  $("#zs-reset-filters").addEventListener("click",()=>{state.filters={};openFilter();});
  $("#zs-sort").addEventListener("change",e=>{state.sort=e.target.value;render();});
+ $("#zs-load-more-button").addEventListener("click",()=>{state.visibleCount+=30;render();});
  $("#zs-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;state.tab=b.dataset.tab;render();});
  $$(".zs-view-toggle button").forEach(b=>b.addEventListener("click",()=>{state.view=b.dataset.view;$$(".zs-view-toggle button").forEach(x=>x.classList.toggle("active",x===b));render();}));
  $("#zs-visual").addEventListener("click",openVisualPicker);
