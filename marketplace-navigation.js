@@ -1,4 +1,5 @@
 // ZUNE Universal Marketplace Navigation — shared standalone-page controller.
+import "./marketplace-preferences.js?v=20261212-preferences-v2";
 import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
