@@ -1,0 +1,9 @@
+#app .z-search-enterprise-tool{border:1px solid #d5e9dc!important;background:linear-gradient(145deg,#fff,#e4f4e9)!important;color:#087a55!important;font-weight:950!important;box-shadow:4px 5px 12px #174c2b13,-3px -3px 8px #fff!important}
+#app .z-search-discovery{display:grid;gap:10px;padding:8px}
+#app .z-search-discovery section{display:grid;gap:7px}
+#app .z-search-discovery section>strong{font-size:10px;color:#456153;padding:2px 4px}
+#app .z-search-discovery section>div{display:flex;flex-wrap:wrap;gap:6px}
+#app .z-search-discovery .z-discovery-chip{width:auto;display:inline-flex;min-height:30px;padding:7px 10px;border:1px solid #e0eee4;border-radius:999px;background:#f5faf6;color:#176443;font-size:10px}
+#app .z-search-discovery section small{padding:5px;color:#89958e;font-size:10px}
+#app .z-search-discovery-open{width:100%;padding:11px;border:0;border-radius:11px;background:#087a55;color:#fff;font-size:11px;font-weight:900}
+@media(max-width:600px){#app .z-search-enterprise-tool{flex-basis:31px!important;width:31px!important;height:31px!important;font-size:15px!important}}
