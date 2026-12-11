@@ -65,3 +65,81 @@
 .support-attachment-picker{display:inline-flex;align-items:center;gap:8px;width:max-content;max-width:100%;padding:9px 12px;border:1px dashed #b8d9c4;border-radius:10px;background:#f5fbf7;color:#16724f;font-size:9px;font-weight:850;cursor:pointer}.support-attachment-picker input{max-width:190px;font-size:9px}.support-attachment-hint{color:#8a978f;font-size:8px}.support-attachment{display:grid;gap:5px;max-width:230px;margin-top:8px;color:#087c55;font-size:9px}.support-attachment img{width:100%;max-height:180px;object-fit:cover;border-radius:9px}.support-attachment-video{display:block;width:min(100%,260px);margin-top:8px;border-radius:9px}.support-attachment-file{display:inline-flex;margin-top:8px;padding:9px 11px;border:1px solid #d7e9de;border-radius:9px;background:#f7fcf8;color:#087c55;font-size:9px;font-weight:850}.support-attachment-failed{margin:7px 0;color:#9a6b12;font-size:9px}
 
 .support-attachment-picker{display:inline-flex;align-items:center;gap:8px;width:max-content;max-width:100%;padding:9px 12px;border:1px dashed #b8d9c4;border-radius:10px;background:#f5fbf7;color:#16724f;font-size:9px;font-weight:850;cursor:pointer}.support-attachment-picker input{max-width:190px;font-size:9px}.support-attachment-hint{color:#8a978f;font-size:8px}
+
+
+/* ZUNE Support Requests — refined premium dashboard */
+body:has(.support-dashboard){
+  color-scheme:light;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(8,124,85,.09),transparent 34%),
+    linear-gradient(180deg,#f5faf7 0%,#f8fbf9 48%,#f2f7f4 100%);
+  color:#173d30;
+}
+.support-dashboard{width:min(100% - 28px,760px);padding-top:22px;padding-bottom:calc(42px + env(safe-area-inset-bottom));}
+.support-dashboard .support-header{align-items:center;gap:14px;margin-bottom:22px;}
+.support-dashboard .support-header h1{font-size:clamp(21px,4.5vw,27px);font-weight:850;letter-spacing:-.8px;}
+.support-dashboard .support-header p{color:#77877e;line-height:1.5;}
+.support-dashboard .brand{width:49px;height:49px;border-radius:16px;font-size:11px;box-shadow:0 8px 20px #087c551a;}
+.support-dashboard .back{padding:10px 13px;font-weight:750;transition:background .18s,border-color .18s;}
+.support-dashboard .back:hover{background:#eff9f2;border-color:#b8dfc7;}
+.support-dashboard .support-welcome{min-height:236px;padding:27px;border:1px solid #087c5528;border-radius:27px;background:linear-gradient(120deg,#075b40 0%,#087c55 58%,#159365 100%);box-shadow:0 18px 38px #075b401e;}
+.support-dashboard .support-welcome:after{content:"";position:absolute;width:230px;height:230px;right:-90px;bottom:-150px;border:1px solid #ffffff28;border-radius:50%;box-shadow:0 0 0 22px #ffffff0b,0 0 0 45px #ffffff08;}
+.support-dashboard .support-welcome h2{font-size:clamp(38px,7vw,51px);letter-spacing:-2px;}
+.support-dashboard .support-create{width:min(100%,320px);padding:12px 14px;border:1px solid #ffffffb8;transition:transform .18s,box-shadow .18s;}
+.support-dashboard .support-create:hover{transform:translateY(-2px);box-shadow:0 13px 26px #002c1b35;}
+.support-dashboard .support-headset{right:9%;width:136px;height:136px;border-radius:39px;backdrop-filter:blur(8px);}
+.support-dashboard .support-overview,.support-dashboard .support-list-section{margin-top:30px;}
+.support-dashboard .support-section-heading{margin-bottom:14px;}
+.support-dashboard .support-section-heading h2{font-size:19px;font-weight:850;letter-spacing:-.65px;}
+.support-dashboard .support-live-dot{display:inline-flex;align-items:center;gap:6px;border:1px solid #ccebd8;background:#effaf3;color:#16834f;}
+.support-dashboard .support-stats{gap:11px;}
+.support-dashboard .support-stat{position:relative;overflow:hidden;min-height:112px;padding:15px;border:1px solid #e2eee6;border-radius:18px;background:linear-gradient(145deg,#fff,#f8fcf9);box-shadow:0 7px 20px #173d3008;transition:transform .18s,box-shadow .18s;}
+.support-dashboard .support-stat:hover{transform:translateY(-2px);box-shadow:0 12px 25px #173d3010;}
+.support-dashboard .support-stat-icon{width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,#e8f8ee,#d7f0e1);font-size:17px;}
+.support-dashboard .support-stat>b{font-size:26px;font-weight:900;letter-spacing:-1px;}
+.support-dashboard .support-stat>small{font-size:9px;font-weight:750;color:#718078;}
+.support-dashboard .support-view-all{padding:8px 10px;border:1px solid #d7eadf;border-radius:10px;background:#f4faf6;}
+.support-dashboard .support-filter-row{gap:9px;margin:14px 0;}
+.support-dashboard .support-search{min-height:45px;border-color:#dfeae3;border-radius:13px;box-shadow:0 4px 12px #173d3005;}
+.support-dashboard .support-search:focus-within{border-color:#7fc69c;box-shadow:0 0 0 3px #087c5512;}
+.support-dashboard .support-search input{font-size:11px;}
+.support-dashboard .support-filter-row select{min-height:45px;border-color:#dfeae3;border-radius:13px;font-weight:700;}
+.support-dashboard .support-ticket-list{gap:10px;}
+.support-dashboard .support-ticket-card{position:relative;min-height:82px;padding:14px;border-color:#e4eee7;border-radius:17px;box-shadow:0 5px 16px #173d3007;transition:transform .18s,border-color .18s,box-shadow .18s;}
+.support-dashboard .support-ticket-card:hover{transform:translateY(-2px);border-color:#a9d8ba;box-shadow:0 12px 23px #173d3010;}
+.support-dashboard .support-ticket-symbol{width:42px;height:42px;flex-basis:42px;border:1px solid #d8efdf;border-radius:14px;background:linear-gradient(145deg,#effaf3,#e1f4e8);font-size:18px;}
+.support-dashboard .support-ticket-top>b{font-size:11px;font-weight:850;}
+.support-dashboard .support-ticket-message{font-size:10px;line-height:1.55;}
+.support-dashboard .support-ticket-meta{font-size:8px;}
+.support-dashboard .support-status{padding:6px 9px;border:1px solid transparent;font-size:8px;letter-spacing:.1px;}
+.support-dashboard .support-status.pending{background:#fff6df;border-color:#f4e4b5;color:#936817;}
+.support-dashboard .support-status.progress{background:#eaf5ff;border-color:#d4e9fa;color:#286b9c;}
+.support-dashboard .support-status.waiting{background:#fff0e6;border-color:#f6dfcf;color:#a75a20;}
+.support-dashboard .support-status.resolved{background:#e9f8ee;border-color:#d1eedb;color:#18834e;}
+.support-dashboard .support-status.closed{background:#f0f2f1;border-color:#e2e7e4;color:#69756e;}
+.support-dashboard .support-empty,.support-dashboard .support-error,.support-dashboard .support-no-results,.support-dashboard .support-loading{border:1px dashed #d4e6da;border-radius:18px;background:#fff;box-shadow:0 6px 18px #173d3006;}
+.support-dashboard .support-empty>span{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 10px;border-radius:17px;background:#eaf7ef;}
+.support-dashboard .support-empty a,.support-dashboard .support-error button{padding:12px 16px;border-radius:12px;box-shadow:0 6px 14px #087c5520;}
+.support-dashboard .support-help-strip{margin-top:21px;padding:16px;border:1px solid #dceee3;border-radius:17px;background:linear-gradient(110deg,#f2faf5,#f8fcf9);}
+.support-dashboard footer{padding:3px 2px 0;font-size:9px;}
+@media(max-width:520px){
+ .support-dashboard{width:calc(100% - 22px);padding-top:14px;}
+ .support-dashboard .support-header{gap:10px;}
+ .support-dashboard .brand{width:43px;height:43px;border-radius:14px;}
+ .support-dashboard .support-header h1{font-size:20px;}
+ .support-dashboard .back{padding:9px 10px;font-size:9px;}
+ .support-dashboard .support-welcome{min-height:224px;padding:22px 18px;border-radius:23px;}
+ .support-dashboard .support-welcome-copy{max-width:86%;}
+ .support-dashboard .support-welcome h2{font-size:40px;}
+ .support-dashboard .support-headset{right:-12px;width:106px;height:106px;opacity:.48;}
+ .support-dashboard .support-stats{gap:9px;}
+ .support-dashboard .support-stat{min-height:101px;padding:12px;border-radius:15px;}
+ .support-dashboard .support-stat>b{font-size:24px;}
+ .support-dashboard .support-filter-row{gap:8px;}
+ .support-dashboard .support-ticket-card{padding:11px;border-radius:15px;}
+ .support-dashboard .support-ticket-symbol{width:36px;height:36px;flex-basis:36px;}
+}
+@media(prefers-reduced-motion:reduce){
+ .support-dashboard .support-stat,.support-dashboard .support-ticket-card,.support-dashboard .support-create{transition:none;}
+ .support-dashboard .support-loading span{animation:none;}
+}
