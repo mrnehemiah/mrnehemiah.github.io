@@ -163,3 +163,15 @@ body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(105px + env(safe-
 #apply-referral-form input{min-width:0;flex:1;padding:10px;border:1px solid var(--account-line);border-radius:9px;background:var(--account-card);color:var(--account-ink);font:inherit;font-size:11px}
 #apply-referral-form button{padding:10px 12px;border:0;border-radius:9px;background:var(--account-green);color:#fff;font-size:10px;font-weight:850}
 #apply-referral-form button:disabled{opacity:.6}
+
+/* Seller application state and approved dashboard entry */
+.account-menu-row[data-seller-state="active"]{background:linear-gradient(110deg,rgba(18,145,91,.09),rgba(18,145,91,.025));border:1px solid rgba(18,145,91,.2);border-radius:16px}
+.account-menu-row[data-seller-state="active"] .account-menu-icon{background:#e2f6eb;color:#087a55}
+.account-menu-row[data-seller-state="active"] .account-menu-copy strong{color:#087a55}
+.account-menu-row[data-seller-state="pending"] .account-menu-icon{background:#fff5df;color:#9a6700}
+.account-menu-row[data-seller-state="action"] .account-menu-icon{background:#eaf2ff;color:#285db5}
+.account-menu-row[data-seller-state="rejected"] .account-menu-icon{background:#fff0ef;color:#b42318}
+.account-menu-row[data-seller-state="approved"] .account-menu-icon{background:#eaf2ff;color:#285db5}
+:root[data-account-theme="dark"] .account-menu-row[data-seller-state="active"]{background:rgba(44,177,115,.1);border-color:rgba(115,214,162,.25)}
+:root[data-account-theme="dark"] .account-menu-row[data-seller-state="active"] .account-menu-icon{background:#203b2d;color:#73d6a2}
+:root[data-account-theme="dark"] .account-menu-row[data-seller-state="active"] .account-menu-copy strong{color:#a4e9c2}
