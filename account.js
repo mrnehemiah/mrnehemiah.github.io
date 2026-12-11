@@ -56,7 +56,7 @@ function fontControls() {
   return '<div class="account-font-panel" id="account-font-panel">' +
     '<div class="account-font-heading"><div><strong>' + t("Chagua aina ya font","Choose a font family") + '</strong><small>' + t("Font itatumika kwenye kurasa zote za Marketplace.","The selected font applies across Marketplace pages.") + '</small></div><span class="account-font-aa">Aa</span></div>' +
     '<div class="account-font-grid">' + FONT_OPTIONS.map(([id,label]) =>
-      '<button type="button" class="account-font-option ' + (prefs.fontFamily === id ? "selected" : "") + '" data-font-family="' + id + '" aria-pressed="' + (prefs.fontFamily === id) + '" style="--font-sample:' + (id === "system" ? "system-ui" : id.replace(/-/g," ")) + '"><span class="account-font-sample" style="font-family:' + (id === "system" ? "system-ui" : id.replace(/-/g," ")) + '">Aa</span><span>' + label + '</span><i></i></button>'
+      '<button type="button" class="account-font-option ' + (prefs.fontFamily === id ? "selected" : "") + '" data-font-family="' + id + '" aria-pressed="' + (prefs.fontFamily === id) + '" style="--font-sample:' + (id === "system" ? "system-ui" : id.replace(/-/g," ")) + '"><span class="account-font-sample" style="font-family:' + (id === "system" ? "system-ui" : "'" + label + "',sans-serif") + '">Aa</span><span>' + label + '</span><i></i></button>'
     ).join("") + '</div>' +
     '<div class="account-font-subsection"><strong>' + t("Ukubwa wa maandishi","Text size") + '</strong><div class="account-choice-row">' + sizes.map(([id,label]) =>
       '<button type="button" data-font-size="' + id + '" class="' + (prefs.fontSize === id ? "selected" : "") + '" aria-pressed="' + (prefs.fontSize === id) + '">' + label + '</button>'
@@ -90,6 +90,7 @@ const paths = {
   logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
   tag: '<path d="M20 13 13 20 3 10V3h7l10 10Z"/><circle cx="7.5" cy="7.5" r="1"/>',
+  type: '<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   chart: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/>',
@@ -194,8 +195,8 @@ function renderAccount() {
         ${languageControls()}
         <div class="account-theme-row"><span class="account-menu-icon">${icon("settings")}</span><span class="account-menu-copy"><strong>Appearance / Theme</strong><small>${t("Automatic au chagua mwenyewe","Automatic or choose manually")}</small></span></div>
         ${themeControls()}
-        <div class="account-font-entry"><span class="account-menu-icon">${icon("type")}</span><span class="account-menu-copy"><strong>Font & Text Size</strong><small>${t("Badilisha font na ukubwa wa maandishi kwenye ZUNE nzima","Change fonts and text size across all of ZUNE")}</small></span></div>
-        ${fontControls()}
+        <button type="button" class="account-font-entry" id="account-font-toggle" aria-expanded="false"><span class="account-menu-icon">${icon("type")}</span><span class="account-menu-copy"><strong>Font & Text Size</strong><small>${t("Badilisha font na ukubwa wa maandishi kwenye ZUNE nzima","Change fonts and text size across all of ZUNE")}</small></span><span class="account-menu-arrow">${icon("chevron")}</span></button>
+        <div id="account-font-panel-wrap" hidden>${fontControls()}</div>
       </div>
       <div class="account-menu-group">
         <h2>Security</h2>
@@ -219,6 +220,13 @@ function renderAccount() {
     root.querySelector("#profile-expand").setAttribute("aria-expanded", String(profileExpanded));
     root.querySelector(".account-expand-hint").textContent = profileExpanded ? t("Ficha taarifa","Hide details") : t("Angalia taarifa zaidi","View profile details");
     root.querySelector(".account-expand-chevron").classList.toggle("open", profileExpanded);
+  });
+  root.querySelector("#account-font-toggle")?.addEventListener("click", () => {
+    const panel = root.querySelector("#account-font-panel-wrap");
+    const open = panel.hidden;
+    panel.hidden = !open;
+    root.querySelector("#account-font-toggle").setAttribute("aria-expanded", String(open));
+    root.querySelector("#account-font-toggle").classList.toggle("expanded", open);
   });
   root.querySelectorAll("[data-theme-choice]").forEach(button => button.addEventListener("click", () => {
     localStorage.setItem("zune_theme", button.dataset.themeChoice);
