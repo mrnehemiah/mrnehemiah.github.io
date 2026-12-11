@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#071d16">
 <title>Privacy & Security · ZUNE</title>
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" href="./privacy-security.css?v=20261207-lifecycle-privacy">
+<link rel="stylesheet" href="./privacy-security.css?v=20261212-account-security-v1">
   <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
 <script src="./zune-dialog.js?v=20261130-premium-dialog-2"></script><script src="./zune-neon-theme.js?v=20261130-2" defer></script>
   <link rel="stylesheet" href="./marketplace-navigation.css?v=20261211-ultra3d-bottom-nav">
@@ -35,10 +35,10 @@
 </section>
 <section class="zps-view" id="view-privacy">
  <div class="zps-section-head"><div><span class="zps-kicker">LAYER 02</span><h2>Privacy Controls</h2><p>Wewe ndiye unayechagua taarifa za kushiriki.</p></div><span class="zps-section-symbol">◉</span></div>
- <div class="zps-privacy-card"><div><b>Profile visibility</b><small>Dhibiti kama wasifu wako wa QR wa ZUNE unaweza kuonekana kwa watu wengine.</small></div><label class="zps-switch"><input type="checkbox" data-pref="profile_public" checked><span></span></label></div>
+ <div class="zps-privacy-card zps-privacy-select-card"><div><b>Profile visibility</b><small>Chagua nani anaweza kuona wasifu wako wa QR wa ZUNE.</small></div><label class="zps-select-wrap"><span class="sr-only">Profile visibility</span><select id="zps-profile-visibility" aria-label="Profile visibility"><option value="everyone">Everyone</option><option value="registered">ZUNE Users</option><option value="private">Private</option></select></label></div>
  <div class="zps-privacy-card"><div><b>Personalized recommendations</b><small>Dhibiti kama historia yako ya kutazama, kuhifadhi na kikapu itumike kupanga mapendekezo.</small></div><label class="zps-switch"><input type="checkbox" data-pref="personalized" checked><span></span></label></div>
  <div class="zps-privacy-card"><div><b>Activity status</b><small>Hifadhi ruhusa ya kuonyesha hali ya shughuli pale kipengele hicho kinapotumika.</small></div><label class="zps-switch"><input type="checkbox" data-pref="activity" checked><span></span></label></div>
- <div class="zps-info-note">Mapendeleo huhifadhiwa kwenye Supabase. Profile visibility inadhibiti wasifu wa QR wa umma; personalized recommendations inadhibiti upangaji wa bidhaa kwenye Marketplace. Activity status huhifadhiwa kama chaguo la akaunti, lakini Marketplace bado haina kiashiria cha online/offline kinachoonyeshwa kwa watumiaji.</div>
+ <div class="zps-info-note">Profile visibility inadhibiti upatikanaji wa QR profile: Everyone huonekana kwa wote, ZUNE Users huonekana kwa walioingia ZUNE pekee, na Private huficha profile. Mapendeleo mengine huhifadhiwa kwenye akaunti yako.</div>
 </section>
 <section class="zps-view" id="view-data">
  <div class="zps-section-head"><div><span class="zps-kicker">LAYER 03</span><h2>Your Data</h2><p>Fahamu na simamia taarifa zako za ZUNE.</p></div><span class="zps-section-symbol">▤</span></div>
@@ -56,6 +56,6 @@
 <footer class="zps-footer">ZUNE MARKETPLACE · PRIVACY BY DESIGN · ENTERPRISE SECURITY</footer>
 </main>
 <div class="zps-modal" id="zps-modal" aria-hidden="true"><div class="zps-modal-card"><button class="zps-modal-close" id="zps-close" aria-label="Close">×</button><div id="zps-modal-content"></div></div></div>
-<script type="module" src="./privacy-security.js?v=20261208-session-refresh-2"></script>
+<script type="module" src="./privacy-security.js?v=20261212-account-security-v1"></script>
   <script type="module" src="./marketplace-navigation.js?v=20261211-ultra3d-bottom-nav"></script>
 </body></html>
