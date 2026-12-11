@@ -1,7 +1,7 @@
 import { supabase } from "./supabase.js";
 
 const app=document.getElementById("orders-app");
-let currentFilter="all",orders=[],checkouts=[],deliveries=[],items=[],deliveryEvents=[],returns=[],hasLoaded=false,refreshBusy=false,loadPromise=null;
+let currentFilter="all",orders=[],checkouts=[],deliveries=[],items=[],deliveryEvents=[],returns=[],rewardLedger=[],hasLoaded=false,refreshBusy=false,loadPromise=null;
 const lang=localStorage.getItem("zune_language")==="en"?"en":"sw";
 const sw={
  title:"Oda zangu",subtitle:"Orodha ya manunuzi yako na hali ya kila oda.",all:"Zote",pending:"Inasubiri",confirmed:"Imethibitishwa",in_progress:"Zinaendelea",completed:"Imekamilika",cancelled:"Imeghairiwa",empty:"Bado huna oda",emptyText:"Bidhaa utakazonunua zitaonekana hapa pamoja na taarifa za ufuatiliaji.",shop:"Endelea kununua",loading:"Inapakia oda zako...",error:"Imeshindikana kupakia oda zako.",retry:"Jaribu tena",order:"Oda",placed:"Tarehe ya oda",qty:"Idadi",total:"Jumla ya oda",payment:"Malipo",paymentStatus:"Hali ya malipo",delivery:"Usafirishaji",address:"Anwani ya kufikishiwa",recipient:"Mpokeaji",phone:"Simu",method:"Njia ya malipo",tracking:"Hali ya usafirishaji",details:"Taarifa zaidi",hide:"Ficha taarifa",noPayment:"Haijawekwa",notAvailable:"Bado hakuna taarifa",paid:"Imelipwa",failed:"Imeshindikana",shipped:"Imesafirishwa",delivered:"Imefikishwa",inTransit:"Inaendelea",notFound:"Hakuna oda katika kundi hili."
@@ -102,6 +102,11 @@ function deliveryEventLabel(type){
 function orderCard(group){
  const o=group.orders[0]||{};
  const checkout=checkouts.find(c=>c.id===group.checkoutId)||{};
+ const firstCheckoutGroup=group.checkoutId?buildOrderGroups().find(x=>x.checkoutId===group.checkoutId):group;
+ const showRewards=!group.checkoutId||firstCheckoutGroup?.key===group.key;
+ const checkoutRewards=rewardLedger.filter(x=>x.source_id===group.checkoutId);
+ const earnedPoints=checkoutRewards.filter(x=>x.source_type==="completed_checkout"&&x.points>0).reduce((sum,x)=>sum+Number(x.points||0),0);
+ const redeemedPoints=checkoutRewards.filter(x=>x.source_type==="checkout_redemption"&&x.points<0).reduce((sum,x)=>sum+Math.abs(Number(x.points||0)),0);
  const vendorId=group.vendorId;
  const delivery=deliveries.find(d=>d.checkout_id===group.checkoutId&&(!vendorId||d.vendor_id===vendorId))||{};
  const status=groupStatus(group),paymentStates=group.orders.map(x=>String(x.payment_status||"pending").toLowerCase());
@@ -138,7 +143,7 @@ function orderCard(group){
  const groupId=esc(group.key);
  const statusClass=["pending","confirmed","completed","cancelled"].includes(status)?status:"other";
  const reference=o.public_order_id||o.order_number||o.id?.slice(0,8).toUpperCase()||"—";
- return '<article class="order-card"><header class="order-card-head"><div><div class="order-reference">'+t("order")+' #'+esc(reference)+'</div><div class="order-date">'+date(o.created_at)+'</div></div><span class="order-status '+statusClass+'">'+esc(statusLabel(status))+'</span></header><div class="order-group-items">'+productsHtml+'</div>'+liveTracking+'<footer class="order-card-foot"><span class="order-payment">'+t("qty")+': '+qty+' · '+t("payment")+': '+esc(o.payment_method||checkout.payment_method||t("noPayment"))+'</span><strong class="order-group-total">'+money(total)+'</strong><button class="order-details-toggle" type="button" data-order-toggle="'+groupId+'">'+t("details")+' ↓</button></footer><section class="order-details" id="details-'+groupId+'" hidden><div class="order-detail-grid"><div class="order-detail"><small>'+t("recipient")+'</small><strong>'+esc(recipient)+'</strong></div><div class="order-detail"><small>'+t("phone")+'</small><strong>'+esc(phone)+'</strong></div><div class="order-detail"><small>'+t("address")+'</small><strong>'+esc(address||"—")+'</strong></div><div class="order-detail"><small>'+t("paymentStatus")+'</small><strong>'+esc(payment==="paid"?t("paid"):payment==="failed"?t("failed"):payment)+'</strong></div><div class="order-detail"><small>'+t("tracking")+'</small><strong>'+esc(deliveryText)+'</strong></div><div class="order-detail"><small>Gharama ya delivery</small><strong>'+money(delivery.delivery_fee||0)+'</strong></div></div><div class="order-timeline">Ufuatiliaji wa mzigo · '+esc(deliveryText)+'</div>'+timeline+(gps?'<p>'+gps+'</p>':'')+(destinationMap?'<p>'+destinationMap+'</p>':'')+(confirm?'<p>'+confirm+'</p>':'')+'</section></article>';
+ return '<article class="order-card"><header class="order-card-head"><div><div class="order-reference">'+t("order")+' #'+esc(reference)+'</div><div class="order-date">'+date(o.created_at)+'</div></div><span class="order-status '+statusClass+'">'+esc(statusLabel(status))+'</span></header><div class="order-group-items">'+productsHtml+'</div>'+liveTracking+'<footer class="order-card-foot"><span class="order-payment">'+t("qty")+': '+qty+' · '+t("payment")+': '+esc(o.payment_method||checkout.payment_method||t("noPayment"))+'</span><strong class="order-group-total">'+money(total)+'</strong><button class="order-details-toggle" type="button" data-order-toggle="'+groupId+'">'+t("details")+' ↓</button></footer><section class="order-details" id="details-'+groupId+'" hidden><div class="order-detail-grid"><div class="order-detail"><small>'+t("recipient")+'</small><strong>'+esc(recipient)+'</strong></div><div class="order-detail"><small>'+t("phone")+'</small><strong>'+esc(phone)+'</strong></div><div class="order-detail"><small>'+t("address")+'</small><strong>'+esc(address||"—")+'</strong></div><div class="order-detail"><small>'+t("paymentStatus")+'</small><strong>'+esc(payment==="paid"?t("paid"):payment==="failed"?t("failed"):payment)+'</strong></div><div class="order-detail"><small>'+t("tracking")+'</small><strong>'+esc(deliveryText)+'</strong></div><div class="order-detail"><small>Gharama ya delivery</small><strong>'+money(delivery.delivery_fee||0)+'</strong></div></div>'+(showRewards?'<div class="order-rewards-summary"><b>Ⓩ ZUNE Benefits</b><span>Points ulizopata: <strong>'+earnedPoints.toLocaleString()+'</strong></span><span>Points ulizotumia: <strong>'+redeemedPoints.toLocaleString()+'</strong></span><span>Punguzo la points: <strong>'+money(checkout.points_discount||0)+'</strong></span></div>':'')+'<div class="order-timeline">Ufuatiliaji wa mzigo · '+esc(deliveryText)+'</div>'+timeline+(gps?'<p>'+gps+'</p>':'')+(destinationMap?'<p>'+destinationMap+'</p>':'')+(confirm?'<p>'+confirm+'</p>':'')+'</section></article>';
 }
 async function loadData(){
  if(!hasLoaded)app.innerHTML='<div class="orders-loading"><span class="orders-spinner"></span><p>'+t("loading")+'</p></div>';
@@ -152,7 +157,7 @@ async function loadData(){
  const checkoutIds=[...new Set(orders.map(o=>o.checkout_id).filter(Boolean))];
  const orderIds=orders.map(o=>o.id);
  const [checkoutResult,deliveryResult,itemResult]=await Promise.all([
-  checkoutIds.length?supabase.from("order_checkouts").select("id,recipient_name,recipient_phone,recipient_email,country,region,district,ward,delivery_address,latitude,longitude,grand_total,payment_method,status,created_at").in("id",checkoutIds):Promise.resolve({data:[],error:null}),
+  checkoutIds.length?supabase.from("order_checkouts").select("id,recipient_name,recipient_phone,recipient_email,country,region,district,ward,delivery_address,latitude,longitude,grand_total,points_redeemed,points_discount,payment_method,status,created_at").in("id",checkoutIds):Promise.resolve({data:[],error:null}),
   checkoutIds.length?supabase.from("order_deliveries").select("id,checkout_id,vendor_id,delivery_fee,currency,status,assigned_driver_id,seller_handover_confirmed_at,driver_pickup_confirmed_at,driver_delivered_at,buyer_confirmed_at,last_latitude,last_longitude,last_location_at,created_at").in("checkout_id",checkoutIds):Promise.resolve({data:[],error:null}),
   orderIds.length?supabase.from("order_items").select("id,order_id,product_name,price,quantity,seller_id,variant_id,variant_label,variant_attributes,variant_sku").in("order_id",orderIds):Promise.resolve({data:[],error:null})
  ]);
@@ -160,6 +165,8 @@ async function loadData(){
  if(deliveryResult.error)throw deliveryResult.error;
  if(itemResult.error)throw itemResult.error;
  checkouts=checkoutResult.data||[];deliveries=deliveryResult.data||[];items=itemResult.data||[];
+ const rewardsResult=checkoutIds.length?await supabase.from("zune_reward_ledger").select("source_id,source_type,points").eq("user_id",uid).in("source_id",checkoutIds).in("source_type",["completed_checkout","checkout_redemption"]):{data:[],error:null};
+ if(rewardsResult.error)throw rewardsResult.error;rewardLedger=rewardsResult.data||[];
  const deliveryIds=deliveries.map(d=>d.id);
  const eventResult=deliveryIds.length?await supabase.from("zune_delivery_events").select("id,delivery_id,event_type,note,latitude,longitude,created_at").in("delivery_id",deliveryIds).order("created_at",{ascending:true}):{data:[],error:null};
  if(eventResult.error)throw eventResult.error;
