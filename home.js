@@ -1436,18 +1436,22 @@ function addHomeStyles() {
 
 async function loadCategories() {
   try {
-    // Marketplace displays the main categories; each product stores its
-    // selected subcategory ID and the matching main category name.
+    // One canonical taxonomy: retain existing product/category relationships.
     const { data, error } = await supabase
       .from("product_categories")
-      .select("id,name,parent_id,image_url,sort_order")
+      .select("id,name,slug,parent_id,image_url,sort_order,icon_emoji,background_start,background_end,category_badge,display_on_home,home_order,seo_title,seo_description")
       .eq("is_active", true)
-      .order("sort_order", { ascending: true });
+      .order("display_on_home", { ascending: false })
+      .order("home_order", { ascending: true })
+      .order("sort_order", { ascending: true })
+      .limit(1500);
 
     if (error) throw error;
 
     homeState.categoryTree = data || [];
-    homeState.categories = homeState.categoryTree.filter(category => !category.parent_id);
+    homeState.categories = homeState.categoryTree
+      .filter(category => !category.parent_id)
+      .sort((a,b) => Number(b.display_on_home)-Number(a.display_on_home) || Number(a.home_order||100)-Number(b.home_order||100) || Number(a.sort_order||100)-Number(b.sort_order||100));
     homeState.subcategories = homeState.categoryTree.filter(category => !!category.parent_id);
 
   } catch (error) {
@@ -2904,10 +2908,11 @@ function renderCategories() {
   return `
     <div class="z-category-directory z-home-category-images zune-category-grid" aria-label="${language()==="sw"?"Makundi makuu":"Main categories"}">
       ${categories.map((category,index) => `
-        <button type="button" class="z-home-category-card zune-category-card zune-category-${themes[index] || "other"} ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}" aria-label="${safe(category.name)}">
+        <button type="button" class="z-home-category-card zune-category-card zune-category-${themes[index] || "other"} ${String(homeState.selectedCategory)===String(category.name)?"active":""}" data-category="${safe(category.name)}" data-category-id="${safe(category.id)}" aria-label="${safe(category.name)}" style="--category-bg-start:${/^#[0-9a-f]{6}$/i.test(category.background_start||"")?category.background_start:"#e7f2eb"};--category-bg-end:${/^#[0-9a-f]{6}$/i.test(category.background_end||"")?category.background_end:"#ffffff"}">
           <span class="zune-category-card-glow" aria-hidden="true"></span>
-          <span class="z-home-category-icon zune-category-3d-icon" aria-hidden="true">${category3DIcon(category.name)}</span>
+          <span class="z-home-category-icon zune-category-3d-icon" aria-hidden="true">${safe(category.icon_emoji || category3DIcon(category.name))}</span>
           <span class="zune-category-card-copy"><strong>${safe(category.name)}</strong><small>${(homeState.categoryTree||[]).filter(item=>String(item.parent_id)===String(category.id)).length} ${language()==="sw"?"makundi":"subcategories"}</small></span>
+          ${category.category_badge ? '<span class="zune-category-badge">' + safe(category.category_badge) + '</span>' : ''}
           <span class="z-home-category-arrow" aria-hidden="true">↗</span>
         </button>
       `).join("")}
