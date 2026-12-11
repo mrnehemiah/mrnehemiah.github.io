@@ -112,20 +112,41 @@ async function refreshAccountAvatar(user) {
     console.warn("ZUNE navigation avatar startup:", error?.message || error);
   }
 })();
-nav.addEventListener("click",async event=>{
- const link=event.target.closest(".z-nav-item");
- if(!link)return;
+nav.addEventListener("click", event => {
+ const link = event.target.closest(".z-nav-item");
+ if (!link || !nav.contains(link)) return;
  event.preventDefault();
- const destination=link.dataset.navDestination||"";
- try{
-  const {data:{user}}=await supabase.auth.getUser();
-  if(!user&&(destination==="cart"||destination==="account")){
-   location.href="./index.html?auth=login&next="+destination;
+ const destination = link.dataset.navDestination || "";
+
+ // Do not reload the current page when its tab is tapped again.
+ if (link.classList.contains("active")) {
+  if (destination === "home" || destination === "categories" || destination === "stores") {
+   window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  return;
+ }
+
+ // Public destinations must never wait for a network auth request.
+ if (destination !== "cart" && destination !== "account") {
+  window.location.assign(link.href);
+  return;
+ }
+
+ // getSession reads the locally stored session; unlike getUser it does not
+ // need a round trip to the Auth server before navigation can continue.
+ void supabase.auth.getSession().then(({ data, error }) => {
+  if (error) console.warn("ZUNE navigation session check:", error.message);
+  const user = data?.session?.user;
+  if (!user) {
+   window.location.assign("./index.html?auth=login&next=" + destination);
    return;
   }
- }catch(error){console.warn("ZUNE navigation auth check:",error?.message||error);}
- if(link.classList.contains("active")){location.reload();return;}
- location.href=link.href;
+  window.location.assign(link.href);
+ }).catch(error => {
+  console.warn("ZUNE navigation session check:", error?.message || error);
+  // A temporary Auth service issue must not leave the control unresponsive.
+  window.location.assign(link.href);
+ });
 });
 // Smart badges are only displayed when a page supplies a real, current count.
 window.addEventListener("zune:navigation-badge",event=>{
