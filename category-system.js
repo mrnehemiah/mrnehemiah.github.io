@@ -4,6 +4,7 @@ const categoryCache = new Map();
 let activeUserId = null;
 let observer = null;
 let favoritesLoaded = false;
+let favoritesLoading = false;
 let searchLogTimer = null;
 let lastSearchLogged = "";
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -46,24 +47,41 @@ function ensureFavoriteControls(){
     const control=document.createElement("button");control.type="button";control.className="zune-category-save";control.dataset.categoryFavorite=id;control.textContent="☆ Hifadhi kwenye My Categories";
     group.insertBefore(control,group.querySelector(".z-category-subcategory-list"));
   });
-  loadFavorites();
+  if(!favoritesLoaded&&!favoritesLoading)void loadFavorites();
 }
-async function loadFavorites(){
-  if(!activeUserId)return;
-  const {data,error}=await supabase.from("zune_user_category_preferences").select("category_id").eq("user_id",activeUserId).eq("preference_type","favorite");
-  if(error)return;
-  const saved=new Set((data||[]).map(x=>String(x.category_id)));
-  $$("[data-category-favorite]").forEach(button=>{
-    const yes=saved.has(String(button.dataset.categoryFavorite));button.classList.toggle("is-saved",yes);button.textContent=yes?"★ Imehifadhiwa kwenye My Categories":"☆ Hifadhi kwenye My Categories";
-  });
-  const bar=$("#zune-my-categories");
-  if(bar)bar.remove();
-  if(!saved.size)return;
-  const host=$("#z-all-categories-search")?.closest("header")?.nextElementSibling;
-  if(!host)return;
-  const section=document.createElement("section");section.id="zune-my-categories";section.className="zune-my-categories";
-  section.innerHTML='<strong>My Categories</strong><div>'+[...saved].map(id=>{const row=categoryCache.get(id);return row?'<button type="button" data-my-category="'+safe(id)+'">'+safe(row.icon_emoji||"🛍️")+' '+safe(row.name)+'</button>':"";}).join("")+'</div>';
-  host.prepend(section);
+async function loadFavorites(force=false){
+  if(!activeUserId){favoritesLoaded=true;return;}
+  if(favoritesLoading||(favoritesLoaded&&!force))return;
+  favoritesLoading=true;
+  try{
+    const {data,error}=await supabase.from("zune_user_category_preferences")
+      .select("category_id").eq("user_id",activeUserId).eq("preference_type","favorite");
+    if(error){console.warn("ZUNE saved categories:",error.message);return;}
+    const saved=new Set((data||[]).map(x=>String(x.category_id)));
+    const bar=$("#zune-my-categories");
+    if(bar)bar.remove();
+    if(saved.size){
+      const host=$("#z-all-categories-search")?.closest("header")?.nextElementSibling;
+      if(host){
+        const section=document.createElement("section");
+        section.id="zune-my-categories";
+        section.className="zune-my-categories";
+        section.innerHTML='<strong>My Categories</strong><div>'+[...saved].map(id=>{
+          const row=categoryCache.get(id);
+          return row?'<button type="button" data-my-category="'+safe(id)+'">'+safe(row.icon_emoji||"🛍️")+' '+safe(row.name)+'</button>':"";
+        }).join("")+'</div>';
+        host.prepend(section);
+      }
+    }
+    $$("[data-category-favorite]").forEach(button=>{
+      const yes=saved.has(String(button.dataset.categoryFavorite));
+      button.classList.toggle("is-saved",yes);
+      button.textContent=yes?"★ Imehifadhiwa kwenye My Categories":"☆ Hifadhi kwenye My Categories";
+    });
+    favoritesLoaded=true;
+  }finally{
+    favoritesLoading=false;
+  }
 }
 async function toggleFavorite(button){
   if(!activeUserId){alert("Ingia kwenye akaunti ili kuhifadhi My Categories.");return;}
@@ -72,7 +90,7 @@ async function toggleFavorite(button){
     ?supabase.from("zune_user_category_preferences").delete().eq("user_id",activeUserId).eq("category_id",id)
     :supabase.from("zune_user_category_preferences").upsert({user_id:activeUserId,category_id:id,preference_type:"favorite"},{onConflict:"user_id,category_id"});
   const {error}=await query;if(error){console.warn(error);return;}
-  await track("favorite",id,null,{action:already?"remove":"add"});await loadFavorites();
+  await track("favorite",id,null,{action:already?"remove":"add"});await loadFavorites(true);
 }
 function smartCategoryMatches(query){
   const q=String(query||"").trim().toLowerCase();if(!q)return [];
