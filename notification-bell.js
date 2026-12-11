@@ -224,7 +224,8 @@ async function loadUnreadCount() {
       : storeTypes.includes(type) ? "stores"
       : promotionTypes.includes(type) ? "promotions"
       : "account";
-    return notificationPreferences[group] !== false;
+    const criticalSecurity = type.startsWith("security") || ["account_locked","account_email_changed","account_password_changed","account_password_reset"].includes(type);
+    return criticalSecurity || notificationPreferences[group] !== false;
   }).length;
 
   renderBell();
