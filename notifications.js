@@ -743,6 +743,7 @@ function actionLabel(notification, action, index) {
     store_verification_pending: sw ? "Angalia ombi la Store" : "Review store application",
     store_verification_approved: sw ? "Fungua Store" : "Open store",
     store_verification_rejected: sw ? "Kagua sababu za kukataliwa" : "Review rejection details",
+    order_received: sw ? "Fungua oda" : "View order",
     order_update: sw ? "Angalia mabadiliko ya oda" : "View order update",
     new_order: sw ? "Angalia oda mpya" : "View new order"
   };
