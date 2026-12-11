@@ -29,7 +29,7 @@ function groupDeliveryStatus(group){
 }
 function isInProgress(group){
  const ds=groupDeliveryStatus(group);
- return ["assigned","ready_for_pickup","picked_up","in_transit","delivered"].includes(ds)||groupStatus(group)==="confirmed";
+ return ["assigned","ready_for_pickup","picked_up","in_transit","delivered"].includes(ds)||["confirmed","processing","shipped","in_transit"].includes(groupStatus(group));
 }
 function buildOrderGroups(){
  const grouped=new Map();
