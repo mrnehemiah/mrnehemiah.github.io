@@ -1,0 +1,67 @@
+/* ZUNE Stores v2 — soft glass cards and WhatsApp-style status rail */
+#app .z-stores-v2{--zs-ink:#18231e;--zs-muted:#77837c;--zs-line:#e5ebe7;--zs-green:#167653;--zs-glass:rgba(255,255,255,.78)}
+#app .z-stores-v2 .z-stores-content{max-width:1180px;margin:0 auto;padding:18px 16px 118px}
+#app .z-stores-v2 .z-stores-search-box{border:1px solid #e3eae5;background:rgba(248,251,249,.88);backdrop-filter:blur(18px);border-radius:16px}
+#app .z-stores-v2 .z-store-status-section{margin:4px 0 22px}
+#app .z-stores-v2 .z-stores-section-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+#app .z-stores-v2 .z-stores-section-head h2{margin:3px 0 0;font-size:19px;font-weight:900;letter-spacing:-.5px}
+#app .z-stores-v2 .z-stores-eyebrow{display:block;color:#89958e;font-size:8px;font-weight:950;letter-spacing:1.7px}
+#app .z-stores-v2 .z-stores-live-label{display:flex;align-items:center;gap:6px;color:#7b8880;font-size:9px;font-weight:850}
+#app .z-stores-v2 .z-stores-live-label i{width:7px;height:7px;border-radius:50%;background:#20a66f;box-shadow:0 0 0 4px #20a66f18}
+#app .z-stores-v2 .z-store-status-rail{display:flex;align-items:flex-start;gap:15px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+#app .z-stores-v2 .z-store-status-rail::-webkit-scrollbar{display:none}
+#app .z-stores-v2 .z-store-status-item{display:flex;flex:0 0 70px;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:transparent;color:var(--zs-ink);cursor:pointer}
+#app .z-stores-v2 .z-status-avatar-ring{display:grid;place-items:center;width:62px;height:62px;padding:3px;border:2px solid #169b68;border-radius:50%;background:#fff;box-shadow:0 3px 12px #123e2810}
+#app .z-stores-v2 .z-status-avatar{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:50%;background:#eaf3ee;color:#176c4d;font-size:17px;font-weight:950}
+#app .z-stores-v2 .z-status-avatar img{width:100%;height:100%;object-fit:cover}
+#app .z-stores-v2 .z-store-status-item strong{width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:9px;font-weight:800}
+#app .z-stores-v2 .z-status-empty,#app .z-stores-v2 .z-status-loading{display:flex;align-items:center;gap:10px;min-height:66px;color:var(--zs-muted);font-size:11px}
+#app .z-stores-v2 .z-status-empty-icon,.z-status-ring{display:grid;place-items:center;width:46px;height:46px;border:2px solid #dcebe2;border-radius:50%;color:#167653;font-weight:900}
+#app .z-stores-v2 .z-stores-intro{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;margin:0 0 16px;padding:22px 23px;border:1px solid #e3ebe5;border-radius:22px;background:linear-gradient(120deg,rgba(255,255,255,.96),rgba(235,245,239,.82));box-shadow:0 12px 32px #173b2709;backdrop-filter:blur(16px)}
+#app .z-stores-v2 .z-stores-intro h1{margin:6px 0;font-size:clamp(25px,5vw,34px);line-height:1.05;font-weight:950;letter-spacing:-1.3px}
+#app .z-stores-v2 .z-stores-intro p{margin:0;color:var(--zs-muted);font-size:11px;line-height:1.6}
+#app .z-stores-v2 .z-stores-intro-mark{display:grid;place-items:center;width:58px;height:58px;border:1px solid #ffffffb8;border-radius:19px;background:linear-gradient(145deg,#fff,#dceee3);color:#167653;font-size:28px;font-weight:1000;box-shadow:0 8px 22px #173b2714;transform:rotate(7deg)}
+#app .z-stores-v2 .z-stores-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:0 0 12px}
+#app .z-stores-v2 .z-stores-filter-field{display:grid;gap:5px;min-width:0;color:#7b8880;font-size:9px;font-weight:850}
+#app .z-stores-v2 .z-stores-filter-field select,#app .z-stores-v2 .z-stores-filter-field input{width:100%;min-width:0;height:39px;padding:0 10px;border:1px solid #e2e9e4;border-radius:11px;background:rgba(255,255,255,.8);color:#26352c;font:700 10px inherit;outline:none}
+#app .z-stores-v2 .z-store-filter-tabs{display:flex;gap:7px;overflow:auto;margin:0 0 20px;padding:2px 0 5px}
+#app .z-stores-v2 .z-store-filter-tabs button{flex:0 0 auto;padding:8px 13px;border:1px solid #e4ebe6;border-radius:30px;background:#fff;color:#66736b;font-size:10px;font-weight:850}
+#app .z-stores-v2 .z-store-filter-tabs button.is-active{border-color:#176f50;background:#176f50;color:#fff;box-shadow:0 5px 14px #176f5026}
+#app .z-stores-v2 .z-stores-grid-heading{display:flex;align-items:end;justify-content:space-between;margin:0 2px 12px}
+#app .z-stores-v2 .z-stores-grid-heading strong{display:block;margin-top:4px;font-size:16px;font-weight:950;letter-spacing:-.3px}
+#app .z-stores-v2 .z-stores-directory-count{color:#849087;font-size:10px;font-weight:800}
+#app .z-stores-v2 .z-stores-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app .z-stores-v2 .z-directory-store-card{overflow:hidden;border:1px solid rgba(220,231,224,.9);border-radius:18px;background:rgba(255,255,255,.78);box-shadow:0 9px 24px rgba(20,52,34,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .2s ease,box-shadow .2s ease}
+#app .z-stores-v2 .z-directory-store-card:active{transform:scale(.985)}
+#app .z-stores-v2 .z-directory-store-cover{position:relative;height:76px;background:linear-gradient(125deg,#e6f1e9,#cbded1 55%,#eff5f0)}
+#app .z-stores-v2 .z-store-card-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#app .z-stores-v2 .z-directory-store-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#102d1e22,transparent)}
+#app .z-stores-v2 .z-directory-store-cover-mark{position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;width:27px;height:27px;border:1px solid #ffffffa8;border-radius:9px;background:#ffffffa8;color:#176c4d;backdrop-filter:blur(8px)}
+#app .z-stores-v2 .z-directory-store-logo{position:absolute;z-index:2;left:12px;bottom:-21px;display:grid;place-items:center;width:48px;height:48px;overflow:hidden;border:3px solid #fff;border-radius:15px;background:#eff6f1;color:#176c4d;font-size:15px;font-weight:950;box-shadow:0 5px 14px #153d291c}
+#app .z-stores-v2 .z-directory-store-logo img{width:100%;height:100%;object-fit:cover}
+#app .z-stores-v2 .z-directory-store-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:27px 11px 12px}
+#app .z-stores-v2 .z-directory-store-info>strong{display:flex;align-items:center;gap:5px;width:100%;overflow:hidden;color:#1d2d23;font-size:11px;font-weight:950;white-space:nowrap;text-overflow:ellipsis}
+#app .z-stores-v2 .store-verified{display:inline-grid;place-items:center;width:16px;height:16px;flex:0 0 16px;border-radius:50%;background:#f28c28;color:#fff;font-size:10px}
+#app .z-stores-v2 .z-store-verification{padding:4px 7px;border-radius:30px;font-size:8px;font-weight:900}
+#app .z-stores-v2 .z-store-verification.is-verified{background:#e8f5ed;color:#16734f}
+#app .z-stores-v2 .z-store-verification.is-unverified{background:#f1f3f1;color:#7c8780}
+#app .z-stores-v2 .z-directory-store-info small{display:flex;align-items:center;gap:4px;max-width:100%;overflow:hidden;color:#7b8880;font-size:9px;white-space:nowrap;text-overflow:ellipsis}
+#app .z-stores-v2 .z-directory-store-info small svg{width:12px;height:12px;flex:0 0 12px}
+#app .z-stores-v2 .z-directory-store-visit{display:flex;align-items:center;gap:5px;margin-top:2px;color:#176f50;font-size:9px;font-style:normal;font-weight:950}
+#app .z-stores-v2 .z-directory-store-visit svg{width:12px;height:12px}
+.z-store-story-viewer{position:fixed;z-index:99999;inset:0;display:flex;flex-direction:column;max-width:560px;margin:auto;padding:16px;background:#101713;color:#fff}
+.z-store-story-viewer .z-story-progress{display:flex;gap:4px;padding:5px 0 15px}
+.z-store-story-viewer .z-story-progress span{height:3px;flex:1;border-radius:5px;background:#ffffff50}
+.z-store-story-viewer .z-story-progress span.is-done{background:#fff}
+.z-store-story-viewer .z-story-close{position:absolute;top:48px;right:18px;z-index:3;width:36px;height:36px;border:0;border-radius:50%;background:#0007;color:#fff;font-size:25px}
+.z-store-story-viewer .z-story-head{display:flex;justify-content:space-between;padding:8px 0 14px;font-size:12px}
+.z-store-story-viewer .z-story-head small{color:#cbd4ce}
+.z-store-story-viewer .z-story-media{display:grid;flex:1;min-height:0;place-items:center;overflow:hidden;border-radius:16px;background:#080b09}
+.z-store-story-viewer .z-story-media img,.z-store-story-viewer .z-story-media video{width:100%;height:100%;max-height:100%;object-fit:contain}
+.z-store-story-viewer .z-story-caption{padding:13px 4px;color:#fff;font-size:13px}
+.z-store-story-viewer .z-story-controls{display:flex;justify-content:space-between;padding:5px 0 12px}
+.z-store-story-viewer .z-story-controls button{min-width:54px;min-height:40px;border:1px solid #ffffff40;border-radius:12px;background:#ffffff12;color:#fff;font-size:20px}
+.z-store-story-viewer .z-story-controls button:disabled{opacity:.35}
+@media(min-width:760px){#app .z-stores-v2 .z-stores-content{padding-inline:24px}#app .z-stores-v2 .z-stores-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}#app .z-stores-v2 .z-directory-store-card{border-radius:20px}#app .z-stores-v2 .z-directory-store-cover{height:105px}}
+@media(max-width:380px){#app .z-stores-v2 .z-stores-tools{grid-template-columns:1fr 1fr}#app .z-stores-v2 .z-stores-filter-field:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#app .z-stores-v2 .z-directory-store-card{transition:none}}
