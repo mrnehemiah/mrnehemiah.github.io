@@ -1,3 +1,4 @@
+import "./seller-account-state.js?v=20261212-1";
 // Shared account preferences stored per user in public.privacy_preferences.
 // RLS on the table limits reads and writes to auth.uid() = user_id.
 export async function loadAccountPreferences(supabase, userId) {
