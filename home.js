@@ -3010,7 +3010,6 @@ function ensurePremiumSearchStyles(){
 
 function renderHomePage() {
   const sw = language() === "sw";
-  const quickCategories = (homeState.categories || []).slice(0, 8);
   const skeleton = (count=3) => '<div class="z-home-skeleton-row">' + Array.from({length:count},()=>'<div class="z-home-skeleton-card"><span></span><i></i><b></b><em></em></div>').join("") + '</div>';
   const section = (id,kicker,title,content,action='') =>
     '<section id="' + id + '" class="z-global-section z-home-product-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + kicker + '</span><h2>' + title + '</h2></div>' + action + '</div>' + content + '</section>';
@@ -3032,8 +3031,6 @@ function renderHomePage() {
       '</header>',
       '<main class="z-home-content z-global-home-content">',
         renderHomeCarousel(),
-        section('z-home-categories-section',sw?'GUNDUA':'DISCOVER',sw?'Makundi ya bidhaa':'Shop by category','<div id="z-category-area">' + renderCategories() + '</div>','<button type="button" class="z-home-view-all" data-open-categories>' + (sw?'Makundi yote':'View all') + ' →</button>'),
-        section('z-popular-categories-section',sw?'MAKUNDI YANAYOPENDEWA':'POPULAR DEPARTMENTS',sw?'Makundi maarufu':'Popular categories','<div class="z-home-popular-category-chips">' + quickCategories.slice(0,8).map(category=>'<button type="button" data-category="' + safe(category.name) + '" data-category-id="' + safe(category.id) + '">' + category3DIcon(category.name) + '<span>' + safe(category.name) + '</span></button>').join('') + '</div>'),
         '<section id="z-featured-stores-section" class="z-global-section z-home-featured-section"><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw?'MADUKA YA KUAMINIKA':'TRUSTED SELLERS') + '</span><h2>' + (sw?'Maduka maarufu':'Featured stores') + '</h2></div><button type="button" class="z-home-view-all" data-nav="stores">' + (sw?'Maduka yote':'View all stores') + ' →</button></div><div class="z-featured-stores" id="z-featured-stores">' + renderFeaturedStores() + '</div></section>',
         '<section id="z-flash-deals-section" class="z-flash-deals-section z-global-deals"><div class="z-flash-deals-heading"><div><span class="z-flash-deals-kicker">ZUNE • LIMITED OFFERS</span><h2>⚡ ' + (sw?'Ofa za muda maalumu':'Flash deals') + '</h2><p>' + (sw?'Pata punguzo kwenye bidhaa zilizochaguliwa.':'Save more on selected products while offers last.') + '</p></div><button type="button" class="z-home-view-all z-deals-view-all" data-view-all-products>' + (sw?'Ona zote':'View all') + ' →</button></div><div id="z-flash-deals-products" class="z-product-row">' + skeleton(3) + '</div></section>',
         section('z-new-arrivals-section',sw?'VILIVYOINGIA HIVI PUNDE':'JUST LANDED',sw?'Bidhaa mpya':'New arrivals','<div id="z-new-arrivals" class="z-product-row">' + skeleton(3) + '</div>',viewAll),
