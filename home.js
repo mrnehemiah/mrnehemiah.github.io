@@ -3907,17 +3907,16 @@ function openStoreStatusViewer(items){
     const item=items[index],store=item.stores||{};
     const media=String(item.media_url||"");
     const isVideo=String(item.media_type||"").toLowerCase().includes("video");
-    overlay.innerHTML='<div class="z-story-progress">'+items.map((_,i)=>'<span class="'+(i<=index?"is-done":"")+'"></span>').join("")+'</div><button type="button" class="z-story-close" aria-label="Close">×</button><div class="z-story-head"><strong>'+(safe(store.store_name||"ZUNE Store"))+'</strong><small>'+(index+1)+' / '+items.length+'</small></div><div class="z-story-media">'+(isVideo?'<video src="'+safe(media)+'" autoplay playsinline controls></video>':'<img src="'+safe(media)+'" alt="'+safe(item.caption||"Store status")+'">')+'</div><div class="z-story-caption">'+safe(item.caption||"")+'</div><div class="z-story-controls"><button type="button" data-story-prev '+(index===0?"disabled":"")+'>‹</button><button type="button" data-story-next>'+(index===items.length-1?(language()==="sw"?"Funga":"Close"):"›")+'</button></div>';
+    const productLink=item.target_product_id?'<a class="z-story-product-link" href="./index.html?product_id='+encodeURIComponent(item.target_product_id)+'">'+(language()==="sw"?"Tazama bidhaa":"View product")+' →</a>':"";
+    overlay.innerHTML='<div class="z-story-progress">'+items.map((_,i)=>'<span class="'+(i<=index?"is-done":"")+'"></span>').join("")+'</div><button type="button" class="z-story-close" aria-label="Close">×</button><div class="z-story-head"><strong>'+safe(store.store_name||"ZUNE Store")+'</strong><small>'+(index+1)+' / '+items.length+'</small></div><div class="z-story-media">'+(isVideo?'<video src="'+safe(media)+'" autoplay playsinline controls></video>':'<img src="'+safe(media)+'" alt="'+safe(item.caption||"Store status")+'">')+'</div><div class="z-story-caption">'+safe(item.caption||"")+productLink+'</div><div class="z-story-controls"><button type="button" data-story-prev '+(index===0?"disabled":"")+' >‹</button><button type="button" data-story-next>'+(index===items.length-1?(language()==="sw"?"Funga":"Close"):"›")+'</button></div>';
     overlay.querySelector(".z-story-close")?.addEventListener("click",close);
     overlay.querySelector("[data-story-prev]")?.addEventListener("click",()=>{index=Math.max(0,index-1);render();});
     overlay.querySelector("[data-story-next]")?.addEventListener("click",()=>{if(index<items.length-1){index++;render();}else close();});
+    const viewerUser=homeState.user?.id;
+    if(viewerUser)void supabase.from("zune_store_status_views").upsert({status_id:item.id,viewer_id:viewerUser},{onConflict:"status_id,viewer_id",ignoreDuplicates:true});
+    void bindStatusEngagement(overlay,item,store);
   };
   document.body.appendChild(overlay);render();
-  const viewerUser=homeState.user?.id;
-  if(viewerUser){
-    void supabase.from("zune_store_status_views").upsert({status_id:items[0].id,viewer_id:viewerUser},{onConflict:"status_id,viewer_id",ignoreDuplicates:true});
-  }
-  void bindStatusEngagement(overlay,items[0],items[0].stores||{});
 }
 
 function renderMarketplaceStores(query="") {
