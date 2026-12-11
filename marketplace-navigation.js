@@ -115,38 +115,13 @@ async function refreshAccountAvatar(user) {
 nav.addEventListener("click", event => {
  const link = event.target.closest(".z-nav-item");
  if (!link || !nav.contains(link)) return;
- event.preventDefault();
- const destination = link.dataset.navDestination || "";
 
- // Do not reload the current page when its tab is tapped again.
+ // Let the browser follow normal links immediately. Authentication and data
+ // loading belong to the destination page, never to the tap/navigation path.
  if (link.classList.contains("active")) {
-  if (destination === "home" || destination === "categories" || destination === "stores") {
-   window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-  return;
+  event.preventDefault();
+  window.scrollTo({ top: 0, behavior: "smooth" });
  }
-
- // Public destinations must never wait for a network auth request.
- if (destination !== "cart" && destination !== "account") {
-  window.location.assign(link.href);
-  return;
- }
-
- // getSession reads the locally stored session; unlike getUser it does not
- // need a round trip to the Auth server before navigation can continue.
- void supabase.auth.getSession().then(({ data, error }) => {
-  if (error) console.warn("ZUNE navigation session check:", error.message);
-  const user = data?.session?.user;
-  if (!user) {
-   window.location.assign("./index.html?auth=login&next=" + destination);
-   return;
-  }
-  window.location.assign(link.href);
- }).catch(error => {
-  console.warn("ZUNE navigation session check:", error?.message || error);
-  // A temporary Auth service issue must not leave the control unresponsive.
-  window.location.assign(link.href);
- });
 });
 // Smart badges are only displayed when a page supplies a real, current count.
 window.addEventListener("zune:navigation-badge",event=>{
