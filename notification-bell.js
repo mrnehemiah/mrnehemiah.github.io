@@ -69,6 +69,14 @@ function addStyles() {
     .zune-bell-count[hidden] {
       display: none;
     }
+    .zune-priority-alert{position:fixed;z-index:9999;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translate(-50%,-145%);width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:11px;padding:13px 14px;border:1px solid #b9dfc8;border-radius:17px;background:rgba(250,255,251,.97);color:#153b2a;text-align:left;box-shadow:0 16px 42px rgba(6,48,29,.20);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:transform .28s ease,opacity .28s ease}
+    .zune-priority-alert.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+    .zune-priority-alert-mark{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:12px;background:#087a55;color:#fff;font-weight:900}
+    .zune-priority-alert-copy{display:grid;gap:3px;min-width:0;flex:1}
+    .zune-priority-alert-copy strong{font-size:12px;line-height:1.3}
+    .zune-priority-alert-copy small{font-size:10px;line-height:1.4;color:#557061;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .zune-priority-alert-close{font-size:20px;color:#63816f}
+    @media(prefers-color-scheme:dark){.zune-priority-alert{background:rgba(17,35,26,.97);color:#e7f5ec;border-color:#345e46}.zune-priority-alert-copy small{color:#a8c4b2}}
   `;
 
   document.head.appendChild(style);
@@ -226,6 +234,59 @@ async function loadUnreadCount() {
    REALTIME
 ===================================== */
 
+function notificationGroup(type) {
+  const value = String(type || "").toLowerCase();
+  const orderTypes = ["order","new_order","order_update","payment","refund","wallet","wallet_update","wallet_transaction","commission"];
+  const messageTypes = ["message","review","comment","like","follow","reel","reels","reel_like","reel_comment"];
+  const storeTypes = ["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"];
+  const promotionTypes = ["promotion","promotions","coupon","offer"];
+  return orderTypes.includes(value) ? "orders" : messageTypes.includes(value) ? "messages" : storeTypes.includes(value) ? "stores" : promotionTypes.includes(value) ? "promotions" : "account";
+}
+function isQuietHours() {
+  if (notificationPreferences.dnd !== true) return false;
+  const parse = value => {
+    const [h,m] = String(value || "").split(":").map(Number);
+    return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
+  };
+  const start = parse(notificationPreferences.dndStart || "22:00");
+  const end = parse(notificationPreferences.dndEnd || "07:00");
+  if (start === null || end === null) return false;
+  let current = new Date();
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: notificationPreferences.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(current).split(":").map(Number);
+    current = new Date(0);
+    current.setUTCHours(parts[0], parts[1], 0, 0);
+  } catch { return false; }
+  const minutes = current.getUTCHours() * 60 + current.getUTCMinutes();
+  return start < end ? minutes >= start && minutes < end : minutes >= start || minutes < end;
+}
+function showPriorityAlert(notification) {
+  if (!notification || document.visibilityState !== "visible") return;
+  const type = String(notification.type || "").toLowerCase();
+  const group = notificationGroup(type);
+  if (notificationPreferences[group] === false) return;
+  const security = type.startsWith("security") || ["account_locked","account_password_changed","account_password_reset"].includes(type);
+  const priority = String(notification.data?.priority || "").toLowerCase();
+  const important = security || ["critical","high"].includes(priority) || group === "orders" || type.startsWith("driver_delivery_");
+  if (!important || (isQuietHours() && !security)) return;
+  let banner = document.getElementById("zune-priority-alert");
+  if (!banner) {
+    banner = document.createElement("button");
+    banner.id = "zune-priority-alert";
+    banner.type = "button";
+    banner.className = "zune-priority-alert";
+    banner.innerHTML = '<span class="zune-priority-alert-mark">Z</span><span class="zune-priority-alert-copy"><strong></strong><small></small></span><span class="zune-priority-alert-close" aria-hidden="true">×</span>';
+    document.body.appendChild(banner);
+  }
+  const title = notification.title_sw || notification.title_en || "ZUNE";
+  const body = notification.body_sw || notification.body_en || "Una taarifa mpya muhimu.";
+  banner.querySelector("strong").textContent = title;
+  banner.querySelector("small").textContent = body;
+  banner.onclick = () => { window.location.href = notification.action_url || "./notifications.html"; };
+  banner.classList.add("show");
+  window.clearTimeout(banner._hideTimer);
+  banner._hideTimer = window.setTimeout(() => banner.classList.remove("show"), 6500);
+}
 function subscribeRealtime() {
   if (!currentUser) return;
 
@@ -244,7 +305,8 @@ function subscribeRealtime() {
         table: "notifications",
         filter: `user_id=eq.${currentUser.id}`
       },
-      () => {
+      (payload) => {
+        if (payload.eventType === "INSERT") showPriorityAlert(payload.new);
         loadUnreadCount();
       }
     )
