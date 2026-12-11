@@ -8,6 +8,7 @@ supabase.auth.getUser().then(({data})=>{userId=data?.user?.id||null;}).catch(()=
 function goSearch(query="",extra={}){
  const params=new URLSearchParams();
  if(String(query||"").trim())params.set("q",String(query).trim());
+ params.set("source","home");
  Object.entries(extra).forEach(([key,value])=>params.set(key,String(value)));
  location.assign("./search.html"+(params.toString()?"?"+params.toString():""));
 }
