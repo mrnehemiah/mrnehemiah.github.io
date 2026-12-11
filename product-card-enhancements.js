@@ -2,12 +2,12 @@ import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 import { readCart, writeCart } from "./cart.js";
 
 const DEFAULTS = {
-  enabled:true, showWishlist:true, showQuickView:true, showAddToCart:true, showBuyNow:true,
+  enabled:true, showWishlist:true, showQuickView:false, showAddToCart:true, showBuyNow:false,
   showShare:true, showCopyLink:true, showReport:true, showFollowStore:true, showStock:true, showBackInStock:true,
   showPriceAlert:true, showCompare:true, lowStockThreshold:5, animations:true,
   mobileCompact:true, desktopPremium:true, showProductImage:true, showProductName:true,
-  showPrice:true, showDiscount:true, showRating:true, showSeller:true, showVerifiedBadge:true,
-  showTanzaniaEdge:true, imageRatio:"square", titleLines:2, cardRadius:"rounded", density:"balanced"
+  showPrice:true, showDiscount:true, showRating:false, showSeller:true, showVerifiedBadge:true,
+  showTanzaniaEdge:false, imageRatio:"square", titleLines:2, cardRadius:"rounded", density:"balanced"
 };
 let config={...DEFAULTS};
 const cache=new Map();
@@ -123,7 +123,7 @@ async function decorate(card){
   visible(".z-product-rating,.zpc-reference-rating",config.showRating!==false);
   visible(".zpc-reference-buy",false);
   visible(".z-verified-account-mark,.z-product-store-verified,[data-verified-badge]",config.showVerifiedBadge!==false);
-  card.classList.toggle("zpc-tanzania-edge",config.showTanzaniaEdge!==false);
+  card.classList.remove("zpc-tanzania-edge");
   card.dataset.zpcImageRatio=config.imageRatio||"square";
   card.dataset.zpcTitleLines=String(Math.max(1,Math.min(3,Number(config.titleLines)||2)));
   card.dataset.zpcRadius=config.cardRadius||"rounded";
@@ -199,11 +199,20 @@ async function decorate(card){
   const stockText=$(".z-product-stock",card)?.textContent||"";
   const out=/out of stock|imeisha/i.test(stockText);
   if(out){
-    if(config.showBackInStock!==false)host.append(actionButton("showBackInStock",t("Nijulishe","Notify me"),id));
+    if(config.showAddToCart!==false){
+      const unavailable=actionButton("showAddToCart","🛒",id,"zpc-cart-icon");
+      unavailable.disabled=true;
+      unavailable.setAttribute("aria-label",t("Bidhaa imeisha","Out of stock"));
+      unavailable.title=t("Bidhaa imeisha","Out of stock");
+      host.append(unavailable);
+    }
   }else if(config.showAddToCart!==false){
-    host.append(actionButton("showAddToCart","🛒",id,"zpc-cart-icon"));
+    const cartButton=actionButton("showAddToCart","🛒",id,"zpc-cart-icon");
+    cartButton.setAttribute("aria-label",t("Ongeza kwenye kikapu","Add to cart"));
+    host.append(cartButton);
   }
-  card.append(host);
+  const media=card.querySelector(".z-product-media,.zpc-card-media,.zpc-reference-media");
+  if(media)media.append(host);else card.append(host);
 }
 function refresh(){
   $$(".z-product-card[data-open-product]").forEach(decorate);
