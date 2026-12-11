@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#087a55"><meta name="description" content="Gundua makundi ya bidhaa ndani ya ZUNE Marketplace.">
+<title>Categories · ZUNE Marketplace</title>
+<link rel="icon" href="./marketplace-app-icon.svg"><link rel="stylesheet" href="./categories.css?v=20261212-premium-discovery-1">
+<script type="module" src="./categories.js?v=20261212-premium-discovery-1"></script>
+<script type="module" src="./marketplace-navigation.js?v=20261212-categories-page-1"></script>
+</head>
+<body class="z-categories-page">
+<header class="zc-header">
+ <a class="zc-brand" href="./index.html" aria-label="ZUNE Home">ZUNE<span>.</span></a>
+ <div class="zc-header-actions"><a href="./notifications.html" aria-label="Notifications" class="zc-icon-button"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 4.8-1.6 6.5-2.7 7.8A1 1 0 0 0 4 17.5h16a1 1 0 0 0 .7-1.7C19.6 14.5 18 12.8 18 8ZM9.5 20a2.5 2.5 0 0 0 5 0"/></svg></a><a href="./cart.html" aria-label="Cart" class="zc-icon-button"><svg viewBox="0 0 24 24"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg></a></div>
+</header>
+<main class="zc-shell">
+ <section class="zc-intro"><div><span class="zc-eyebrow">DISCOVER SOMETHING GREAT</span><h1>Gundua <em>Categories.</em></h1><p>Bidhaa unazotafuta, zote zimepangwa sehemu moja.</p></div><div class="zc-orbit" aria-hidden="true"><span>✦</span><i></i><b></b></div></section>
+ <form class="zc-search" id="zc-search" role="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="zc-query" type="search" placeholder="Tafuta category au bidhaa..." autocomplete="off" aria-label="Tafuta category"><button type="submit">Tafuta</button></form>
+ <section class="zc-featured-section"><div class="zc-section-heading"><div><span class="zc-eyebrow">ZUNE PICKS</span><h2>Featured categories</h2></div><span class="zc-count">Makundi maarufu</span></div>
+  <div class="zc-featured-grid">
+   <a class="zc-feature zc-feature-fashion" href="#fashion" data-category="Fashion"><div class="zc-feature-art"><span class="zc-art-orb"></span><span class="zc-art-shape">✦</span><span class="zc-art-label">STYLE<br>YOUR WAY</span></div><div class="zc-feature-copy"><span>01 / STYLE</span><strong>Fashion</strong><small>Mitindo inayokufaa</small></div><span class="zc-arrow">↗</span></a>
+   <a class="zc-feature zc-feature-tech" href="#electronics" data-category="Simu na Electronics"><div class="zc-feature-art"><span class="zc-device device-one"></span><span class="zc-device device-two"></span><span class="zc-device-glow"></span></div><div class="zc-feature-copy"><span>02 / TECH</span><strong>Electronics</strong><small>Teknolojia ya kila siku</small></div><span class="zc-arrow">↗</span></a>
+  </div>
+ </section>
+ <section class="zc-explore-section"><div class="zc-section-heading"><div><span class="zc-eyebrow">EXPLORE THE MARKET</span><h2>Explore categories</h2></div><span class="zc-total" id="zc-total">12 categories</span></div>
+  <div class="zc-masonry" id="zc-grid">
+   <a class="zc-tile tile-beauty" id="beauty" href="./search.html?q=Beauty%20%26%20Personal%20Care" data-category="Beauty & Personal Care"><span class="zc-tile-art"><span class="beauty-bottle"></span><span class="beauty-pot"></span><i>✧</i></span><span class="zc-tile-meta"><b>Beauty & Care</b><small>Uzuri na matunzo</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-home" id="home-living" href="./search.html?q=Home%20%26%20Living" data-category="Home & Living"><span class="zc-tile-art"><span class="home-lamp"></span><span class="home-chair"></span></span><span class="zc-tile-meta"><b>Home & Living</b><small>Fanya nyumba iwe nyumbani</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-appliance" id="appliances" href="./search.html?q=Home%20Appliances" data-category="Home Appliances"><span class="zc-tile-art"><span class="appliance-fridge"></span><span class="appliance-washer"></span></span><span class="zc-tile-meta"><b>Home Appliances</b><small>Vifaa vya nyumbani</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-food" id="food" href="./search.html?q=Food%20%26%20Grocery" data-category="Food & Grocery"><span class="zc-tile-art"><span class="food-fruit">✿</span><span class="food-leaf">⌁</span></span><span class="zc-tile-meta"><b>Food & Grocery</b><small>Mahitaji ya kila siku</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-kids" id="kids" href="./search.html?q=Baby%20%26%20Kids" data-category="Baby & Kids"><span class="zc-tile-art"><span class="kids-toy">✿</span><span class="kids-star">✦</span></span><span class="zc-tile-meta"><b>Baby & Kids</b><small>Furaha ya watoto</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-sports" id="sports" href="./search.html?q=Sports%20%26%20Outdoors" data-category="Sports & Outdoors"><span class="zc-tile-art"><span class="sports-ball">◉</span><span class="sports-line"></span></span><span class="zc-tile-meta"><b>Sports & Outdoors</b><small>Jisikie nguvu</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-auto" id="automotive" href="./search.html?q=Automotive" data-category="Automotive"><span class="zc-tile-art"><span class="auto-wheel">◉</span><span class="auto-car">⌁</span></span><span class="zc-tile-meta"><b>Automotive</b><small>Safari na usafiri</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-tools" id="tools" href="./search.html?q=Tools%20%26%20Hardware" data-category="Tools & Hardware"><span class="zc-tile-art"><span class="tools-hammer">⚒</span></span><span class="zc-tile-meta"><b>Tools & Hardware</b><small>Jenga na tengeneza</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-office" id="office" href="./search.html?q=Office%20%26%20Stationery" data-category="Office & Stationery"><span class="zc-tile-art"><span class="office-book">▤</span><span class="office-pen">╱</span></span><span class="zc-tile-meta"><b>Office & Stationery</b><small>Kazi na ubunifu</small></span><span class="zc-tile-arrow">↗</span></a>
+   <a class="zc-tile tile-games" id="games" href="./search.html?q=Toys%20Games%20Entertainment" data-category="Toys, Games & Entertainment"><span class="zc-tile-art"><span class="games-cube">✣</span><span class="games-play">▶</span></span><span class="zc-tile-meta"><b>Toys, Games & Entertainment</b><small>Burudani kwa kila mtu</small></span><span class="zc-tile-arrow">↗</span></a>
+  </div>
+  <div class="zc-empty" id="zc-empty" hidden><span>⌕</span><b>Hakuna category iliyopatikana</b><small>Jaribu jina jingine.</small></div>
+ </section>
+ <div class="zc-bottom-note"><span>Ⓩ</span><div><b>Everything you need, one marketplace.</b><small>Gundua zaidi ndani ya ZUNE.</small></div></div>
+</main>
+</body></html>
