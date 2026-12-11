@@ -5,3 +5,17 @@ body{font-size:1rem;font-weight:var(--zune-font-weight);letter-spacing:var(--zun
 html{font-size:calc(16px * var(--zune-font-scale,1))!important;color-scheme:light dark}
 html[data-zune-theme="dark"]{color-scheme:dark}
 html[data-zune-theme="light"]{color-scheme:light}
+
+/* Marketplace-wide Light/Dark theme tokens; Automatic follows the device scheme. */
+html[data-theme="dark"]{
+  --primary:#73d6a2;--primary-dark:#a4e9c2;--secondary:#e6bd65;
+  --background:#101b16;--surface:#17271f;--text:#edf7f0;
+  --text-muted:#a2b7aa;--border:#2b4034;--shadow:0 8px 28px rgba(0,0,0,.24);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --primary:#087a55;--primary-dark:#065d40;--secondary:#e6a52e;
+  --background:#f5f7f6;--surface:#fff;--text:#17221d;
+  --text-muted:#718078;--border:#e3eae6;color-scheme:light;
+}
+html[data-theme="dark"] body{background:var(--background);color:var(--text)}
