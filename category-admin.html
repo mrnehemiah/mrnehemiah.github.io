@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#073b2d">
+<title>ZUNE · Category Control</title>
+<link rel="stylesheet" href="./category-admin.css?v=20261211-1">
+</head>
+<body>
+<main class="ca-shell">
+<header class="ca-header">
+  <a href="./index.html" class="ca-brand">ⓏⓊⓃⒺ <span>MARKETPLACE</span></a>
+  <div><small>ADMIN CONTROL CENTER</small><h1>Category Management</h1><p>Simamia makundi, hierarchy, muonekano na utendaji wa ZUNE.</p></div>
+  <a class="ca-back" href="./index.html">Rudi sokoni ↗</a>
+</header>
+<section id="ca-access" class="ca-panel"><div class="ca-loading">Inathibitisha ruhusa za Admin…</div></section>
+<div id="ca-workspace" hidden>
+  <section class="ca-stats" id="ca-stats"></section>
+  <section class="ca-layout">
+    <div class="ca-panel">
+      <div class="ca-panel-head"><div><small>CATALOG STRUCTURE</small><h2>Makundi yote</h2></div><button id="ca-new" class="ca-primary" type="button">+ Ongeza kundi</button></div>
+      <div class="ca-toolbar"><input id="ca-filter" type="search" placeholder="Tafuta category…"><label><input id="ca-home-only" type="checkbox"> Home pekee</label></div>
+      <div id="ca-list" class="ca-list"><div class="ca-loading">Inapakia makundi…</div></div>
+    </div>
+    <aside class="ca-panel ca-editor" id="ca-editor">
+      <div class="ca-panel-head"><div><small>FULL CONTROL</small><h2 id="ca-form-title">Kundi jipya</h2></div><button type="button" id="ca-cancel" class="ca-quiet">Funga</button></div>
+      <form id="ca-form">
+        <input type="hidden" name="id">
+        <label>Jina la Category<input name="name" required maxlength="80" placeholder="Mfano: Fashion"></label>
+        <label>Slug / URL<input name="slug" required maxlength="100" placeholder="fashion"></label>
+        <label>Parent Category<select name="parent_id"><option value="">Main Category</option></select></label>
+        <div class="ca-two">
+          <label>3D Icon / Emoji<input name="icon_emoji" maxlength="8" value="🛍️"></label>
+          <label>Badge<select name="category_badge"><option value="">Hakuna</option><option>NEW</option><option>TRENDING</option><option>POPULAR</option><option>HOT</option><option>FEATURED</option><option>EXCLUSIVE</option></select></label>
+        </div>
+        <div class="ca-two">
+          <label>Gradient start<input name="background_start" type="color" value="#e7f2eb"></label>
+          <label>Gradient end<input name="background_end" type="color" value="#ffffff"></label>
+        </div>
+        <div class="ca-two">
+          <label>Mpangilio<input name="sort_order" type="number" min="0" value="10"></label>
+          <label>Home order<input name="home_order" type="number" min="1" value="100"></label>
+        </div>
+        <label>SEO Title<input name="seo_title" maxlength="70"></label>
+        <label>SEO Description<textarea name="seo_description" rows="3" maxlength="180"></textarea></label>
+        <label class="ca-check"><input name="display_on_home" type="checkbox"> Onyesha Home Page</label>
+        <label class="ca-check"><input name="is_active" type="checkbox" checked> Category active</label>
+        <button class="ca-primary ca-save" type="submit">Hifadhi mabadiliko</button>
+        <p id="ca-message" role="status"></p>
+      </form>
+    </aside>
+  </section>
+  <section class="ca-panel ca-analytics"><div class="ca-panel-head"><div><small>LIVE CATEGORY PERFORMANCE</small><h2>Category Analytics</h2></div><button id="ca-refresh" class="ca-quiet" type="button">↻ Refresh</button></div><div id="ca-analytics-content">Inapakia analytics…</div></section>
+</div>
+</main>
+<script type="module" src="./category-admin.js?v=20261211-1"></script>
+</body></html>
