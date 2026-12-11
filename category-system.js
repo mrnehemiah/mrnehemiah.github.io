@@ -2,12 +2,12 @@ import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 
 const categoryCache = new Map();
 let activeUserId = null;
-let observer = null;
+let observer = null;\nlet favoritesLoaded = false;\nlet searchLogTimer = null;\nlet lastSearchLogged = "";
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const validColor = value => /^#[0-9a-f]{6}$/i.test(String(value||"")) ? value : "#e7f2eb";
 
 async function loadCategoryMetadata(){
-  const {data,error}=await supabase.from("product_categories").select("id,name,icon_emoji,background_start,background_end,category_badge,display_on_home,home_order").eq("is_active",true).limit(1500);
+  const {data,error}=await supabase.from("product_categories").select("id,name,slug,icon_emoji,background_start,background_end,category_badge,display_on_home,home_order").eq("is_active",true).limit(1500);
   if(error){console.warn("ZUNE category metadata:",error.message);return;}
   categoryCache.clear();(data||[]).forEach(row=>categoryCache.set(String(row.id),row));
 }
@@ -95,7 +95,7 @@ function setupSmartSearch(){
     const matches=smartCategoryMatches(input.value);
     box.innerHTML=matches.map(row=>'<button type="button" data-smart-category="'+safe(row.id)+'"><span>'+safe(row.icon_emoji||"🛍️")+'</span><strong>'+safe(row.name)+'</strong><small>Category suggestion</small></button>').join("");
     box.hidden=!matches.length;
-    if(input.value.trim())void track("search",null,input.value,{source:"category_explorer",suggestions:matches.length});
+    if(searchLogTimer)clearTimeout(searchLogTimer);\n    const query=input.value.trim();\n    if(query && query!==lastSearchLogged)searchLogTimer=setTimeout(()=>{lastSearchLogged=query;void track("search",null,query,{source:"category_explorer",suggestions:matches.length});},800);
   });
   box.addEventListener("click",event=>{
     const button=event.target.closest("[data-smart-category]");if(!button)return;
@@ -139,4 +139,4 @@ window.ZuneCategorySystem={
 await identifyUser();
 await loadCategoryMetadata();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installObserver,{once:true});else installObserver();
-supabase.auth.onAuthStateChange(async()=>{await identifyUser();ensureFavoriteControls();});
+supabase.auth.onAuthStateChange(async()=>{await identifyUser();favoritesLoaded=false;ensureFavoriteControls();if(activeUserId)void loadFavorites();});
