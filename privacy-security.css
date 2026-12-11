@@ -38,3 +38,11 @@
 .zps-modal-card p{color:#afbddb}.zps-modal-card button:not(.zps-modal-close){background:linear-gradient(145deg,#287d91,#5b4fa5);border-color:#a5c8ff55}
 @media(min-width:650px){.zps-shell{padding-top:28px}.zps-hero{min-height:285px;padding:34px}.zps-shield{right:70px;transform:scale(1.16) rotate(7deg)}.zps-overview{gap:16px}.zps-stat{padding:19px}.zps-feature-card,.zps-data-card,.zps-lifecycle-card{padding:19px 18px}}
 @media(max-width:390px){.zps-hero-copy{max-width:68%}.zps-shield{right:0;transform:scale(.88) rotate(7deg)}.zps-stat{padding:12px 9px}.zps-stat b{font-size:11px}}
+
+/* Profile visibility selector */
+.zps-privacy-select-card{align-items:center}
+.zps-select-wrap{flex:none;max-width:48%}
+.zps-select-wrap select{max-width:100%;min-width:128px;padding:11px 30px 11px 12px;border-radius:12px;border:1px solid #8ce8dd55;background:linear-gradient(145deg,#263b65,#142342);color:#f6f8ff;font:700 11px system-ui,sans-serif;box-shadow:0 6px 12px #02061166,inset 0 1px 0 #ffffff20}
+.zps-select-wrap select:focus{outline:2px solid #65e6ce;outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:390px){.zps-privacy-select-card{align-items:flex-start;flex-direction:column}.zps-select-wrap{max-width:100%;width:100%}.zps-select-wrap select{width:100%}}
