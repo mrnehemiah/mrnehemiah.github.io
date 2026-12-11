@@ -305,8 +305,14 @@ async function applyQuery(q){
    supabase.from("stores").select("owner_id,store_name,description,category,region,district,address,logo_url,verification_status,is_active").eq("is_active",true).textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(80)
   ]);
   if(requestId!==state.requestId)return;
-  if(!productSearch.error&&Array.isArray(productSearch.data)&&productSearch.data.length){state.remoteMatches=productSearch.data;state.remoteQuery=state.query;}
-  if(!storeSearch.error&&Array.isArray(storeSearch.data)&&storeSearch.data.length){state.remoteStores=storeSearch.data;state.remoteStoreQuery=state.query;}
+  if(!productSearch.error&&Array.isArray(productSearch.data)&&productSearch.data.length){
+   state.remoteMatches=productSearch.data;state.remoteQuery=state.query;
+   const byId=new Map(state.products.map(p=>[String(p.id),p]));productSearch.data.forEach(p=>byId.set(String(p.id),p));state.products=[...byId.values()];
+  }
+  if(!storeSearch.error&&Array.isArray(storeSearch.data)&&storeSearch.data.length){
+   state.remoteStores=storeSearch.data;state.remoteStoreQuery=state.query;
+   const byOwner=new Map(state.stores.map(x=>[String(x.owner_id),x]));storeSearch.data.forEach(x=>byOwner.set(String(x.owner_id),x));state.stores=[...byOwner.values()];
+  }
   render();
  }catch(error){console.warn("ZUNE indexed search fallback:",error);}
 }
