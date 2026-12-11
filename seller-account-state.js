@@ -9,14 +9,14 @@ const lang = localStorage.getItem("zune_language") === "en" ? "en" : "sw";
 const t = (sw, en) => lang === "sw" ? sw : en;
 let sellerState = { key: "new", title: t("Become a Seller","Become a Seller"), subtitle: t("Omba kufungua duka lako ZUNE","Apply to open your ZUNE store"), href: "./seller-application.html" };
 
-function resolveState(profile, application, store) {
+function resolveState(profile, application) {
   const status = String(application?.status || "").toLowerCase();
   const active = profile?.role === "vendor" &&
     String(profile.account_status || "active").toLowerCase() === "active" &&
-    !profile.removed_at && store?.is_active === true;
+    !profile.removed_at;
   if (active) return {
     key: "active", title: "Seller Dashboard",
-    subtitle: t("Duka lako limeidhinishwa na kuwezeshwa. Fungua ZUNE ACTS kusimamia biashara yako.","Your store is approved and active. Open ZUNE ACTS to manage your business."),
+    subtitle: t("Ombi lako limeidhinishwa. Fungua ZUNE ACTS kuanza kusimamia duka lako.","Your seller application is approved. Open ZUNE ACTS to start managing your store."),
     href: "https://mrnehemiah.github.io/zuneacts/"
   };
   if (["pending","submitted","under_review"].includes(status)) return {
@@ -63,15 +63,13 @@ async function init() {
   try {
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return;
-    const [profileResult, applicationResult, storeResult] = await Promise.all([
+    const [profileResult, applicationResult] = await Promise.all([
       supabase.from("profiles").select("role,account_status,removed_at").eq("id", user.id).maybeSingle(),
-      supabase.from("seller_applications").select("id,status,admin_note,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-      supabase.from("stores").select("id,is_active").eq("owner_id", user.id).maybeSingle()
+      supabase.from("seller_applications").select("id,status,admin_note,created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle()
     ]);
     if (profileResult.error) throw profileResult.error;
-    sellerState = resolveState(profileResult.data || {}, applicationResult.error ? null : applicationResult.data, storeResult.error ? null : storeResult.data);
+    sellerState = resolveState(profileResult.data || {}, applicationResult.error ? null : applicationResult.data);
     if (applicationResult.error) console.warn("Seller application status unavailable:", applicationResult.error);
-    if (storeResult.error) console.warn("Seller store status unavailable:", storeResult.error);
     applySellerState();
   } catch (error) {
     console.warn("Seller Account state:", error);

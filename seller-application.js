@@ -225,13 +225,12 @@ async function init(){
   if(error)throw error;
   if(!current){root.innerHTML='<h2>'+t("Ingia ili kuendelea","Sign in to continue")+'</h2><p class="seller-muted">'+t("Unahitaji kuingia kwenye akaunti yako kabla ya kutuma maombi.","Sign in before submitting an application.")+'</p><a class="seller-submit" href="./index.html">'+t("Ingia ZUNE","Sign in to ZUNE")+'</a>';return;}
   user=current;
-  const [app,profile,store]=await Promise.all([
+  const [app,profile]=await Promise.all([
     supabase.from("seller_applications").select("id,store_name,status,admin_note,created_at,seller_type,application_details,product_categories").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-    supabase.from("profiles").select("role,account_status,removed_at").eq("id",user.id).maybeSingle(),
-    supabase.from("stores").select("id,is_active").eq("owner_id",user.id).maybeSingle()
+    supabase.from("profiles").select("role,account_status,removed_at").eq("id",user.id).maybeSingle()
   ]);
-  if(app.error)throw app.error;if(profile.error)throw profile.error;if(store.error)throw store.error;
-  if(profile.data?.role==="vendor"&&String(profile.data.account_status||"active")==="active"&&!profile.data.removed_at&&store.data?.is_active===true){
+  if(app.error)throw app.error;if(profile.error)throw profile.error;
+  if(profile.data?.role==="vendor"&&String(profile.data.account_status||"active")==="active"&&!profile.data.removed_at){
     root.innerHTML='<h2>'+t("Akaunti yako ya Seller","Your Seller account")+'</h2><div class="seller-status approved">'+t("Akaunti yako tayari imewezeshwa.","Your Seller account is active.")+'</div><a class="seller-submit" href="https://mrnehemiah.github.io/zuneacts/">'+t("Fungua ZUNE ACTS","Open ZUNE ACTS")+'</a>';return;
   }
   if(app.data&&["pending","submitted","under_review","approved"].includes(String(app.data.status||"").toLowerCase())){showStatus(app.data);return;}
