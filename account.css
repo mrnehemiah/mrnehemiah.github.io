@@ -78,3 +78,15 @@ body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(105px + env(safe-
 .account-toast{position:fixed;z-index:999;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 16px;border-radius:12px;background:#173b2b;color:white;font-size:12px;box-shadow:0 8px 24px #0002}
 @media(min-width:600px){.account-shell{width:min(100% - 48px,620px)}.account-heading{padding-top:30px}.account-heading h1{font-size:30px}.account-profile-summary{padding:20px}.account-quick-action{flex-basis:96px}.account-profile-details{padding-left:104px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Seller application state and approved dashboard entry */
+.account-menu-row[data-seller-state="active"]{background:linear-gradient(110deg,rgba(18,145,91,.09),rgba(18,145,91,.025));border:1px solid rgba(18,145,91,.2);border-radius:16px}
+.account-menu-row[data-seller-state="active"] .account-menu-icon{background:#e2f6eb;color:#087a55}
+.account-menu-row[data-seller-state="active"] .account-menu-copy strong{color:#087a55}
+.account-menu-row[data-seller-state="pending"] .account-menu-icon{background:#fff5df;color:#9a6700}
+.account-menu-row[data-seller-state="action"] .account-menu-icon{background:#eaf2ff;color:#285db5}
+.account-menu-row[data-seller-state="rejected"] .account-menu-icon{background:#fff0ef;color:#b42318}
+.account-menu-row[data-seller-state="approved"] .account-menu-icon{background:#eaf2ff;color:#285db5}
+:root[data-account-theme="dark"] .account-menu-row[data-seller-state="active"]{background:rgba(44,177,115,.1);border-color:rgba(115,214,162,.25)}
+:root[data-account-theme="dark"] .account-menu-row[data-seller-state="active"] .account-menu-icon{background:#203b2d;color:#73d6a2}
+:root[data-account-theme="dark"] .account-menu-row[data-seller-state="active"] .account-menu-copy strong{color:#a4e9c2}
