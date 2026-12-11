@@ -78,3 +78,50 @@ body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(105px + env(safe-
 .account-toast{position:fixed;z-index:999;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 16px;border-radius:12px;background:#173b2b;color:white;font-size:12px;box-shadow:0 8px 24px #0002}
 @media(min-width:600px){.account-shell{width:min(100% - 48px,620px)}.account-heading{padding-top:30px}.account-heading h1{font-size:30px}.account-profile-summary{padding:20px}.account-quick-action{flex-basis:96px}.account-profile-details{padding-left:104px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.account-benefit-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0 12px}
+.account-benefit-links button{min-width:0;display:flex;align-items:center;gap:8px;padding:10px 9px;border:1px solid var(--account-line);border-radius:13px;background:var(--account-bg);color:var(--account-ink);text-align:left;cursor:pointer}
+.account-benefit-links button>span:first-child{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:var(--account-mint);color:var(--account-green)}
+.account-benefit-links button svg{width:16px;height:16px}
+.account-benefit-links button>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.account-benefit-links strong{font-size:10px;font-weight:850}
+.account-benefit-links small{font-size:9px;color:var(--account-muted);line-height:1.3}
+.account-benefit-links i{color:var(--account-muted);font-style:normal}
+.account-benefits-loading{padding:28px;text-align:center;color:var(--account-muted);font-size:12px}
+.account-benefit-tabs,.account-coupon-filters{display:flex;gap:7px;overflow:auto;padding:12px 0;scrollbar-width:none}
+.account-benefit-tabs button,.account-coupon-filters button{flex:0 0 auto;padding:9px 12px;border:1px solid var(--account-line);border-radius:999px;background:var(--account-bg);color:var(--account-muted);font-size:10px;font-weight:800}
+.account-benefit-tabs button.active,.account-coupon-filters button.active{border-color:var(--account-green);background:var(--account-mint);color:var(--account-green)}
+.account-benefit-balance{display:grid;gap:7px;padding:19px;border-radius:17px;background:linear-gradient(135deg,#075b40,#12865d);color:#fff}
+.account-benefit-balance small,.account-referral-card small{font-size:9px;letter-spacing:1px;font-weight:900;color:#d4f0df}
+.account-benefit-balance strong{font-size:29px;font-weight:900;letter-spacing:-1px}
+.account-benefit-balance em{font-size:13px;font-style:normal;font-weight:700}
+.account-benefit-balance span{font-size:10px;color:#d4f0df}
+.account-benefit-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.account-benefit-stats>div{display:grid;gap:4px;padding:12px 9px;border:1px solid var(--account-line);border-radius:12px;background:var(--account-bg)}
+.account-benefit-stats b{font-size:18px}.account-benefit-stats small{font-size:9px;color:var(--account-muted)}
+.account-benefit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.account-benefit-grid button{position:relative;display:grid;gap:5px;padding:13px 30px 13px 12px;border:1px solid var(--account-line);border-radius:13px;background:var(--account-card);color:var(--account-ink);text-align:left}
+.account-benefit-grid strong{font-size:11px}.account-benefit-grid small{font-size:9px;color:var(--account-muted)}
+.account-benefit-grid svg{position:absolute;right:10px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--account-muted)}
+.account-benefit-content h3{font-size:13px;margin:16px 0 8px}
+.account-benefit-note{margin:13px 0;padding:14px;border:1px solid var(--account-line);border-radius:13px;background:var(--account-bg);font-size:11px;line-height:1.6}
+.account-benefit-note p{margin:7px 0 0;color:var(--account-muted)}
+.account-benefit-empty{display:grid;justify-items:center;gap:8px;padding:27px 12px;border:1px dashed var(--account-line);border-radius:14px;text-align:center}
+.account-benefit-empty>span{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--account-mint);color:var(--account-green)}
+.account-benefit-empty strong{font-size:12px}.account-benefit-empty small{max-width:270px;color:var(--account-muted);font-size:10px;line-height:1.5}
+.account-benefit-coupon{margin:9px 0;padding:14px;border:1px solid var(--account-line);border-radius:14px;background:var(--account-bg)}
+.account-benefit-coupon>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.account-benefit-coupon b{font-size:13px;letter-spacing:.5px}.account-benefit-coupon span{padding:5px 8px;border-radius:8px;background:var(--account-mint);color:var(--account-green);font-size:10px;font-weight:900}
+.account-benefit-coupon p{margin:8px 0;color:var(--account-muted);font-size:10px}
+.account-benefit-coupon small{font-size:9px;color:var(--account-muted)}
+.account-benefit-ledger{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--account-line)}
+.account-ledger-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:var(--account-mint);color:var(--account-green)}
+.account-ledger-icon svg{width:16px;height:16px}
+.account-benefit-ledger>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.account-benefit-ledger b{font-size:10px}.account-benefit-ledger small{font-size:9px;color:var(--account-muted)}
+.account-benefit-ledger strong{font-size:10px;white-space:nowrap}.account-benefit-ledger .positive{color:#138653}.account-benefit-ledger .negative{color:#c45b50}
+.account-referral-card{display:grid;justify-items:start;gap:9px;padding:17px;border-radius:15px;background:linear-gradient(135deg,#075b40,#12865d);color:white}
+.account-referral-card strong{font-size:21px;letter-spacing:2px}
+.account-referral-card button{padding:9px 14px;border:0;border-radius:9px;background:#fff;color:#075b40;font-size:10px;font-weight:900}
+.account-referral-card p{margin:0;color:#d4f0df;font-size:10px;line-height:1.5}
+@media(max-width:380px){.account-benefit-links{grid-template-columns:1fr}.account-benefit-stats small{font-size:8px}}
