@@ -29,7 +29,29 @@ function enhance(){
  const row=document.querySelector(".z-search-premium-box");
  if(!input||!box||!row||row.dataset.enterpriseSearch==="1")return;
  row.dataset.enterpriseSearch="1";
- input.placeholder="Unatafuta nini leo?";
+ input.placeholder="Tafuta bidhaa, maduka au brands…";
+ const searchRow=document.querySelector(".z-global-search-row")||row.parentElement;
+ let dock=searchRow.querySelector(".z-search-tool-dock");
+ if(!dock){dock=document.createElement("div");dock.className="z-search-tool-dock";dock.setAttribute("role","group");dock.setAttribute("aria-label","Search tools");row.insertAdjacentElement("afterend",dock);}
+ const labelFor=(button)=>{
+  const id=button.id||"";
+  if(id.includes("visual")||id.includes("camera"))return ["Tafuta kwa Picha","Visual Search"];
+  if(id.includes("voice"))return ["Tafuta kwa Sauti","Voice Search"];
+  if(id.includes("barcode"))return ["Kichanganuzi","Barcode Scanner"];
+  if(id.includes("filter"))return ["Vichujio","Filters"];
+  if(id.includes("open"))return ["Advanced","Advanced Search"];
+  return ["ZUNE AI","ZUNE AI"];
+ };
+ const isEnglish=(localStorage.getItem("zune_language")||"sw").toLowerCase().startsWith("en");
+ searchRow.querySelectorAll(".z-search-tool").forEach(button=>{
+  if(button.parentElement!==dock)dock.appendChild(button);
+  const labels=labelFor(button);
+  button.setAttribute("aria-label",labels[isEnglish?1:0]);
+  button.title=labels[isEnglish?1:0];
+  let caption=button.querySelector(".z-tool-label");
+  if(!caption){caption=document.createElement("span");caption.className="z-tool-label";button.appendChild(caption);}
+  caption.textContent=labels[isEnglish?1:0];
+ });
  const makeButton=(id,label,title)=>{const b=document.createElement("button");b.type="button";b.id=id;b.className="z-search-tool z-search-enterprise-tool";b.setAttribute("aria-label",label);b.title=title;b.textContent=label==="Barcode Scanner"?"▦":"↗";return b;};
  const voice=document.getElementById("z-search-voice");
  const filter=document.getElementById("z-search-filter");
