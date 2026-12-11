@@ -153,8 +153,7 @@ async function bindPrivacyPreferences(){
    finally{visibilitySelect.disabled=false}
   });
  }
- $(".zps-tabs button").forEach(()=>{});
- $("[data-pref]") && $("[data-pref]").forEach(input=>{
+ $("[data-pref]").forEach(input=>{
   const key=input.dataset.pref;
   input.checked=privacyPreferences[key]!==false;
   input.addEventListener("change",async()=>{
