@@ -4,7 +4,7 @@
 // ============================================
 
 import { supabase, unregisterZunePushToken } from "./supabase.js?v=jsdelivr-sdk-20261128";
-import "./product-card-enhancements.js?v=20261207-product-card-admin-settings";
+import "./product-card-enhancements.js?v=20261211-card-actions-approved";
 import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js?v=account-preferences-v1-20261129";
 import { openZuneAssistant } from "./smart-assistant.js?v=20261125-composer-cache-3";
 import { renderZuneReelsPage, bindZuneReelsPage } from "./reels-marketplace.js?v=20261125-public-feed-2";
