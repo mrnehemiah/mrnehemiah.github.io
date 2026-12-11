@@ -26,7 +26,7 @@ function badgeFor(k){return pendingFor(k)?'<span class="profile-state pending">I
 function renderInfo(){
  const name=profile.full_name||user.email?.split("@")[0]||"Mtumiaji wa ZUNE";
  const details=[["full_name","Jina Kamili",profile.full_name],["email","Barua Pepe",user.email],["phone_number","Namba ya Simu",profile.phone_number],["date_of_birth","Tarehe ya Kuzaliwa",profile.date_of_birth],["gender","Jinsia",labels[profile.gender]||profile.gender]];
- root.innerHTML=topbar("Personal Information","./account.html")+ `
+ root.innerHTML= `
  <section class="personal-card">
   <div class="personal-card-heading"><div><span class="eyebrow">AKAUNTI YAKO</span><h2>Taarifa Binafsi</h2><p>Angalia taarifa zako na hali ya mabadiliko.</p></div>
    <div class="profile-menu-wrap"><button class="profile-more" id="profile-more" type="button" aria-label="Chaguo zaidi" aria-expanded="false">⋮</button><div class="profile-more-menu" id="profile-more-menu" hidden><button type="button" id="profile-edit-open">✎ &nbsp; Edit</button></div></div>
@@ -42,7 +42,7 @@ function renderInfo(){
 }
 function renderList(){
  const order=["full_name","email","phone_number","date_of_birth","gender","avatar_path"];
- root.innerHTML=topbar("Edit Information","./profile.html")+ `
+ root.innerHTML= `
  <section class="personal-card"><div class="personal-card-heading"><div><span class="eyebrow">PROFILE MANAGEMENT</span><h2>Chagua taarifa ya kuhariri</h2><p>Gusa taarifa unayotaka kubadilisha ili kufungua ukurasa wake.</p></div></div>
  <div class="profile-edit-list">${order.map(k=>{const f=fields[k],locked=lockFor(k);return '<a class="profile-edit-row '+(locked||pendingFor(k)?"is-locked":"")+'" href="./profile-field-edit.html?field='+k+'"><span class="profile-edit-icon">'+({full_name:"♙",email:"✉",phone_number:"☎",date_of_birth:"▦",gender:"◉",avatar_path:"▧"}[k])+'</span><span class="profile-edit-copy"><strong>'+f.sw+'</strong><small>'+esc(f.value()||"Haijawekwa")+'</small><span class="profile-edit-hint">'+(pendingFor(k)?"Ombi linasubiri Admin":locked?"Inafunguliwa "+dateLabel(locked):f.hint)+'</span></span><span class="profile-edit-trailing">'+(pendingFor(k)?"◷":locked?"🔒":"›")+'</span></a>';}).join("")}</div>
  <p class="profile-policy-note"><span>ⓘ</span><span>Muda wa siku 60 huhesabiwa baada ya mabadiliko kukamilika. Kila taarifa ina muda wake tofauti.</span></p></section>`;
@@ -111,6 +111,6 @@ async function init(){
   if(params.get("request")==="submitted")showMessage("Ombi limetumwa kwa Admin. Taarifa yako ya sasa itaendelea kuonekana wakati wa ukaguzi.");
   if(params.get("contact")==="verified")showMessage("Mawasiliano yamethibitishwa na kuhifadhiwa. Taarifa hiyo imefungwa kwa siku 60.");
   if(params.get("avatar")==="updated")showMessage("Picha imebadilishwa. Huwezi kubadilisha tena kwa siku 60.");
- }catch(error){console.error("ZUNE profile management:",error);root.innerHTML=topbar("Personal Information","./account.html")+'<section class="personal-card"><div class="load-error">Imeshindikana kupakia taarifa. '+esc(error.message||"")+'</div></section>';}
+ }catch(error){console.error("ZUNE profile management:",error);root.innerHTML=(mode==="field"?topbar("Personal Information","./profile-edit.html"):"")+'<section class="personal-card"><div class="load-error">Imeshindikana kupakia taarifa. '+esc(error.message||"")+'</div></section>';}
 }
 init();
