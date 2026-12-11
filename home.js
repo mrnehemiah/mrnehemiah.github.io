@@ -1848,65 +1848,44 @@ function productCard(product) {
   const listedOldPrice = Number(product.compare_at_price || product.original_price || 0);
   const discountPercent = Math.min(100, Math.max(0, Number(product.discount_percent || 0)));
   const stockQuantity = product.stock_quantity == null ? "" : Math.max(0, Number(product.stock_quantity));
-  const ratingValue = Number(product.average_rating || product.rating_average || product.rating || 0);
-  const reviewCount = Number(product.review_count || product.reviews_count || 0);
   const discountBase = basePrice > 0 ? basePrice : listedOldPrice;
   const currentPrice = discountPercent > 0 ? discountBase * (1 - discountPercent / 100) : (basePrice > 0 ? basePrice : listedOldPrice);
   const oldPrice = discountPercent > 0 ? discountBase : listedOldPrice;
-  const createdAt = product.created_at ? new Date(product.created_at).getTime() : 0;
-  const isNew = createdAt > 0 && Date.now() - createdAt < 7 * 24 * 60 * 60 * 1000;
   const discount = oldPrice > currentPrice && currentPrice > 0
     ? Math.max(1, Math.round((1 - currentPrice / oldPrice) * 100))
     : 0;
   const savings = discount > 0 ? Math.max(0, oldPrice - currentPrice) : 0;
-  const brand = product.brand || product.brand_name || product.brandName || "";
-  const brandLogo = product.brand_logo_url || product.brand_logo || product.brandLogoUrl || product.brand?.logo_url || product.brand?.logo || "";
-  const badge = discount
-    ? `-${discount}%`
-    : (product.is_best_seller || product.best_seller || product.is_featured || product.featured)
-      ? (language()==="sw" ? "Inauzwa Sana" : "Best Seller")
-      : isNew ? (language()==="sw" ? "Mpya" : "New") : "";
-  const subtitle = product.subtitle || product.tagline || "";
-  const description = product.short_description || product.description || "";
-  const storeName = product.__zuneStore?.store_name || product.store_name || product.seller_name || (language()==="sw" ? "Muuzaji wa ZUNE" : "ZUNE Seller");
+  const store = product.__zuneStore || null;
+  const storeName = store?.store_name || product.store_name || product.seller_name || (language()==="sw" ? "Muuzaji wa ZUNE" : "ZUNE Seller");
+  const storeLogo = store?.logo_url || store?.store_logo_url || product.store_logo_url || product.seller_logo_url || "";
+  const vendorId = product.vendor_id || store?.owner_id || "";
   const images = Array.isArray(product.image_urls) ? product.image_urls.filter(Boolean) :
     (Array.isArray(product.images) ? product.images.filter(Boolean) : []);
-  const dots = images.length > 1
-    ? `<div class="zpc-reference-dots" aria-hidden="true">${images.slice(0,6).map((_,i)=>`<span class="${i===0?"is-active":""}"></span>`).join("")}</div>`
-    : "";
-  const brandMarkup = brandLogo
-    ? `<img class="zpc-reference-brand-logo" src="${safe(brandLogo)}" alt="${safe(brand)}" loading="lazy" onerror="this.style.display='none'">`
-    : brand ? `<span class="zpc-reference-brand-word">${safe(brand)}</span>` : "";
+  const badge = discount ? `-${discount}%` : "";
+  const outOfStock = stockQuantity !== "" && stockQuantity <= 0;
   return `
     <article class="z-product-card zpc-reference-card" data-open-product="${safe(id)}" data-card-base-price="${currentPrice}" data-card-stock="${stockQuantity}" data-card-discount-percent="${discountPercent}" tabindex="0" role="button" aria-label="${safe(product.title || tx("emptyName"))}">
       <div class="z-product-media zpc-reference-media">
         ${productImage(product)}
-        ${badge ? `<span class="zpc-reference-badge ${discount ? "is-discount" : ""}">${safe(badge)}</span>` : ""}
-        ${brandMarkup ? `<span class="zpc-reference-brand">${brandMarkup}</span>` : ""}
-        ${dots}
+        ${badge ? `<span class="zpc-reference-badge is-discount">${safe(badge)}</span>` : ""}
+        <button type="button" class="z-save-product zpc-reference-favorite ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from favorites") : (language()==="sw"?"Ongeza kwenye vipendwa":"Add to favorites")}" aria-pressed="${isSaved}">
+          <span class="z-favorite-icon" aria-hidden="true">${zIcon("saved")}</span>
+        </button>
+        ${outOfStock ? '<span class="zpc-out-of-stock-overlay" aria-hidden="true">OUT OF STOCK</span>' : ""}
+        ${images.length > 1 ? `<span class="zpc-image-count">${images.length} ${language()==="sw"?"picha":"photos"}</span>` : ""}
       </div>
       <div class="z-product-info zpc-reference-content">
         <h3 class="z-product-name zpc-reference-title">${safe(product.title || tx("emptyName"))}</h3>
-        <p class="zpc-reference-store">${safe(storeName)}${verifiedAccountBadge(product)}</p>
-        ${subtitle ? `<p class="zpc-reference-subtitle">${safe(subtitle)}</p>` : ""}
-        ${description ? `<p class="zpc-reference-description">${safe(description)}</p>` : ""}
-        ${ratingValue > 0 ? `<div class="zpc-reference-rating" aria-label="Rating ${ratingValue.toFixed(1)}">★ <strong>${ratingValue.toFixed(1)}</strong> <small>(${reviewCount})</small></div>` : ""}
-        ${stockQuantity !== "" ? `<p class="z-product-stock ${stockQuantity <= 0 ? "z-product-stock-unavailable" : stockQuantity <= 5 ? "z-product-stock-low" : "z-product-stock-available"}">${stockQuantity <= 0 ? (language()==="sw" ? "Bidhaa imeisha" : "Out of stock") : stockQuantity <= 5 ? (language()==="sw" ? "Stock inakaribia kuisha · " : "Low stock · ") + stockQuantity : (language()==="sw" ? "Inapatikana" : "In stock")}</p>` : ""}
-        <div class="zpc-reference-footer">
-          <div class="zpc-reference-price">
-            <strong>${money(currentPrice)}</strong>
-            ${oldPrice > currentPrice ? `<del>${money(oldPrice)}</del>` : ""}
-          </div>
+        <div class="zpc-reference-price">
+          <strong>${money(currentPrice)}</strong>
+          ${oldPrice > currentPrice ? `<del>${money(oldPrice)}</del>` : ""}
         </div>
-        ${savings > 0 ? `<p class="zpc-reference-savings">${language()==="sw" ? "Unaokoa" : "You save"} <strong>${money(savings)}</strong></p>` : ""}
-        <div class="zpc-reference-actions">
-          <button type="button" class="zpc-reference-buy" aria-label="${language()==="sw"?"Nunua sasa":"Buy Now"}">
-            <span>${language()==="sw"?"Nunua Sasa":"Buy Now"}</span>
-          </button>
-          <button type="button" class="z-save-product zpc-reference-favorite ${isSaved ? "is-saved" : ""}" data-save-product="${safe(id)}" aria-label="${isSaved ? (language()==="sw"?"Ondoa kwenye vipendwa":"Remove from favorites") : (language()==="sw"?"Ongeza kwenye vipendwa":"Add to favorites")}" aria-pressed="${isSaved}">
-            <span class="z-favorite-icon" aria-hidden="true">${zIcon("saved")}</span><span>${language()==="sw"?"Favorite":"Favorite"}</span>
-          </button>
-        </div>
+        ${savings > 0 ? `<p class="zpc-reference-savings">${language()==="sw" ? "Okoa" : "Save"} <strong>${money(savings)}</strong></p>` : ""}
+        <button type="button" class="zpc-reference-store" data-open-store="${safe(vendorId)}" ${vendorId ? "" : "disabled"} aria-label="${safe(storeName)}">
+          ${storeLogo ? `<img class="zpc-store-avatar" src="${safe(storeLogo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : '<span class="zpc-store-avatar zpc-store-fallback">Z</span>'}
+          <span class="zpc-store-name">${safe(storeName)}</span>
+          ${verifiedAccountBadge(product)}
+        </button>
       </div>
     </article>
   `;
@@ -2415,28 +2394,17 @@ function bindProductCards(root){
   root.querySelectorAll("[data-open-store]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.openStore;const p=homeState.products.find(x=>String(x.vendor_id)===String(id))||homeState.rankingPool.find(x=>String(x.vendor_id)===String(id))||homeState.sponsoredProducts.find(x=>String(x.product.vendor_id)===String(id))?.product;openStoreDetails(id,p||null);}));
   root.querySelectorAll("[data-open-product]").forEach(card=>{
     const open=()=>{const product=findCardProduct(card.dataset.openProduct);if(product)openProductDetails(product);};
-    const buyButton=card.querySelector(".zpc-reference-buy");
-    if(buyButton)buyButton.addEventListener("click",async event=>{
-      event.preventDefault();
-      event.stopPropagation();
-      if(buyButton.disabled)return;
-      const product=findCardProduct(card.dataset.openProduct);
-      if(!product){
-        alert(language()==="sw"?"Bidhaa haijapatikana kwa sasa. Tafadhali jaribu tena.":"This product is currently unavailable. Please try again.");
-        return;
-      }
-      const original=buyButton.innerHTML;
-      buyButton.disabled=true;
-      buyButton.innerHTML="<span>"+(language()==="sw"?"Inaandaa...":"Preparing...")+"</span>";
-      try{await startBuyNowFromCard(product);}
-      catch(error){
-        console.error("ZUNE card buy-now:",error);
-        alert(language()==="sw"?"Imeshindikana kuanzisha ununuzi. Tafadhali jaribu tena.":"Unable to start checkout. Please try again.");
-      }finally{
-        if(buyButton.isConnected){buyButton.disabled=false;buyButton.innerHTML=original;}
+    let lastTapAt=0;
+    card.addEventListener("click",event=>{
+      if(event.target.closest("[data-save-product],[data-open-store],[data-zpc-action],.zpc-reference-buy,.zpc-card-thumb,.zpc-more"))return;
+      const now=Date.now();
+      if(now-lastTapAt<=380){lastTapAt=0;card.classList.remove("is-tap-armed");open();}
+      else{
+        lastTapAt=now;
+        card.classList.add("is-tap-armed");
+        window.setTimeout(()=>{if(Date.now()-lastTapAt>=360)card.classList.remove("is-tap-armed");},400);
       }
     });
-    card.addEventListener("click",event=>{if(event.target.closest("[data-save-product],.zpc-reference-buy"))return;open();});
     card.addEventListener("keydown",event=>{if(event.target!==card)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
   });
 }
