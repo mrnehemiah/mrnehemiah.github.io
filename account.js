@@ -154,7 +154,8 @@ function showReviews() {
     '</p><a class="account-edit-profile" href="./orders.html">' + t("Fungua oda zangu","Open My Orders") + ' →</a></section>';
   root.querySelector("#reviews-back").addEventListener("click", () => { history.replaceState(null,"", "./account.html"); renderAccount(); });
 }
-\nfunction showCoupons(filter) {
+
+function showCoupons(filter) {
   activeCouponFilter = filter;
   const labels = {all:t("Coupons zangu","My Coupons"),available:t("Ofa zilizopo","Available Offers"),used:t("Coupons zilizotumika","Used Coupons"),expired:t("Coupons zilizoisha muda","Expired Coupons")};
   const panel = root.querySelector("#account-coupon-view");
