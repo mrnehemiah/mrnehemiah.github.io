@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#087a55">
+  <meta name="description" content="Tafuta bidhaa, maduka, makundi na chapa ndani ya ZUNE Marketplace.">
+  <title>Tafuta · ZUNE Marketplace</title>
+  <link rel="icon" type="image/svg+xml" href="./marketplace-app-icon.svg">
+  <link rel="stylesheet" href="./search.css?v=20261211-search-enterprise-1">
+  <script type="module" src="./search.js?v=20261211-search-enterprise-1"></script>
+</head>
+<body class="z-search-page">
+  <header class="zs-topbar">
+    <a class="zs-brand" href="./index.html" aria-label="ZUNE Home">ⓏⓊⓃⒺ</a>
+    <div class="zs-top-actions">
+      <a href="./index.html" class="zs-back-link">← <span>Nyumbani</span></a>
+      <a href="./cart.html" class="zs-cart-link" aria-label="Kikapu">♧ <span>Kikapu</span></a>
+    </div>
+  </header>
+
+  <main class="zs-shell">
+    <section class="zs-search-hero">
+      <span class="zs-kicker">ZUNE SMART SEARCH</span>
+      <h1>Tafuta unachohitaji.</h1>
+      <p>Bidhaa, maduka, makundi na chapa — sehemu moja.</p>
+      <form id="zs-search-form" class="zs-search-box" role="search">
+        <span class="zs-search-symbol" aria-hidden="true">⌕</span>
+        <input id="zs-query" type="search" autocomplete="off" placeholder="Unatafuta nini leo?" aria-label="Tafuta bidhaa, maduka au chapa">
+        <button type="button" id="zs-visual" class="zs-tool" aria-label="Tafuta kwa picha" title="Tafuta kwa picha">▧</button>
+        <button type="button" id="zs-voice" class="zs-tool" aria-label="Tafuta kwa sauti" title="Tafuta kwa sauti">♩</button>
+        <button type="button" id="zs-barcode" class="zs-tool" aria-label="Barcode na QR scanner" title="Barcode na QR scanner">▦</button>
+        <button type="submit" class="zs-submit">Tafuta</button>
+      </form>
+      <div id="zs-live-suggestions" class="zs-live-suggestions" hidden></div>
+      <input id="zs-image-file" type="file" accept="image/*" hidden>
+    </section>
+
+    <section id="zs-discovery" class="zs-discovery">
+      <div class="zs-discovery-head">
+        <div><span class="zs-section-kicker">GUNDUA</span><h2>Utafutaji wako unaanzia hapa</h2></div>
+        <button id="zs-clear-history" type="button" class="zs-text-button">Futa historia</button>
+      </div>
+      <div class="zs-discovery-grid">
+        <article class="zs-discovery-card"><h3>Ulichotafuta</h3><div id="zs-history" class="zs-chip-list"></div></article>
+        <article class="zs-discovery-card"><h3>Makundi maarufu</h3><div id="zs-popular-categories" class="zs-chip-list"></div></article>
+        <article class="zs-discovery-card"><h3>Mawazo ya utafutaji</h3><div id="zs-trending" class="zs-chip-list"></div></article>
+      </div>
+    </section>
+
+    <section id="zs-results-section" class="zs-results-section" hidden>
+      <div class="zs-results-heading">
+        <div><span class="zs-section-kicker">MATOKEO YA UTAFUTAJI</span><h2 id="zs-results-title">Matokeo</h2><p id="zs-results-count" aria-live="polite"></p></div>
+        <div class="zs-result-actions">
+          <button id="zs-filter-open" class="zs-outline-button" type="button">☷ Vichujio</button>
+          <select id="zs-sort" aria-label="Panga matokeo">
+            <option value="relevance">Most Relevant</option>
+            <option value="newest">Newest Arrivals</option>
+            <option value="price_low">Price: Low to High</option>
+            <option value="price_high">Price: High to Low</option>
+            <option value="popular">Most Popular</option>
+            <option value="rating">Highest Rated</option>
+            <option value="discount">Biggest Discount</option>
+            <option value="best_selling">Best Selling</option>
+          </select>
+          <div class="zs-view-toggle" role="group" aria-label="Muonekano wa matokeo">
+            <button type="button" data-view="grid" class="active" aria-label="Grid view">▦</button>
+            <button type="button" data-view="list" aria-label="List view">☰</button>
+          </div>
+        </div>
+      </div>
+      <div id="zs-active-filters" class="zs-active-filters"></div>
+      <nav id="zs-tabs" class="zs-tabs" aria-label="Aina za matokeo">
+        <button type="button" data-tab="all" class="active">Yote</button>
+        <button type="button" data-tab="products">Bidhaa</button>
+        <button type="button" data-tab="stores">Stores</button>
+        <button type="button" data-tab="categories">Categories</button>
+        <button type="button" data-tab="brands">Brands</button>
+      </nav>
+      <div id="zs-results" class="zs-product-grid" aria-live="polite"></div>
+      <div id="zs-empty" class="zs-empty" hidden>
+        <span class="zs-empty-icon">⌕</span><h3>Hakuna bidhaa zilizopatikana</h3>
+        <p>Jaribu maneno mengine au angalia bidhaa zinazofanana.</p>
+        <div id="zs-recovery" class="zs-recovery"></div>
+        <button id="zs-notify" type="button" class="zs-primary-button">Notify Me bidhaa ikipatikana</button>
+      </div>
+      <div id="zs-load-more" class="zs-load-more" hidden><button type="button" id="zs-load-more-button">Pakia zaidi</button></div>
+    </section>
+
+    <section class="zs-trust-strip">
+      <span>🔒 Utafutaji salama</span><span>✦ Mapendekezo mahiri</span><span>Ⓩ ZUNE Marketplace</span>
+    </section>
+  </main>
+
+  <button id="zs-ai-launch" class="zs-ai-launch" type="button" aria-label="Fungua AI Shopping Assistant"><span>✦</span><b>AI</b></button>
+
+  <div id="zs-filter-overlay" class="zs-overlay" hidden>
+    <section class="zs-sheet" role="dialog" aria-modal="true" aria-labelledby="zs-filter-title">
+      <div class="zs-sheet-head"><div><span class="zs-section-kicker">ADVANCED FILTERS</span><h2 id="zs-filter-title">Chuja matokeo</h2></div><button type="button" data-close-overlay class="zs-close">×</button></div>
+      <div class="zs-filter-grid">
+        <label>Bei ya chini (TSh)<input id="zs-min-price" type="number" min="0" inputmode="numeric"></label>
+        <label>Bei ya juu (TSh)<input id="zs-max-price" type="number" min="0" inputmode="numeric"></label>
+        <label>Category<select id="zs-category-filter"><option value="">Makundi yote</option></select></label>
+        <label>Brand<input id="zs-brand-filter" type="search" placeholder="Andika brand"></label>
+        <label>Store<select id="zs-store-filter"><option value="">Stores zote</option></select></label>
+        <label>Mahali pa Store<input id="zs-location-filter" type="search" placeholder="Mkoa au wilaya"></label>
+        <label>Customer Rating<select id="zs-rating-filter"><option value="0">Rating yoyote</option><option value="3">3★ na zaidi</option><option value="4">4★ na zaidi</option><option value="5">5★</option></select></label>
+        <label>Product Condition<select id="zs-condition-filter"><option value="">Hali yoyote</option><option value="new">Mpya</option><option value="used">Iliyotumika</option></select></label>
+      </div>
+      <label class="zs-check"><input id="zs-discount-filter" type="checkbox"> Bidhaa zenye punguzo pekee</label>
+      <label class="zs-check"><input id="zs-stock-filter" type="checkbox"> Bidhaa zilizopo stokini</label>
+      <div class="zs-sheet-actions"><button type="button" id="zs-reset-filters" class="zs-outline-button">Clear All</button><button type="button" id="zs-apply-filters" class="zs-primary-button">Apply Filters</button></div>
+    </section>
+  </div>
+
+  <div id="zs-quick-view" class="zs-overlay" hidden></div>
+  <div id="zs-compare-view" class="zs-overlay" hidden></div>
+  <div id="zs-scanner-view" class="zs-overlay" hidden></div>
+  <div id="zs-ai-view" class="zs-overlay" hidden></div>
+  <div id="zs-toast" class="zs-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
