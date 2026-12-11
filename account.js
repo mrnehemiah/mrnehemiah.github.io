@@ -346,7 +346,7 @@ async function showBenefits(section="overview", couponFilter="all") {
     panel.querySelector("#apply-referral-form")?.addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector("button"),code=String(new FormData(form).get("referral_code")||"").trim().toUpperCase();if(!code)return;button.disabled=true;button.textContent="Applying…";try{const {error}=await supabase.rpc("zune_apply_referral_code",{p_code:code});if(error)throw error;notify("Referral code applied successfully.");await showBenefits("referrals");}catch(error){notify(error.message||"Could not apply referral code.");button.disabled=false;button.textContent="Apply code";}});
   } catch(error) {
     panel.innerHTML='<div class="account-coupon-head"><button type="button" id="benefits-back">← '+t("Rudi kwenye Account","Back to Account")+'</button></div><h2>'+labels[section]+'</h2><div class="account-error"><p>'+esc(error.message||"Could not load benefits.")+'</p><button type="button" id="benefits-retry">Try again</button></div>';
-    panel.querySelector("#benefits-back").addEventListener("click",()=>{panel.hidden=true;});
+    panel.querySelector("#benefits-back").addEventListener("click",()=>{location.href="./account.html";});
     panel.querySelector("#benefits-retry").addEventListener("click",()=>showBenefits(section,couponFilter));
   }
 }
