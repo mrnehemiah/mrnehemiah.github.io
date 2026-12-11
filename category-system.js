@@ -123,7 +123,7 @@ document.addEventListener("click",event=>{
   const favorite=event.target.closest("[data-category-favorite]");if(favorite){event.preventDefault();event.stopPropagation();void toggleFavorite(favorite);return;}
   const saved=event.target.closest("[data-my-category]");if(saved){const id=saved.dataset.myCategory;const target=$('[data-category-page-id="'+CSS.escape(id)+'"]');if(target)target.click();return;}
   const category=event.target.closest("[data-category-id],[data-category-page-id]");
-  if(category){const id=category.dataset.categoryId||category.dataset.categoryPageId;void track("category_click",id,null,{surface:category.closest("#z-all-categories-grid")?"category_explorer":"marketplace"});}
+  if(category){const id=category.dataset.categoryId||category.dataset.categoryPageId;const surface=category.closest("#z-all-categories-grid")?"category_explorer":"marketplace";void track("category_click",id,null,{surface});void track("category_view",id,null,{surface});}
   if(event.target.closest("#z-search-filter"))void track("filter_apply",null,null,{surface:"marketplace"});
   if(event.target.closest("#z-search-image"))void track("search",null,null,{source:"visual"});
   if(event.target.closest("#z-search-voice"))void track("search",null,null,{source:"voice"});
