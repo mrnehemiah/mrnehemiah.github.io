@@ -2,7 +2,10 @@ import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 
 const categoryCache = new Map();
 let activeUserId = null;
-let observer = null;\nlet favoritesLoaded = false;\nlet searchLogTimer = null;\nlet lastSearchLogged = "";
+let observer = null;
+let favoritesLoaded = false;
+let searchLogTimer = null;
+let lastSearchLogged = "";
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const validColor = value => /^#[0-9a-f]{6}$/i.test(String(value||"")) ? value : "#e7f2eb";
 
@@ -83,7 +86,8 @@ function smartCategoryMatches(query){
   };
   return [...categoryCache.values()].map(row=>{
     const name=String(row.name||"").toLowerCase(),slug=String(row.slug||"").toLowerCase();
-    const related=Object.entries(synonyms).filter(([key])=>slug.includes(key)||name.includes(key)).flatMap(([,values])=>values);\n    const terms=[name,slug,...(synonyms[slug]||[]),...related];
+    const related=Object.entries(synonyms).filter(([key])=>slug.includes(key)||name.includes(key)).flatMap(([,values])=>values);
+    const terms=[name,slug,...(synonyms[slug]||[]),...related];
     const score=terms.reduce((n,term)=>n+(term.includes(q)||q.includes(term)?(term===q?4:2):0),0);
     return {row,score};
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.row);
@@ -95,7 +99,9 @@ function setupSmartSearch(){
     const matches=smartCategoryMatches(input.value);
     box.innerHTML=matches.map(row=>'<button type="button" data-smart-category="'+safe(row.id)+'"><span>'+safe(row.icon_emoji||"🛍️")+'</span><strong>'+safe(row.name)+'</strong><small>Category suggestion</small></button>').join("");
     box.hidden=!matches.length;
-    if(searchLogTimer)clearTimeout(searchLogTimer);\n    const query=input.value.trim();\n    if(query && query!==lastSearchLogged)searchLogTimer=setTimeout(()=>{lastSearchLogged=query;void track("search",null,query,{source:"category_explorer",suggestions:matches.length});},800);
+    if(searchLogTimer)clearTimeout(searchLogTimer);
+    const query=input.value.trim();
+    if(query && query!==lastSearchLogged)searchLogTimer=setTimeout(()=>{lastSearchLogged=query;void track("search",null,query,{source:"category_explorer",suggestions:matches.length});},800);
   });
   box.addEventListener("click",event=>{
     const button=event.target.closest("[data-smart-category]");if(!button)return;
