@@ -27,3 +27,9 @@
 .zc-success-primary:hover{background:#066b4a;transform:translateY(-1px)}
 .zc-success-back{display:inline-flex;margin:17px auto 0;color:#087a55;text-decoration:none;font-size:13px;font-weight:750}
 @media(max-width:480px){.zc-success{margin:24px 0;padding:25px 19px 22px;border-radius:23px}.zc-success-subtitle{font-size:13px}.zc-success-details{padding:14px}}
+
+.zc-points-box{margin:12px 0;padding:12px;border:1px solid #dce9e2;border-radius:14px;background:#f5fbf7}
+.zc-points-box .zc-field{margin:0}
+.zc-points-box small{display:block;margin-top:8px;color:#587266;font-size:11px}
+.zc-points-box small b{color:#087a55;font-weight:900}
+.zc-points-box input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #cbded2;border-radius:10px;background:#fff;color:#17251e;font:inherit;font-size:14px}
