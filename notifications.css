@@ -791,3 +791,6 @@ html[data-theme=light] .z-notifications-page,body[data-theme=light] .z-notificat
 .z-notification-action-menu{position:absolute;z-index:20;right:8px;top:42px;display:grid;min-width:165px;padding:6px;border:1px solid var(--notification-border);border-radius:13px;background:var(--notification-bg);box-shadow:0 12px 30px rgba(0,0,0,.16)}
 .z-notification-action-menu button{border:0;border-radius:8px;background:transparent;color:var(--notification-text);padding:10px;text-align:left;font-size:11px;font-weight:700}
 .z-notification-action-menu button:hover{background:var(--notification-card)}
+
+.z-dnd-times{display:flex;gap:7px}.z-dnd-times input{width:100%;min-width:0;height:38px;padding:0 7px;border:1px solid var(--notification-border);border-radius:10px;background:var(--notification-bg);color:var(--notification-text);font:inherit;font-size:11px}
+.z-notification-sound-preview{width:100%;margin-top:9px;padding:11px;border:1px solid #b8d9c5;border-radius:11px;background:#edf7f0;color:#087a55;font-size:11px;font-weight:800}
