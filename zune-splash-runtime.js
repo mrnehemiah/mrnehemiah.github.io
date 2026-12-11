@@ -15,6 +15,7 @@
   const finish = () => {
     if (root.dataset.finished === '1') return;
     root.dataset.finished = '1';
+    window.clearTimeout(splashWatchdog);
     root.classList.add('zune-splash-exit');
     window.setTimeout(() => root.remove(), 720);
   };
@@ -54,6 +55,8 @@
   const maybeFinish = () => { if (durationDone && appReady) finish(); };
   window.addEventListener('zune:splash-app-ready', () => { appReady = true; maybeFinish(); }, {once:true});
   window.addEventListener('zune:app-ready', () => { appReady = true; maybeFinish(); }, {once:true});
+  // Hard stop: never let a missed app-ready event trap the user behind the intro.
+  const splashWatchdog = window.setTimeout(finish, 10000);
   // Built-in original Soft Luxury chime; an uploaded sound overrides it.
   const playSoftLuxury = async () => {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
