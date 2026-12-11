@@ -1,274 +1,80 @@
-/* ZUNE BUYER ACCOUNT — fresh Premium 3D + Hybrid layout */
-:root{color-scheme:light;--z-ink:#173126;--z-muted:#71847a;--z-green:#087a55;--z-line:#e4eee8}
+:root{color-scheme:light;--account-bg:#f6fbf8;--account-card:#fff;--account-ink:#18352a;--account-muted:#71877b;--account-line:#e5f0e9;--account-mint:#eaf7ef;--account-green:#087a55;--account-deep:#07563e;--account-shadow:0 8px 24px rgba(20,70,44,.055)}
+:root[data-account-theme="dark"]{color-scheme:dark;--account-bg:#101b16;--account-card:#17271f;--account-ink:#edf7f0;--account-muted:#a2b7aa;--account-line:#2b4034;--account-mint:#203b2d;--account-green:#73d6a2;--account-deep:#a4e9c2;--account-shadow:0 8px 24px rgba(0,0,0,.22)}
 *{box-sizing:border-box}
 html{min-height:100%;scroll-behavior:smooth}
-body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(100px + env(safe-area-inset-bottom));font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--z-ink);background:radial-gradient(ellipse at 8% 0%,#d9f4e5 0,transparent 34%),radial-gradient(ellipse at 100% 28%,#e3f2e9 0,transparent 31%),linear-gradient(145deg,#f5faf7,#edf4ef 55%,#fbfcfb);background-attachment:fixed}
-.account-shell{width:min(100% - 30px,760px);margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-.account-topbar{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;margin:0 calc((min(100vw - 30px,760px) - 100vw)/2) 20px;padding:17px max(17px,calc((100vw - 760px)/2));color:#fff;background:linear-gradient(125deg,#042f23,#087a55 58%,#1aa675);border-radius:0 0 27px 27px;box-shadow:0 14px 30px #06452f35;overflow:hidden}
-.account-topbar:after{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-80px;top:-145px;border:1px solid #ffffff45;border-radius:50%;box-shadow:0 0 0 20px #ffffff12,0 0 0 45px #ffffff09}
-.account-brand{color:#fff;text-decoration:none;font-size:24px;font-weight:1000;letter-spacing:-1.5px;text-shadow:0 3px 0 #003b2a,0 7px 14px #002b1e55}
-.account-top-actions{display:flex;gap:9px}
-.account-icon-button{width:43px;height:43px;display:grid;place-items:center;border:1px solid #ffffff65;border-radius:14px;background:linear-gradient(145deg,#ffffff35,#ffffff0c);box-shadow:inset 0 1px 0 #ffffff65,0 6px 14px #002d2040;color:#fff;text-decoration:none}
-.account-icon-button svg{width:21px;height:21px}
-.account-page-heading{display:none}
-.account-root{flex:1;display:grid;align-content:start;gap:23px;padding:0 0 25px;perspective:1000px}
-.account-buyer-identity{position:relative;isolation:isolate;display:block;padding:0;border:1px solid #ffffff60;border-radius:26px;background:linear-gradient(132deg,#032f24,#086b4c 52%,#18a876);color:#fff;box-shadow:0 20px 38px #03452e35,inset 0 1px 1px #ffffff60,inset 0 -8px 18px #002f2138;overflow:hidden}
-.account-buyer-identity:before{content:"";position:absolute;z-index:-1;width:220px;height:220px;right:-85px;top:-145px;border:1px solid #ffffff45;border-radius:50%;box-shadow:0 0 0 20px #ffffff10,0 0 0 44px #ffffff08}
-.account-buyer-cover{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:57px;padding:13px 19px 5px}
-.account-cover-wordmark{font-size:19px;font-weight:1000;letter-spacing:-1px;text-shadow:0 3px 0 #003b2a}
-.account-cover-caption{font-size:9px;letter-spacing:1.7px;font-weight:900;color:#c8f5dc}
-.account-buyer-profile{position:relative;display:flex;align-items:center;gap:13px;padding:12px 18px 16px}
-.account-avatar{position:relative;isolation:isolate;width:72px;height:72px;flex:0 0 72px;display:grid;place-items:center;padding:4px;border-radius:50%;background:conic-gradient(#1eb53a 0 28%,#fcd116 28% 39%,#111 39% 54%,#00a3dd 54% 65%,#1eb53a 65%);box-shadow:0 8px 18px #002c2045;animation:account-ring-glow 3.8s ease-in-out infinite}
-.account-avatar img,.account-avatar>span{width:100%;height:100%;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:linear-gradient(145deg,#ffffff55,#ffffff14);object-fit:cover;color:#fff;font-size:23px;font-weight:950;transform:none!important}
-@keyframes account-ring-glow{0%,100%{box-shadow:0 7px 16px #002c2035,0 0 0 2px #1eb53a22}50%{box-shadow:0 9px 21px #002c2055,0 0 0 5px #fcd11630}}
-.account-buyer-details{display:grid;gap:5px;min-width:0;flex:1}
-.account-name{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:clamp(18px,4vw,23px);line-height:1.2;font-weight:950;letter-spacing:-.45px;overflow-wrap:anywhere;text-shadow:0 2px 8px #002d2040}
-.account-buyer-details>small{font-size:11px;color:#d7f4e3;overflow-wrap:anywhere}
-.account-verification-line{font-size:10px;color:#d8f8e6;font-weight:750}
-.account-name-verified{display:inline-flex;width:21px;height:21px;flex:0 0 21px}
-.account-name-verified svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px #54280055)}
-.account-edit-profile{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;border:1px solid #ffffff68;border-radius:12px;background:#ffffff20;color:#fff;text-decoration:none;font-size:10px;font-weight:900;white-space:nowrap}
-.account-identity-toggle-buyer{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 18px;border:0;border-top:1px solid #ffffff38;background:#ffffff0d;color:#fff;font:inherit;font-size:11px;font-weight:850;text-align:left;cursor:pointer}
-.account-expand-icon{font-size:22px;transition:transform .2s}
-.account-identity-toggle[aria-expanded=true] .account-expand-icon{transform:rotate(180deg)}
-.account-identity-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px 16px 16px;border-top:1px solid #ffffff38}
-.account-identity-details[hidden]{display:none}
-.account-identity-details>span{display:grid;gap:5px;min-width:0;padding:10px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff12}
-.account-identity-details small{font-size:9px;color:#c8f5dc}
-.account-identity-details b{font-size:11px;overflow-wrap:anywhere}
-.account-copy-id{justify-self:start;padding:5px 9px;border:1px solid #ffffff65;border-radius:8px;background:#ffffff20;color:#fff;font-size:10px;font-weight:800}
-.account-section{display:grid;gap:11px}
-.account-section>h2,.account-section-heading h2{margin:0;color:var(--z-ink);font-size:15px;font-weight:950;letter-spacing:-.3px}
-.account-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.account-section-heading>a{color:#087a55;text-decoration:none;font-size:10px;font-weight:950}
-.account-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.account-quick-grid>a{display:grid;justify-items:center;align-content:center;gap:9px;min-height:105px;padding:12px 4px;border:1px solid #ffffff;border-radius:18px;background:linear-gradient(145deg,#fff,#eff8f2);box-shadow:6px 7px 17px #174b3112,inset 1px 1px 0 #fff,inset -1px -1px 0 #dcebe2;color:var(--z-ink);text-decoration:none;transition:transform .18s,box-shadow .18s}
-.account-quick-grid>a:active{transform:translateY(3px) scale(.97);box-shadow:inset 3px 4px 9px #174b3118}
-.account-quick-grid .account-row-icon{width:47px;height:47px;flex:0 0 47px;border-radius:15px;background:linear-gradient(145deg,#17a875,#056344);box-shadow:0 7px 13px #087a5540,inset 0 1px 1px #ffffff75;color:#fff}
-.account-quick-grid .account-row-icon svg{width:22px;height:22px}
-.account-quick-grid small{font-size:10px;font-weight:900;text-align:center}
-.account-list-section>h2{padding-left:2px}
-.account-list-card{overflow:hidden;border:1px solid #ffffff;border-radius:20px;background:linear-gradient(145deg,#fff,#f4faf6);box-shadow:0 11px 25px #174b3110,inset 0 1px 0 #fff}
-.account-list-row{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:68px;padding:10px 14px;border:0;border-bottom:1px solid #e8f0eb;background:transparent;color:var(--z-ink);text-align:left;text-decoration:none;cursor:pointer;transition:background .18s}
-.account-list-row:last-child{border-bottom:0}
-.account-list-row:active{background:#eaf7ef}
-.account-row-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #fff;border-radius:14px;background:linear-gradient(145deg,#e8fff1,#cfeedd);box-shadow:4px 5px 10px #174b3114,inset 1px 1px 0 #fff;color:#087a55}
-.account-row-icon svg{width:20px;height:20px}
-.account-row-copy{display:grid;gap:4px;min-width:0;flex:1}
-.account-row-copy b{font-size:12px;font-weight:900}
-.account-row-copy small{font-size:10px;line-height:1.4;color:var(--z-muted)}
-.account-row-arrow{font-size:24px;color:#8ba99a}
-.account-action-row{font:inherit}
-.account-logout-row .account-row-icon{background:linear-gradient(145deg,#fff0ed,#ffd9d3);color:#c43d35}
-.account-logout-row .account-row-copy b{color:#c43d35}
-.account-primary-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid #ffffff65;border-radius:14px;background:linear-gradient(145deg,#13a875,#056344);box-shadow:0 7px 14px #087a5535,inset 0 1px 0 #ffffff65;color:#fff;text-decoration:none;font-size:11px;font-weight:950}
-.account-guest{padding:32px 20px;border:1px solid #fff;border-radius:24px;background:linear-gradient(145deg,#fff,#eef8f2);box-shadow:0 18px 40px #174b3115;text-align:center}
-.account-guest-mark{display:grid;place-items:center;width:70px;height:70px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(145deg,#18a875,#04583e);box-shadow:0 12px 22px #087a5540;color:#fff;font-size:34px}
-.account-guest h1{font-size:22px;font-weight:950}.account-guest p{font-size:12px;color:var(--z-muted)}
-.account-choice-dialog{width:min(calc(100% - 32px),410px);border:1px solid #fff;border-radius:24px;padding:0;background:linear-gradient(145deg,#fff,#eef8f2);color:var(--z-ink);box-shadow:0 30px 90px #001c1260}
-.account-choice-dialog::backdrop{background:#061b12b8;backdrop-filter:blur(7px)}
-.account-choice-dialog form{padding:21px}.account-choice-dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.account-choice-dialog header b{font-size:16px;font-weight:950}.account-choice-dialog header button{border:0;background:transparent;color:var(--z-ink);font-size:25px}.account-choice-dialog label{display:flex;align-items:center;gap:11px;padding:14px 7px;border-bottom:1px solid #e2eee6;font-size:12px;font-weight:750}.account-choice-dialog input{accent-color:#087a55}.account-choice-dialog .account-primary-button{width:100%;margin-top:16px}
-.account-loading,.account-error{padding:28px;text-align:center;color:var(--z-muted);font-size:13px}.account-error{color:#b42318}
-.account-footer{padding:15px 0 12px;text-align:center;color:#8ca095;font-size:9px;font-weight:950;letter-spacing:1.5px}
-.account-bottom-nav{position:fixed;z-index:100;left:12px;right:12px;bottom:calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:8px;border:1px solid #ffffffdc;border-radius:21px;background:#ffffffeb;box-shadow:0 13px 35px #0a372e25,inset 0 1px 0 #fff;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.account-bottom-nav>a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:51px;border-radius:14px;color:#819389;text-decoration:none}
-.account-bottom-nav .account-nav-icon{display:grid;place-items:center;width:23px;height:23px}
-.account-bottom-nav .account-nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.account-bottom-nav small{font-size:9px;font-weight:850}
-.account-bottom-nav>a.active{color:#fff;background:linear-gradient(145deg,#13a875,#056344);box-shadow:0 6px 12px #087a5538,inset 0 1px 0 #ffffff60}
-[data-account-theme="dark"] body.z-account-body{--z-ink:#edf8f1;--z-muted:#a8beb1;background:linear-gradient(145deg,#0a1711,#10231a 60%,#0b1a13);color:#edf8f1}
-[data-account-theme="dark"] .account-section>h2,[data-account-theme="dark"] .account-section-heading h2{color:#edf8f1}
-[data-account-theme="dark"] .account-list-card,[data-account-theme="dark"] .account-quick-grid>a,[data-account-theme="dark"] .account-guest{background:linear-gradient(145deg,#1b3428,#14271e);border-color:#345343;color:#edf8f1}
-[data-account-theme="dark"] .account-list-row{color:#edf8f1;border-color:#2a4537}
-[data-account-theme="dark"] .account-row-icon{background:linear-gradient(145deg,#28694b,#17432f);border-color:#3a7656;color:#b8f4d0}
-[data-account-theme="dark"] .account-bottom-nav{background:#13271eea;border-color:#355343}
-[data-account-theme="dark"] .account-choice-dialog{background:linear-gradient(145deg,#1b3428,#14271e);color:#edf8f1;border-color:#345343}
-@media(min-width:650px){.account-root{gap:26px}.account-quick-grid{gap:13px}.account-quick-grid>a{min-height:118px}.account-list-row{min-height:74px;padding:12px 17px}}
-@media(max-width:420px){.account-shell{width:calc(100% - 22px)}.account-buyer-profile{gap:9px;padding-left:13px;padding-right:13px}.account-avatar{width:64px;height:64px;flex-basis:64px}.account-edit-profile{padding:8px 9px;font-size:9px}.account-quick-grid{gap:6px}.account-quick-grid>a{min-height:94px;padding:9px 2px}.account-quick-grid .account-row-icon{width:42px;height:42px;flex-basis:42px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
-/* Keep the account content clear of the fixed marketplace navigation on compact screens. */
-@media(max-width:1040px){.account-shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}}
-@media(max-width:600px){.account-shell{padding-bottom:calc(112px + env(safe-area-inset-bottom))}}
-
-
-/* Account is standalone: no shared Marketplace navigation spacing. */
-body.z-account-body{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
-.account-shell{padding-bottom:0!important}
-@media(max-width:1040px){.account-shell{padding-bottom:0!important}}
-@media(max-width:600px){.account-shell{padding-bottom:0!important}}
-.account-id-line{display:flex;align-items:center;gap:10px;margin-top:8px}
-.account-id-line>span{display:grid;gap:2px;min-width:0}
-.account-id-line>span small{font-size:9px;letter-spacing:.8px;opacity:.8}
-.account-id-line>span b{font-size:11px;overflow-wrap:anywhere}
-.account-copy-id{cursor:pointer}
-.account-section-heading>a{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border:1px solid #b8dfc8;border-radius:11px;background:#effaf3;color:#087a55}
-[data-account-theme="dark"] .account-section-heading>a{background:#173b2a;border-color:#345b43;color:#b8f4d0}
-
-
-/* ZUNE SOCIAL BUYER PROFILE — Facebook-inspired, ZUNE-branded */
-.fb-cover{position:relative;min-height:230px;margin:-20px -15px 0;overflow:hidden;border-radius:0 0 26px 26px;background:radial-gradient(circle at 82% 24%,#2bd59a55,transparent 24%),radial-gradient(circle at 22% 100%,#00a97855,transparent 34%),linear-gradient(128deg,#032d22,#087a55 54%,#12a879);box-shadow:0 14px 32px #03452e25;color:#fff}
-.fb-cover:before,.fb-cover:after{content:"";position:absolute;border:1px solid #ffffff35;border-radius:50%;pointer-events:none}
-.fb-cover:before{width:320px;height:320px;right:-110px;top:-185px;box-shadow:0 0 0 22px #ffffff0c,0 0 0 50px #ffffff08}
-.fb-cover:after{width:180px;height:180px;left:-90px;bottom:-125px;box-shadow:0 0 0 18px #ffffff0c}
-.fb-cover-top{position:relative;z-index:1;display:flex;align-items:center;gap:14px;padding:13px 17px}
-.fb-cover-top>a{color:#fff;text-decoration:none;font-size:26px;font-weight:800}
-.fb-cover-top>strong{font-size:23px;letter-spacing:-1px;text-shadow:0 3px 0 #003b2a}
-.fb-cover-top>div{display:flex;align-items:center;gap:10px;margin-left:auto}
-.fb-cover-top>div>a{display:grid;place-items:center;width:37px;height:37px;border:1px solid #ffffff55;border-radius:12px;background:#ffffff19;color:#fff;text-decoration:none;font-size:23px}
-.fb-cover-top svg{width:19px;height:19px}
-.fb-cover-brand{position:absolute;left:24px;right:20px;bottom:25px;display:grid;gap:7px}
-.fb-cover-brand span{font-size:clamp(18px,4.5vw,27px);font-weight:850;letter-spacing:.5px;text-shadow:0 3px 12px #001d15aa}
-.fb-cover-brand b{font-size:10px;letter-spacing:3px;color:#c4f5dd}
-.fb-profile-head{position:relative;margin:0 -15px 0;padding:0 17px 0;background:var(--fb-panel,#fff);border-radius:0 0 22px 22px;box-shadow:0 5px 18px #123b2810}
-.fb-avatar-wrap{position:relative;width:112px;height:112px;margin-top:-57px;margin-bottom:8px}
-.fb-avatar{position:absolute;inset:0;display:grid;place-items:center;padding:5px;border-radius:50%;background:linear-gradient(145deg,#13b878,#fff 55%,#0a8159);box-shadow:0 4px 12px #003b2b35}
-.fb-avatar img,.fb-avatar>span{width:100%;height:100%;display:grid;place-items:center;border:4px solid var(--fb-panel,#fff);border-radius:50%;background:#e5f5eb;object-fit:cover;color:#087a55;font-size:30px;font-weight:950}
-.fb-online-dot{position:absolute;right:2px;bottom:4px;width:22px;height:22px;border:4px solid var(--fb-panel,#fff);border-radius:50%;background:#24bd59}
-.fb-profile-name h1{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0;color:var(--fb-ink,#172b22);font-size:clamp(22px,5vw,28px);font-weight:950;letter-spacing:-.7px;overflow-wrap:anywhere}
-.fb-profile-name>p{margin:5px 0;color:var(--fb-muted,#65766d);font-size:12px;overflow-wrap:anywhere}
-.fb-profile-meta{display:flex;flex-wrap:wrap;gap:7px;color:var(--fb-muted,#65766d);font-size:10px}
-.fb-verified{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#1d9c61;color:#fff;font-size:13px;font-weight:950;box-shadow:0 2px 5px #167a4d35}
-.fb-profile-actions{display:grid;grid-template-columns:1fr 46px;gap:9px;margin:15px 0 11px}
-.fb-primary-action,.fb-more-action{display:flex;align-items:center;justify-content:center;min-height:42px;border:0;border-radius:12px;text-decoration:none;font-size:12px;font-weight:900}
-.fb-primary-action{background:linear-gradient(120deg,#087a55,#10a875);color:#fff;box-shadow:0 5px 12px #087a5528}
-.fb-more-action{background:#edf1f4;color:#263d32;font-size:18px}
-.fb-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0 -5px;border-top:1px solid #e8eee9}
-.fb-tabs button{position:relative;min-width:0;min-height:48px;padding:7px 2px;border:0;background:transparent;color:var(--fb-muted,#687b70);font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}
-.fb-tabs button.active{color:#087a55}
-.fb-tabs button.active:after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#087a55}
-.fb-content{padding:16px 0 28px}
-.fb-two-col{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:13px;align-items:start}
-.fb-side-card,.fb-panel,.fb-composer,.fb-post,.fb-empty{padding:16px;border:1px solid var(--fb-border,#e6ede8);border-radius:18px;background:var(--fb-panel,#fff);box-shadow:0 5px 16px #153c2910;color:var(--fb-ink,#172b22)}
-.fb-side-card h2,.fb-panel h2{margin:0 0 12px;font-size:16px;font-weight:950}
-.fb-side-card p,.fb-panel>p{font-size:12px;line-height:1.6;color:var(--fb-muted,#65766d)}
-.fb-about-line{padding:9px 0;border-bottom:1px solid var(--fb-border,#e6ede8);font-size:11px;overflow-wrap:anywhere}
-.fb-see-more,.fb-wide-link{display:inline-flex;align-items:center;justify-content:center;width:100%;margin-top:12px;padding:10px;border:0;border-radius:11px;background:#e8f7ee;color:#087a55;text-decoration:none;font-size:11px;font-weight:900}
-.fb-feed{display:grid;gap:13px;min-width:0}
-.fb-composer{padding:13px}
-.fb-composer-top{display:flex;align-items:center;gap:9px}
-.fb-mini-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#d7f5e3,#a8dfbd);color:#087a55;font-size:13px;font-weight:950}
-.fb-composer-top>button{flex:1;min-width:0;padding:11px 14px;border:0;border-radius:22px;background:#f0f3f1;color:#67776e;text-align:left;font-size:11px;cursor:pointer}
-.fb-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--fb-border,#e6ede8);font-size:10px;color:var(--fb-muted,#65766d)}
-.fb-composer-tools label{display:inline-flex;align-items:center;gap:6px;color:#138b5e;font-weight:850;cursor:pointer}
-.fb-composer-tools svg{width:17px;height:17px}
-.fb-post-form{display:none;margin-top:12px}
-.fb-post-form:focus-within,.fb-post-form:has(textarea:not(:placeholder-shown)){display:block}
-.fb-post-form textarea{width:100%;resize:vertical;padding:11px;border:1px solid var(--fb-border,#dfe9e2);border-radius:12px;background:var(--fb-panel,#fff);color:var(--fb-ink,#172b22);font:inherit;font-size:12px;outline-color:#0c9665}
-.fb-selected-file{padding:6px 0;color:var(--fb-muted,#65766d);font-size:10px;overflow-wrap:anywhere}
-.fb-form-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.fb-form-footer select{max-width:65%;padding:8px;border:1px solid var(--fb-border,#dfe9e2);border-radius:9px;background:var(--fb-panel,#fff);color:var(--fb-ink,#172b22);font-size:10px}
-.fb-publish{padding:9px 16px;border:0;border-radius:10px;background:#087a55;color:#fff;font-size:11px;font-weight:900}
-.fb-publish:disabled{opacity:.55}
-.fb-post{padding:13px;min-width:0}
-.fb-post>header{display:flex;align-items:center;gap:9px}
-.fb-post>header>div:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
-.fb-post>header b{display:flex;align-items:center;gap:5px;font-size:11px;overflow-wrap:anywhere}
-.fb-post>header small{font-size:9px;color:var(--fb-muted,#65766d)}
-.fb-post-menu{border:0;background:transparent;color:var(--fb-muted,#65766d);font-size:16px}
-.fb-post-body{margin:13px 0;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
-.fb-post>img,.fb-post>video{display:block;width:calc(100% + 26px);max-width:none;max-height:520px;margin:10px -13px;object-fit:contain;background:#0c1a13}
-.fb-post-stats{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--fb-border,#e6ede8);font-size:9px;color:var(--fb-muted,#65766d)}
-.fb-post-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding-top:6px}
-.fb-post-actions button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;border:0;border-radius:9px;background:transparent;color:var(--fb-muted,#65766d);font-size:10px;font-weight:850}
-.fb-post-actions button.liked{color:#087a55;background:#e8f7ee}
-.fb-post-actions svg{width:16px;height:16px}
-.fb-comments{display:grid;gap:5px;margin-top:8px}
-.fb-comment{margin:0;padding:8px 10px;border-radius:12px;background:#f1f5f2;color:var(--fb-ink,#172b22);font-size:10px;line-height:1.5}
-.fb-comment b{margin-right:4px}
-.fb-comment-form{display:flex;gap:6px;margin-top:8px}
-.fb-comment-form input{min-width:0;flex:1;padding:9px 11px;border:1px solid var(--fb-border,#dfe9e2);border-radius:18px;background:var(--fb-panel,#fff);color:var(--fb-ink,#172b22);font-size:10px}
-.fb-comment-form button{padding:0 11px;border:0;border-radius:18px;background:#e5f6ec;color:#087a55;font-size:10px;font-weight:900}
-.fb-empty{display:grid;justify-items:center;text-align:center;padding:30px 18px}
-.fb-empty>div{font-size:29px;color:#0a9461}
-.fb-empty h3{margin:7px 0 3px;font-size:15px}
-.fb-empty p{max-width:360px;margin:4px auto;color:var(--fb-muted,#65766d);font-size:11px;line-height:1.6}
-.fb-empty.compact{padding:23px 14px;box-shadow:none}
-.fb-panel{max-width:760px;margin:0 auto}
-.fb-info-row{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--fb-border,#e6ede8);font-size:11px}
-.fb-info-row span{color:var(--fb-muted,#65766d)}
-.fb-info-row b{text-align:right;overflow-wrap:anywhere}
-.fb-activity-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--fb-border,#e6ede8)}
-.fb-activity-row>span{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:#e8f7ee;color:#087a55}
-.fb-activity-row>div{display:grid;gap:4px;font-size:11px}
-.fb-activity-row small{color:var(--fb-muted,#65766d);font-size:9px}
-.fb-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.fb-service-grid a{display:grid;justify-items:start;gap:8px;padding:14px;border:1px solid var(--fb-border,#e6ede8);border-radius:13px;background:var(--fb-panel,#fff);color:var(--fb-ink,#172b22);text-decoration:none;font-size:11px}
-.fb-service-grid svg{width:23px;height:23px;color:#087a55}
-.fb-toast{position:sticky;bottom:10px;z-index:10;padding:12px 15px;border-radius:12px;background:#103d2b;color:#fff;text-align:center;font-size:11px;box-shadow:0 8px 25px #0003}
-[data-account-theme="dark"] body.z-account-body{--fb-panel:#172b21;--fb-ink:#eff8f2;--fb-muted:#adc1b4;--fb-border:#2b4537;background:#0c1a13}
-[data-account-theme="dark"] .fb-profile-head{background:var(--fb-panel);box-shadow:0 5px 18px #0002}
-[data-account-theme="dark"] .fb-more-action,[data-account-theme="dark"] .fb-composer-top>button,[data-account-theme="dark"] .fb-comment{background:#223b2d;color:#eaf5ee}
-[data-account-theme="dark"] .fb-tabs{border-color:var(--fb-border)}
-[data-account-theme="dark"] .fb-info-row,[data-account-theme="dark"] .fb-about-line{border-color:var(--fb-border)}
-[data-account-theme="dark"] .fb-see-more,[data-account-theme="dark"] .fb-wide-link{background:#1b4631;color:#baf0d0}
-@media(max-width:560px){.fb-cover{min-height:205px;margin-left:-11px;margin-right:-11px}.fb-profile-head{margin-left:-11px;margin-right:-11px;padding-left:13px;padding-right:13px}.fb-avatar-wrap{width:98px;height:98px;margin-top:-50px}.fb-profile-actions{margin-top:12px}.fb-tabs button{font-size:9px}.fb-two-col{grid-template-columns:1fr}.fb-side-card{display:none}.fb-content{padding-top:12px}.fb-post,.fb-composer{border-radius:15px}.fb-profile-name h1{font-size:22px}}
-@media(prefers-reduced-motion:reduce){.fb-cover,.fb-profile-head,.fb-post{scroll-behavior:auto}}
-
-.fb-post-form.is-open{display:block}
-
-
-/* ZUNE Shopping Account Center */
-.fb-cover{min-height:205px;background:radial-gradient(circle at 82% 24%,#2bd59a55,transparent 24%),radial-gradient(circle at 22% 100%,#00a97855,transparent 34%),linear-gradient(128deg,#032d22,#087a55 54%,#12a879)}
-.fb-cover-brand span{font-size:clamp(20px,5vw,29px);letter-spacing:.3px}
-.fb-profile-head{padding-bottom:0}
-.fb-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.fb-shopping-layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:16px;align-items:start}
-.fb-shopping-main{display:grid;gap:16px;min-width:0}
-.fb-shopping-welcome{padding:22px;border-radius:20px;background:linear-gradient(120deg,#073c2c,#0b8a5c);color:#fff;box-shadow:0 9px 24px #087a5525}
-.fb-shopping-welcome>span{font-size:9px;font-weight:900;letter-spacing:2px;color:#c7f3dc}
-.fb-shopping-welcome h2{margin:8px 0;font-size:clamp(20px,4vw,28px)}
-.fb-shopping-welcome p{max-width:500px;margin:0 0 15px;color:#d9f4e6;font-size:12px;line-height:1.6}
-.fb-shopping-welcome>a{display:inline-flex;padding:10px 14px;border-radius:11px;background:#fff;color:#087a55;text-decoration:none;font-size:11px;font-weight:900}
-.fb-shopping-section,.fb-shopping-panel{padding:17px;border:1px solid var(--fb-border,#e6ede8);border-radius:18px;background:var(--fb-panel,#fff);box-shadow:0 5px 16px #153c2910;color:var(--fb-ink,#172b22)}
-.fb-shopping-section h2,.fb-shopping-panel h2{margin:0 0 13px;font-size:16px;font-weight:950}
-.fb-shopping-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fb-shopping-card{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid var(--fb-border,#e6ede8);border-radius:14px;background:var(--fb-panel,#fff);color:var(--fb-ink,#172b22);text-decoration:none}
-.fb-shopping-card:hover{border-color:#82c9a7}
-.fb-shopping-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;background:#e8f7ee;color:#087a55}
-.fb-shopping-icon svg{width:20px;height:20px}
-.fb-shopping-copy{display:grid;gap:4px;min-width:0}
-.fb-shopping-copy b{font-size:11px;line-height:1.3}
-.fb-shopping-copy small{color:var(--fb-muted,#65766d);font-size:9px;line-height:1.4}
-.fb-shopping-arrow{margin-left:auto;color:#84958b;font-size:21px}
-.fb-shopping-aside{display:grid;gap:12px}
-.fb-shopping-aside .fb-side-card{display:block}
-.fb-shopping-panel{max-width:850px;margin:0 auto}
-.fb-shopping-panel>p,.fb-note{color:var(--fb-muted,#65766d);font-size:11px;line-height:1.6}
-.fb-review-guidance{display:flex;gap:13px;padding:16px;border-radius:15px;background:#edf8f1}
-.fb-review-guidance>span{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#d4f0df;color:#087a55}
-.fb-review-guidance svg{width:23px;height:23px}
-.fb-review-guidance b{font-size:12px;color:#124b34}
-.fb-review-guidance p{font-size:11px;line-height:1.6;color:#486c59}
-.fb-review-guidance a{font-size:11px;font-weight:900;color:#087a55;text-decoration:none}
-.fb-note{margin-top:14px}
-.fb-shopping-panel .fb-wide-link{margin-right:8px;width:auto;padding:10px 15px}
-[data-account-theme="dark"] .fb-shopping-section,[data-account-theme="dark"] .fb-shopping-panel,[data-account-theme="dark"] .fb-shopping-card{background:var(--fb-panel);border-color:var(--fb-border);color:var(--fb-ink)}
-[data-account-theme="dark"] .fb-review-guidance{background:#1b4631}
-[data-account-theme="dark"] .fb-review-guidance b,[data-account-theme="dark"] .fb-review-guidance p{color:#d6f0df}
-@media(max-width:700px){.fb-shopping-layout{grid-template-columns:1fr}.fb-shopping-aside{grid-template-columns:repeat(2,minmax(0,1fr))}.fb-shopping-aside .fb-side-card{padding:13px}}
-@media(max-width:480px){.fb-cover{min-height:190px}.fb-shopping-grid{grid-template-columns:1fr}.fb-shopping-aside{grid-template-columns:1fr}.fb-shopping-section,.fb-shopping-panel{padding:13px}.fb-shopping-card{padding:11px}}
-
-/* Buyer profile cover controls and restored orange verification marker */
-.fb-banner-edit{position:absolute;z-index:3;right:16px;bottom:14px;display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #ffffff80;border-radius:999px;background:#082f25c9;color:#fff;font-size:12px;font-weight:750;cursor:pointer;backdrop-filter:blur(10px)}
-.fb-banner-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.fb-verified{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:7px;background:#f28c28;color:#fff;font-size:13px;font-weight:950;box-shadow:0 2px 7px #b85d1b55;vertical-align:middle}
-@media(max-width:560px){.fb-banner-edit{right:10px;bottom:10px;padding:8px 10px;font-size:11px}}
-
-/* Personal typography controls on the dedicated shopping account page. */
-body.z-account-body{font-family:var(--zune-account-font,Inter),ui-sans-serif,system-ui,sans-serif}
-.fb-font-panel{margin-top:18px}
-.fb-font-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.fb-font-heading>div>span{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#16845c}
-.fb-font-heading h2{margin:5px 0;font-size:18px;font-weight:950;color:var(--fb-ink,#172b22)}
-.fb-font-heading p{margin:0;color:var(--fb-muted,#65766d);font-size:11px;line-height:1.5}
-.fb-font-heading>b{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid #dcebe1;border-radius:14px;background:#f2faf5;color:#087a55;font-size:23px}
-.fb-font-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.fb-font-choice{position:relative;display:grid;grid-template-columns:40px 1fr;align-items:center;column-gap:10px;min-width:0;min-height:66px;padding:10px;border:1px solid #e1ece5;border-radius:14px;background:#fff;color:var(--fb-ink,#172b22);text-align:left;cursor:pointer}
-.fb-font-choice.active{border-color:#159765;background:#f0faf4;box-shadow:inset 0 0 0 1px #15976535}
-.fb-font-choice>span{grid-row:span 2;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#edf7f0;color:#087a55;font-size:20px;font-weight:800}
-.fb-font-choice strong{font-size:11px;font-weight:900}
-.fb-font-choice small{font-size:9px;color:#718278}
-.fb-font-choice i{position:absolute;right:8px;top:7px;font-style:normal;color:#087a55;font-weight:900}
-.fb-font-status{margin:12px 2px 0;color:#61766a;font-size:10px}
-@media(max-width:380px){.fb-font-grid{grid-template-columns:1fr}}
+body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(105px + env(safe-area-inset-bottom));background:var(--account-bg);color:var(--account-ink);font-family:"DM Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background .2s,color .2s}
+.account-shell{width:min(100% - 30px,680px);margin:0 auto;padding:0 0 28px}
+.account-root{display:grid;align-content:start;gap:22px;min-height:65vh;padding:0 0 24px}
+.account-heading{padding:22px 2px 0}
+.account-heading h1{margin:0;font-size:27px;line-height:1.15;font-weight:900;letter-spacing:-.9px;color:var(--account-ink)}
+.account-profile-card{overflow:hidden;border:1px solid var(--account-line);border-radius:23px;background:var(--account-card);box-shadow:var(--account-shadow)}
+.account-profile-summary{width:100%;display:flex;align-items:center;gap:14px;padding:17px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.account-avatar{width:70px;height:70px;flex:0 0 70px;display:grid;place-items:center;overflow:hidden;border:3px solid #c9eed8;border-radius:50%;background:linear-gradient(145deg,#dff6e8,#bce8ce);color:#087a55;font-size:22px;font-weight:900;box-shadow:0 4px 12px #087a5518}
+.account-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.account-profile-main{display:grid;gap:5px;min-width:0;flex:1}
+.account-profile-name{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:16px;font-weight:850;line-height:1.3}
+.account-verified{display:inline-grid;place-items:center;width:18px;height:18px;color:#f28c28;vertical-align:middle}
+.account-verified svg{width:18px;height:18px}
+.account-profile-id{font-size:11px;font-weight:750;letter-spacing:.35px;color:var(--account-muted)}
+.account-expand-hint{font-size:11px;color:var(--account-green);font-weight:750}
+.account-expand-chevron{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--account-mint);color:var(--account-green);transition:transform .2s}
+.account-expand-chevron svg{width:17px;height:17px;transform:rotate(90deg)}
+.account-expand-chevron.open svg{transform:rotate(-90deg)}
+.account-profile-details{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 17px 17px 101px}
+.account-profile-details[hidden]{display:none}
+.account-profile-details>div{display:grid;gap:4px;min-width:0}
+.account-profile-details>div span{font-size:10px;color:var(--account-muted)}
+.account-profile-details>div strong{font-size:12px;overflow-wrap:anywhere}
+.account-edit-profile{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:max-content;max-width:100%;padding:10px 14px;border:1px solid #cce9d7;border-radius:11px;background:var(--account-mint);color:var(--account-deep);font-size:11px;font-weight:850;text-decoration:none}
+.account-edit-profile svg{width:15px;height:15px}
+.account-quick-section{display:grid;gap:12px}
+.account-section-heading{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.account-section-heading h2{margin:0;font-size:15px;font-weight:900}
+.account-quick-scroll{display:flex;gap:10px;overflow-x:auto;padding:2px 1px 9px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.account-quick-scroll::-webkit-scrollbar{display:none}
+.account-quick-action{flex:0 0 91px;min-height:91px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:11px 7px;border:1px solid var(--account-line);border-radius:17px;background:var(--account-card);color:var(--account-ink);text-decoration:none;box-shadow:var(--account-shadow);scroll-snap-align:start;transition:transform .18s,border-color .18s}
+.account-quick-action:active{transform:scale(.97)}
+.account-quick-action>span{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:var(--account-mint);color:var(--account-green)}
+.account-quick-action svg{width:21px;height:21px}
+.account-quick-action strong{font-size:10px;line-height:1.2;text-align:center;font-weight:800;white-space:nowrap}
+.account-menu{display:grid;gap:13px}
+.account-menu-group{padding:13px 14px 7px;border:1px solid var(--account-line);border-radius:19px;background:var(--account-card);box-shadow:var(--account-shadow)}
+.account-menu-group h2{margin:0 2px 7px;color:var(--account-green);font-size:11px;font-weight:900;letter-spacing:.45px;text-transform:uppercase}
+.account-menu-row{width:100%;min-height:58px;display:flex;align-items:center;gap:11px;padding:9px 2px;border:0;border-bottom:1px solid var(--account-line);background:transparent;color:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.account-menu-row:last-child{border-bottom:0}
+.account-menu-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:12px;background:var(--account-mint);color:var(--account-green)}
+.account-menu-icon svg{width:18px;height:18px}
+.account-menu-copy{display:grid;gap:3px;flex:1;min-width:0}
+.account-menu-copy strong{font-size:12px;font-weight:800}
+.account-menu-copy small{font-size:10px;color:var(--account-muted);line-height:1.35}
+.account-menu-arrow{color:var(--account-muted)}
+.account-menu-arrow svg{width:17px;height:17px}
+.account-coupon-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:9px 0 10px 47px}
+.account-coupon-shortcuts button{min-height:34px;padding:7px 9px;border:1px solid var(--account-line);border-radius:9px;background:var(--account-bg);color:var(--account-ink);font-size:10px;font-weight:750;text-align:left;cursor:pointer}
+.account-theme-row{display:flex;align-items:center;gap:11px;padding:11px 2px 8px}
+.account-theme-controls{display:flex;gap:7px;padding:0 0 12px 47px}
+.account-theme-controls button{flex:1;min-height:35px;border:1px solid var(--account-line);border-radius:10px;background:var(--account-bg);color:var(--account-muted);font-size:10px;font-weight:800;cursor:pointer}
+.account-theme-controls button.selected{border-color:var(--account-green);background:var(--account-mint);color:var(--account-green);box-shadow:inset 0 0 0 1px var(--account-green)}
+.account-logout{width:100%;min-height:49px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #f1d8d4;border-radius:14px;background:#fff6f4;color:#bb493b;font-size:12px;font-weight:850;cursor:pointer}
+.account-logout svg{width:17px;height:17px}
+.account-coupon-view{padding:18px;border:1px solid var(--account-line);border-radius:19px;background:var(--account-card);box-shadow:var(--account-shadow);scroll-margin-top:14px}
+.account-coupon-view[hidden]{display:none}
+.account-coupon-head{display:flex;align-items:center;justify-content:space-between}
+.account-coupon-head button{border:0;background:transparent;color:var(--account-green);font-size:11px;font-weight:800;cursor:pointer}
+.account-coupon-head>span{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:var(--account-mint);color:var(--account-green)}
+.account-coupon-head svg{width:19px;height:19px}
+.account-coupon-view h2{margin:14px 0 7px;font-size:19px}
+.account-coupon-view>p{margin:0;color:var(--account-muted);font-size:11px;line-height:1.6}
+.account-empty-coupons{display:grid;justify-items:center;gap:8px;margin-top:17px;padding:25px 12px;border:1px dashed var(--account-line);border-radius:15px;text-align:center}
+.account-empty-coupons>span{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:var(--account-mint);color:var(--account-green)}
+.account-empty-coupons svg{width:22px;height:22px}
+.account-empty-coupons strong{font-size:12px}
+.account-empty-coupons small{max-width:270px;color:var(--account-muted);font-size:10px;line-height:1.5}
+.account-footer{padding:0 0 18px;text-align:center;color:var(--account-muted);font-size:9px;font-weight:750;letter-spacing:1px}
+.account-guest,.account-error{margin-top:25px;padding:25px;border:1px solid var(--account-line);border-radius:19px;background:var(--account-card);text-align:center}
+.account-guest h2,.account-error h2{margin:0 0 8px;font-size:20px}
+.account-guest p,.account-error p{color:var(--account-muted);font-size:12px}
+.account-login-button,.account-error button{display:inline-flex;margin-top:10px;padding:12px 18px;border:0;border-radius:11px;background:var(--account-green);color:#fff;font-weight:800;text-decoration:none;cursor:pointer}
+.account-toast{position:fixed;z-index:999;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 32px);padding:12px 16px;border-radius:12px;background:#173b2b;color:white;font-size:12px;box-shadow:0 8px 24px #0002}
+@media(min-width:600px){.account-shell{width:min(100% - 48px,620px)}.account-heading{padding-top:30px}.account-heading h1{font-size:30px}.account-profile-summary{padding:20px}.account-quick-action{flex-basis:96px}.account-profile-details{padding-left:104px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
