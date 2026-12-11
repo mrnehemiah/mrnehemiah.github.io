@@ -127,3 +127,34 @@ body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(105px + env(safe-
 @media(max-width:380px){.account-benefit-links{grid-template-columns:1fr}.account-benefit-stats small{font-size:8px}}
 
 .account-benefit-coupon button{margin-top:10px;padding:8px 11px;border:1px solid var(--account-line);border-radius:9px;background:var(--account-card);color:var(--account-green);font-size:9px;font-weight:850}
+
+
+/* ZUNE Preferences: language, theme and marketplace-wide typography controls */
+.account-language-controls{display:flex;gap:8px;padding:0 0 12px 47px}
+.account-language-controls button,.account-choice-row button{min-height:36px;padding:8px 11px;border:1px solid var(--account-line);border-radius:10px;background:var(--account-bg);color:var(--account-muted);font-size:10px;font-weight:800;cursor:pointer}
+.account-language-controls button{flex:1}
+.account-language-controls button.selected,.account-choice-row button.selected{border-color:var(--account-green);background:var(--account-mint);color:var(--account-green);box-shadow:inset 0 0 0 1px var(--account-green)}
+.account-font-entry{display:flex;align-items:center;gap:11px;padding:12px 2px 8px;border-top:1px solid var(--account-line)}
+.account-font-panel{padding:12px 0 10px 47px}
+.account-font-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.account-font-heading>div{display:grid;gap:4px}
+.account-font-heading strong,.account-font-subsection>strong{font-size:11px;font-weight:900}
+.account-font-heading small{font-size:9px;line-height:1.45;color:var(--account-muted)}
+.account-font-aa{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--account-mint);color:var(--account-green);font-size:19px;font-weight:900}
+.account-font-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.account-font-option{display:flex;align-items:center;gap:7px;min-width:0;min-height:43px;padding:6px 7px;border:1px solid var(--account-line);border-radius:10px;background:var(--account-bg);color:var(--account-ink);font-size:9px;font-weight:750;text-align:left;cursor:pointer}
+.account-font-option.selected{border-color:var(--account-green);background:var(--account-mint);color:var(--account-green)}
+.account-font-sample{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:var(--account-card);font-size:15px;font-weight:800}
+.account-font-option>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.account-font-option i{width:8px;height:8px;flex:0 0 8px;border:1px solid var(--account-muted);border-radius:50%}
+.account-font-option.selected i{border:2px solid var(--account-green);background:var(--account-green);box-shadow:inset 0 0 0 2px var(--account-mint)}
+.account-font-subsection{display:grid;gap:7px;margin-top:14px}
+.account-choice-row{display:flex;flex-wrap:wrap;gap:6px}
+.account-choice-row button{flex:1 1 auto;min-height:32px;padding:6px 8px;font-size:9px}
+.account-font-preview{display:grid;gap:6px;margin-top:14px;padding:12px;border:1px solid var(--account-line);border-radius:12px;background:var(--account-bg)}
+.account-font-preview small{color:var(--account-green);font-size:8px;font-weight:900;letter-spacing:.8px}
+.account-font-preview strong{font-size:17px;font-weight:850}
+.account-font-preview span{font-size:11px;color:var(--account-muted);line-height:1.5}
+.account-font-reset{width:100%;min-height:36px;margin-top:10px;border:1px solid var(--account-line);border-radius:10px;background:var(--account-card);color:var(--account-green);font-size:10px;font-weight:850;cursor:pointer}
+.account-font-status{margin:8px 0 0;color:var(--account-muted);font-size:9px;line-height:1.45}
+@media(max-width:380px){.account-font-grid{grid-template-columns:1fr}.account-font-panel{padding-left:0}}
