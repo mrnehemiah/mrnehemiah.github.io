@@ -1,0 +1,21 @@
+/* ZUNE Marketplace interaction recovery.
+   Keep the rendered app above decorative/startup layers and restore hit-testing
+   after the home shell has replaced the startup screen. */
+html, body { pointer-events: auto !important; }
+body > #app {
+  position: relative !important;
+  z-index: 2 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  isolation: isolate;
+}
+body > #app * { pointer-events: auto; }
+body > .z-main-marketplace-nav {
+  z-index: 10000 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+#zune-splash { pointer-events: none !important; }
+#zune-splash.is-hidden { display: none !important; }
