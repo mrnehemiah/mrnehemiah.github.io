@@ -125,3 +125,29 @@ html[data-theme="dark"] .z-main-marketplace-nav .z-nav-item.active .z-nav-icon,b
 .z-marketplace{animation:zuneBottomNavSlideIn .24s cubic-bezier(.22,.72,.25,1) both!important}
 @keyframes zuneBottomNavSlideIn{from{opacity:.72;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.z-marketplace{animation:none!important}}
+
+
+/* ZUNE fixed-to-device-edge navigation correction — 2026-12-12 */
+.z-main-marketplace-nav{
+  position:fixed!important;
+  inset-inline:0!important;
+  inset-block-end:0!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  min-height:calc(58px + env(safe-area-inset-bottom, 0px))!important;
+  padding:5px 8px calc(5px + env(safe-area-inset-bottom, 0px))!important;
+  border-radius:16px 16px 0 0!important;
+  transform:none!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+}
+.z-main-marketplace-nav.is-hidden{transform:none!important;opacity:1!important;pointer-events:auto!important}
+body:has(.z-main-marketplace-nav){
+  padding-bottom:calc(68px + env(safe-area-inset-bottom, 0px))!important;
+}
+@media(max-width:390px){
+  .z-main-marketplace-nav{padding-left:3px!important;padding-right:3px!important}
+  .z-main-marketplace-nav .z-nav-item{min-width:0!important}
+}
