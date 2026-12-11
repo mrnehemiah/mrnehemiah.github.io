@@ -51,20 +51,19 @@ function addStyles() {
 
     .zune-bell-count {
       position: absolute;
-      top: -5px;
-      right: -5px;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      top: 1px;
+      right: 1px;
+      width: 9px;
+      min-width: 9px;
+      height: 9px;
+      padding: 0;
+      display: block;
       border: 2px solid var(--bg-primary, #fff);
-      border-radius: 20px;
+      border-radius: 50%;
       background: #e54848;
-      color: #fff;
-      font-size: 9px;
-      font-weight: 800;
+      color: transparent;
+      font-size: 0;
+      box-shadow: 0 0 0 2px rgba(229,72,72,.10);
     }
 
     .zune-bell-count[hidden] {
@@ -125,11 +124,11 @@ function renderBell() {
     const badge = bellMount.querySelector("[data-notification-count]");
     if (badge) {
       const shouldHide = unreadCount === 0;
-      const label = unreadCount > 99 ? "99+" : String(unreadCount);
-
-      // Avoid creating MutationObserver records when the badge is unchanged.
+      const label = unreadCount ? (unreadCount + " unread notifications") : "No unread notifications";
       if (badge.hidden !== shouldHide) badge.hidden = shouldHide;
-      if (badge.textContent !== label) badge.textContent = label;
+      if (badge.textContent !== "") badge.textContent = "";
+      badge.setAttribute("aria-label", label);
+      badge.title = label;
     }
     return;
   }
@@ -152,9 +151,9 @@ function renderBell() {
   const badge = document.createElement("span");
   badge.className = "zune-bell-count";
   badge.hidden = unreadCount === 0;
-  badge.textContent = unreadCount > 99
-    ? "99+"
-    : String(unreadCount);
+  badge.textContent = "";
+  badge.setAttribute("aria-label", unreadCount + " unread notifications");
+  badge.title = unreadCount + " unread notifications";
 
   link.append(icon, badge);
   bellMount.appendChild(link);
@@ -207,9 +206,11 @@ async function loadUnreadCount() {
     const type = String(item.type || "").toLowerCase();
     const orderTypes = ["order", "new_order", "order_update", "payment", "refund", "wallet", "wallet_update", "wallet_transaction", "commission"];
     const messageTypes = ["message", "review", "comment", "like", "follow", "reel", "reels", "reel_like", "reel_comment"];
+    const storeTypes = ["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"];
     const promotionTypes = ["promotion", "promotions", "coupon", "offer"];
     const group = orderTypes.includes(type) ? "orders"
       : messageTypes.includes(type) ? "messages"
+      : storeTypes.includes(type) ? "stores"
       : promotionTypes.includes(type) ? "promotions"
       : "account";
     return notificationPreferences[group] !== false;
@@ -261,7 +262,7 @@ async function setUser(user) {
 
   currentUser = user || null;
   unreadCount = 0;
-  notificationPreferences = { orders: true, messages: true, promotions: true, account: true };
+  notificationPreferences = { orders: true, messages: true, stores: true, promotions: true, account: true };
   notificationPreferencesLoaded = false;
   bellMount = null;
 
