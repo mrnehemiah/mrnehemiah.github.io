@@ -7,7 +7,7 @@ const state = {
   query: new URLSearchParams(location.search).get("q") || "",
   tab: "all", view: "grid", sort: "relevance",
   products: [], stores: [], categories: [], ratings: new Map(),
-  visibleProducts: [], compare: [], filters: {}, remoteMatches: [], remoteQuery: "", visibleCount: 30,
+  visibleProducts: [], compare: [], filters: {}, remoteMatches: [], remoteQuery: "", remoteStores: [], remoteStoreQuery: "", visibleCount: 30,
   user: null, historyKey: "zune_search_history:guest",
   catalogReady: false, currentMatches: [], scannerStream: null, scannerFrame: 0
 };
@@ -49,8 +49,9 @@ function rankScore(product,q){
 function getMatches(q){
  const query=normalize(q);
  if(!query)return [...state.products];
- const source=state.remoteQuery===String(q||"").trim()&&state.remoteMatches.length?state.remoteMatches:state.products;
- return source.map(p=>({...p,__score:rankScore(p,query)})).filter(p=>p.__score>0).sort((a,b)=>b.__score-a.__score);
+ const indexed=state.remoteQuery===String(q||"").trim()&&state.remoteMatches.length>0;
+ const source=indexed?state.remoteMatches:state.products;
+ return source.map(p=>({...p,__score:rankScore(p,query)})).filter(p=>indexed||p.__score>0).sort((a,b)=>b.__score-a.__score);
 }
 function applyFilters(rows){
  const f=state.filters;
@@ -96,7 +97,8 @@ function brandCard(brand,count){
  return '<button type="button" class="zs-brand-card" data-run-query="'+esc(brand)+'"><span class="zs-category-card-icon">✦</span><span><strong>'+esc(brand)+'</strong><small>'+count+' bidhaa</small></span></button>';
 }
 function filteredStores(){
- const q=normalize(state.query);return state.stores.filter(s=>!q||normalize([s.store_name,s.description,s.category,s.region,s.district].join(" ")).includes(q));
+ const q=normalize(state.query);if(state.remoteStoreQuery===state.query&&state.remoteStores.length)return state.remoteStores;
+ return state.stores.filter(s=>!q||normalize([s.store_name,s.description,s.category,s.region,s.district].join(" ")).includes(q));
 }
 function filteredCategories(){
  const q=normalize(state.query);return state.categories.filter(c=>!q||normalize([c.name,c.slug,c.description].join(" ")).includes(q));
@@ -283,15 +285,18 @@ async function askAi(prompt){
  finally{submit.disabled=false;messages.scrollTop=messages.scrollHeight;}
 }
 async function applyQuery(q){
- state.query=String(q||"").trim();$("#zs-query").value=state.query;state.tab="all";state.sort="relevance";state.filters={};state.visibleCount=30;state.remoteMatches=[];state.remoteQuery="";
+ state.query=String(q||"").trim();$("#zs-query").value=state.query;state.tab="all";state.sort="relevance";state.filters={};state.visibleCount=30;state.remoteMatches=[];state.remoteQuery="";state.remoteStores=[];state.remoteStoreQuery="";
  if(state.query)historySave(state.query);
  render();if(state.query)$("#zs-results-section").scrollIntoView({behavior:"smooth",block:"start"});
  if(state.query.length<2)return;
  try{
-  const {data,error}=await supabase.from("products").select("*")
-   .eq("moderation_status","approved").is("removed_at",null).is("seller_archived_at",null)
-   .textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(180);
-  if(!error&&Array.isArray(data)&&data.length){state.remoteMatches=data;state.remoteQuery=state.query;render();}
+  const [productSearch,storeSearch]=await Promise.all([
+   supabase.from("products").select("*").eq("moderation_status","approved").is("removed_at",null).is("seller_archived_at",null).textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(180),
+   supabase.from("stores").select("owner_id,store_name,description,category,region,district,address,logo_url,verification_status,is_active").eq("is_active",true).textSearch("search_document",state.query,{type:"websearch",config:"simple"}).limit(80)
+  ]);
+  if(!productSearch.error&&Array.isArray(productSearch.data)&&productSearch.data.length){state.remoteMatches=productSearch.data;state.remoteQuery=state.query;}
+  if(!storeSearch.error&&Array.isArray(storeSearch.data)&&storeSearch.data.length){state.remoteStores=storeSearch.data;state.remoteStoreQuery=state.query;}
+  render();
  }catch(error){console.warn("ZUNE indexed search fallback:",error);}
 }
 async async function loadCatalog(){
