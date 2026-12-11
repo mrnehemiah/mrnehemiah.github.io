@@ -3875,8 +3875,8 @@ async function loadStoreStatusStories(){
   const host=homeState.app?.querySelector("#z-store-status-rail");
   if(!host)return;
   try{
-    const {data,error}=await supabase.from("store_statuses")
-      .select("id,store_id,owner_id,media_url,media_type,caption,created_at,expires_at,visibility,stores!inner(store_name,logo_url,verification_status,is_active)")
+    const {data,error}=await supabase.from("zune_store_statuses")
+      .select("id,store_id,owner_id,media_url,media_type,caption,target_product_id,created_at,expires_at,stores!inner(store_name,logo_url,verification_status,is_active)")
       .eq("is_active",true).gt("expires_at",new Date().toISOString())
       .eq("stores.is_active",true).order("created_at",{ascending:false}).limit(80);
     if(error)throw error;
@@ -3901,7 +3901,7 @@ function openStoreStatusViewer(items){
   if(!items?.length)return;
   let index=0;
   const overlay=document.createElement("div");
-  overlay.className="z-store-story-viewer";
+  overlay.className="z-store-story-viewer z-status-card";
   const close=()=>overlay.remove();
   const render=()=>{
     const item=items[index],store=item.stores||{};
@@ -3913,6 +3913,11 @@ function openStoreStatusViewer(items){
     overlay.querySelector("[data-story-next]")?.addEventListener("click",()=>{if(index<items.length-1){index++;render();}else close();});
   };
   document.body.appendChild(overlay);render();
+  const viewerUser=homeState.user?.id;
+  if(viewerUser){
+    void supabase.from("zune_store_status_views").upsert({status_id:items[0].id,viewer_id:viewerUser},{onConflict:"status_id,viewer_id",ignoreDuplicates:true});
+  }
+  void bindStatusEngagement(overlay,items[0],items[0].stores||{});
 }
 
 function renderMarketplaceStores(query="") {
