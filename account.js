@@ -392,7 +392,7 @@ async function init() {
   try {
     const saved = await loadAccountPreferences(supabase, user.id);
     const appearance = saved.appearance && typeof saved.appearance === "object" ? saved.appearance : {};
-    if (["sw","en"].includes(appearance.language)) localStorage.setItem("zune_language", appearance.language);
+    if (["sw","en"].includes(appearance.language) && appearance.language !== lang) { localStorage.setItem("zune_language", appearance.language); location.reload(); return; }
     if (["system","light","dark"].includes(appearance.theme)) localStorage.setItem("zune_theme", appearance.theme);
     if (FONT_OPTIONS.some(([id]) => id === appearance.fontFamily)) localStorage.setItem("zune_font_family", appearance.fontFamily);
     if (["small","medium","large","xlarge","maximum"].includes(appearance.fontSize)) localStorage.setItem("zune_font_size", appearance.fontSize);
