@@ -163,6 +163,6 @@ if(actionHost&&!actionHost.querySelector("[data-universal-cart]")&&path!=="cart.
 })();
 
 // Account-scoped adaptive counts, realtime refresh and offline read-only fallback.
-import("./marketplace-navigation-state.js?v=20261207-adaptive-state-1").catch(error=>console.warn("ZUNE navigation state module:",error));
+import("./marketplace-navigation-state.js?v=20261211-cart-tab-badges").catch(error=>console.warn("ZUNE navigation state module:",error));
 
 }
