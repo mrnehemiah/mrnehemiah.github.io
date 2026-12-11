@@ -158,3 +158,8 @@ body.z-account-body{margin:0;min-height:100vh;padding:0 0 calc(105px + env(safe-
 .account-font-reset{width:100%;min-height:36px;margin-top:10px;border:1px solid var(--account-line);border-radius:10px;background:var(--account-card);color:var(--account-green);font-size:10px;font-weight:850;cursor:pointer}
 .account-font-status{margin:8px 0 0;color:var(--account-muted);font-size:9px;line-height:1.45}
 @media(max-width:380px){.account-font-grid{grid-template-columns:1fr}.account-font-panel{padding-left:0}}
+
+#apply-referral-form{display:flex;gap:8px;margin:10px 0}
+#apply-referral-form input{min-width:0;flex:1;padding:10px;border:1px solid var(--account-line);border-radius:9px;background:var(--account-card);color:var(--account-ink);font:inherit;font-size:11px}
+#apply-referral-form button{padding:10px 12px;border:0;border-radius:9px;background:var(--account-green);color:#fff;font-size:10px;font-weight:850}
+#apply-referral-form button:disabled{opacity:.6}
