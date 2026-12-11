@@ -178,3 +178,7 @@
  #app .z-home .z-product-card .zpc-actions{padding:0 6px 7px!important}
  #app .z-home .z-product-card .zpc-actions .zpc-action{font-size:9px!important;min-height:32px!important}
 }
+
+#app .z-home .z-product-card .z-verified-account-mark svg{
+  display:block!important;width:100%!important;height:100%!important;overflow:visible!important;
+}
