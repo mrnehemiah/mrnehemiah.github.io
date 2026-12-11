@@ -5,7 +5,7 @@ let user=null,profile={},securityData=null,privacyPreferences={};
 const toast=(s)=>{const el=$("#zps-toast");el.textContent=s;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function tab(name){$$(".zps-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".zps-view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));}
-$$(".zps-tabs button").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
+$(".zps-tabs button").forEach(b=>b.addEventListener("click",()=>{tab(b.dataset.tab);history.replaceState(null,"",location.pathname+"#"+b.dataset.tab)}));
 function modal(html){$("#zps-modal-content").innerHTML=html;$("#zps-modal").classList.add("open");$("#zps-modal").setAttribute("aria-hidden","false")}
 function closeModal(){$("#zps-modal").classList.remove("open");$("#zps-modal").setAttribute("aria-hidden","true")}
 $("#zps-close").onclick=closeModal;$("#zps-modal").addEventListener("click",e=>{if(e.target.id==="zps-modal")closeModal()});
@@ -137,7 +137,24 @@ async function bindPrivacyPreferences(){
   }
  }
  privacyPreferences=section||{};
- $("[data-pref]").forEach(input=>{
+ const visibilitySelect=$("#zps-profile-visibility");
+ const legacyVisibility=privacyPreferences.profile_visibility || (privacyPreferences.profile_public===false?"private":privacyPreferences.profile_public===true?"everyone":"registered");
+ if(visibilitySelect){
+  visibilitySelect.value=["everyone","registered","private"].includes(legacyVisibility)?legacyVisibility:"registered";
+  visibilitySelect.addEventListener("change",async()=>{
+   const previous=privacyPreferences.profile_visibility||legacyVisibility;
+   visibilitySelect.disabled=true;
+   try{
+    await saveAccountPreferenceSection(supabase,user.id,"privacy",{profile_visibility:visibilitySelect.value,profile_public:visibilitySelect.value==="everyone"});
+    privacyPreferences.profile_visibility=visibilitySelect.value;
+    privacyPreferences.profile_public=visibilitySelect.value==="everyone";
+    toast("Profile visibility imehifadhiwa.");
+   }catch(error){visibilitySelect.value=previous;toast("Imeshindikana kuhifadhi: "+(error.message||"Jaribu tena."))}
+   finally{visibilitySelect.disabled=false}
+  });
+ }
+ $(".zps-tabs button").forEach(()=>{});
+ $("[data-pref]") && $("[data-pref]").forEach(input=>{
   const key=input.dataset.pref;
   input.checked=privacyPreferences[key]!==false;
   input.addEventListener("change",async()=>{
@@ -206,6 +223,7 @@ async function init(){
   $("#session-summary").textContent="—";
   console.warn("ZUNE security activity:",e);
  }
- if(location.hash==="#account")tab("account");
+ const requestedTab=location.hash.replace("#","");
+ if(["security","privacy","data","account"].includes(requestedTab))tab(requestedTab);
 }
 init();
