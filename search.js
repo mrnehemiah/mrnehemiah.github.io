@@ -238,6 +238,7 @@ async function lookupBarcode(code){
   if(variant.data?.product_id){const cached=state.products.find(p=>String(p.id)===String(variant.data.product_id));if(cached)product=cached;else{const fetched=await supabase.from("products").select("*").eq("id",variant.data.product_id).eq("moderation_status","approved").is("removed_at",null).maybeSingle();if(!fetched.error)product=fetched.data||null;}}
  }
  closeOverlay("#zs-scanner-view");
+ await recordSearchEvent(lookup,"barcode",product?1:0,0);
  if(product){state.query=product.title;$("#zs-query").value=product.title;historySave(product.title);render();quickView(product.id);}
  else{state.query=lookup;$("#zs-query").value=lookup;render();toast("Barcode au QR haijaunganishwa na bidhaa ya ZUNE.");}
 }
@@ -263,6 +264,7 @@ async function visualSearch(file){
   $("#zs-results-count").textContent=state.currentMatches.length+" zinazofanana zaidi";
   $("#zs-results").className="zs-product-grid";$("#zs-results").innerHTML=state.currentMatches.map(productCard).join("");
   $("#zs-empty").hidden=!!state.currentMatches.length;$("#zs-tabs").hidden=true;
+  await recordSearchEvent("visual image search","visual",state.currentMatches.length,0);
  }catch(error){toast("Picha haikuweza kuchambuliwa. Jaribu picha nyingine.");}
  finally{URL.revokeObjectURL(url);}
 }
@@ -271,7 +273,7 @@ function voiceSearch(){
  if(!SR){toast("Voice Search haijaungwa mkono na browser hii.");return;}
  const rec=new SR();rec.lang=sw?"sw-TZ":"en-TZ";rec.interimResults=false;rec.maxAlternatives=1;
  $("#zs-voice").classList.add("is-listening");
- rec.onresult=e=>{const q=e.results?.[0]?.[0]?.transcript||"";$("#zs-query").value=q;runSearch(q);};
+ rec.onresult=e=>{const q=e.results?.[0]?.[0]?.transcript||"";$("#zs-query").value=q;applyQuery(q,"voice");};
  rec.onerror=()=>toast("Sauti haikusikika. Ruhusu microphone kisha jaribu tena.");
  rec.onend=()=>$("#zs-voice").classList.remove("is-listening");
  try{rec.start();}catch(_){$("#zs-voice").classList.remove("is-listening");}
@@ -290,11 +292,24 @@ async function askAi(prompt){
   messages.insertAdjacentHTML("beforeend",'<div class="zs-ai-message assistant">'+esc(data?.answer||"Sijapata jibu kwa sasa.")+'</div>');
   const ids=Array.isArray(data?.product_ids)?data.product_ids:[];
   const rows=ids.map(id=>state.products.find(p=>String(p.id)===String(id))).filter(Boolean);
+  await recordSearchEvent(prompt,"assistant",rows.length,0);
   if(rows.length)messages.insertAdjacentHTML("beforeend",'<div class="zs-ai-message assistant">'+rows.map(p=>'<button type="button" class="zs-chip" data-quick="'+esc(p.id)+'">'+esc(p.title)+' · '+money(finalPrice(p))+'</button>').join(" ")+'</div>');
  }catch(error){messages.insertAdjacentHTML("beforeend",'<div class="zs-ai-message assistant">AI Assistant haipatikani sasa. Hakikisha umeingia kwenye akaunti, kisha jaribu tena.</div>');}
  finally{submit.disabled=false;messages.scrollTop=messages.scrollHeight;}
 }
-async function applyQuery(q){
+async function recordSearchEvent(query,surface,resultCount,latencyMs){
+ try{
+  const {error}=await supabase.rpc("zune_record_search_event",{
+   p_query_text:String(query||"").trim().slice(0,200),
+   p_search_surface:surface||"marketplace",
+   p_result_count:Math.max(0,Number(resultCount)||0),
+   p_latency_ms:Number.isFinite(Number(latencyMs))?Math.max(0,Math.round(Number(latencyMs))):null
+  });
+  if(error)console.warn("ZUNE Search telemetry:",error.message);
+ }catch(error){console.warn("ZUNE Search telemetry unavailable:",error);}
+}
+async function applyQuery(q,surface="marketplace"){
+ const startedAt=performance.now();
  state.query=String(q||"").trim();$("#zs-query").value=state.query;state.tab="all";state.sort="relevance";state.filters={};state.visibleCount=30;state.remoteMatches=[];state.remoteQuery="";state.remoteStores=[];state.remoteStoreQuery="";state.requestId=(state.requestId||0)+1;const requestId=state.requestId;$("#zs-tabs").hidden=false;
  if(state.query)historySave(state.query);
  render();if(state.query)$("#zs-results-section").scrollIntoView({behavior:"smooth",block:"start"});
@@ -314,7 +329,16 @@ async function applyQuery(q){
    const byOwner=new Map(state.stores.map(x=>[String(x.owner_id),x]));storeSearch.data.forEach(x=>byOwner.set(String(x.owner_id),x));state.stores=[...byOwner.values()];
   }
   render();
- }catch(error){console.warn("ZUNE indexed search fallback:",error);}
+  const productCount=productSearch.error?applyFilters(getMatches(state.query)).length:(productSearch.data||[]).length;
+  const storeCount=storeSearch.error?filteredStores().length:(storeSearch.data||[]).length;
+  const categoryCount=filteredCategories().length;
+  const brandCount=filteredBrands().length;
+  await recordSearchEvent(state.query,surface,productCount+storeCount+categoryCount+brandCount,performance.now()-startedAt);
+ }catch(error){
+  console.warn("ZUNE indexed search fallback:",error);
+  const count=applyFilters(getMatches(state.query)).length+filteredStores().length+filteredCategories().length+filteredBrands().length;
+  await recordSearchEvent(state.query,surface,count,performance.now()-startedAt);
+ }
 }
 async function loadCatalog(){
  $("#zs-results").innerHTML='<div class="zs-loading">Inapakia bidhaa...</div>';
@@ -331,7 +355,7 @@ async function loadCatalog(){
   (reviews.data||[]).forEach(r=>{const key=String(r.product_id),old=state.ratings.get(key)||{sum:0,count:0,average:0};old.sum+=Number(r.rating||0);old.count++;old.average=old.sum/old.count;state.ratings.set(key,old);});
   state.user=user.data?.user||null;state.historyKey="zune_search_history:"+(state.user?.id||"guest");
   state.catalogReady=true;renderFilterOptions();discoveryRender();
-  if(state.query){$("#zs-query").value=state.query;render();}else render();
+  if(state.query){const initialQuery=state.query;$("#zs-query").value=initialQuery;await applyQuery(initialQuery,new URLSearchParams(location.search).get("source")==="home"?"home":"marketplace");}else render();
   if(new URLSearchParams(location.search).get("scan")==="barcode")openScanner();
  }catch(error){
   console.error("ZUNE Search catalog:",error);
