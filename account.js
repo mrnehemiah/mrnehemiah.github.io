@@ -96,7 +96,7 @@ function renderAccount() {
       <div class="account-menu-group">
         <h2>ZUNE Opportunities</h2>
         ${menuRow("package",t("Become a Seller","Become a Seller"),t("Omba kufungua duka lako ZUNE","Apply to open your ZUNE store"),"./seller-application.html")}
-        ${menuRow("shield",t("Omba Verified Badge","Request Verified Badge"),t("Omba beji ya uthibitisho wa akaunti","Apply for account verification"),"./verification.html")}
+        ${menuRow("shield",profile.is_verified === true ? "Verified" : t("Omba Verified Badge","Request Verified Badge"),profile.is_verified === true ? t("Akaunti yako imethibitishwa","Your account is verified") : t("Omba beji ya uthibitisho wa akaunti","Apply for account verification"),"./verification.html")}
         ${menuRow("pin",t("Jiunge na ZUNE Delivery","Join ZUNE Delivery"),t("Maombi ya kuwa dereva wa ZUNE","Apply to become a ZUNE driver"),"https://mrnehemiah.github.io/Zune-delivery-/")}
       </div>
       <div class="account-menu-group">
