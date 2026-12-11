@@ -2808,7 +2808,7 @@ function hasSeenStoreStatuses(ownerId){
 }
 
 async function bindStatusEngagement(root,st,store){
- const card=root.querySelector(".z-status-card");if(!card)return;
+ const card=(root.matches?.(".z-status-card")?root:root.querySelector(".z-status-card"));if(!card)return;
  const panel=document.createElement("section");panel.className="z-status-engagement";panel.setAttribute("aria-label","Status interactions");card.appendChild(panel);
  const currentUser=homeState.user?.id||null;
  const ownerId=String(st.owner_id);
