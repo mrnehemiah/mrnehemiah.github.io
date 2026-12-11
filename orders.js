@@ -4,9 +4,9 @@ const app=document.getElementById("orders-app");
 let currentFilter="all",orders=[],checkouts=[],deliveries=[],items=[],deliveryEvents=[],returns=[],hasLoaded=false,refreshBusy=false,loadPromise=null;
 const lang=localStorage.getItem("zune_language")==="en"?"en":"sw";
 const sw={
- title:"Oda zangu",subtitle:"Orodha ya manunuzi yako na hali ya kila oda.",all:"Zote",pending:"Inasubiri",confirmed:"Imethibitishwa",completed:"Imekamilika",cancelled:"Imeghairiwa",empty:"Bado huna oda",emptyText:"Bidhaa utakazonunua zitaonekana hapa pamoja na taarifa za ufuatiliaji.",shop:"Endelea kununua",loading:"Inapakia oda zako...",error:"Imeshindikana kupakia oda zako.",retry:"Jaribu tena",order:"Oda",placed:"Tarehe ya oda",qty:"Idadi",total:"Jumla ya oda",payment:"Malipo",paymentStatus:"Hali ya malipo",delivery:"Usafirishaji",address:"Anwani ya kufikishiwa",recipient:"Mpokeaji",phone:"Simu",method:"Njia ya malipo",tracking:"Hali ya usafirishaji",details:"Taarifa zaidi",hide:"Ficha taarifa",noPayment:"Haijawekwa",notAvailable:"Bado hakuna taarifa",paid:"Imelipwa",failed:"Imeshindikana",shipped:"Imesafirishwa",delivered:"Imefikishwa",inTransit:"Inaendelea",notFound:"Hakuna oda katika kundi hili."
+ title:"Oda zangu",subtitle:"Orodha ya manunuzi yako na hali ya kila oda.",all:"Zote",pending:"Inasubiri",confirmed:"Imethibitishwa",in_progress:"Zinaendelea",completed:"Imekamilika",cancelled:"Imeghairiwa",empty:"Bado huna oda",emptyText:"Bidhaa utakazonunua zitaonekana hapa pamoja na taarifa za ufuatiliaji.",shop:"Endelea kununua",loading:"Inapakia oda zako...",error:"Imeshindikana kupakia oda zako.",retry:"Jaribu tena",order:"Oda",placed:"Tarehe ya oda",qty:"Idadi",total:"Jumla ya oda",payment:"Malipo",paymentStatus:"Hali ya malipo",delivery:"Usafirishaji",address:"Anwani ya kufikishiwa",recipient:"Mpokeaji",phone:"Simu",method:"Njia ya malipo",tracking:"Hali ya usafirishaji",details:"Taarifa zaidi",hide:"Ficha taarifa",noPayment:"Haijawekwa",notAvailable:"Bado hakuna taarifa",paid:"Imelipwa",failed:"Imeshindikana",shipped:"Imesafirishwa",delivered:"Imefikishwa",inTransit:"Inaendelea",notFound:"Hakuna oda katika kundi hili."
 };
-const en={title:"My orders",subtitle:"Your purchases and the latest status of each order.",all:"All",pending:"Pending",confirmed:"Confirmed",completed:"Completed",cancelled:"Cancelled",empty:"No orders yet",emptyText:"Products you purchase will appear here with their order and delivery details.",shop:"Continue shopping",loading:"Loading your orders...",error:"Unable to load your orders.",retry:"Try again",order:"Order",placed:"Order date",qty:"Quantity",total:"Order total",payment:"Payment",paymentStatus:"Payment status",delivery:"Delivery",address:"Delivery address",recipient:"Recipient",phone:"Phone",method:"Payment method",tracking:"Delivery status",details:"More details",hide:"Hide details",noPayment:"Not specified",notAvailable:"Not available yet",paid:"Paid",failed:"Failed",shipped:"Shipped",delivered:"Delivered",inTransit:"In progress",notFound:"No orders in this group."};
+const en={title:"My orders",subtitle:"Your purchases and the latest status of each order.",all:"All",pending:"Pending",confirmed:"Confirmed",in_progress:"In progress",completed:"Completed",cancelled:"Cancelled",empty:"No orders yet",emptyText:"Products you purchase will appear here with their order and delivery details.",shop:"Continue shopping",loading:"Loading your orders...",error:"Unable to load your orders.",retry:"Try again",order:"Order",placed:"Order date",qty:"Quantity",total:"Order total",payment:"Payment",paymentStatus:"Payment status",delivery:"Delivery",address:"Delivery address",recipient:"Recipient",phone:"Phone",method:"Payment method",tracking:"Delivery status",details:"More details",hide:"Hide details",noPayment:"Not specified",notAvailable:"Not available yet",paid:"Paid",failed:"Failed",shipped:"Shipped",delivered:"Delivered",inTransit:"In progress",notFound:"No orders in this group."};
 const t=k=>(lang==="en"?en:sw)[k]||k;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>new Intl.NumberFormat(lang==="en"?"en-TZ":"sw-TZ").format(Number(v||0))+" TSh";
@@ -21,6 +21,15 @@ function groupStatus(group){
  if(values.every(v=>v==="completed"))return "completed";
  if(values.every(v=>v==="cancelled"))return "cancelled";
  return "mixed";
+}
+function groupDeliveryStatus(group){
+ const vendorId=group.vendorId;
+ const delivery=deliveries.find(d=>d.checkout_id===group.checkoutId&&(!vendorId||d.vendor_id===vendorId))||{};
+ return String(delivery.status||"").toLowerCase();
+}
+function isInProgress(group){
+ const ds=groupDeliveryStatus(group);
+ return ["assigned","ready_for_pickup","picked_up","in_transit","delivered"].includes(ds)||["confirmed","processing","shipped","in_transit"].includes(groupStatus(group));
 }
 function buildOrderGroups(){
  const grouped=new Map();
@@ -37,14 +46,18 @@ function buildOrderGroups(){
 }
 function render(){
  const groups=buildOrderGroups();
- const visible=groups.filter(group=>currentFilter==="all"||groupStatus(group)===currentFilter);
- const filters=["all","pending","confirmed","completed","cancelled"];
+ const visible=groups.filter(group=>currentFilter==="all"||(currentFilter==="in_progress"?isInProgress(group):groupStatus(group)===currentFilter));
+ const filters=["all","pending","in_progress","completed","cancelled"];
+ const inProgressCount=groups.filter(isInProgress).length;
+ const completedCount=groups.filter(group=>groupStatus(group)==="completed").length;
  app.setAttribute("aria-busy","false");
  const trackingMode=location.pathname.split("/").pop()==="tracking.html"||location.hash.toLowerCase().includes("tracking");
  const headingTitle=trackingMode?(lang==="en"?"Track your deliveries":"Ufuatiliaji wa oda"):t("title");
  const headingSubtitle=trackingMode?(lang==="en"?"See the latest delivery status and timeline for each order.":"Angalia hali ya usafirishaji na hatua za kila oda."):t("subtitle");
- app.innerHTML='<div class="orders-heading"><div><span class="orders-kicker">ⓏⓊⓃⒺ MARKETPLACE</span><h1>'+headingTitle+'</h1><p>'+headingSubtitle+'</p></div><span class="orders-count">'+groups.length+' '+(lang==="en"?"orders":"oda")+'</span></div><nav class="orders-filters" aria-label="Chuja oda">'+filters.map(k=>'<button type="button" class="orders-filter '+(currentFilter===k?"active":"")+'" data-filter="'+k+'">'+t(k)+'</button>').join("")+'</nav><section class="orders-list">'+(visible.length?visible.map(orderCard).join(""):'<div class="orders-empty"><div class="orders-empty-icon">🛍️</div><h2>'+(groups.length?t("notFound"):t("empty"))+'</h2><p>'+(!groups.length?t("emptyText"):"")+'</p><a class="orders-primary" href="./index.html">'+t("shop")+'</a></div>')+'</section>'+renderReturnsHistory();
+ app.innerHTML='<div class="orders-heading"><div><span class="orders-kicker">ⓏⓊⓃⒺ MARKETPLACE</span><h1>'+headingTitle+'</h1><p>'+headingSubtitle+'</p></div><span class="orders-count">'+groups.length+' '+(lang==="en"?"orders":"oda")+'</span></div><section class="orders-overview" aria-label="Muhtasari wa oda"><article class="orders-stat orders-stat-all"><span class="orders-stat-icon">▣</span><small>'+ (lang==="en"?"All orders":"Oda zote") +'</small><strong>'+groups.length+'</strong></article><article class="orders-stat orders-stat-progress"><span class="orders-stat-icon">↗</span><small>'+ (lang==="en"?"In progress":"Zinaendelea") +'</small><strong>'+inProgressCount+'</strong></article><article class="orders-stat orders-stat-done"><span class="orders-stat-icon">✓</span><small>'+ (lang==="en"?"Completed":"Zilizokamilika") +'</small><strong>'+completedCount+'</strong></article></section><label class="orders-searchbox"><span aria-hidden="true">⌕</span><input type="search" data-orders-search placeholder="'+(lang==="en"?"Search by order number or product":"Tafuta kwa namba ya oda au bidhaa")+'" aria-label="'+(lang==="en"?"Search orders":"Tafuta oda")+'"></label><nav class="orders-filters" aria-label="Chuja oda">'+filters.map(k=>'<button type="button" class="orders-filter '+(currentFilter===k?"active":"")+'" data-filter="'+k+'">'+t(k)+'</button>').join("")+'</nav><section class="orders-list">'+(visible.length?visible.map(orderCard).join(""):'<div class="orders-empty"><div class="orders-empty-icon">🛍️</div><h2>'+(groups.length?t("notFound"):t("empty"))+'</h2><p>'+(!groups.length?t("emptyText"):"")+'</p><a class="orders-primary" href="./index.html">'+t("shop")+'</a></div>')+'</section>'+renderReturnsHistory();
  app.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;render();}));
+ const search=app.querySelector("[data-orders-search]");
+ search?.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase();app.querySelectorAll(".order-card").forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q);});});
  app.querySelectorAll("[data-order-toggle]").forEach(b=>{const panel=document.getElementById("details-"+b.dataset.orderToggle);b.addEventListener("click",()=>{if(!panel)return;const opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?t("hide"):t("details");});});
  const params=new URLSearchParams(window.location.search);
  const requestedOrderId=params.get("order_id")||params.get("order_uuid");
