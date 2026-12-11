@@ -111,3 +111,9 @@
 }
 #app .z-home-redesign-v3 .z-home-footer{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
 #app .z-home-redesign-v3 .z-bottom-nav{z-index:80!important}
+
+/* Home is a launcher only; all discovery controls live on search.html. */
+#app .z-search-tool-dock{display:none!important}
+#app .z-home-redesign-v3 .z-search-premium-box{cursor:pointer}
+#app .z-home-redesign-v3 .z-search-premium-box input{cursor:pointer}
+#app .z-home-redesign-v3 .z-search-premium .z-search-hint{margin-top:7px!important;font-size:10px!important}
