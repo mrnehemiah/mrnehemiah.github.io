@@ -2554,17 +2554,17 @@ function updateProductArea() {
       const discount=p=>{const price=Number(p.price||0),old=Number(p.compare_at_price||p.original_price||0),pct=Number(p.discount_percent||0);return pct>0?pct:(old>price?(1-price/old)*100:0);};
       return discount(b)-discount(a);
     }).slice(0,8);
-    dealsHost.innerHTML=deals.length?deals.map(productCard).join(""):'<div class="z-flash-deals-empty">'+(language()==="sw"?"Hakuna Flash Deals kwa sasa. Rudi tena kuona ofa mpya.":"No active Flash Deals right now. Check back for new offers.")+'</div>';
+    dealsHost.innerHTML=deals.length?renderProductCards(deals):'<div class="z-flash-deals-empty">'+(language()==="sw"?"Hakuna Flash Deals kwa sasa. Rudi tena kuona ofa mpya.":"No active Flash Deals right now. Check back for new offers.")+'</div>';
     bindProductCards(dealsHost);
   }
   const arrivals=document.getElementById("z-new-arrivals");
   if(arrivals){
     const newest=source.filter(p=>p.stock_quantity==null||Number(p.stock_quantity)>0)
       .sort((a,b)=>new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime()).slice(0,6);
-    arrivals.innerHTML=newest.length?newest.map(productCard).join(""):'<div class="z-empty-state">'+tx("empty")+'</div>';
+    arrivals.innerHTML=newest.length?renderProductCards(newest):'<div class="z-empty-state">'+tx("empty")+'</div>';bindProductCards(arrivals);
   }
   const trending=document.getElementById("z-trending-products");
-  if(trending)trending.innerHTML=rankHomeProducts(rankingSource,"trending").map(productCard).join("");
+  if(trending)trending.innerHTML=renderProductCards(rankHomeProducts(rankingSource,"trending"));
   document.querySelectorAll(".z-home-content #z-product-area,.z-home-content #z-smart-recommended-products,.z-home-content #z-new-arrivals,.z-home-content #z-trending-products").forEach(bindProductCards);
 }
 // --------------------------------------------
