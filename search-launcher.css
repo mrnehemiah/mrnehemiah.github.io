@@ -7,3 +7,35 @@
 #app .z-search-discovery section small{padding:5px;color:#89958e;font-size:10px}
 #app .z-search-discovery-open{width:100%;padding:11px;border:0;border-radius:11px;background:#087a55;color:#fff;font-size:11px;font-weight:900}
 @media(max-width:600px){#app .z-search-enterprise-tool{flex-basis:31px!important;width:31px!important;height:31px!important;font-size:15px!important}}
+
+
+/* ZUNE Ultra 3D Glass / Floating Capsule / Separate Adaptive Tool Row */
+#app .z-home-redesign-v3 .z-global-search-row{display:grid!important;gap:12px!important;margin-top:16px!important}
+#app .z-home-redesign-v3 .z-search-premium-box{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  min-height:62px!important;padding:8px 18px!important;border-radius:999px!important;
+  border:1px solid rgba(255,255,255,.92)!important;
+  background:rgba(245,250,247,.76)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%)!important;backdrop-filter:blur(18px) saturate(145%)!important;
+  box-shadow:0 12px 28px rgba(8,75,48,.09),inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(8,122,85,.045)!important;
+}
+#app .z-home-redesign-v3 .z-search-premium-box:focus-within{border-color:rgba(8,122,85,.35)!important;box-shadow:0 0 0 4px rgba(8,122,85,.07),0 15px 30px rgba(8,75,48,.11),inset 0 1px #fff!important}
+#app .z-home-redesign-v3 .z-search-premium-box input{flex:1 1 auto!important;min-width:0!important;width:100%!important;height:44px!important;padding:0 4px!important;border:0!important;outline:0!important;background:transparent!important;font-size:15px!important;font-weight:600!important;color:#18382b!important}
+#app .z-home-redesign-v3 .z-search-premium-box input::placeholder{color:#82948a!important;font-weight:500!important;opacity:1}
+#app .z-home-redesign-v3 .z-search-premium-box .z-search-tool{display:none!important}
+#app .z-search-tool-dock{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;width:100%!important;padding:2px 2px 4px!important}
+#app .z-search-tool-dock .z-search-tool{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important;min-width:0!important;min-height:68px!important;padding:9px 4px!important;flex:none!important;border:1px solid rgba(255,255,255,.95)!important;border-radius:19px!important;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(235,246,239,.82))!important;color:#087a55!important;box-shadow:0 8px 18px rgba(9,73,44,.075),inset 0 1px 0 #fff!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;font-size:19px!important;transition:transform .22s ease,box-shadow .22s ease!important}
+#app .z-search-tool-dock .z-search-tool:active{transform:translateY(2px) scale(.97)!important}
+#app .z-search-tool-dock .z-search-tool .z-tool-label{display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px!important;line-height:1.2!important;font-weight:750!important;color:#456b58!important}
+#app .z-search-tool-dock .z-search-tool:focus-visible{outline:3px solid rgba(8,122,85,.25)!important;outline-offset:3px!important}
+#app .z-search-premium{position:relative}
+#app .z-search-premium .z-search-hint{margin:3px 8px 0!important;font-size:12px!important;line-height:1.45!important;color:#718078!important}
+#app .z-search-discovery{border:1px solid #e0ebe4!important;border-radius:20px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 18px 42px rgba(13,64,39,.12)!important;backdrop-filter:blur(18px)!important}
+@media(max-width:480px){
+ #app .z-home-redesign-v3 .z-search-premium-box{min-height:58px!important;padding:7px 15px!important}
+ #app .z-home-redesign-v3 .z-search-premium-box input{font-size:14px!important}
+ #app .z-search-tool-dock{gap:8px!important}
+ #app .z-search-tool-dock .z-search-tool{min-height:64px!important;border-radius:17px!important}
+ #app .z-search-tool-dock .z-search-tool .z-tool-label{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){#app .z-search-tool-dock .z-search-tool{transition:none!important}}
