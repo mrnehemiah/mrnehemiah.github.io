@@ -30,17 +30,17 @@ function enhance(){
  const row=document.querySelector(".z-search-premium-box");
  if(!input||!box||!row||row.dataset.enterpriseSearch==="1")return;
  row.dataset.enterpriseSearch="1";
- input.placeholder="Tafuta bidhaa, maduka au brands…";
+ input.placeholder=(localStorage.getItem("zune_language")||"sw").toLowerCase().startsWith("en")?"Search products, stores or brands…":"Tafuta bidhaa, maduka au brands…";
  const searchRow=document.querySelector(".z-global-search-row")||row.parentElement;
  let dock=searchRow.querySelector(".z-search-tool-dock");
  if(!dock){dock=document.createElement("div");dock.className="z-search-tool-dock";dock.setAttribute("role","group");dock.setAttribute("aria-label","Search tools");row.insertAdjacentElement("afterend",dock);}
  const labelFor=(button)=>{
   const id=button.id||"";
-  if(id.includes("visual")||id.includes("camera"))return ["Tafuta kwa Picha","Visual Search"];
-  if(id.includes("voice"))return ["Tafuta kwa Sauti","Voice Search"];
-  if(id.includes("barcode"))return ["Kichanganuzi","Barcode Scanner"];
-  if(id.includes("filter"))return ["Vichujio","Filters"];
-  if(id.includes("open"))return ["Advanced","Advanced Search"];
+  if(id.includes("visual")||id.includes("camera")||/picha|visual/i.test(button.title||button.getAttribute("aria-label")||""))return ["Tafuta kwa Picha","Visual Search"];
+  if(id.includes("voice")||/sauti|voice/i.test(button.title||button.getAttribute("aria-label")||""))return ["Tafuta kwa Sauti","Voice Search"];
+  if(id.includes("barcode")||/barcode|scanner|qr/i.test(button.title||button.getAttribute("aria-label")||""))return ["Barcode / QR","Barcode / QR"];
+  if(id.includes("filter")||/filter|chujio/i.test(button.title||button.getAttribute("aria-label")||""))return ["Vichujio","Filters"];
+  if(id.includes("open"))return ["Utafutaji wa Kina","Advanced Search"];\n  if(id.includes("ai")||id.includes("assistant"))return ["ZUNE AI","ZUNE AI"];
   return ["ZUNE AI","ZUNE AI"];
  };
  const isEnglish=(localStorage.getItem("zune_language")||"sw").toLowerCase().startsWith("en");
@@ -75,7 +75,7 @@ function enhance(){
   if(all){event.preventDefault();event.stopImmediatePropagation();goSearch(all.dataset.searchAll);return;}
   if(!event.target.closest(".z-search-premium"))close();
  },true);
- const rotate=()=>{if(document.activeElement!==input&&!input.value.trim()){input.placeholder=searchExamples[placeholderIndex++%searchExamples.length];}};
+ const hint=document.querySelector(".z-search-premium .z-search-hint");\n if(hint)hint.textContent=isEnglish?"Search products, stores, brands or ask ZUNE":"Tafuta bidhaa, maduka, chapa au uliza ZUNE";\n const rotate=()=>{if(document.activeElement!==input&&!input.value.trim()){input.placeholder=(localStorage.getItem("zune_language")||"sw").toLowerCase().startsWith("en")?["Find affordable phones…","Find sports shoes…","Search laptops…","Find discounted items…","Discover popular stores…"][placeholderIndex++%5]:searchExamples[placeholderIndex++%searchExamples.length];}};
  const timer=window.setInterval(rotate,4300);
  window.addEventListener("pagehide",()=>clearInterval(timer),{once:true});
 }
