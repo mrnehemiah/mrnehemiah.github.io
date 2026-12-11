@@ -275,7 +275,7 @@ async function loadConfig(){
         : config.mobileCompact !== false;
     }
   }catch(error){console.warn("Product Card config unavailable; safe defaults used.",error.message||error);}
-  $(".z-product-card[data-open-product]").forEach(card=>{card.querySelector(".zpc-actions")?.remove();card.dataset.zpcReady="";});
+  $$(".z-product-card[data-open-product]").forEach(card=>{card.querySelector(".zpc-actions")?.remove();card.dataset.zpcReady="";});
   refresh();
 }
 const observer=new MutationObserver(refresh);
