@@ -384,7 +384,25 @@ async function saveNotificationPreferences() {
   if (button) button.disabled = true;
   if (status) status.textContent = currentLanguage === "sw" ? "Inahifadhi..." : "Saving...";
   try {
+    next.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
     await saveAccountPreferenceSection(supabase, currentUser.id, "notifications", next);
+    const allPreferences = await loadAccountPreferences(supabase, currentUser.id);
+    const accountNotifications = allPreferences.account_notifications && typeof allPreferences.account_notifications === "object" ? allPreferences.account_notifications : {};
+    const channels = accountNotifications.channels && typeof accountNotifications.channels === "object" ? accountNotifications.channels : {};
+    const topics = accountNotifications.topics && typeof accountNotifications.topics === "object" ? accountNotifications.topics : {};
+    await saveAccountPreferenceSection(supabase, currentUser.id, "account_notifications", {
+      ...accountNotifications,
+      channels: { ...channels, push: next.push !== false, in_app: true },
+      topics: {
+        ...topics,
+        orders: next.orders !== false,
+        wallet: next.orders !== false,
+        marketing: next.promotions !== false,
+        product_updates: next.stores !== false
+      },
+      quiet_hours: { enabled: next.dnd === true, start: next.dndStart, end: next.dndEnd, timezone: next.timezone },
+      preview_mode: next.privacy || "private"
+    });
     notificationPreferences = { ...notificationPreferences, ...next };
     localStorage.setItem("zune_notification_retention:" + currentUser.id, String(next.retention));
     renderNotifications();
