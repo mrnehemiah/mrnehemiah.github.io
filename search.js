@@ -9,7 +9,7 @@ const state = {
   products: [], stores: [], categories: [], ratings: new Map(),
   visibleProducts: [], compare: [], filters: {}, remoteMatches: [], remoteQuery: "", remoteStores: [], remoteStoreQuery: "", visibleCount: 30,
   user: null, historyKey: "zune_search_history:guest",
-  catalogReady: false, currentMatches: [], scannerStream: null, scannerFrame: 0
+  catalogReady: false, currentMatches: [], sponsoredProducts: [], sponsoredStores: [], sponsoredCampaignIds: new Set(), scannerStream: null, scannerFrame: 0
 };
 const money = value => new Intl.NumberFormat(sw ? "sw-TZ" : "en-TZ").format(Number(value||0)) + " TSh";
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -119,11 +119,13 @@ function render(){
  $$("#zs-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===state.tab));
  const host=$("#zs-results");host.className="zs-product-grid"+(state.view==="list"?" list":"");
  let html="";
+ if(state.tab==="all"||state.tab==="products")html+=renderSearchSponsored();
  if(state.tab==="all"||state.tab==="products")html+=productRows.slice(0,state.visibleCount).map(productCard).join("");
- if(state.tab==="all"||state.tab==="stores")html+=stores.slice(0,60).map(storeCard).join("");
+ if(state.tab==="all"||state.tab==="stores")html+=state.sponsoredStores.map(renderSponsoredStoreCard).join("")+stores.slice(0,60).map(storeCard).join("");
  if(state.tab==="all"||state.tab==="categories")html+=categories.slice(0,60).map(categoryCard).join("");
  if(state.tab==="all"||state.tab==="brands")html+=brands.slice(0,60).map(([b,n])=>brandCard(b,n)).join("");
  host.innerHTML=html;
+ bindSearchAdClicks();
  const canLoadMore=(state.tab==="all"||state.tab==="products")&&productRows.length>state.visibleCount;
  $("#zs-load-more").hidden=!canLoadMore;
  const noRows=!html;
@@ -308,6 +310,13 @@ async function recordSearchEvent(query,surface,resultCount,latencyMs){
   if(error)console.warn("ZUNE Search telemetry:",error.message);
  }catch(error){console.warn("ZUNE Search telemetry unavailable:",error);}
 }
+function adVisitorKey(){try{let key=localStorage.getItem("zune_ads_visitor_key");if(!key){key=crypto.randomUUID();localStorage.setItem("zune_ads_visitor_key",key);}return key;}catch(_){return crypto.randomUUID();}}
+function recordSearchAdEvent(campaignId,eventType){if(!campaignId)return;supabase.from("ad_events").insert({campaign_id:campaignId,event_type:eventType,event_key:crypto.randomUUID(),visitor_key:adVisitorKey(),placement:"search",metadata:{source:"marketplace_search"}}).then(({error})=>{if(error)console.warn("Search ad event:",error.message);});}
+function renderSponsoredStoreCard(item){const store=item.store||{};return '<article class="zs-sponsored-store-card" data-search-ad="'+esc(item.campaign.id)+'"><span class="zs-sponsored-tag">Sponsored Store</span><button type="button" class="zs-sponsored-store-open" data-open-store="'+esc(store.owner_id)+'">'+(store.logo_url?'<img src="'+esc(store.logo_url)+'" alt="" loading="lazy">':'<span class="zs-sponsored-store-logo">Ⓩ</span>')+'<span><strong>'+esc(store.store_name||"ZUNE Store")+'</strong><small>'+esc([store.category,store.region,store.district].filter(Boolean).join(" · ")||"Duka lililodhaminiwa")+'</small></span><b>Tembelea duka</b></button></article>';}
+function renderSearchSponsored(){const items=state.sponsoredProducts||[];if(!items.length)return "";return '<section class="zs-sponsored-search"><div class="zs-sponsored-heading"><span>Sponsored</span><strong>Bidhaa zilizodhaminiwa</strong></div><div class="zs-sponsored-grid">'+items.map(item=>'<article class="zs-sponsored-search-card" data-search-ad="'+esc(item.campaign.id)+'"><span class="zs-sponsored-tag">Sponsored</span>'+productCard(item.product)+'</article>').join("")+'</div></section>';}
+async function loadSearchSponsored(){state.sponsoredProducts=[];state.sponsoredStores=[];const query=state.query.trim();if(query.length<2)return;try{const now=new Date().toISOString();const {data:campaigns,error}=await supabase.from("ad_campaigns").select("id,store_id,seller_id,product_id,campaign_type,placement,starts_at,ends_at").eq("status","approved").eq("placement","search").order("created_at",{ascending:false}).limit(60);if(error)throw error;const live=(campaigns||[]).filter(c=>(!c.starts_at||c.starts_at<=now)&&(!c.ends_at||c.ends_at>now));const pc=live.filter(c=>["sponsored_product","combo"].includes(c.campaign_type)&&c.product_id);const ids=[...new Set(pc.map(c=>c.product_id))];if(ids.length){const {data:products,error:pe}=await supabase.from("products").select("*").in("id",ids).eq("moderation_status","approved").is("removed_at",null);if(pe)throw pe;const byId=new Map((products||[]).map(p=>[String(p.id),p]));state.sponsoredProducts=pc.filter(c=>byId.has(String(c.product_id))).map(c=>({campaign:c,product:byId.get(String(c.product_id))})).filter(x=>rankScore(x.product,query)>0).slice(0,4);}const sc=live.filter(c=>c.campaign_type==="sponsored_store"&&c.store_id);const storeIds=[...new Set(sc.map(c=>c.store_id))];if(storeIds.length){const {data:stores,error:se}=await supabase.from("stores").select("id,owner_id,store_name,logo_url,verification_status,category,region,district,is_active").in("id",storeIds).eq("is_active",true);if(se)throw se;const byId=new Map((stores||[]).map(x=>[String(x.id),x]));state.sponsoredStores=sc.filter(c=>byId.has(String(c.store_id))).map(c=>({campaign:c,store:byId.get(String(c.store_id))})).filter(x=>normalize([x.store.store_name,x.store.category,x.store.region,x.store.district].join(" ")).includes(normalize(query))).slice(0,3);}}catch(error){console.warn("ZUNE Search sponsored ads unavailable:",error);}}
+function bindSearchAdClicks(){$("#zs-results").querySelectorAll("[data-search-ad]").forEach(card=>{if(card.dataset.adClickBound)return;card.dataset.adClickBound="1";const id=card.dataset.searchAd;if("IntersectionObserver" in window&&!state.sponsoredCampaignIds.has(id)){const observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting)){state.sponsoredCampaignIds.add(id);recordSearchAdEvent(id,"impression");observer.disconnect();}},{threshold:.5});observer.observe(card);}else if(!("IntersectionObserver" in window)&&!state.sponsoredCampaignIds.has(id)){state.sponsoredCampaignIds.add(id);recordSearchAdEvent(id,"impression");}card.querySelector("[data-quick]")?.addEventListener("click",()=>recordSearchAdEvent(id,"click"),{once:true});card.querySelector("[data-open-store]")?.addEventListener("click",()=>recordSearchAdEvent(id,"store_visit"),{once:true});});}
+(function(){if(document.getElementById("zune-sponsored-search-styles"))return;const style=document.createElement("style");style.id="zune-sponsored-search-styles";style.textContent=".zs-sponsored-search{grid-column:1/-1;margin:4px 0 16px;padding:13px;border:1px solid #eadfcf;border-radius:18px;background:linear-gradient(135deg,#fffaf1,#fff)}.zs-sponsored-heading{display:grid;gap:3px;margin-bottom:10px}.zs-sponsored-heading span,.zs-sponsored-tag{width:max-content;padding:4px 8px;border-radius:999px;background:#fff0d9;color:#92530b;font-size:9px;font-weight:900}.zs-sponsored-heading strong{font-size:14px}.zs-sponsored-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.zs-sponsored-search-card{min-width:0}.zs-sponsored-search-card .zs-product-card{height:calc(100% - 22px)}.zs-sponsored-store-card{grid-column:1/-1;padding:10px;border:1px solid #eadfcf;border-radius:15px;background:#fff}.zs-sponsored-store-open{width:100%;display:flex;align-items:center;gap:10px;padding:4px;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}.zs-sponsored-store-open img,.zs-sponsored-store-logo{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:14px;background:#edf5ef;display:grid;place-items:center;font-weight:900;color:#087a55}.zs-sponsored-store-open>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}.zs-sponsored-store-open strong{font-size:12px}.zs-sponsored-store-open small{font-size:10px;color:#718079}.zs-sponsored-store-open>b{font-size:10px;color:#087a55;white-space:nowrap}@media(max-width:360px){.zs-sponsored-grid{grid-template-columns:1fr}}";document.head.append(style);})();
 async function applyQuery(q,surface="marketplace"){
  const startedAt=performance.now();
  state.query=String(q||"").trim();$("#zs-query").value=state.query;state.tab="all";state.sort="relevance";state.filters={};state.visibleCount=30;state.remoteMatches=[];state.remoteQuery="";state.remoteStores=[];state.remoteStoreQuery="";state.requestId=(state.requestId||0)+1;const requestId=state.requestId;$("#zs-tabs").hidden=false;
@@ -334,8 +343,10 @@ async function applyQuery(q,surface="marketplace"){
    state.remoteStores=storeSearch.data;state.remoteStoreQuery=state.query;
    const byOwner=new Map(state.stores.map(x=>[String(x.owner_id),x]));storeSearch.data.forEach(x=>byOwner.set(String(x.owner_id),x));state.stores=[...byOwner.values()];
   }
+  await loadSearchSponsored();
   render();
-  const productCount=state.remoteQuery===state.query?applyFilters(getMatches(state.query)).length:applyFilters(getMatches(state.query)).length;
+  bindSearchAdClicks();
+  const productCount=applyFilters(getMatches(state.query)).length;
   const storeCount=storeSearch.error||!(storeSearch.data||[]).length?filteredStores().length:storeSearch.data.length;
   const categoryCount=filteredCategories().length;
   const brandCount=filteredBrands().length;
