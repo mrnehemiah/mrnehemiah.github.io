@@ -1,6 +1,6 @@
 // ZUNE Marketplace-wide appearance and typography preferences.
 import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
-import { loadAccountPreferences } from "./account-preferences.js?v=20261212-preferences-v2";
+import { loadAccountPreferences } from "./account-preferences.js?v=20261212-preferences-v3";
 const FONT_STACKS = {
   inter:'"Inter",sans-serif', 'dm-sans':'"DM Sans",sans-serif', poppins:'"Poppins",sans-serif',
   roboto:'"Roboto",sans-serif', montserrat:'"Montserrat",sans-serif', nunito:'"Nunito",sans-serif',
@@ -36,7 +36,7 @@ function applyZunePreferences(){
 function ensureFontStyles(){
   if(!document.getElementById("zune-preferences-font-css")){
     const link=document.createElement("link");link.id="zune-preferences-font-css";link.rel="stylesheet";
-    link.href="./marketplace-font-preferences.css?v=20261212-preferences-v2";document.head.appendChild(link);
+    link.href="./marketplace-font-preferences.css?v=20261212-preferences-v3";document.head.appendChild(link);
   }
 }
 
