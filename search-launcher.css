@@ -39,3 +39,68 @@
  #app .z-search-tool-dock .z-search-tool .z-tool-label{font-size:9px!important}
 }
 @media(prefers-reduced-motion:reduce){#app .z-search-tool-dock .z-search-tool{transition:none!important}}
+
+
+/* Mobile repair: compact, balanced tools; never let the launcher cover Home content. */
+#app .z-home-redesign-v3 .z-global-search-row{
+  display:block!important;position:relative!important;z-index:4!important;
+  width:100%!important;margin:12px auto 0!important;
+}
+#app .z-home-redesign-v3 .z-search-premium{
+  display:block!important;position:relative!important;width:100%!important;
+  margin:0!important;padding:0!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#app .z-home-redesign-v3 .z-search-premium-box{
+  width:100%!important;min-height:58px!important;height:58px!important;
+  border-radius:999px!important;padding:6px 16px!important;gap:10px!important;
+  background:rgba(247,251,248,.88)!important;
+  border:1px solid rgba(206,226,214,.95)!important;
+  box-shadow:0 7px 18px rgba(12,72,45,.07),inset 0 1px #fff!important;
+}
+#app .z-home-redesign-v3 .z-search-premium-box input{
+  height:42px!important;font-size:15px!important;line-height:1.2!important;
+}
+#app .z-search-tool-dock{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-rows:54px!important;gap:7px!important;width:100%!important;
+  margin:8px 0 0!important;padding:0 1px!important;
+}
+#app .z-search-tool-dock .z-search-tool{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:7px!important;width:100%!important;
+  height:54px!important;min-height:54px!important;max-height:54px!important;
+  padding:6px 7px!important;flex:none!important;overflow:hidden!important;
+  border:1px solid #dcebe2!important;border-radius:15px!important;
+  background:linear-gradient(145deg,#fff,#f0f7f2)!important;
+  color:#087a55!important;box-shadow:0 4px 11px rgba(8,75,48,.06),inset 0 1px #fff!important;
+  font-size:17px!important;
+}
+#app .z-search-tool-dock .z-search-tool svg{
+  display:block!important;flex:0 0 19px!important;width:19px!important;height:19px!important;
+  color:#087a55!important;stroke:#087a55!important;
+}
+#app .z-search-tool-dock .z-search-tool .z-tool-label{
+  display:block!important;flex:0 1 auto!important;max-width:calc(100% - 24px)!important;
+  overflow:visible!important;text-overflow:clip!important;white-space:normal!important;
+  font-size:10px!important;line-height:1.15!important;font-weight:800!important;
+  text-align:left!important;color:#286247!important;
+}
+#app .z-home-redesign-v3 .z-search-premium .z-search-hint{
+  display:block!important;margin:8px 7px 0!important;padding:0!important;
+  font-size:11px!important;line-height:1.35!important;color:#75877c!important;
+}
+#app .z-home-redesign-v3 .z-home-content{
+  position:relative!important;z-index:1!important;padding-top:12px!important;
+}
+#app .z-home-redesign-v3 .z-home-carousel{position:relative!important;z-index:1!important}
+@media(min-width:650px){
+ #app .z-search-tool-dock{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:56px!important}
+ #app .z-search-tool-dock .z-search-tool{height:56px!important;min-height:56px!important;max-height:56px!important}
+}
+@media(max-width:380px){
+ #app .z-search-tool-dock{gap:6px!important;grid-auto-rows:50px!important}
+ #app .z-search-tool-dock .z-search-tool{height:50px!important;min-height:50px!important;max-height:50px!important;padding:5px 4px!important;gap:4px!important;border-radius:13px!important}
+ #app .z-search-tool-dock .z-search-tool .z-tool-label{font-size:9px!important}
+ #app .z-home-redesign-v3 .z-search-premium-box input{font-size:13px!important}
+}
