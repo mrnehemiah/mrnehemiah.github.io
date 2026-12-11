@@ -299,7 +299,7 @@ async function applyQuery(q){
   render();
  }catch(error){console.warn("ZUNE indexed search fallback:",error);}
 }
-async async function loadCatalog(){
+async function loadCatalog(){
  $("#zs-results").innerHTML='<div class="zs-loading">Inapakia bidhaa...</div>';
  try{
   const [products,stores,categories,reviews,user]=await Promise.all([
