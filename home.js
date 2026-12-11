@@ -2560,6 +2560,7 @@ function updateProductArea() {
   const best=rankingSource.filter(p=>Number(p.sold_count??p.sales_count??p.total_sold??p.orders_count??0)>0)
     .sort((a,b)=>Number(b.sold_count??b.sales_count??b.total_sold??b.orders_count??0)-Number(a.sold_count??a.sales_count??a.total_sold??a.orders_count??0)).slice(0,8);
   renderInto("z-best-sellers-products",best.length?best:rankHomeProducts(rankingSource,"trending"));
+  renderInto("z-popular-products",rankHomeProducts(rankingSource,"trending"));
   renderInto("z-trending-products",rankHomeProducts(rankingSource,"trending"));
   const rated=rankingSource.filter(p=>Number(p.average_rating??p.rating??p.review_average??0)>0)
     .sort((a,b)=>Number(b.average_rating??b.rating??b.review_average??0)-Number(a.average_rating??a.rating??a.review_average??0)).slice(0,8);
@@ -3040,6 +3041,7 @@ function renderHomePage() {
         section('z-new-arrivals-section',sw?'VILIVYOINGIA HIVI PUNDE':'JUST LANDED',sw?'Bidhaa mpya':'New arrivals','<div id="z-new-arrivals" class="z-product-row">' + skeleton(3) + '</div>',viewAll),
         section('z-smart-recommended-section',sw?'IMECHAGULIWA KWA AJILI YAKO':'PICKED FOR YOU',sw?'Imependekezwa kwako':'Recommended for you','<div id="z-smart-recommended-products" class="z-product-row">' + skeleton(3) + '</div>',viewAll),
         section('z-best-sellers-section',sw?'ZINAZOUZWA ZAIDI':'CUSTOMER FAVOURITES',sw?'Bidhaa zinazouzwa zaidi':'Best sellers','<div id="z-best-sellers-products" class="z-product-row">' + skeleton(3) + '</div>',viewAll),
+        section('z-popular-products-section',sw?'VINAVYOPENDELEWA':'POPULAR PICKS',sw?'Bidhaa maarufu':'Popular products','<div id="z-popular-products" class="z-product-row">' + skeleton(3) + '</div>',viewAll),
         section('z-trending-products-section',sw?'ZINAZOVUMA':'TRENDING NOW',sw?'Bidhaa zinazovuma':'Trending products','<div id="z-trending-products" class="z-product-row">' + skeleton(3) + '</div>',viewAll),
         section('z-top-rated-products-section',sw?'ZILIZOKADIRIWA VIZURI':'TOP CUSTOMER RATINGS',sw?'Bidhaa zilizokadiriwa vizuri':'Top rated products','<div id="z-top-rated-products" class="z-product-row">' + skeleton(3) + '</div>',viewAll),
         '<section id="z-recently-viewed-section" class="z-global-section" hidden><div class="z-section-heading"><div><span class="z-global-section-kicker">' + (sw?'ENDELEA ULIPOISHIA':'PICK UP WHERE YOU LEFT OFF') + '</span><h2>' + (sw?'Ulizotazama hivi karibuni':'Recently viewed') + '</h2></div></div><div id="z-recently-viewed-products" class="z-product-row"></div></section>',
