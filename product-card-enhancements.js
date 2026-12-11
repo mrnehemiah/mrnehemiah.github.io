@@ -1,4 +1,5 @@
 import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
+import { readCart, writeCart } from "./cart.js";
 
 const DEFAULTS = {
   enabled:true, showWishlist:true, showQuickView:true, showAddToCart:true, showBuyNow:true,
@@ -72,8 +73,47 @@ async function compare(id){
 function actionButton(action,label,id,extra=""){
   const b=document.createElement("button");b.type="button";b.className="zpc-action";b.dataset.zpcAction=action;b.dataset.productId=id;b.textContent=label;b.setAttribute("aria-label",label);if(extra)b.classList.add(extra);return b;
 }
+async function addToCartDirect(id,button){
+  const user=await signedUser();
+  const product=await getProduct(id);
+  const variantId=button.closest(".z-product-card")?.dataset.zpcVariantId||null;
+  const variantStock=button.closest(".z-product-card")?.dataset.zpcVariantStock;
+  const stock=variantStock!==""&&variantStock!=null?Number(variantStock):Number(product.stock_quantity);
+  if(Number.isFinite(stock)&&stock<=0)throw new Error(t("Bidhaa imeisha kwa sasa.","This product is out of stock."));
+  const cart=readCart(user.id);
+  const key=String(id)+"::"+String(variantId||"");
+  const existing=cart.find(item=>String(item.productId)+"::"+String(item.variantId||"")===key);
+  const nextQuantity=(Number(existing?.quantity)||0)+1;
+  if(Number.isFinite(stock)&&nextQuantity>stock)throw new Error(t("Idadi imezidi stock iliyopo.","Quantity exceeds available stock."));
+  const next=existing
+    ?cart.map(item=>String(item.productId)+"::"+String(item.variantId||"")===key?{...item,quantity:nextQuantity}:item)
+    :[...cart,{productId:id,variantId,quantity:1}];
+  writeCart(next,user.id);
+  say(t("Bidhaa imeongezwa kwenye kikapu.","Product added to cart."));
+  void logEvent(id,"add_to_cart");
+}
+function enhanceCardThumbnails(card){
+  const gallery=card.querySelector(".z-product-gallery");
+  if(!gallery||card.querySelector(".zpc-card-thumbnails"))return;
+  const images=[...gallery.querySelectorAll(".z-product-image")].filter(img=>img.getAttribute("src")||img.getAttribute("data-src"));
+  if(images.length<2)return;
+  const strip=document.createElement("div");strip.className="zpc-card-thumbnails";strip.setAttribute("aria-label",t("Picha za bidhaa","Product images"));
+  images.slice(0,4).forEach((img,index)=>{
+    const thumb=document.createElement("button");thumb.type="button";thumb.className="zpc-card-thumb"+(index===0?" is-active":"");
+    thumb.dataset.thumbIndex=String(index);thumb.setAttribute("aria-label",t("Onyesha picha "+(index+1),"Show image "+(index+1)));
+    const image=document.createElement("img");image.src=img.currentSrc||img.src||img.dataset.src;image.alt="";image.loading="lazy";thumb.append(image);
+    thumb.addEventListener("click",event=>{
+      event.preventDefault();event.stopPropagation();
+      gallery.scrollTo({left:index*gallery.clientWidth,behavior:config.animations===false?"auto":"smooth"});
+      strip.querySelectorAll(".zpc-card-thumb").forEach(node=>node.classList.toggle("is-active",node===thumb));
+    });
+    strip.append(thumb);
+  });
+  card.querySelector(".z-product-media,.zpc-card-media,.zpc-reference-media")?.append(strip);
+}
 async function decorate(card){
   const id=card.dataset.openProduct;if(!id)return;
+  enhanceCardThumbnails(card);
   const visible=(selector,show)=>card.querySelectorAll(selector).forEach(node=>{node.hidden=!show;});
   visible(".z-product-media",config.showProductImage!==false);
   visible(".z-product-name,.zpc-reference-title",config.showProductName!==false);
@@ -161,7 +201,7 @@ async function decorate(card){
   if(out){
     if(config.showBackInStock!==false)host.append(actionButton("showBackInStock",t("Nijulishe","Notify me"),id));
   }else if(config.showAddToCart!==false){
-    host.append(actionButton("showAddToCart",t("Weka kikapuni","Add to cart"),id));
+    host.append(actionButton("showAddToCart","🛒",id,"zpc-cart-icon"));
   }
   card.append(host);
 }
@@ -172,11 +212,18 @@ document.addEventListener("click",async event=>{
   if(event.target.closest(".zpc-more>summary")){event.stopPropagation();return;}
   const button=event.target.closest("[data-zpc-action]");if(!button)return;
   event.preventDefault();event.stopPropagation();const id=button.dataset.productId;const action=button.dataset.zpcAction;
-  if(action==="showQuickView"||action==="showAddToCart"||action==="showBuyNow"){
+  if(action==="showAddToCart"){
+    button.disabled=true;
+    try{await addToCartDirect(id,button);}
+    catch(error){console.warn("ZUNE direct add to cart:",error);say(error.message||t("Imeshindikana kuongeza bidhaa.","Could not add product."));}
+    finally{button.disabled=false;}
+    return;
+  }
+  if(action==="showQuickView"||action==="showBuyNow"){
     const card=button.closest(".z-product-card");const chosenVariant=card?.dataset.zpcVariantId||"";const chosenQty=Math.max(1,Number(card?.dataset.zpcQuantity)||1);card?.click();
     if(action!=="showQuickView")setTimeout(async()=>{
       const modal=$("#z-product-detail-overlay");
-      const target=action==="showAddToCart"?$(".z-detail-add",modal):$(".z-detail-buy-now",modal);
+      const target=$(".z-detail-buy-now",modal);
       const variants=$("#z-detail-variants",modal);
       try{
         const variantSelect=$("#z-detail-variant-select",modal);
@@ -189,7 +236,7 @@ document.addEventListener("click",async event=>{
         else target?.scrollIntoView({behavior:"smooth",block:"center"});
       }catch(_){(variants||target)?.scrollIntoView({behavior:"smooth",block:"center"});}
     },500);
-    void logEvent(id,action==="showBuyNow"?"buy_now_intent":action==="showAddToCart"?"add_to_cart_intent":"quick_view");return;
+    void logEvent(id,action==="showBuyNow"?"buy_now_intent":"quick_view");return;
   }
   button.disabled=true;
   try{
