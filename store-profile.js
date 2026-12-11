@@ -46,12 +46,16 @@ async function loadStore() {
     }
     document.title = (store.store_name || t("Duka","Store")) + " | ZUNE Marketplace";
     const owner = store.owner_id;
-    const [productsResult, profileResult] = await Promise.all([
+    const [productsResult, profileResult, followStatsResult, authResult] = await Promise.all([
       supabase.from("products").select("*").eq("vendor_id", owner).order("created_at", { ascending: false }).limit(48),
-      supabase.from("profiles").select("id,is_verified").eq("id", owner).maybeSingle()
+      supabase.from("profiles").select("id,is_verified").eq("id", owner).maybeSingle(),
+      supabase.rpc("zune_store_follow_stats", { p_store_id: store.id }),
+      supabase.auth.getUser()
     ]);
     if (productsResult.error) console.warn("Store products unavailable:", productsResult.error.message);
     const products = productsResult.data || [];
+    const followStats = followStatsResult.data?.[0] || { followers_count: 0, is_following: false };
+    const currentUser = authResult.data?.user || null;
     const verified = String(store.verification_status || "").toLowerCase() === "verified";
     const logoUrl = safeWebUrl(store.logo_url);
     const coverUrl = safeWebUrl(store.cover_image_url);
@@ -83,6 +87,34 @@ async function loadStore() {
       <section class="store-products-head"><div><span class="store-panel-label">${t("CHAGUO LA DUKA","STORE COLLECTION")}</span><h2>${t("Bidhaa za duka","Store products")}</h2></div><span class="store-product-count">${products.length} ${t("bidhaa","products")}</span></section>
       ${products.length ? '<section class="store-product-grid">'+products.map(p=>'<article class="store-product"><a class="store-product-link" href="./index.html?product_id='+encodeURIComponent(String(p.id))+'" aria-label="'+escapeHtml(t("Tazama bidhaa: ","View product: ")+(p.title||"Product"))+'"><div class="store-product-media">'+productImage(p)+'</div><div class="store-product-info"><h3 class="store-product-title">'+escapeHtml(p.title || t("Bidhaa","Product"))+'</h3><div class="store-product-price">'+money(p.price || p.original_price || 0)+'</div><span class="store-product-cta">'+t("Tazama bidhaa","View product")+' →</span></div></a></article>').join("")+'</section>' : '<section class="store-panel store-state"><strong>'+t("Bado hakuna bidhaa","No products yet")+'</strong>'+t("Duka hili bado halijaweka bidhaa zinazopatikana.","This store has not listed any products yet.")+'</section>'}
     `;
+    const actions = root.querySelector(".store-actions");
+    if (actions) {
+      const follow = document.createElement("button");
+      follow.type = "button"; follow.className = "store-action store-follow-button";
+      follow.setAttribute("aria-pressed", String(!!followStats.is_following));
+      follow.textContent = followStats.is_following ? t("Unafuatilia", "Following") : t("Fuata duka", "Follow store");
+      const count = document.createElement("span"); count.className = "store-follow-count"; count.dataset.followCount = "true";
+      count.textContent = Number(followStats.followers_count || 0) + " " + t("Wafuasi", "Followers");
+      actions.prepend(follow);
+      root.querySelector(".store-meta")?.append(count);
+      follow.addEventListener("click", async () => {
+        if (!currentUser) { alert(t("Ingia kwanza ili kufuatilia duka.", "Sign in to follow this store.")); return; }
+        follow.disabled = true;
+        try {
+          const result = follow.getAttribute("aria-pressed") === "true"
+            ? await supabase.from("zune_store_follows").delete().eq("store_id", store.id).eq("follower_id", currentUser.id)
+            : await supabase.from("zune_store_follows").insert({ store_id: store.id, follower_id: currentUser.id });
+          if (result.error) throw result.error;
+          const refreshed = await supabase.rpc("zune_store_follow_stats", { p_store_id: store.id });
+          if (refreshed.error) throw refreshed.error;
+          const stats = refreshed.data?.[0] || { followers_count: 0, is_following: false };
+          follow.setAttribute("aria-pressed", String(!!stats.is_following));
+          follow.textContent = stats.is_following ? t("Unafuatilia", "Following") : t("Fuata duka", "Follow store");
+          count.textContent = Number(stats.followers_count || 0) + " " + t("Wafuasi", "Followers");
+        } catch (error) { console.error("Store follow:", error); alert(t("Imeshindikana kufuatilia duka. Jaribu tena.", "Could not update store follow. Please try again.")); }
+        finally { follow.disabled = false; }
+      });
+    }
     if (profileResult.error) console.info("Store public profile verification is optional.");
   } catch (error) {
     console.error("ZUNE Store Profile:", error);
