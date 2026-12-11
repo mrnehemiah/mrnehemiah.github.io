@@ -5,7 +5,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const path=location.pathname.toLowerCase();
 const mode=path.endsWith("profile-field-edit.html")?"field":path.endsWith("profile-edit.html")?"list":"info";
 const field=new URLSearchParams(location.search).get("field")||"";
-let user=null,profile={},status={},avatarUrl="",pendingOtp=false,saving=false;
+let user=null,profile={},status={},avatarUrl="",pendingOtp=false,saving=false,pendingCurrentEmail="",oldEmailOtpVerified=false;
 const fields={
  full_name:{sw:"Jina Kamili",kind:"approval",value:()=>profile.full_name||"",hint:"Mabadiliko ya jina yanahitaji sababu na idhini ya Admin."},
  date_of_birth:{sw:"Tarehe ya Kuzaliwa",kind:"approval",value:()=>profile.date_of_birth||"",hint:"Mabadiliko ya tarehe ya kuzaliwa yanahitaji mapitio ya Admin."},
@@ -56,7 +56,10 @@ function renderField(){
   const input=field==="full_name"?'<label class="field field-wide">Jina jipya<input name="new_value" maxlength="100" minlength="2" required value="'+esc(current)+'" autocomplete="name"></label>':field==="date_of_birth"?'<label class="field field-wide">Tarehe mpya<input name="new_value" type="date" required max="'+today()+'" value="'+esc(current)+'"></label>':'<label class="field field-wide">Chagua jinsia<select name="new_value" required><option value="">Chagua</option><option value="male" '+(current==="male"?"selected":"")+'>Mwanaume</option><option value="female" '+(current==="female"?"selected":"")+'>Mwanamke</option><option value="other" '+(current==="other"?"selected":"")+'>Nyingine</option><option value="prefer_not_to_say" '+(current==="prefer_not_to_say"?"selected":"")+'>Sitaki kusema</option></select></label>';
   form='<form id="field-form" class="personal-form"><div class="details-heading field-wide">TAARIFA MPYA</div>'+input+'<label class="field field-wide">Sababu ya mabadiliko<textarea name="reason" minlength="15" maxlength="1000" required placeholder="Eleza kwa nini unahitaji kubadilisha taarifa hii (angalau herufi 15)."></textarea><small>Admin atakagua sababu kabla ya kuidhinisha ombi.</small></label><div class="form-actions field-wide"><button class="save-button" type="submit" id="field-submit">Tuma Ombi kwa Admin</button><a class="cancel-button" href="./profile-edit.html">Ghairi</a></div></form>';
  }else if(f.kind==="otp"){
-  form='<form id="field-form" class="personal-form"><label class="field field-wide">'+f.sw+' mpya<input name="new_value" required '+(field==="email"?'type="email" autocomplete="email"':'type="tel" autocomplete="tel" placeholder="+255..."')+' value="'+esc(current)+'"></label><div class="field-wide otp-panel" id="otp-panel" hidden><label class="field">OTP ya uthibitisho<input name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Ingiza OTP"></label></div><div class="form-actions field-wide"><button class="save-button" id="field-submit" type="submit">Tuma OTP</button><a class="cancel-button" href="./profile-edit.html">Ghairi</a></div></form>';
+  const otpFields=field==="email"
+   ? '<label class="field">OTP ya barua pepe ya sasa <small>(ikiwa imeombwa na ZUNE)</small><input name="otp_current" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="OTP ya email ya sasa"></label><label class="field">OTP ya barua pepe mpya<input name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="OTP ya email mpya" required></label>'
+   : '<label class="field">OTP ya uthibitisho<input name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Ingiza OTP" required></label>';
+  form='<form id="field-form" class="personal-form"><label class="field field-wide">'+f.sw+' mpya<input name="new_value" required '+(field==="email"?'type="email" autocomplete="email"':'type="tel" autocomplete="tel" placeholder="+255..."')+' value="'+esc(current)+'"></label><div class="field-wide otp-panel" id="otp-panel" hidden>'+otpFields+'</div><div class="form-actions field-wide"><button class="save-button" id="field-submit" type="submit">Tuma OTP</button><a class="cancel-button" href="./profile-edit.html">Ghairi</a></div></form>';
  }else{
   form='<form id="field-form" class="personal-form"><label class="field field-wide">Chagua picha mpya<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG au WebP · hadi 5MB. Mabadiliko yanafungwa kwa siku 60.</small></label><div class="form-actions field-wide"><button class="save-button" id="field-submit" type="submit">Hifadhi Picha</button><a class="cancel-button" href="./profile-edit.html">Ghairi</a></div></form>';
  }
@@ -82,13 +85,21 @@ async function submitField(event){
     if(field==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized))throw new Error("Weka barua pepe sahihi.");
     const payload=field==="email"?{email:normalized}:{phone:normalized};
     const {error}=await supabase.auth.updateUser(payload);if(error)throw error;
-    pendingOtp=true;$("#otp-panel").hidden=false;$("#field-form [name=new_value]").disabled=true;
-    btn.disabled=false;btn.textContent="Thibitisha OTP";showMessage("OTP imetumwa. Ingiza msimbo uliotumwa kwenye "+(field==="email"?"barua pepe mpya.":"namba mpya.")+" Kama hujauona, angalia Spam/Junk.");return;
+    pendingOtp=true;pendingCurrentEmail=user.email||"";oldEmailOtpVerified=false;$("#otp-panel").hidden=false;$("#field-form [name=new_value]").disabled=true;
+    btn.disabled=false;btn.textContent="Thibitisha OTP";showMessage(field==="email"?"OTP imetumwa. Ingiza code ya email mpya; ikiwa umepokea code pia kwenye email yako ya sasa, ijaze kwenye sehemu yake.":"OTP imetumwa kwenye namba mpya. Angalia SMS zako.");return;
    }
    const token=String(data.get("otp")||"").trim();if(!token)throw new Error("Weka OTP uliyopokea.");
    const raw=$("#field-form [name=new_value]").value;const value=field==="email"?raw.trim().toLowerCase():raw.replace(/[\s()-]/g,"").replace(/^0(?=\d{9}$)/,"+255").replace(/^255(?=\d{9}$)/,"+255");
-   const verify=field==="email"?{email:value,token,type:"email_change"}:{phone:value,token,type:"phone_change"};
-   const {error:verifyError}=await supabase.auth.verifyOtp(verify);if(verifyError)throw verifyError;
+   if(field==="email"){
+    const currentToken=String(data.get("otp_current")||"").trim();
+    if(currentToken&&!oldEmailOtpVerified){
+     const {error:oldError}=await supabase.auth.verifyOtp({email:pendingCurrentEmail,token:currentToken,type:"email_change"});
+     if(oldError)throw oldError;oldEmailOtpVerified=true;
+    }
+    const {error:newError}=await supabase.auth.verifyOtp({email:value,token,type:"email_change"});if(newError)throw newError;
+   }else{
+    const {error:verifyError}=await supabase.auth.verifyOtp({phone:value,token,type:"phone_change"});if(verifyError)throw verifyError;
+   }
    const {error:syncError}=await supabase.rpc("zune_sync_verified_contact_change",{p_field:field,p_value:value});if(syncError)throw syncError;
    location.replace("./profile.html?contact=verified");return;
   }
