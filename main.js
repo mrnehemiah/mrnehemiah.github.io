@@ -481,7 +481,7 @@ document.head.appendChild(extraStyles);
 
 function logo() {
   return `
-    <div class="zune-logo" id="zuneLogo">
+    <div class="zune-logo" >
       <span class="z-letter">Ⓩ</span>
       <span class="u-letter">Ⓤ</span>
       <span class="n-letter">Ⓝ</span>
@@ -490,29 +490,8 @@ function logo() {
   `;
 }
 
-/* =========================================
-   WAVE TRANSITION
-========================================= */
-
-function waveTo(callback) {
-  const logoElement = document.getElementById("zuneLogo");
-
-  if (!logoElement) {
-    callback();
-    return;
-  }
-
-  logoElement.classList.remove("wave");
-
-  void logoElement.offsetWidth;
-
-  logoElement.classList.add("wave");
-
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  ).matches;
-
-  setTimeout(callback, reducedMotion ? 50 : 850);
+function transitionTo(callback) {
+  if (typeof callback === "function") callback();
 }
 
 /* =========================================
@@ -565,7 +544,7 @@ function chooseLanguage(language) {
   // Re-run the normal auth router after language selection.
   // Signed-in customers go straight to Marketplace Home; signed-out
   // visitors continue to the Welcome/Login flow.
-  waveTo(() => startApp());
+  transitionTo(() => startApp());
 }
 
 /* =========================================
@@ -622,16 +601,16 @@ function renderWelcome() {
   `;
 
   document.getElementById("loginBtn").onclick = () => {
-    waveTo(renderLogin);
+    transitionTo(renderLogin);
   };
 
   document.getElementById("signupBtn").onclick = () => {
     resetSignup();
-    waveTo(renderSignup);
+    transitionTo(renderSignup);
   };
 
   document.getElementById("changeLanguageBtn").onclick = () => {
-    waveTo(renderLanguage);
+    transitionTo(renderLanguage);
   };
 }
 
@@ -770,11 +749,11 @@ function renderLogin(error = "") {
 
   document.getElementById("goSignup").onclick = () => {
     resetSignup();
-    waveTo(renderSignup);
+    transitionTo(renderSignup);
   };
 
   document.getElementById("backWelcome").onclick = () => {
-    waveTo(renderWelcome);
+    transitionTo(renderWelcome);
   };
 
   document.getElementById("loginForm").onsubmit = handleLogin;
@@ -1235,7 +1214,7 @@ function renderSignup(error = "") {
 
       state.signupStep--;
 
-      waveTo(() => renderSignup());
+      transitionTo(() => renderSignup());
     };
   }
 
@@ -1243,12 +1222,12 @@ function renderSignup(error = "") {
 
   if (cancelButton) {
     cancelButton.onclick = () => {
-      waveTo(renderWelcome);
+      transitionTo(renderWelcome);
     };
   }
 
   document.getElementById("goLogin").onclick = () => {
-    waveTo(renderLogin);
+    transitionTo(renderLogin);
   };
 }
 
@@ -1294,7 +1273,7 @@ async function handleSignup(event) {
 
   if (state.signupSubmitted) {
     state.loginIdentity = state.email;
-    waveTo(renderLogin);
+    transitionTo(renderLogin);
     return;
   }
 
@@ -1394,7 +1373,7 @@ async function handleSignup(event) {
 
   state.signupStep++;
 
-  waveTo(() => renderSignup());
+  transitionTo(() => renderSignup());
 }
 
 /* =========================================
@@ -1470,7 +1449,7 @@ async function handleLogout() {
     state.loginPassword = "";
     state.loginIdentity = "";
 
-    waveTo(renderWelcome);
+    transitionTo(renderWelcome);
 
   } catch (error) {
     console.error("ZUNE logout error:", error);
