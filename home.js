@@ -1838,19 +1838,7 @@ function productImage(product) {
 
 function verifiedAccountBadge(product) {
   if (product.__zuneOwnerProfile?.is_verified !== true) return "";
-  return `<span class="z-verified-account-mark" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="0 0 128 128" aria-hidden="true">
-    <g fill="#1B8F4F">
-      <circle cx="64" cy="64" r="42"/>
-      <circle cx="104" cy="64" r="14"/><circle cx="98.64" cy="84" r="14"/>
-      <circle cx="84" cy="98.64" r="14"/><circle cx="64" cy="104" r="14"/>
-      <circle cx="44" cy="98.64" r="14"/><circle cx="29.36" cy="84" r="14"/>
-      <circle cx="24" cy="64" r="14"/><circle cx="29.36" cy="44" r="14"/>
-      <circle cx="44" cy="29.36" r="14"/><circle cx="64" cy="24" r="14"/>
-      <circle cx="84" cy="29.36" r="14"/><circle cx="98.64" cy="44" r="14"/>
-    </g>
-    <circle cx="64" cy="64" r="34" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
-    <path d="M44 65 L58 79 L85 49" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg></span>`;
+  return `<span class="z-verified-account-mark" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#F28C28"/><path d="m4.3 8.1 2.3 2.2 5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 }
 
 function productCard(product) {
