@@ -329,8 +329,8 @@ async function applyQuery(q,surface="marketplace"){
    const byOwner=new Map(state.stores.map(x=>[String(x.owner_id),x]));storeSearch.data.forEach(x=>byOwner.set(String(x.owner_id),x));state.stores=[...byOwner.values()];
   }
   render();
-  const productCount=productSearch.error?applyFilters(getMatches(state.query)).length:(productSearch.data||[]).length;
-  const storeCount=storeSearch.error?filteredStores().length:(storeSearch.data||[]).length;
+  const productCount=productSearch.error||!(productSearch.data||[]).length?applyFilters(getMatches(state.query)).length:productSearch.data.length;
+  const storeCount=storeSearch.error||!(storeSearch.data||[]).length?filteredStores().length:storeSearch.data.length;
   const categoryCount=filteredCategories().length;
   const brandCount=filteredBrands().length;
   await recordSearchEvent(state.query,surface,productCount+storeCount+categoryCount+brandCount,performance.now()-startedAt);
