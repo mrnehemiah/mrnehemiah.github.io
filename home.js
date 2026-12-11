@@ -1837,7 +1837,7 @@ function productImage(product) {
 // --------------------------------------------
 
 function verifiedAccountBadge(product) {
-  if (product.__zuneOwnerProfile?.is_verified !== true) return "";
+  if (product.__zuneStore?.verification_status !== "verified") return "";
   return `<span class="z-verified-account-mark" role="img" aria-label="Verified Account" title="Verified Account"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#F28C28"/><path d="m4.3 8.1 2.3 2.2 5-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
 }
 
