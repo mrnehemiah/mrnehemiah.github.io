@@ -163,6 +163,12 @@ function addCart(id){
  const row=items.find(x=>String(x.productId)===String(id));if(row)row.quantity=Math.min(99,Number(row.quantity||1)+1);else items.push({productId:String(id),quantity:1});
  localStorage.setItem(key,JSON.stringify(items));toast("Bidhaa imeongezwa kwenye kikapu.");
 }
+function toggleFavorite(id){
+ if(!state.user){toast("Ingia ili kuhifadhi Favorites zako.");return;}
+ const key="zune_favorites:"+state.user.id;let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||"[]");}catch(_){}
+ const value=String(id);const exists=rows.includes(value);rows=exists?rows.filter(x=>x!==value):[value,...rows];
+ localStorage.setItem(key,JSON.stringify(rows));toast(exists?"Imeondolewa kwenye Favorites.":"Imeongezwa kwenye Favorites.");
+}
 function saveLater(id){
  if(!state.user){toast("Ingia ili kuhifadhi bidhaa.");return;}
  const key="zune_saved_for_later:"+state.user.id;let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||"[]");}catch(_){}
@@ -314,6 +320,7 @@ function bindEvents(){
  $("#zs-live-suggestions").addEventListener("click",e=>{const b=e.target.closest("[data-run-query]");if(b)applyQuery(b.dataset.runQuery);});
  $("#zs-results").addEventListener("click",e=>{
   const q=e.target.closest("[data-quick]");if(q){quickView(q.dataset.quick);return;}
+  const fav=e.target.closest("[data-favorite]");if(fav){toggleFavorite(fav.dataset.favorite);return;}
   const c=e.target.closest("[data-compare]");if(c){addCompare(c.dataset.compare);return;}
   const a=e.target.closest("[data-add-cart]");if(a){addCart(a.dataset.addCart);return;}
   const sh=e.target.closest("[data-share]");if(sh){shareProduct(sh.dataset.share);return;}
@@ -325,12 +332,14 @@ function bindEvents(){
   const close=e.target.closest("[data-close-overlay]");if(close){["#zs-filter-overlay","#zs-quick-view","#zs-compare-view","#zs-scanner-view","#zs-ai-view"].forEach(closeOverlay);stopScanner();return;}
   const clear=e.target.closest("[data-clear-filter]");if(clear){delete state.filters[clear.dataset.clearFilter];render();return;}
   const quick=e.target.closest("[data-quick]");if(quick){quickView(quick.dataset.quick);return;}
+  const favorite=e.target.closest("[data-favorite]");if(favorite){toggleFavorite(favorite.dataset.favorite);return;}
   const compare=e.target.closest("[data-compare]");if(compare){addCompare(compare.dataset.compare);return;}
   const add=e.target.closest("[data-add-cart]");if(add){addCart(add.dataset.addCart);return;}
   const share=e.target.closest("[data-share]");if(share){shareProduct(share.dataset.share);return;}
   const save=e.target.closest("[data-save-later]");if(save){saveLater(save.dataset.saveLater);return;}
   const store=e.target.closest("[data-open-store]");if(store){location.href="./store.html?owner="+encodeURIComponent(store.dataset.openStore);return;}
-  if(e.target.id==="zs-clear-compare"){state.compare=[];closeOverlay("#zs-compare-view");}
+  if(e.target.id==="zs-clear-compare"){state.compare=[];closeOverlay("#zs-compare-view");return;}
+  if(e.target.id==="zs-barcode-search"){lookupBarcode($("#zs-barcode-manual")?.value);return;}
  });
  $("#zs-clear-history").addEventListener("click",()=>{localStorage.removeItem(state.historyKey);historyRender();toast("Historia imefutwa kwenye kifaa hiki.");});
  $("#zs-filter-open").addEventListener("click",openFilter);
@@ -353,7 +362,7 @@ function bindEvents(){
  $("#zs-quick-view").addEventListener("click",e=>{if(e.target.id==="zs-quick-view")closeOverlay("#zs-quick-view");});
  $("#zs-compare-view").addEventListener("click",e=>{if(e.target.id==="zs-compare-view")closeOverlay("#zs-compare-view");});
  $("#zs-scanner-view").addEventListener("click",e=>{if(e.target.id==="zs-scanner-view"){closeOverlay("#zs-scanner-view");stopScanner();}});
- $("#zs-barcode-search").addEventListener("click",()=>lookupBarcode($("#zs-barcode-manual")?.value));
+
  $("#zs-ai-view").addEventListener("submit",e=>{if(e.target.id!=="zs-ai-form")return;e.preventDefault();const input=$("#zs-ai-prompt"),q=input.value.trim();if(q){input.value="";askAi(q);}});
  $("#zs-notify").addEventListener("click",()=>{if(!state.user){toast("Ingia kwenye akaunti ili kuweka arifa.");return;}const key="zune_search_alerts:"+state.user.id;let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||"[]");}catch(_){}rows.unshift({query:state.query,created_at:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(rows));toast("Ombi limehifadhiwa kwenye kifaa hiki. Arifa za push zinahitaji kuunganishwa.");});
 }
