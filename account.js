@@ -86,7 +86,7 @@ function renderAccount() {
         <a class="account-quick-action" href="./orders.html"><span>${icon("package")}</span><strong>My Orders</strong></a>
         <a class="account-quick-action" href="./wallet.html"><span>${icon("wallet")}</span><strong>Wallet</strong></a>
         <a class="account-quick-action" href="./index.html?tab=saved"><span>${icon("heart")}</span><strong>Wishlist</strong></a>
-        <a class="account-quick-action" href="./profile.html#addresses"><span>${icon("pin")}</span><strong>Address Book</strong></a>
+        <a class="account-quick-action" href="./profile.html"><span>${icon("pin")}</span><strong>Address Book</strong></a>
         <a class="account-quick-action" href="./account.html?section=reviews"><span>${icon("star")}</span><strong>My Reviews</strong></a>
         <a class="account-quick-action" href="./support.html"><span>${icon("support")}</span><strong>Support</strong></a>
       </div>
@@ -145,7 +145,16 @@ function renderAccount() {
   root.querySelector("#account-logout").addEventListener("click", logout);
   applyTheme();
 }
-function showCoupons(filter) {
+
+function showReviews() {
+  root.innerHTML = '<header class="account-heading"><h1>' + t("My Reviews","My Reviews") + '</h1></header>' +
+    '<section class="account-coupon-view"><div class="account-coupon-head"><button type="button" id="reviews-back">← ' + t("Rudi kwenye Account","Back to Account") + '</button>' + icon("star") + '</div>' +
+    '<h2>' + t("Maoni ya bidhaa","Product reviews") + '</h2><p>' +
+    t("Maoni yako yanahusishwa na bidhaa ulizonunua. Fungua oda iliyokamilika ili kuchagua bidhaa na kuandika tathmini yako.", "Your reviews are linked to products you purchased. Open a completed order to select a product and submit your review.") +
+    '</p><a class="account-edit-profile" href="./orders.html">' + t("Fungua oda zangu","Open My Orders") + ' →</a></section>';
+  root.querySelector("#reviews-back").addEventListener("click", () => { history.replaceState(null,"", "./account.html"); renderAccount(); });
+}
+\nfunction showCoupons(filter) {
   activeCouponFilter = filter;
   const labels = {all:t("Coupons zangu","My Coupons"),available:t("Ofa zilizopo","Available Offers"),used:t("Coupons zilizotumika","Used Coupons"),expired:t("Coupons zilizoisha muda","Expired Coupons")};
   const panel = root.querySelector("#account-coupon-view");
@@ -193,6 +202,7 @@ async function init() {
     if (!avatarError && blob) avatarUrl = URL.createObjectURL(blob);
   }
   renderAccount();
+  if (new URLSearchParams(location.search).get("section") === "reviews") showReviews();
   root.setAttribute("aria-busy","false");
 }
 const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
