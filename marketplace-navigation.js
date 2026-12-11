@@ -4,13 +4,13 @@ const path=location.pathname.split("/").pop()||"index.html";
 const requestedTab=new URLSearchParams(location.search).get("tab")||"home";
 // Reels keeps its agreed independent full-screen experience without bottom navigation.
 if(path==="index.html"&&requestedTab==="reels") document.documentElement.classList.add("zune-reels-navigation-independent");
-let active=path==="account.html"?"account":path==="cart.html"?"cart":path==="index.html"&&["home","categories","stores"].includes(requestedTab)?requestedTab:"home";
+let active=path==="account.html"?"account":path==="cart.html"?"cart":path==="categories.html"?"categories":path==="index.html"&&["home","stores"].includes(requestedTab)?requestedTab:"home";
 if(!(path==="index.html"&&requestedTab==="reels")){
 const en=localStorage.getItem("zune_language")==="en";
 const labels=en?["Home","Categories","Stores","Cart","Account"]:["Nyumbani","Makundi","Maduka","Kikapu","Akaunti"];
 const tabs=[
  ["home","./index.html",'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>'],
- ["categories","./index.html?tab=categories",'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+ ["categories","./categories.html",'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
  ["stores","./index.html?tab=stores",'<path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>'],
  ["cart","./cart.html",'<path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/>'],
  ["account","./account.html",'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>']
@@ -26,7 +26,7 @@ window.addEventListener("zune:navigation-active",event=>{
  active=selected;
  nav.querySelectorAll(".z-nav-item").forEach(link=>{
   const href=link.getAttribute("href")||"";
-  const isActive=selected==="account"?href==="./account.html":selected==="home"?href==="./index.html":selected==="stores"?href==="./index.html?tab=stores":selected==="categories"?href==="./index.html?tab=categories":selected==="saved"?href==="./index.html?tab=saved":false;
+  const isActive=selected==="account"?href==="./account.html":selected==="home"?href==="./index.html":selected==="stores"?href==="./index.html?tab=stores":selected==="categories"?href==="./categories.html":selected==="saved"?href==="./index.html?tab=saved":false;
   link.classList.toggle("active",isActive);
   if(isActive)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
  });
