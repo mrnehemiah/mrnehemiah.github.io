@@ -197,7 +197,7 @@ function formatTime(dateValue) {
 function getNotificationIcon(type) {
   const map = {
     order:"shopping-cart",order_received:"shopping-cart",new_order:"shopping-cart",order_update:"package",seller_new_order:"shopping-cart",payment:"credit-card",
-    refund:"rotate-ccw",wallet:"wallet",wallet_update:"wallet",commission:"coins",
+    refund:"rotate-ccw",wallet:"wallet",wallet_update:"wallet",wallet_transaction:"wallet",commission:"coins",
     message:"message-circle",review:"star",comment:"message-circle",like:"heart",follow:"users",
     reel:"clapperboard",reels:"clapperboard",promotion:"tag",coupon:"tag",offer:"tag",
     seller_application:"store",seller_approved:"badge-check",seller_rejected:"file-warning",
@@ -308,7 +308,7 @@ async function loadNotifications() {
 
 function notificationCategory(notification) {
   const type = String(notification.type || "").toLowerCase();
-  if (/^(order|new_order|payment|refund|commission|wallet|driver_delivery_|delivery_order)/.test(type)) return "orders";
+  if (/^(order|new_order|payment|refund|commission|wallet_transaction|wallet|driver_delivery_|delivery_order)/.test(type)) return "orders";
   if (/^(message|chat|review|comment|like|follow|reel)/.test(type)) return "messages";
   if (/^(seller_application|seller_approved|seller_rejected|store|store_|status_)/.test(type)) return "stores";
   if (/^(promotion|promotions|coupon|offer|campaign|sponsored)/.test(type)) return "promotions";
