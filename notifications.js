@@ -470,22 +470,37 @@ function renderNotifications() {
   const searchType = document.getElementById("z-notification-search-type")?.value || "all";
   const searchDate = document.getElementById("z-notification-search-date")?.value || "all";
   const searchRead = document.getElementById("z-notification-search-read")?.value || "all";
+  let smartSearchText = searchText;
+  let smartCategory = null;
+  let smartDate = null;
+  if (/\b(jana|yesterday)\b/i.test(searchText)) smartDate = "yesterday";
+  else if (/\b(leo|today)\b/i.test(searchText)) smartDate = "today";
+  else if (/\b(wiki hii|this week|siku 7|last 7 days)\b/i.test(searchText)) smartDate = "7";
+  if (/\b(malipo|payment|payments|oda|order|orders)\b/i.test(searchText)) smartCategory = "orders";
+  else if (/\b(ujumbe|message|messages|chat)\b/i.test(searchText)) smartCategory = "messages";
+  else if (/\b(duka|maduka|store|stores|status)\b/i.test(searchText)) smartCategory = "stores";
+  else if (/\b(ofa|offer|offers|coupon|promotions|promo)\b/i.test(searchText)) smartCategory = "promotions";
+  else if (/\b(akaunti|account|security|usalama)\b/i.test(searchText)) smartCategory = "account";
+  smartSearchText = smartSearchText.replace(/\b(malipo|payment|payments|oda|order|orders|ujumbe|message|messages|chat|duka|maduka|store|stores|status|ofa|offer|offers|coupon|promotions|promo|akaunti|account|security|usalama|jana|yesterday|leo|today|wiki|hii|this|week|siku|last|days|yangu|ya|my)\b/gi, " ").replace(/\s+/g, " ").trim();
   const filtered = notifications.filter((notification) => {
     if (!notificationPreferenceEnabled(notification)) return false;
     const category = notificationCategory(notification);
-    if (searchType !== "all" && category !== searchType) return false;
+    const effectiveCategory = searchType !== "all" ? searchType : smartCategory;
+    if (effectiveCategory && category !== effectiveCategory) return false;
     if (searchRead === "unread" && notification.is_read) return false;
     if (searchRead === "read" && !notification.is_read) return false;
-    if (searchDate !== "all") {
+    const effectiveDate = searchDate !== "all" ? searchDate : smartDate;
+    if (effectiveDate) {
       const created = new Date(notification.created_at);
       const age = Date.now() - created.getTime();
-      if (searchDate === "today" && created.toDateString() !== new Date().toDateString()) return false;
-      if (searchDate !== "today" && age > Number(searchDate) * 86400000) return false;
+      if (effectiveDate === "today" && created.toDateString() !== new Date().toDateString()) return false;
+      if (effectiveDate === "yesterday" && created.toDateString() !== new Date(Date.now()-86400000).toDateString()) return false;
+      if (effectiveDate !== "today" && effectiveDate !== "yesterday" && age > Number(effectiveDate) * 86400000) return false;
     }
-    if (searchText) {
+    if (smartSearchText) {
       const dataText = notification.data && typeof notification.data === "object" ? JSON.stringify(notification.data) : "";
       const haystack = [notification.title_sw, notification.title_en, notification.body_sw, notification.body_en, notification.type, notification.action_url, dataText].join(" ").toLowerCase();
-      if (!haystack.includes(searchText)) return false;
+      if (!haystack.includes(smartSearchText)) return false;
     }
     if (currentCategory === "new" && notification.is_read) return false;
     if (currentCategory !== "all" && currentCategory !== "new" && notificationCategory(notification) !== currentCategory) return false;
