@@ -30,7 +30,7 @@ let currentFilter = "all";
 let currentCategory = "all";
 let realtimeChannel = null;
 let currentLanguage = "sw";
-let notificationPreferences = { orders: true, messages: true, promotions: true, account: true };
+let notificationPreferences = { orders: true, messages: true, stores: true, promotions: true, account: true, push: true, sound: true, vibration: true, dnd: false, privatePreview: true, grouping: true, soundProfile: "zune", retention: "7" };
 
 const translations = {
   sw: {
@@ -310,15 +310,25 @@ async function loadNotifications() {
 
 function notificationGroup(notification) {
   const type = String(notification.type || "").toLowerCase();
-  const orderTypes = ["order", "new_order", "order_update", "payment", "refund", "wallet", "wallet_update", "wallet_transaction", "commission"];
-  const messageTypes = ["message", "review", "comment", "like", "follow", "reel", "reels", "reel_like", "reel_comment"];
-  const promotionTypes = ["promotion", "promotions", "coupon", "offer"];
+  const orderTypes = ["order","new_order","order_update","payment","refund","wallet","wallet_update","wallet_transaction","commission"];
+  const messageTypes = ["message","review","comment","like","follow","reel","reels","reel_like","reel_comment"];
+  const storeTypes = ["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"];
+  const promotionTypes = ["promotion","promotions","coupon","offer"];
   if (orderTypes.includes(type)) return "orders";
   if (messageTypes.includes(type)) return "messages";
+  if (storeTypes.includes(type)) return "stores";
   if (promotionTypes.includes(type)) return "promotions";
   return "account";
 }
-function notificationCategory(notification) { const type=String(notification.type||"").toLowerCase(); if(["order","new_order","order_update","payment","refund","commission"].includes(type)) return "orders"; if(["wallet","wallet_update","wallet_transaction"].includes(type)) return "wallet"; if(["message","review","comment","like","follow","reel","reels","reel_like","reel_comment"].includes(type)) return "social"; if(["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"].includes(type)) return "stores"; if(["promotion","promotions","coupon","offer"].includes(type)) return "promotions"; if(["security","login","device_login","new_device_login","password_change","account_security","account"].includes(type)) return "security"; return "updates"; }
+function notificationCategory(notification) {
+  const type = String(notification.type || "").toLowerCase();
+  if (["order","new_order","order_update","payment","refund","commission"].includes(type)) return "orders";
+  if (["wallet","wallet_update","wallet_transaction","security","login","device_login","new_device_login","password_change","account_security","account"].includes(type)) return "account";
+  if (["message","review","comment","like","follow","reel","reels","reel_like","reel_comment"].includes(type)) return "messages";
+  if (["seller_application","seller_approved","seller_rejected","store","store_update","store_verification","store_verification_pending","store_verification_approved","store_verification_rejected"].includes(type)) return "stores";
+  if (["promotion","promotions","coupon","offer"].includes(type)) return "promotions";
+  return "account";
+}
 function notificationPreferenceEnabled(notification) {
   return notificationPreferences[notificationGroup(notification)] !== false;
 }
@@ -339,20 +349,31 @@ async function loadNotificationPreferences() {
       }
     }
   }
-  notificationPreferences = { orders: true, messages: true, promotions: true, account: true, ...(section || {}) };
+  notificationPreferences = { orders: true, messages: true, stores: true, promotions: true, account: true, push: true, sound: true, vibration: true, dnd: false, privatePreview: true, grouping: true, soundProfile: "zune", retention: "7", ...(section || {}) };
   document.querySelectorAll("[data-notification-pref]").forEach(input => {
     input.checked = notificationPreferences[input.dataset.notificationPref] !== false;
   });
+  document.querySelectorAll("[data-notification-setting]").forEach(input => {
+    input.checked = notificationPreferences[input.dataset.notificationSetting] !== false;
+  });
+  const soundSelect = document.getElementById("z-notification-sound");
+  const retentionSelect = document.getElementById("z-notification-retention");
+  if (soundSelect) soundSelect.value = notificationPreferences.soundProfile || "zune";
+  if (retentionSelect) retentionSelect.value = String(notificationPreferences.retention || "7");
 }
 async function saveNotificationPreferences() {
   const button = document.getElementById("notification-preferences-save");
   const status = document.getElementById("notification-preferences-status");
   const next = Object.fromEntries([...document.querySelectorAll("[data-notification-pref]")].map(input => [input.dataset.notificationPref, input.checked]));
+  document.querySelectorAll("[data-notification-setting]").forEach(input => { next[input.dataset.notificationSetting] = input.checked; });
+  next.soundProfile = document.getElementById("z-notification-sound")?.value || "zune";
+  next.retention = document.getElementById("z-notification-retention")?.value || "7";
   if (button) button.disabled = true;
   if (status) status.textContent = currentLanguage === "sw" ? "Inahifadhi..." : "Saving...";
   try {
     await saveAccountPreferenceSection(supabase, currentUser.id, "notifications", next);
     notificationPreferences = { ...notificationPreferences, ...next };
+    localStorage.setItem("zune_notification_retention:" + currentUser.id, String(next.retention));
     renderNotifications();
     if (status) status.textContent = t("preferencesSaved");
   } catch (error) {
@@ -412,8 +433,27 @@ function updateUnreadCount() {
 function renderNotifications() {
   updateUnreadCount();
 
+  const searchText = (document.getElementById("z-notification-search-input")?.value || "").trim().toLowerCase();
+  const searchType = document.getElementById("z-notification-search-type")?.value || "all";
+  const searchDate = document.getElementById("z-notification-search-date")?.value || "all";
+  const searchRead = document.getElementById("z-notification-search-read")?.value || "all";
   const filtered = notifications.filter((notification) => {
     if (!notificationPreferenceEnabled(notification)) return false;
+    const category = notificationCategory(notification);
+    if (searchType !== "all" && category !== searchType) return false;
+    if (searchRead === "unread" && notification.is_read) return false;
+    if (searchRead === "read" && !notification.is_read) return false;
+    if (searchDate !== "all") {
+      const created = new Date(notification.created_at);
+      const age = Date.now() - created.getTime();
+      if (searchDate === "today" && created.toDateString() !== new Date().toDateString()) return false;
+      if (searchDate !== "today" && age > Number(searchDate) * 86400000) return false;
+    }
+    if (searchText) {
+      const dataText = notification.data && typeof notification.data === "object" ? JSON.stringify(notification.data) : "";
+      const haystack = [notification.title_sw, notification.title_en, notification.body_sw, notification.body_en, notification.type, dataText].join(" ").toLowerCase();
+      if (!haystack.includes(searchText)) return false;
+    }
     if (currentCategory === "new" && notification.is_read) return false;
     if (currentCategory !== "all" && currentCategory !== "new" && notificationCategory(notification) !== currentCategory) return false;
     if (currentFilter === "unread" || currentCategory === "new") {
@@ -495,10 +535,33 @@ function renderNotifications() {
       item.appendChild(dot);
     }
 
-    item.addEventListener("click", () => {
+    item.tabIndex = 0;
+    item.setAttribute("role", "button");
+    item.setAttribute("aria-label", (title || "ZUNE") + (notification.is_read ? "" : ", unread"));
+    item.addEventListener("click", (event) => {
+      if (event.target.closest(".z-notification-more")) return;
       openNotification(notification);
     });
-
+    item.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openNotification(notification); }
+    });
+    const more = document.createElement("button");
+    more.type = "button"; more.className = "z-notification-more"; more.textContent = "⋯";
+    more.setAttribute("aria-label", currentLanguage === "sw" ? "Vitendo zaidi" : "More actions");
+    more.addEventListener("click", event => {
+      event.stopPropagation();
+      const menu = document.createElement("div"); menu.className = "z-notification-action-menu";
+      const actions = [
+        { label: notification.is_read ? (currentLanguage === "sw" ? "Weka haijasomwa" : "Mark unread") : (currentLanguage === "sw" ? "Weka imesomwa" : "Mark as read"), run: async () => { if (!notification.is_read) await markAsRead(notification); else { const {error}=await supabase.from("notifications").update({is_read:false,read_at:null}).eq("id",notification.id).eq("user_id",currentUser.id); if(!error){notification.is_read=false;notification.read_at=null;renderNotifications();} } } },
+        { label: currentLanguage === "sw" ? "Fungua maelezo" : "Open details", run: () => openNotification(notification) },
+        { label: currentLanguage === "sw" ? "Futa notification" : "Delete notification", run: () => deleteNotification(notification.id) }
+      ];
+      actions.forEach(action => { const button=document.createElement("button");button.type="button";button.textContent=action.label;button.addEventListener("click",async e=>{e.stopPropagation();menu.remove();await action.run();});menu.appendChild(button); });
+      item.appendChild(menu);
+      const closeMenu = e => { if (!menu.contains(e.target) && e.target !== more) { menu.remove(); document.removeEventListener("click",closeMenu,true); } };
+      setTimeout(()=>document.addEventListener("click",closeMenu,true),0);
+    });
+    item.appendChild(more);
     list.appendChild(item);
   });
 }
@@ -765,6 +828,20 @@ async function deleteNotification(id) {
    FILTER TABS
 ========================================= */
 
+function setupSearchControls() {
+  const search = document.getElementById("z-notification-search-input");
+  const clear = document.getElementById("z-notification-search-clear");
+  const filterToggle = document.getElementById("z-notification-filter-toggle");
+  const advanced = document.getElementById("z-notification-advanced-filters");
+  search?.addEventListener("input", renderNotifications);
+  clear?.addEventListener("click", () => { if (search) search.value = ""; renderNotifications(); });
+  filterToggle?.addEventListener("click", () => {
+    if (!advanced) return;
+    advanced.hidden = !advanced.hidden;
+    filterToggle.setAttribute("aria-expanded", String(!advanced.hidden));
+  });
+  ["z-notification-search-type","z-notification-search-date","z-notification-search-read"].forEach(id => document.getElementById(id)?.addEventListener("change",renderNotifications));
+}
 function setupFilters() {
   document.querySelectorAll(".z-notification-category").forEach(tab => tab.addEventListener("click", () => { currentCategory=tab.dataset.category||"all"; if (currentCategory === "new") { currentFilter = "all"; document.querySelectorAll(".z-notification-tab").forEach(button => button.classList.toggle("active", button.dataset.filter === "all")); } document.querySelectorAll(".z-notification-category").forEach(button=>button.classList.toggle("active",button===tab)); renderNotifications(); }));
   document.querySelectorAll(".z-notification-tab").forEach((tab) => {
@@ -863,6 +940,7 @@ async function initializeNotifications() {
   try { await loadNotificationPreferences(); }
   catch (error) { console.warn("ZUNE notification preferences load:", error); showMessage(t("preferencesLoadError")); }
   setupFilters();
+  setupSearchControls();
   setupSettings();
   setupNotificationPreview();
 
