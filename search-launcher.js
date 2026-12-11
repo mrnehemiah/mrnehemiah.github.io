@@ -30,7 +30,7 @@ function enhance(){
  const row=document.querySelector(".z-search-premium-box");
  if(!input||!box||!row||row.dataset.enterpriseSearch==="1")return;
  row.dataset.enterpriseSearch="1";
- input.placeholder=(localStorage.getItem("zune_language")||"sw").toLowerCase().startsWith("en")?"Search products, stores or brands…":"Tafuta bidhaa, maduka au brands…";
+ input.placeholder=(localStorage.getItem("zune_language")||"sw").toLowerCase().startsWith("en")?"Tap to open full search…":"Gusa hapa kufungua utafutaji kamili…";
  const searchRow=document.querySelector(".z-global-search-row")||row.parentElement;
  let dock=searchRow.querySelector(".z-search-tool-dock");
  if(!dock){dock=document.createElement("div");dock.className="z-search-tool-dock";dock.setAttribute("role","group");dock.setAttribute("aria-label","Search tools");row.insertAdjacentElement("afterend",dock);}
@@ -40,7 +40,8 @@ function enhance(){
   if(id.includes("voice")||/sauti|voice/i.test(button.title||button.getAttribute("aria-label")||""))return ["Tafuta kwa Sauti","Voice Search"];
   if(id.includes("barcode")||/barcode|scanner|qr/i.test(button.title||button.getAttribute("aria-label")||""))return ["Barcode / QR","Barcode / QR"];
   if(id.includes("filter")||/filter|chujio/i.test(button.title||button.getAttribute("aria-label")||""))return ["Vichujio","Filters"];
-  if(id.includes("open"))return ["Utafutaji wa Kina","Advanced Search"];\n  if(id.includes("ai")||id.includes("assistant"))return ["ZUNE AI","ZUNE AI"];
+  if(id.includes("open"))return ["Utafutaji wa Kina","Advanced Search"];
+  if(id.includes("ai")||id.includes("assistant"))return ["ZUNE AI","ZUNE AI"];
   return ["ZUNE AI","ZUNE AI"];
  };
  const isEnglish=(localStorage.getItem("zune_language")||"sw").toLowerCase().startsWith("en");
@@ -58,8 +59,10 @@ function enhance(){
  const filter=document.getElementById("z-search-filter");
  if(voice)voice.insertAdjacentElement("afterend",makeButton("z-search-barcode","Barcode Scanner","Barcode na QR Scanner"));
  if(filter)filter.insertAdjacentElement("afterend",makeButton("z-search-open","Fungua Search","Fungua Advanced Search"));
- input.addEventListener("focus",()=>{if(!input.value.trim())showDiscovery(input,box);});
- input.addEventListener("click",()=>{if(!input.value.trim())showDiscovery(input,box);});
+ input.readOnly=true;
+ input.setAttribute("aria-label",isEnglish?"Open full ZUNE Search":"Fungua ukurasa kamili wa ZUNE Search");
+ input.addEventListener("click",()=>goSearch(input.value));
+ input.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();goSearch(input.value);}});
  const close=()=>{box.classList.remove("open");input.setAttribute("aria-expanded","false");};
  document.addEventListener("keydown",event=>{
   if(event.target===input&&event.key==="Enter"){event.preventDefault();event.stopImmediatePropagation();goSearch(input.value);}
@@ -75,7 +78,8 @@ function enhance(){
   if(all){event.preventDefault();event.stopImmediatePropagation();goSearch(all.dataset.searchAll);return;}
   if(!event.target.closest(".z-search-premium"))close();
  },true);
- const hint=document.querySelector(".z-search-premium .z-search-hint");\n if(hint)hint.textContent=isEnglish?"Search products, stores, brands or ask ZUNE":"Tafuta bidhaa, maduka, chapa au uliza ZUNE";\n const rotate=()=>{if(document.activeElement!==input&&!input.value.trim()){input.placeholder=(localStorage.getItem("zune_language")||"sw").toLowerCase().startsWith("en")?["Find affordable phones…","Find sports shoes…","Search laptops…","Find discounted items…","Discover popular stores…"][placeholderIndex++%5]:searchExamples[placeholderIndex++%searchExamples.length];}};
+ const hint=document.querySelector(".z-search-premium .z-search-hint");
+ if(hint)hint.textContent=isEnglish?"Open full search for all tools and filters":"Fungua Search kuona zana na vichujio vyote";\n const rotate=()=>{};
  const timer=window.setInterval(rotate,4300);
  window.addEventListener("pagehide",()=>clearInterval(timer),{once:true});
 }
