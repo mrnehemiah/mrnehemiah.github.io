@@ -10,7 +10,13 @@ body > #app {
   pointer-events: auto !important;
   isolation: isolate;
 }
-body > #app * { pointer-events: auto; }
+body > #app button,
+body > #app a,
+body > #app input,
+body > #app select,
+body > #app textarea,
+body > #app [role="button"],
+body > #app [data-nav] { pointer-events: auto !important; }
 body > .z-main-marketplace-nav {
   z-index: 10000 !important;
   visibility: visible !important;
