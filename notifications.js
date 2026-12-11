@@ -350,6 +350,7 @@ async function loadNotificationPreferences() {
     }
   }
   notificationPreferences = { orders: true, messages: true, stores: true, promotions: true, account: true, push: true, sound: true, vibration: true, dnd: false, privatePreview: true, grouping: true, soundProfile: "zune", retention: "7", ...(section || {}) };
+  localStorage.setItem("zune_notification_retention:" + currentUser.id, String(notificationPreferences.retention || "7"));
   document.querySelectorAll("[data-notification-pref]").forEach(input => {
     input.checked = notificationPreferences[input.dataset.notificationPref] !== false;
   });
