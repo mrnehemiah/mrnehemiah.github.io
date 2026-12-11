@@ -54,12 +54,38 @@
   const maybeFinish = () => { if (durationDone && appReady) finish(); };
   window.addEventListener('zune:splash-app-ready', () => { appReady = true; maybeFinish(); }, {once:true});
   window.addEventListener('zune:app-ready', () => { appReady = true; maybeFinish(); }, {once:true});
+  // Built-in original Soft Luxury chime; an uploaded sound overrides it.
+  const playSoftLuxury = async () => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error('Web Audio haipatikani');
+    const ctx = new AudioCtx();
+    await ctx.resume();
+    const start = ctx.currentTime;
+    const volume = Math.max(0, Math.min(.12, Number(config.sound_volume ?? .35) * .12));
+    [523.25, 659.25, 783.99].forEach((frequency, index) => {
+      const at = start + index * .13;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, at);
+      gain.gain.setValueAtTime(.0001, at);
+      gain.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), at + .035);
+      gain.gain.exponentialRampToValueAtTime(.0001, at + .48);
+      oscillator.connect(gain); gain.connect(ctx.destination);
+      oscillator.start(at); oscillator.stop(at + .5);
+    });
+    window.setTimeout(() => ctx.close().catch(() => {}), 1100);
+  };
   // Browsers may block audible autoplay. Retry on the first real user gesture.
   const trySound = () => {
+    if (!config.sound_enabled || root.dataset.soundStarted === '1') return;
+    root.dataset.soundStarted = '1';
     const audio = root.querySelector('audio');
-    if (!audio || !config.sound_enabled || !config.sound_url || audio.dataset.started) return;
-    audio.dataset.started = '1';
-    audio.play().catch(() => { audio.dataset.started = ''; });
+    if (config.sound_url && audio) {
+      audio.play().catch(() => { root.dataset.soundStarted = ''; });
+    } else {
+      playSoftLuxury().catch(() => { root.dataset.soundStarted = ''; });
+    }
   };
   const reveal = () => {
     const duration = Math.max(2500, Math.min(12000, Number(config.duration_ms)||6000));
