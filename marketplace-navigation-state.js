@@ -14,7 +14,7 @@ if (nav) {
 
   destinations.forEach(key => {
     const link = key === "cart"
-      ? document.querySelector("[data-universal-cart],.z-home-cart-link")
+      ? nav.querySelector('[data-nav-destination="cart"]')
       : key === "notifications"
         ? document.querySelector("[data-open-notifications],.z-home-notification-link,a[href='./notifications.html']")
         : nav.querySelector(key === "account" ? '[href="./account.html"]' : key === "tracking" ? '[href="./tracking.html"]' : key === "wallet" ? '[href="./wallet.html"]' : null);
