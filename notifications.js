@@ -199,7 +199,7 @@ function getNotificationIcon(type) {
     order:"shopping-cart",order_received:"shopping-cart",new_order:"shopping-cart",order_update:"package",seller_new_order:"shopping-cart",payment:"credit-card",
     refund:"rotate-ccw",wallet:"wallet",wallet_update:"wallet",wallet_transaction:"wallet",commission:"coins",
     message:"message-circle",review:"star",comment:"message-circle",like:"heart",follow:"users",
-    reel:"clapperboard",reels:"clapperboard",promotion:"tag",coupon:"tag",offer:"tag",
+    reel:"clapperboard",reels:"clapperboard",reel_comment:"message-circle",reel_like:"heart",reel_follow:"users",promotion:"tag",coupon:"tag",offer:"tag",
     seller_application:"store",seller_approved:"badge-check",seller_rejected:"file-warning",
     store:"store",store_update:"store",store_verification:"store",security:"shield-check",
     login:"shield-check",device_login:"shield-check",new_device_login:"shield-check",
