@@ -9,6 +9,44 @@ let profile = {};
 let avatarUrl = "";
 let profileExpanded = false;
 let activeCouponFilter = "all";
+let sellerApplication = null;
+let sellerStore = null;
+
+function sellerOpportunityRow() {
+  const status = String(sellerApplication?.status || "").toLowerCase();
+  const activeSeller = profile.role === "vendor" &&
+    String(profile.account_status || "active").toLowerCase() === "active" &&
+    !profile.removed_at && sellerStore?.is_active === true;
+
+  if (activeSeller) {
+    return menuRow("package", "Seller Dashboard",
+      t("Duka lako limeidhinishwa. Fungua ZUNE ACTS kusimamia biashara yako.","Your store is approved. Open ZUNE ACTS to manage your business."),
+      "https://mrnehemiah.github.io/zuneacts/", 'data-seller-state="active"');
+  }
+  if (["pending","submitted","under_review"].includes(status)) {
+    return menuRow("package", t("Application Under Review","Application Under Review"),
+      t("Ombi lako linakaguliwa na ZUNE Admin.","Your application is being reviewed by ZUNE Admin."),
+      "./seller-application.html", 'data-seller-state="pending"');
+  }
+  if (["more_info_required","needs_information"].includes(status)) {
+    return menuRow("edit", t("Complete Your Application","Complete Your Application"),
+      t("Admin anahitaji taarifa za ziada. Gusa ili ukamilishe.","Admin needs more information. Tap to complete your application."),
+      "./seller-application.html", 'data-seller-state="action"');
+  }
+  if (status === "rejected") {
+    return menuRow("package", t("Apply Again","Apply Again"),
+      t("Ombi la awali halikukubaliwa. Kagua maelekezo kisha tuma tena.","Your previous application was not approved. Review the guidance and apply again."),
+      "./seller-application.html", 'data-seller-state="rejected"');
+  }
+  if (status === "approved") {
+    return menuRow("package", t("Approved · Activation Pending","Approved · Activation Pending"),
+      t("Ombi limekubaliwa; akaunti ya duka inasubiri kuwezeshwa.","Your application is approved; store activation is still pending."),
+      "./seller-application.html", 'data-seller-state="approved"');
+  }
+  return menuRow("package", t("Become a Seller","Become a Seller"),
+    t("Omba kufungua duka lako ZUNE","Apply to open your ZUNE store"),
+    "./seller-application.html", 'data-seller-state="new"');
+}
 
 const paths = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -95,7 +133,7 @@ function renderAccount() {
     <section class="account-menu" aria-label="Account menu">
       <div class="account-menu-group">
         <h2>ZUNE Opportunities</h2>
-        ${menuRow("package",t("Become a Seller","Become a Seller"),t("Omba kufungua duka lako ZUNE","Apply to open your ZUNE store"),"./seller-application.html")}
+        ${sellerOpportunityRow()}
         ${menuRow("shield",profile.is_verified === true ? "Verified" : t("Omba Verified Badge","Request Verified Badge"),profile.is_verified === true ? t("Akaunti yako imethibitishwa","Your account is verified") : t("Omba beji ya uthibitisho wa akaunti","Apply for account verification"),"./verification.html")}
         ${menuRow("pin",t("Jiunge na ZUNE Delivery","Join ZUNE Delivery"),t("Maombi ya kuwa dereva wa ZUNE","Apply to become a ZUNE driver"),"https://mrnehemiah.github.io/Zune-delivery-/")}
       </div>
@@ -205,11 +243,23 @@ async function init() {
     return;
   }
   user = current;
-  const { data, error } = await supabase.from("profiles")
-    .select("full_name,is_verified,zune_id,avatar_path,account_status")
-    .eq("id", user.id).maybeSingle();
-  if (error) throw error;
-  profile = data || {};
+  const [profileResult, applicationResult, storeResult] = await Promise.all([
+    supabase.from("profiles")
+      .select("full_name,is_verified,zune_id,avatar_path,account_status,role,removed_at")
+      .eq("id", user.id).maybeSingle(),
+    supabase.from("seller_applications")
+      .select("id,store_name,status,admin_note,created_at,seller_type")
+      .eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("stores")
+      .select("id,is_active")
+      .eq("owner_id", user.id).maybeSingle()
+  ]);
+  if (profileResult.error) throw profileResult.error;
+  profile = profileResult.data || {};
+  sellerApplication = applicationResult.error ? null : applicationResult.data;
+  sellerStore = storeResult.error ? null : storeResult.data;
+  if (applicationResult.error) console.warn("Seller application status unavailable:", applicationResult.error);
+  if (storeResult.error) console.warn("Seller store status unavailable:", storeResult.error);
   if (profile.avatar_path) {
     const { data: blob, error: avatarError } = await supabase.storage.from("zune-avatars").download(profile.avatar_path);
     if (!avatarError && blob) avatarUrl = URL.createObjectURL(blob);
