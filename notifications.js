@@ -308,7 +308,7 @@ async function loadNotifications() {
 
 function notificationCategory(notification) {
   const type = String(notification.type || "").toLowerCase();
-  if (/^(order|new_order|order_|payment|refund|commission|driver_delivery_|delivery_order)/.test(type)) return "orders";
+  if (/^(order|new_order|payment|refund|commission|wallet|driver_delivery_|delivery_order)/.test(type)) return "orders";
   if (/^(message|chat|review|comment|like|follow|reel)/.test(type)) return "messages";
   if (/^(seller_application|seller_approved|seller_rejected|store|store_|status_)/.test(type)) return "stores";
   if (/^(promotion|promotions|coupon|offer|campaign|sponsored)/.test(type)) return "promotions";
@@ -665,7 +665,7 @@ function applyHybridGrouping() {
    MARK ONE AS READ
 ========================================= */
 
-async async function markAsRead(notification) {
+async function markAsRead(notification) {
   if (notification.is_read) return true;
 
   const { error } = await supabase
@@ -839,7 +839,7 @@ function setupNotificationPreview() {
    OPEN NOTIFICATION
 ========================================= */
 
-async async function openNotification(notification) {
+async function openNotification(notification) {
   const previewState = { ...notification, wasUnread: !notification.is_read };
   const marked = await markAsRead(notification);
   if (!marked) return;
@@ -896,7 +896,7 @@ async function markAllAsRead() {
    DELETE NOTIFICATION
 ========================================= */
 
-async async function deleteNotification(id) {
+async function deleteNotification(id) {
   const { error } = await supabase
     .from("notifications")
     .delete()
