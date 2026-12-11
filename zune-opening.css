@@ -4,8 +4,8 @@
 #zune-splash:after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 45%,#ffffff18,transparent 45%),linear-gradient(180deg,#06091d30,#05081780)}
 #zune-splash .zune-splash-stage{width:min(88vw,440px);position:relative;z-index:2;display:grid;justify-items:center;gap:17px;text-align:center;animation:zuneStageIn .8s cubic-bezier(.2,.8,.2,1) both}
 #zune-splash .zune-splash-art{width:min(64vw,260px);aspect-ratio:1;position:relative;display:grid;place-items:center}
-#zune-splash .zune-splash-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#zune-splash .zune-splash-art path{fill:none;stroke:url(#zuneSpectrum);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:360;stroke-dashoffset:360;filter:drop-shadow(0 0 7px #fff9);animation:zuneDraw 1.65s cubic-bezier(.5,0,.2,1) forwards}
+#zune-splash .zune-splash-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:zuneOrbit 18s linear infinite}
+#zune-splash .zune-splash-art path{fill:none;stroke:url(#zuneSpectrum);stroke-width:2.8;stroke-linecap:round;stroke-dasharray:1000;stroke-dashoffset:1000;filter:drop-shadow(0 0 7px #fff9);animation:zuneDraw 1.65s cubic-bezier(.5,0,.2,1) forwards}
 #zune-splash .zune-splash-art path:nth-of-type(2){animation-delay:.15s}#zune-splash .zune-splash-art path:nth-of-type(3){animation-delay:.3s}#zune-splash .zune-splash-art path:nth-of-type(4){animation-delay:.45s}#zune-splash .zune-splash-art path:nth-of-type(5){animation-delay:.6s}
 #zune-splash .zune-splash-brand{position:relative;z-index:2;display:grid;place-items:center;animation:zuneBrandGlow 2.5s ease-in-out 1.6s infinite alternate}
 #zune-splash .zune-splash-wordmark{display:flex;gap:3px;font:900 clamp(42px,12vw,68px)/1 Arial,sans-serif;letter-spacing:-4px;text-shadow:0 0 24px #fff8}
@@ -17,9 +17,25 @@
 #zune-splash .zune-splash-progress{width:92px;height:3px;border-radius:9px;background:#ffffff38;overflow:hidden;margin-top:9px}
 #zune-splash .zune-splash-progress:after{content:"";display:block;width:100%;height:100%;background:#fff;transform:scaleX(0);transform-origin:left;animation:zuneProgress var(--splash-duration,6s) linear forwards}
 #zune-splash.zune-splash-exit{animation:zuneZoomOut .7s cubic-bezier(.2,.7,.2,1) forwards;pointer-events:none}
-@keyframes zuneDraw{to{stroke-dashoffset:0}}@keyframes zuneGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes zuneStageIn{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}@keyframes zuneBrandGlow{from{filter:drop-shadow(0 0 4px #fff5)}to{filter:drop-shadow(0 0 22px #fff)}}@keyframes zuneLetterGlow{from{color:#fff;text-shadow:0 0 5px #fff5}to{color:#fff;text-shadow:0 0 18px #fff,0 0 32px #ff63c8}}@keyframes zuneProgress{to{transform:scaleX(1)}}@keyframes zuneZoomOut{to{opacity:0;transform:scale(3.2);visibility:hidden}}
+@keyframes zuneDraw{0%{stroke-dashoffset:1000;opacity:.25}70%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}@keyframes zuneOrbit{to{transform:rotate(360deg)}}@keyframes zuneGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes zuneStageIn{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}@keyframes zuneBrandGlow{from{filter:drop-shadow(0 0 4px #fff5)}to{filter:drop-shadow(0 0 22px #fff)}}@keyframes zuneLetterGlow{from{color:#fff;text-shadow:0 0 5px #fff5}to{color:#fff;text-shadow:0 0 18px #fff,0 0 32px #ff63c8}}@keyframes zuneProgress{to{transform:scaleX(1)}}@keyframes zuneZoomOut{to{opacity:0;transform:scale(3.2);visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#zune-splash,#zune-splash *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 #zune-splash[data-transition="fade"].zune-splash-exit{animation:zuneFadeOut .7s ease forwards}
 #zune-splash[data-transition="direct"].zune-splash-exit{animation:none;opacity:0;visibility:hidden}
 @keyframes zuneFadeOut{to{opacity:0;visibility:hidden}}
+
+/* Geometric light assembly: staggered line drawing and a subtle continuous orbit. */
+#zune-splash .zune-splash-art path{stroke-dasharray:1000;stroke-dashoffset:1000;animation:zuneDraw 2.1s cubic-bezier(.18,.72,.25,1) forwards;stroke-width:2.5}
+#zune-splash .zune-splash-art path:nth-of-type(1){animation-delay:.05s}
+#zune-splash .zune-splash-art path:nth-of-type(2){animation-delay:.32s}
+#zune-splash .zune-splash-art path:nth-of-type(3){animation-delay:.59s}
+#zune-splash .zune-splash-art path:nth-of-type(4){animation-delay:.86s}
+#zune-splash .zune-splash-art path:nth-of-type(5){animation-delay:1.13s}
+#zune-splash .zune-splash-art path:nth-of-type(6){animation-delay:1.4s}
+#zune-splash .zune-splash-wordmark span{opacity:0;animation:zuneLetterAssemble .55s ease-out forwards,zuneLetterGlow 2.4s ease-in-out 1s infinite alternate}
+#zune-splash .zune-splash-wordmark span:nth-child(1){animation-delay:1.1s,1.7s}
+#zune-splash .zune-splash-wordmark span:nth-child(2){animation-delay:1.3s,1.9s}
+#zune-splash .zune-splash-wordmark span:nth-child(3){animation-delay:1.5s,2.1s}
+#zune-splash .zune-splash-wordmark span:nth-child(4){animation-delay:1.7s,2.3s}
+@keyframes zuneLetterAssemble{from{opacity:0;transform:translateY(14px) scale(.72);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){#zune-splash .zune-splash-art svg{animation:none!important}#zune-splash .zune-splash-art path,#zune-splash .zune-splash-wordmark span{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
