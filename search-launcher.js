@@ -79,7 +79,8 @@ function enhance(){
   if(!event.target.closest(".z-search-premium"))close();
  },true);
  const hint=document.querySelector(".z-search-premium .z-search-hint");
- if(hint)hint.textContent=isEnglish?"Open full search for all tools and filters":"Fungua Search kuona zana na vichujio vyote";\n const rotate=()=>{};
+ if(hint)hint.textContent=isEnglish?"Open full search for all tools and filters":"Fungua Search kuona zana na vichujio vyote";
+ const rotate=()=>{};
  const timer=window.setInterval(rotate,4300);
  window.addEventListener("pagehide",()=>clearInterval(timer),{once:true});
 }
