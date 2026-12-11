@@ -89,3 +89,8 @@
 .order-status{letter-spacing:.1px}
 .orders-filters{padding-bottom:15px}
 @media(max-width:420px){.orders-shell{width:calc(100% - 24px);padding-top:22px}.orders-overview{gap:8px}.orders-stat{padding:12px 10px;border-radius:15px}.orders-stat strong{font-size:21px}.orders-stat small{font-size:9px}.order-product{padding:14px 12px;gap:10px}.order-product-image{width:68px;height:68px;flex-basis:68px}.order-card-head,.order-card-foot{padding-left:13px;padding-right:13px}}
+
+.order-rewards-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0;padding:13px;border:1px solid #dce9e2;border-radius:13px;background:#f5fbf7;color:#294a3a;font-size:11px}
+.order-rewards-summary b{grid-column:1/-1;color:#087a55;font-size:12px}
+.order-rewards-summary span{display:flex;flex-direction:column;gap:3px;color:#65796e}
+.order-rewards-summary strong{color:#087a55;font-size:13px}
