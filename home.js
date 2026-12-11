@@ -4211,7 +4211,7 @@ function bindExploreEvents() {
 // --------------------------------------------
 
 function renderCartPage() {
-  if (!cartModule) return `<section class="z-cart-loading" role="status" aria-live="polite"><p>Inapakia kikapu...</p></section>`;
+  if (!cartModule) return `<section class="z-cart-loading" role="status" aria-live="polite"><div class="z-cart-brand-loader" aria-hidden="true"><span style="--i:0">Ⓩ</span><span style="--i:1">Ⓤ</span><span style="--i:2">Ⓝ</span><span style="--i:3">Ⓔ</span></div></section>`;
   return cartModule.renderCartPage({
     cart: homeState.cart,
     products: homeState.cartProducts,
