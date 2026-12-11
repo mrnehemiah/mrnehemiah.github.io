@@ -2993,6 +2993,7 @@ function ensurePremiumSearchStyles(){
  .z-search-filter-actions button{flex:1;min-height:45px;border:0;border-radius:12px;font-weight:800}
  .z-search-filter-reset{background:#f0f4f1;color:#425348}
  .z-search-filter-apply{background:#087b45;color:#fff}
+ .z-search-filter-save{background:#eaf3ed;color:#17643c;border:1px solid #d2e4d8!important}
  .z-search-active-count{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:3px;border-radius:50%;background:#087b45;color:white;font-size:10px}
  .z-search-image-preview img{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:14px;background:#f2f5f3}
  .z-search-image-note{margin:12px 0;color:#69786e;font-size:12px;line-height:1.5}
