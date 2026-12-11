@@ -2697,7 +2697,7 @@ function renderHomeCarousel(){
    '<div class="z-slide-copy"><span class="z-slide-kicker">'+safe(slide.k||"ZUNE")+'</span><h2>'+safe(sw?slide.sw:slide.en)+'</h2><p>'+safe(sw?slide.sd:slide.ed)+'</p><button type="button" class="z-slide-cta" data-slide-action="'+safe(slide.a||"products")+'">'+safe(sw?slide.sc:slide.ec)+' →</button></div>'+
    '<div class="z-slide-controls"><div class="z-slide-dots">'+slides.slice(0,Math.min(count,7)).map((item,dotIndex)=>'<button type="button" class="z-slide-dot '+(dotIndex===index?"active":"")+'" data-slide-index="'+dotIndex+'" aria-label="Slide '+(dotIndex+1)+' of '+count+'" aria-current="'+(dotIndex===index?"true":"false")+'"></button>').join("")+'</div><div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></article>';
  }).join("");
- return '<section class="z-home-carousel z-home-carousel-compact '+(homeState.carouselDirection==="prev"?"z-slide-enter-prev":"z-slide-enter-next")+'" id="z-home-carousel" aria-label="ZUNE promotions" aria-roledescription="carousel"><div class="z-slide-panels">'+panels+'</div></section>';
+ return '<section class="z-home-carousel z-home-carousel-compact" id="z-home-carousel" aria-label="ZUNE promotions" aria-roledescription="carousel"><div class="z-slide-panels">'+panels+'</div></section>';
 }
 let homeCarouselTransitioning=false;
 function updateHomeSlide(nextIndex,direction,resetAutoplay=false){
@@ -2718,17 +2718,18 @@ function updateHomeSlide(nextIndex,direction,resetAutoplay=false){
  if(fresh){
   old.replaceWith(fresh);
   const duration=760;
+  const reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   fresh.querySelectorAll("[data-slide-id]").forEach(panel=>{
    const before=previousRects.get(panel.dataset.slideId);
    const after=panel.getBoundingClientRect();
-   if(before&&after.width&&after.height&&typeof panel.animate==="function"){
+   if(!reduceMotion&&before&&after.width&&after.height&&typeof panel.animate==="function"){
     const dx=before.left-after.left,dy=before.top-after.top;
     const sx=before.width/after.width,sy=before.height/after.height;
     panel.animate([
      {translate:dx+"px "+dy+"px",scale:sx+" "+sy,opacity:.92},
      {translate:"0px 0px",scale:"1 1",opacity:1}
     ],{duration,easing:"cubic-bezier(.22,.75,.18,1)",fill:"both"});
-   }else if(typeof panel.animate==="function"){
+   }else if(!reduceMotion&&typeof panel.animate==="function"){
     panel.animate([{opacity:.2,scale:"0.94 1"},{opacity:1,scale:"1 1"}],{duration:520,easing:"cubic-bezier(.16,1,.3,1)"});
    }
   });
