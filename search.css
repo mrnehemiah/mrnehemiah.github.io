@@ -41,3 +41,13 @@
  .zs-tool{width:38px;height:38px;flex-basis:38px}
  .zs-submit{min-height:38px}
 }
+
+/* Full Search page: keep discovery tools together below the main input. */
+.zs-search-box{display:flex;min-height:62px}
+.zs-search-box input{min-height:44px}
+.zs-search-tools{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0 0}
+.zs-search-tools .zs-tool{width:100%;height:66px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;font-size:20px}
+.zs-search-tools .zs-tool b{font-size:10px;line-height:1.2;text-align:center;color:#286247}
+.zs-search-tools .zs-tool:active{transform:translateY(2px) scale(.98)}
+#zs-ai-inline{border-color:#b9e4ca;background:linear-gradient(145deg,#fff,#e4f6e9)}
+@media(max-width:560px){.zs-search-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.zs-search-tools .zs-tool{height:61px}.zs-search-hero{padding:19px 15px}.zs-search-box{gap:6px;padding:7px 8px 7px 12px}.zs-submit{padding:0 13px}}
