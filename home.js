@@ -1389,6 +1389,33 @@ function addHomeStyles() {
     .z-driver-recruitment-cta:focus-visible{outline:3px solid #fef08a;outline-offset:3px}
     @media(max-width:620px){.z-driver-recruitment{grid-template-columns:auto minmax(0,1fr);gap:12px;margin:16px 12px;padding:15px}.z-driver-recruitment-mark{width:48px;height:48px;border-radius:15px}.z-driver-recruitment-cta{grid-column:1/-1;width:100%;min-height:44px}}
 
+    /* Compact three-panel Home carousel: active 80%, next previews 10% each. */
+    #app .z-home .z-home-carousel-compact{height:clamp(126px,35vw,158px)!important;min-height:0!important;margin:0 0 16px!important;overflow:hidden!important;border:0!important;border-radius:18px!important;background:transparent!important;box-shadow:none!important;perspective:none!important}
+    #app .z-home .z-home-carousel-compact:after{display:none!important}
+    #app .z-home .z-slide-panels{display:flex!important;gap:5px!important;width:100%!important;height:100%!important;overflow:hidden!important}
+    #app .z-home .z-slide-panel{position:relative!important;display:block!important;flex:0 0 calc(10% - 4px)!important;width:calc(10% - 4px)!important;min-width:0!important;height:100%!important;overflow:hidden!important;padding:0!important;border:0!important;border-radius:15px!important;background:#dce9e1!important;box-shadow:0 7px 18px rgba(8,55,36,.13)!important;transform:none!important;cursor:pointer!important;transition:flex-basis .55s cubic-bezier(.2,.8,.2,1),width .55s cubic-bezier(.2,.8,.2,1),opacity .3s ease!important}
+    #app .z-home .z-slide-panel.z-slide-active{flex-basis:calc(80% - 2px)!important;width:calc(80% - 2px)!important;cursor:default!important}
+    #app .z-home .z-slide-panel .z-slide-image,#app .z-home .z-slide-panel .z-slide-video{position:absolute!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;filter:saturate(1.06)!important;transform:none!important}
+    #app .z-home .z-slide-active:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(3,35,24,.82),rgba(3,35,24,.45) 58%,rgba(3,35,24,.05));pointer-events:none}
+    #app .z-home .z-slide-active .z-slide-copy{position:absolute!important;inset:0!important;z-index:2!important;display:flex!important;justify-content:center!important;align-items:flex-start!important;min-height:0!important;width:100%!important;max-width:none!important;padding:12px 13px 35px!important;transform:none!important;text-shadow:0 1px 8px rgba(0,0,0,.28)!important}
+    #app .z-home .z-slide-active .z-slide-kicker{min-height:17px!important;margin:0 0 5px!important;padding:3px 7px!important;font-size:7px!important;letter-spacing:.8px!important}
+    #app .z-home .z-slide-active .z-slide-copy h2{max-width:22ch!important;margin:0 0 4px!important;font-size:clamp(12px,3.5vw,17px)!important;line-height:1.12!important}
+    #app .z-home .z-slide-active .z-slide-copy p{max-width:30ch!important;margin:0 0 7px!important;font-size:9px!important;line-height:1.3!important}
+    #app .z-home .z-slide-active .z-slide-cta{min-height:25px!important;padding:0 10px!important;border-radius:8px!important;font-size:9px!important;box-shadow:0 3px 0 #b8d7c7,0 5px 10px rgba(0,0,0,.16)!important}
+    #app .z-home .z-slide-preview:focus-visible{outline:3px solid #087a55!important;outline-offset:-3px!important}
+    #app .z-home .z-slide-preview-shade{position:absolute;inset:0;background:linear-gradient(145deg,rgba(4,65,43,.08),rgba(0,0,0,.2));pointer-events:none}
+    #app .z-home .z-slide-controls{left:12px!important;right:10px!important;bottom:6px!important;z-index:3!important}
+    #app .z-home .z-slide-dots{gap:4px!important;max-width:calc(100% - 67px)!important;padding:3px 1px!important}
+    #app .z-home .z-slide-dot{flex-basis:5px!important;width:5px!important;height:5px!important}
+    #app .z-home .z-slide-dot.active{flex-basis:14px!important;width:14px!important}
+    #app .z-home .z-slide-arrow{width:23px!important;height:23px!important;font-size:14px!important}
+    #app .z-home .z-slide-arrows{gap:4px!important}
+    #app .z-home .z-slide-audio-controls{position:absolute!important;z-index:4!important;right:8px!important;top:7px!important}
+    #app .z-home .z-slide-audio{width:25px!important;height:25px!important;border-radius:50%!important}
+    @media(max-width:380px){#app .z-home .z-home-carousel-compact{height:124px!important}#app .z-home .z-slide-active .z-slide-copy{padding:10px 10px 32px!important}#app .z-home .z-slide-active .z-slide-copy p{font-size:8px!important}}
+    @media(min-width:700px){#app .z-home .z-home-carousel-compact{height:190px!important;max-width:1000px!important;margin-left:auto!important;margin-right:auto!important}#app .z-home .z-slide-active .z-slide-copy{padding:24px 28px 45px!important}#app .z-home .z-slide-active .z-slide-copy h2{font-size:clamp(20px,2.4vw,28px)!important}#app .z-home .z-slide-active .z-slide-copy p{font-size:12px!important}#app .z-home .z-slide-active .z-slide-cta{min-height:36px!important;font-size:11px!important}}
+    @media(prefers-reduced-motion:reduce){#app .z-home .z-slide-panel{transition:none!important}}
+
   `;
 
   document.head.appendChild(style);
@@ -2654,21 +2681,28 @@ async function loadPublishedHomeSlides(){
 }
 function renderHomeCarousel(){
  const slides=ZUNE_ACTIVE_HOME_SLIDES;
- if(!slides.length)return '<section class="z-home-carousel" id="z-home-carousel" aria-label="ZUNE promotions"></section>';
- const index=((Number(homeState.carouselIndex)||0)%slides.length+slides.length)%slides.length;
+ if(!slides.length)return '<section class="z-home-carousel z-home-carousel-compact" id="z-home-carousel" aria-label="ZUNE promotions"></section>';
+ const count=slides.length;
+ const index=((Number(homeState.carouselIndex)||0)%count+count)%count;
  homeState.carouselIndex=index;
- const slide=slides[index],sw=language()==="sw";
- const dotStart=Math.max(0,Math.min(index-2,slides.length-5));
- const visibleDots=slides.slice(dotStart,dotStart+5);
- return `<section class="z-home-carousel ${homeState.carouselDirection === "prev" ? "z-slide-enter-prev" : "z-slide-enter-next"}" id="z-home-carousel" aria-label="ZUNE promotions" aria-roledescription="carousel">
- ${slide.mediaType==="video"?`<video class="z-slide-video" autoplay muted loop playsinline preload="metadata" poster="${safe(slide.poster||"")}"><source src="${safe(slide.img)}"></video>`:`<img class="z-slide-image" src="${safe(slide.img)}" alt="${safe(sw?slide.sw:slide.en)}" loading="${index===0?"eager":"lazy"}" fetchpriority="${index===0?"high":"auto"}">`}
- ${slide.mediaType==="video"?`<div class="z-slide-audio-controls"><button type="button" class="z-slide-audio" data-slide-audio aria-label="Washa sauti" title="Washa sauti">🔇</button><input class="z-slide-volume" data-slide-volume type="range" min="0" max="1" step="0.05" value="1" aria-label="Kiwango cha sauti" title="Kiwango cha sauti"></div>`:""}
- <div class="z-slide-copy"><span class="z-slide-kicker">${slide.k}</span><h2>${sw?slide.sw:slide.en}</h2><p>${sw?slide.sd:slide.ed}</p><button type="button" class="z-slide-cta" data-slide-action="${slide.a}">${sw?slide.sc:slide.ec} →</button></div>
- <div class="z-slide-controls"><div class="z-slide-dots">${visibleDots.map((x,i)=>{const slideIndex=dotStart+i;return `<button type="button" class="z-slide-dot ${slideIndex===index?"active":""}" data-slide-index="${slideIndex}" aria-label="Slide ${slideIndex+1} of ${slides.length}" aria-current="${slideIndex===index?"true":"false"}"></button>`;}).join("")}</div>
- <div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></section>`;
+ const sw=language()==="sw";
+ const visible=[0,1,2].map(offset=>({slide:slides[(index+offset)%count],slideIndex:(index+offset)%count,active:offset===0}));
+ const panels=visible.map(({slide,slideIndex,active})=>{
+  const media=slide.mediaType==="video"
+   ? (active?'<video class="z-slide-video" autoplay muted loop playsinline preload="metadata" poster="'+safe(slide.poster||"")+'"><source src="'+safe(slide.img)+'"></video>':'<img class="z-slide-image" src="'+safe(slide.poster||slide.img)+'" alt="" loading="lazy">')
+   : '<img class="z-slide-image" src="'+safe(slide.img)+'" alt="'+safe(active?(sw?slide.sw:slide.en):"")+'" loading="'+(active&&index===0?"eager":"lazy")+'" fetchpriority="'+(active&&index===0?"high":"auto")+'">';
+  if(!active)return '<button type="button" class="z-slide-panel z-slide-preview" data-slide-preview="'+slideIndex+'" aria-label="'+(sw?"Fungua tangazo: ":"Open promotion: ")+safe(sw?slide.sw:slide.en)+'">'+media+'<span class="z-slide-preview-shade"></span></button>';
+  return '<article class="z-slide-panel z-slide-active">'+media+
+   (slide.mediaType==="video"?'<div class="z-slide-audio-controls"><button type="button" class="z-slide-audio" data-slide-audio aria-label="Washa sauti" title="Washa sauti">🔇</button><input class="z-slide-volume" data-slide-volume type="range" min="0" max="1" step="0.05" value="1" aria-label="Kiwango cha sauti" title="Kiwango cha sauti"></div>':"")+
+   '<div class="z-slide-copy"><span class="z-slide-kicker">'+safe(slide.k||"ZUNE")+'</span><h2>'+safe(sw?slide.sw:slide.en)+'</h2><p>'+safe(sw?slide.sd:slide.ed)+'</p><button type="button" class="z-slide-cta" data-slide-action="'+safe(slide.a||"products")+'">'+safe(sw?slide.sc:slide.ec)+' →</button></div>'+
+   '<div class="z-slide-controls"><div class="z-slide-dots">'+slides.slice(0,Math.min(count,7)).map((item,dotIndex)=>'<button type="button" class="z-slide-dot '+(dotIndex===index?"active":"")+'" data-slide-index="'+dotIndex+'" aria-label="Slide '+(dotIndex+1)+' of '+count+'" aria-current="'+(dotIndex===index?"true":"false")+'"></button>').join("")+'</div><div class="z-slide-arrows"><button type="button" class="z-slide-arrow" data-slide-prev aria-label="Previous slide">‹</button><button type="button" class="z-slide-arrow" data-slide-next aria-label="Next slide">›</button></div></div></article>';
+ }).join("");
+ return '<section class="z-home-carousel z-home-carousel-compact '+(homeState.carouselDirection==="prev"?"z-slide-enter-prev":"z-slide-enter-next")+'" id="z-home-carousel" aria-label="ZUNE promotions" aria-roledescription="carousel"><div class="z-slide-panels">'+panels+'</div></section>';
 }
 function moveHomeSlide(step){
- const count=ZUNE_ACTIVE_HOME_SLIDES.length;if(!count)return;homeState.carouselDirection=step<0?"prev":"next";homeState.carouselIndex=((Number(homeState.carouselIndex)||0)+step+count)%count;
+ const count=ZUNE_ACTIVE_HOME_SLIDES.length;if(!count)return;
+ homeState.carouselDirection=step<0?"prev":"next";
+ homeState.carouselIndex=((Number(homeState.carouselIndex)||0)+step+count)%count;
  const old=document.getElementById("z-home-carousel");if(!old)return;
  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
 }
@@ -2677,10 +2711,20 @@ function bindCarouselEvents(){
  el.querySelector("[data-slide-prev]")?.addEventListener("click",()=>{moveHomeSlide(-1);startCarouselAutoplay();});
  el.querySelector("[data-slide-next]")?.addEventListener("click",()=>{moveHomeSlide(1);startCarouselAutoplay();});
  el.querySelectorAll("[data-slide-index]").forEach(dot=>dot.addEventListener("click",()=>{
-  homeState.carouselDirection=(Number(dot.dataset.slideIndex)||0)<homeState.carouselIndex?"prev":"next";homeState.carouselIndex=Number(dot.dataset.slideIndex)||0;const old=document.getElementById("z-home-carousel");if(!old)return;
-  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();
+  const next=Number(dot.dataset.slideIndex)||0;
+  homeState.carouselDirection=next<homeState.carouselIndex?"prev":"next";
+  homeState.carouselIndex=next;
+  const old=document.getElementById("z-home-carousel");if(!old)return;
+  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();startCarouselAutoplay();
  }));
- const video=el.querySelector(".z-slide-video");
+ el.querySelectorAll("[data-slide-preview]").forEach(preview=>preview.addEventListener("click",()=>{
+  const next=Number(preview.dataset.slidePreview)||0;
+  homeState.carouselDirection=next<homeState.carouselIndex?"prev":"next";
+  homeState.carouselIndex=next;
+  const old=document.getElementById("z-home-carousel");if(!old)return;
+  const holder=document.createElement("div");holder.innerHTML=renderHomeCarousel();old.replaceWith(holder.firstElementChild);bindCarouselEvents();startCarouselAutoplay();
+ }));
+ const video=el.querySelector(".z-slide-active .z-slide-video");
  const audioButton=el.querySelector("[data-slide-audio]");
  const volumeSlider=el.querySelector("[data-slide-volume]");
  const syncAudioUi=()=>{
@@ -2719,10 +2763,19 @@ function bindCarouselEvents(){
   else if(a==="search")document.getElementById("z-home-search")?.focus();
   else document.getElementById("z-product-area")?.scrollIntoView({behavior:"smooth",block:"start"});
  });
- let x=0;el.addEventListener("touchstart",e=>{x=e.changedTouches[0]?.clientX||0;},{passive:true});
- el.addEventListener("touchend",e=>{const d=(e.changedTouches[0]?.clientX||0)-x;if(Math.abs(d)>45)moveHomeSlide(d<0?1:-1);},{passive:true});
+ let x=0;
+ el.addEventListener("touchstart",e=>{x=e.changedTouches[0]?.clientX||0;},{passive:true});
+ el.addEventListener("touchend",e=>{const d=(e.changedTouches[0]?.clientX||0)-x;if(Math.abs(d)>45){moveHomeSlide(d<0?1:-1);startCarouselAutoplay();}},{passive:true});
+ el.addEventListener("mouseenter",()=>{if(homeState.carouselTimer){clearTimeout(homeState.carouselTimer);homeState.carouselTimer=null;}});
+ el.addEventListener("mouseleave",()=>{if(homeState.activeTab==="home")startCarouselAutoplay();});
 }
-function startCarouselAutoplay(){if(homeState.carouselTimer)clearTimeout(homeState.carouselTimer);if(!ZUNE_ACTIVE_HOME_SLIDES.length)return;const slide=ZUNE_ACTIVE_HOME_SLIDES[homeState.carouselIndex]||{};const delay=(slide.mediaType==="video"?60:Math.max(3,Math.min(30,Number(slide.duration)||5)))*1000;homeState.carouselTimer=setTimeout(()=>{moveHomeSlide(1);startCarouselAutoplay();},delay);}
+function startCarouselAutoplay(){
+ if(homeState.carouselTimer)clearTimeout(homeState.carouselTimer);
+ if(!ZUNE_ACTIVE_HOME_SLIDES.length)return;
+ const slide=ZUNE_ACTIVE_HOME_SLIDES[homeState.carouselIndex]||{};
+ const delay=(slide.mediaType==="video"?60:Math.max(3,Math.min(30,Number(slide.duration)||5)))*1000;
+ homeState.carouselTimer=setTimeout(()=>{moveHomeSlide(1);startCarouselAutoplay();},delay);
+}
 
 
 async function loadLiveStoreStatuses(force=false){
