@@ -1581,6 +1581,9 @@ async function startApp() {
       return;
     }
 
+    const requestedAuth = new URLSearchParams(location.search).get("auth");
+    if (requestedAuth === "login") { renderLogin(); return; }
+    if (requestedAuth === "signup") { resetSignup(); renderSignup(); return; }
     renderWelcome();
 
   } catch (error) {
