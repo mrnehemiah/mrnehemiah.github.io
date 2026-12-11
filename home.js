@@ -1294,16 +1294,17 @@ function addHomeStyles() {
       }
     }
 
-    .zune-wave-transition{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:var(--background);color:var(--primary);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}
-    .zune-wave-transition.active{opacity:1;visibility:visible;pointer-events:auto}
-    .zune-wave-wordmark{display:flex;align-items:center;gap:5px;font-size:clamp(48px,14vw,76px);font-weight:950;letter-spacing:-3px;color:var(--primary)}
-    .zune-wave-wordmark span{display:inline-block;animation:zuneLetterWave .62s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--letter-index)*.09s)}
-    .zune-wave-caption{font-size:10px;font-weight:900;letter-spacing:3px;color:var(--text-muted)}
-    @keyframes zuneLetterWave{0%{transform:translateY(28px) rotate(8deg);opacity:0}45%{transform:translateY(-13px) rotate(-5deg);opacity:1}72%{transform:translateY(5px) rotate(2deg)}100%{transform:translateY(0) rotate(0);opacity:1}}
+    .z-cart-loading{min-height:56vh;display:grid;place-items:center;background:var(--background)}
+    .z-cart-brand-loader{display:flex;align-items:center;justify-content:center;gap:7px}
+    .z-cart-brand-loader span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-size:23px;font-weight:900;color:#fff;background:linear-gradient(145deg,#ff4f9a,#7c6cff);box-shadow:0 7px 20px #7c6cff30;animation:zuneCartFill 1.05s ease-in-out infinite;animation-delay:calc(var(--i)*.16s);opacity:.45;transform:scale(.88)}
+    .z-cart-brand-loader span:nth-child(2){background:linear-gradient(145deg,#ffb347,#ff4f9a)}
+    .z-cart-brand-loader span:nth-child(3){background:linear-gradient(145deg,#32c7c0,#3978e8)}
+    .z-cart-brand-loader span:nth-child(4){background:linear-gradient(145deg,#8a63e8,#e85d9e)}
+    @keyframes zuneCartFill{0%,100%{opacity:.45;transform:scale(.88)}45%{opacity:1;transform:scale(1.06)}}
+    @media(prefers-reduced-motion:reduce){.z-cart-brand-loader span{animation:none;opacity:1;transform:none}}
     .z-account-hero{cursor:pointer}
     .z-account-shortcut,.z-account-menu-row,.z-account-seller{transition:transform .18s ease,border-color .18s ease}
     .z-account-shortcut:active,.z-account-menu-row:active{transform:scale(.985)}
-    @media(prefers-reduced-motion:reduce){.zune-wave-wordmark span{animation-duration:.01ms;animation-delay:0ms}}
 
 
     /* Animated Tanzania flag edge around every Marketplace product card */
@@ -5307,7 +5308,7 @@ async function renderMarketplacePage(page) {
 
     case "cart":
       if (!cartModule) {
-        app.innerHTML = '<section class="z-cart-loading" role="status" aria-live="polite"><div class="zune-wave"><span>Ⓩ</span><span>Ⓤ</span><span>Ⓝ</span><span>Ⓔ</span></div><p>Inapakia kikapu...</p></section>';
+        app.innerHTML = '<section class="z-cart-loading" role="status" aria-live="polite"><div class="z-cart-brand-loader" aria-hidden="true"><span style="--i:0">Ⓩ</span><span style="--i:1">Ⓤ</span><span style="--i:2">Ⓝ</span><span style="--i:3">Ⓔ</span></div></section>';
         try {
           cartModule = await import("./cart.js?v=20261128-smart-3d-fix1");
         } catch (error) {
