@@ -330,6 +330,8 @@ function notificationCategory(notification) {
   return "account";
 }
 function notificationPreferenceEnabled(notification) {
+  const type = String(notification.type || "").toLowerCase();
+  if (type.startsWith("security") || ["account_locked","account_email_changed","account_password_changed","account_password_reset"].includes(type)) return true;
   return notificationPreferences[notificationGroup(notification)] !== false;
 }
 async function loadNotificationPreferences() {
