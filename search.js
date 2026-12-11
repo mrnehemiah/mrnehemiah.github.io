@@ -59,7 +59,7 @@ function applyFilters(rows){
   const s=storeFor(p),r=ratingFor(p.id),price=finalPrice(p);
   if(f.min&&price<Number(f.min))return false;
   if(f.max&&price>Number(f.max))return false;
-  if(f.category&&String(p.category_id||"")!==f.category)return false;
+  if(f.category&&String(p.category_id||"")!==f.category)return false;\n  if(Array.isArray(f.categoryIds)&&f.categoryIds.length&&!f.categoryIds.includes(String(p.category_id||"")))return false;
   if(f.brand&&!normalize(p.brand).includes(normalize(f.brand)))return false;
   if(f.store&&String(p.vendor_id)!==f.store)return false;
   if(f.location&&!normalize([s?.region,s?.district,s?.address].join(" ")).includes(normalize(f.location)))return false;
@@ -363,12 +363,12 @@ async function loadCatalog(){
   const [products,stores,categories,reviews,user]=await Promise.all([
    supabase.from("products").select("*").eq("moderation_status","approved").is("removed_at",null).is("seller_archived_at",null).order("created_at",{ascending:false}).limit(500),
    supabase.from("stores").select("owner_id,store_name,description,category,region,district,address,logo_url,verification_status,is_active").eq("is_active",true).limit(300),
-   supabase.from("product_categories").select("id,name,slug,image_url,sort_order").eq("is_active",true).is("deleted_at",null).order("sort_order",{ascending:true}).limit(150),
+   supabase.from("product_categories").select("id,name,slug,parent_id,image_url,sort_order").eq("is_active",true).is("deleted_at",null).order("sort_order",{ascending:true}).limit(150),
    supabase.from("product_reviews").select("product_id,rating").eq("moderation_status","approved").eq("is_visible",true).limit(2500),
    supabase.auth.getUser()
   ]);
   if(products.error)throw products.error;
-  state.products=products.data||[];state.stores=stores.error?[]:(stores.data||[]);state.categories=categories.error?[]:(categories.data||[]);
+  state.products=products.data||[];state.stores=stores.error?[]:(stores.data||[]);state.categories=categories.error?[]:(categories.data||[]);\n  const requestedCategory=new URLSearchParams(location.search).get("category_id");\n  if(requestedCategory){const root=state.categories.find(c=>String(c.id)===requestedCategory||c.slug===requestedCategory);if(root){const ids=[String(root.id)],queue=[String(root.id)];while(queue.length){const parent=queue.shift();state.categories.filter(c=>String(c.parent_id||"")===parent).forEach(child=>{if(!ids.includes(String(child.id))){ids.push(String(child.id));queue.push(String(child.id));}});}state.filters.categoryIds=ids;state.query=state.query||root.name;state.tab="products";}}
   (reviews.data||[]).forEach(r=>{const key=String(r.product_id),old=state.ratings.get(key)||{sum:0,count:0,average:0};old.sum+=Number(r.rating||0);old.count++;old.average=old.sum/old.count;state.ratings.set(key,old);});
   state.user=user.data?.user||null;state.historyKey="zune_search_history:"+(state.user?.id||"guest");
   state.catalogReady=true;renderFilterOptions();discoveryRender();
@@ -419,10 +419,10 @@ function bindEvents(){
  $("#zs-apply-filters").addEventListener("click",()=>{
   const min=$("#zs-min-price").value,max=$("#zs-max-price").value;
   if(min&&max&&Number(min)>Number(max)){toast("Bei ya chini haiwezi kuzidi bei ya juu.");return;}
-  state.filters={min,max,category:$("#zs-category-filter").value,brand:$("#zs-brand-filter").value.trim(),store:$("#zs-store-filter").value,location:$("#zs-location-filter").value.trim(),rating:$("#zs-rating-filter").value,condition:$("#zs-condition-filter").value,discount:$("#zs-discount-filter").checked,stock:$("#zs-stock-filter").checked};
+  state.filters={min,max,category:$("#zs-category-filter").value,categoryIds:state.filters.categoryIds||[],brand:$("#zs-brand-filter").value.trim(),store:$("#zs-store-filter").value,location:$("#zs-location-filter").value.trim(),rating:$("#zs-rating-filter").value,condition:$("#zs-condition-filter").value,discount:$("#zs-discount-filter").checked,stock:$("#zs-stock-filter").checked};
   closeOverlay("#zs-filter-overlay");render();
  });
- $("#zs-reset-filters").addEventListener("click",()=>{state.filters={};openFilter();});
+ $("#zs-reset-filters").addEventListener("click",()=>{const keep=state.filters.categoryIds||[];state.filters=keep.length?{categoryIds:keep}:{};openFilter();});
  $("#zs-sort").addEventListener("change",e=>{state.sort=e.target.value;render();});
  $("#zs-load-more-button").addEventListener("click",()=>{state.visibleCount+=30;render();});
  $("#zs-tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;state.tab=b.dataset.tab;render();});
