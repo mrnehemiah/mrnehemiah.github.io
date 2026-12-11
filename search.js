@@ -364,7 +364,7 @@ async function loadCatalog(){
   const [products,stores,categories,reviews,user]=await Promise.all([
    supabase.from("products").select("*").eq("moderation_status","approved").is("removed_at",null).is("seller_archived_at",null).order("created_at",{ascending:false}).limit(500),
    supabase.from("stores").select("owner_id,store_name,description,category,region,district,address,logo_url,verification_status,is_active").eq("is_active",true).limit(300),
-   supabase.from("product_categories").select("id,name,slug,parent_id,image_url,sort_order").eq("is_active",true).is("deleted_at",null).order("sort_order",{ascending:true}).limit(150),
+   supabase.from("product_categories").select("id,name,slug,parent_id,image_url,sort_order").eq("is_active",true).is("deleted_at",null).order("sort_order",{ascending:true}).limit(300),
    supabase.from("product_reviews").select("product_id,rating").eq("moderation_status","approved").eq("is_visible",true).limit(2500),
    supabase.auth.getUser()
   ]);
