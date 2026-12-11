@@ -1,0 +1,32 @@
+/* ZUNE Home carousel — smooth cross-fade and panel expansion */
+#app .z-home-carousel.z-slide-exit{
+  animation:zuneCarouselExit .19s cubic-bezier(.4,0,1,1) both!important;
+  pointer-events:none!important;
+}
+#app .z-home-carousel.z-slide-arrive{
+  animation:zuneCarouselEnter .42s cubic-bezier(.16,1,.3,1) both!important;
+}
+#app .z-home-carousel.z-slide-arrive .z-slide-active{
+  animation:zunePanelActiveIn .58s cubic-bezier(.16,1,.3,1) both;
+}
+#app .z-home-carousel.z-slide-arrive .z-slide-preview{
+  animation:zunePanelPreviewIn .58s cubic-bezier(.16,1,.3,1) both;
+}
+#app .z-home-carousel.z-slide-arrive .z-slide-preview:nth-child(2){animation-delay:.035s}
+#app .z-home-carousel.z-slide-arrive .z-slide-preview:nth-child(3){animation-delay:.07s}
+#app .z-home-carousel.z-slide-arrive .z-slide-active .z-slide-copy>*{
+  animation:zuneSlideTextIn .42s cubic-bezier(.16,1,.3,1) both;
+}
+#app .z-home-carousel.z-slide-arrive .z-slide-active .z-slide-copy>*:nth-child(2){animation-delay:.045s}
+#app .z-home-carousel.z-slide-arrive .z-slide-active .z-slide-copy>*:nth-child(3){animation-delay:.09s}
+@keyframes zuneCarouselExit{from{opacity:1;filter:blur(0);transform:translateY(0)}to{opacity:0;filter:blur(2px);transform:translateY(2px)}}
+@keyframes zuneCarouselEnter{from{opacity:.35;filter:blur(2px)}to{opacity:1;filter:blur(0)}}
+@keyframes zunePanelActiveIn{from{opacity:.55;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+@keyframes zunePanelPreviewIn{from{opacity:.35}to{opacity:1}}
+@keyframes zuneSlideTextIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+ #app .z-home-carousel.z-slide-exit,#app .z-home-carousel.z-slide-arrive,
+ #app .z-home-carousel.z-slide-arrive .z-slide-active,
+ #app .z-home-carousel.z-slide-arrive .z-slide-preview,
+ #app .z-home-carousel.z-slide-arrive .z-slide-active .z-slide-copy>*{animation:none!important}
+}
