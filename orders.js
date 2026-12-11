@@ -46,6 +46,31 @@ function render(){
  app.innerHTML='<div class="orders-heading"><div><span class="orders-kicker">ⓏⓊⓃⒺ MARKETPLACE</span><h1>'+headingTitle+'</h1><p>'+headingSubtitle+'</p></div><span class="orders-count">'+groups.length+' '+(lang==="en"?"orders":"oda")+'</span></div><nav class="orders-filters" aria-label="Chuja oda">'+filters.map(k=>'<button type="button" class="orders-filter '+(currentFilter===k?"active":"")+'" data-filter="'+k+'">'+t(k)+'</button>').join("")+'</nav><section class="orders-list">'+(visible.length?visible.map(orderCard).join(""):'<div class="orders-empty"><div class="orders-empty-icon">🛍️</div><h2>'+(groups.length?t("notFound"):t("empty"))+'</h2><p>'+(!groups.length?t("emptyText"):"")+'</p><a class="orders-primary" href="./index.html">'+t("shop")+'</a></div>')+'</section>'+renderReturnsHistory();
  app.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{currentFilter=b.dataset.filter;render();}));
  app.querySelectorAll("[data-order-toggle]").forEach(b=>{const panel=document.getElementById("details-"+b.dataset.orderToggle);b.addEventListener("click",()=>{if(!panel)return;const opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?t("hide"):t("details");});});
+ const params=new URLSearchParams(window.location.search);
+ const requestedOrderId=params.get("order_id")||params.get("order_uuid");
+ const requestedCheckoutId=params.get("checkout_id");
+ const requestedPublicId=params.get("public_order_id");
+ const requestedOrderNumber=params.get("order_number");
+ if(requestedOrderId||requestedCheckoutId||requestedPublicId||requestedOrderNumber){
+  const target=groups.find(group=>
+   (requestedCheckoutId&&String(group.checkoutId||"")===requestedCheckoutId)||
+   group.orders.some(order=>
+    (requestedOrderId&&String(order.id)===requestedOrderId)||
+    (requestedPublicId&&String(order.public_order_id||"")===requestedPublicId)||
+    (requestedOrderNumber&&String(order.order_number||"")===requestedOrderNumber)
+   )
+  );
+  if(target){
+   const toggle=[...app.querySelectorAll("[data-order-toggle]")].find(button=>button.dataset.orderToggle===target.key);
+   const panel=document.getElementById("details-"+target.key);
+   if(panel){
+    panel.hidden=false;
+    if(toggle)toggle.textContent=t("hide");
+    const card=panel.closest(".order-card");
+    if(card){card.classList.add("order-notification-target");window.requestAnimationFrame(()=>card.scrollIntoView({behavior:"smooth",block:"center"}));}
+   }
+  }
+ }
  app.querySelectorAll("[data-confirm-delivery]").forEach(b=>b.addEventListener("click",async()=>{
   if(!(await window.ZUNE_DIALOG.confirm("Unathibitisha kuwa umepokea bidhaa? Hatua hii itakamilisha delivery.",{title:"Thibitisha kupokea bidhaa",confirmText:"Nimepokea",cancelText:"Ghairi"})))return;
   b.disabled=true;
