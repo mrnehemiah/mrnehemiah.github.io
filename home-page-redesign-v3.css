@@ -1,0 +1,106 @@
+/* ZUNE Marketplace Home Page v3 — approved navy / white / blue design */
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap');
+#app .z-home-redesign-v3{
+  --z-home-navy:#142b4a;--z-home-blue:#3478c7;--z-home-sky:#e5f0fc;--z-home-paper:#f1f5fa;--z-home-line:#e1e9f2;
+  background:var(--z-home-paper)!important;color:#17283e!important;
+  font-family:"Nunito Sans",ui-sans-serif,system-ui,sans-serif!important;
+}
+#app .z-home-redesign-v3 .z-home-header{padding:10px clamp(13px,3vw,30px) 13px!important;background:rgba(255,255,255,.97)!important;border-bottom:1px solid var(--z-home-line)!important;box-shadow:0 5px 22px rgba(20,43,74,.07)!important}
+#app .z-home-redesign-v3 .z-global-topbar{min-height:43px}
+#app .z-home-redesign-v3 .z-global-logo{color:var(--z-home-navy)!important;font-weight:950;letter-spacing:-1.5px}
+#app .z-home-redesign-v3 .z-global-brand-caption{color:#6f8198!important}
+#app .z-home-redesign-v3 .z-home-actions .z-icon-button{width:39px;height:39px;border:1px solid var(--z-home-line)!important;border-radius:13px!important;background:#fff!important;color:var(--z-home-navy)!important;box-shadow:0 3px 10px rgba(20,43,74,.06)}
+#app .z-home-redesign-v3 .z-global-search-row{margin-top:10px}
+#app .z-home-redesign-v3 .z-search-premium-box{min-height:48px!important;border:1px solid #d9e5f2!important;border-radius:15px!important;background:#f7faff!important;box-shadow:0 3px 12px rgba(20,43,74,.045)!important}
+#app .z-home-redesign-v3 .z-search-premium-box input{font-family:inherit!important;color:var(--z-home-navy)!important}
+#app .z-home-redesign-v3 .z-search-tool{color:var(--z-home-blue)!important}
+#app .z-home-redesign-v3 .z-search-hint{color:#74859a!important}
+#app .z-home-redesign-v3 .z-home-content{max-width:1280px;margin:0 auto;padding:15px clamp(12px,2.5vw,28px) 34px!important}
+#app .z-home-redesign-v3 .z-home-carousel{border-radius:19px!important;box-shadow:0 12px 28px rgba(20,43,74,.12)!important}
+#app .z-home-redesign-v3 .z-global-section{margin:22px 0 26px!important;padding:17px!important;border:1px solid rgba(221,232,244,.9);border-radius:20px!important;background:#fff!important;box-shadow:0 6px 22px rgba(20,43,74,.045)!important}
+#app .z-home-redesign-v3 .z-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 14px!important}
+#app .z-home-redesign-v3 .z-global-section-kicker{color:#6481a4!important;font-size:9px!important;font-weight:900;letter-spacing:1.5px}
+#app .z-home-redesign-v3 .z-section-heading h2{margin:4px 0 0!important;color:var(--z-home-navy)!important;font-size:clamp(17px,2.2vw,23px)!important;font-weight:900!important;letter-spacing:-.45px}
+#app .z-home-redesign-v3 .z-home-view-all{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;padding:8px 11px;border:1px solid #dce8f5;border-radius:11px;background:#f5f9ff;color:#285e9b;font:800 10px "Nunito Sans",sans-serif;text-decoration:none;cursor:pointer}
+#app .z-home-redesign-v3 .z-home-category-images{display:flex!important;gap:11px!important;overflow-x:auto;padding:2px 1px 12px;margin:0!important;scroll-snap-type:x mandatory;scrollbar-width:none}
+#app .z-home-redesign-v3 .z-home-category-images::-webkit-scrollbar{display:none}
+#app .z-home-redesign-v3 .z-home-category-card{flex:0 0 112px!important;width:112px!important;aspect-ratio:1/1.08!important;border:1px solid #dbe7f5!important;border-radius:16px!important;scroll-snap-align:start;box-shadow:0 5px 14px rgba(20,43,74,.08)!important}
+#app .z-home-redesign-v3 .z-home-category-icon{font-size:23px}
+#app .z-home-redesign-v3 .z-home-popular-category-chips{display:flex;gap:9px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:none}
+#app .z-home-redesign-v3 .z-home-popular-category-chips button{display:flex;align-items:center;gap:7px;flex:0 0 auto;padding:9px 12px;border:1px solid #dfe9f5;border-radius:999px;background:#f7faff;color:#274a70;font:800 11px "Nunito Sans",sans-serif;cursor:pointer}
+#app .z-home-redesign-v3 .z-featured-stores{display:flex!important;align-items:stretch;gap:12px!important;overflow-x:auto;padding:2px 1px 10px;scroll-snap-type:x mandatory}
+#app .z-home-redesign-v3 .z-featured-store{flex:0 0 142px!important;min-height:150px!important;padding:13px 10px!important;border:1px solid var(--z-home-line)!important;border-radius:17px!important;background:#f9fbfe!important;color:var(--z-home-navy)!important;box-shadow:0 4px 14px rgba(20,43,74,.045)!important;scroll-snap-align:start}
+#app .z-home-redesign-v3 .z-featured-store:first-child{flex-basis:190px!important;background:linear-gradient(145deg,#eaf3ff,#fff)!important}
+#app .z-home-redesign-v3 .z-featured-store-logo{width:68px;height:68px;flex-basis:68px;border:2px solid #d8e6f5!important;background:#fff!important;color:var(--z-home-navy)!important}
+#app .z-home-redesign-v3 .z-featured-store strong{font-size:11px;color:var(--z-home-navy)!important}
+#app .z-home-redesign-v3 .z-featured-store small{color:#71839a!important;font-size:9px}
+#app .z-home-redesign-v3 .z-product-row{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,40%)!important;gap:11px!important;overflow-x:auto!important;padding:2px 1px 13px!important;scroll-snap-type:x mandatory;scrollbar-width:none}
+#app .z-home-redesign-v3 .z-product-row::-webkit-scrollbar{display:none}
+#app .z-home-redesign-v3 .z-product-row>.z-product-card{min-width:0!important;scroll-snap-align:start}
+#app .z-home-redesign-v3 .z-global-deals{margin:22px 0 26px!important;padding:17px!important;border:1px solid #d7e5f5!important;border-radius:21px!important;background:linear-gradient(135deg,#eaf3ff 0%,#fff 68%)!important;box-shadow:0 7px 22px rgba(20,43,74,.06)!important}
+#app .z-home-redesign-v3 .z-flash-deals-kicker{color:#477db8!important}
+#app .z-home-redesign-v3 .z-flash-deals-heading h2{color:var(--z-home-navy)!important;font-size:19px!important}
+#app .z-home-redesign-v3 .z-flash-deals-heading p{color:#6e829b!important}
+#app .z-home-redesign-v3 .z-flash-deals-pill{background:linear-gradient(120deg,#3478c7,#6aa5e8)!important}
+#app .z-home-redesign-v3 .z-home-skeleton-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,40%);gap:11px;overflow:hidden}
+#app .z-home-redesign-v3 .z-home-skeleton-card{min-height:190px;padding:8px;border:1px solid #e7edf5;border-radius:15px;background:#fff}
+#app .z-home-redesign-v3 .z-home-skeleton-card span{display:block;aspect-ratio:1/1;background:linear-gradient(100deg,#edf2f8 25%,#f8fbff 42%,#edf2f8 62%);background-size:220% 100%;border-radius:11px;animation:zuneHomeShimmer 1.35s linear infinite}
+#app .z-home-redesign-v3 .z-home-skeleton-card i,#app .z-home-redesign-v3 .z-home-skeleton-card b,#app .z-home-redesign-v3 .z-home-skeleton-card em{display:block;height:9px;margin-top:9px;border-radius:9px;background:#edf2f8}
+#app .z-home-redesign-v3 .z-home-skeleton-card b{width:68%}
+#app .z-home-redesign-v3 .z-home-skeleton-card em{width:42%}
+@keyframes zuneHomeShimmer{to{background-position:-220% 0}}
+#app .z-home-trust-benefits{margin:25px 0 0;padding:22px 17px;border:1px solid #dbe7f5;border-radius:22px;background:linear-gradient(145deg,#f4f8ff,#fff)}
+#app .z-home-trust-heading{text-align:center;margin:0 auto 17px;max-width:540px}
+#app .z-home-trust-heading>span,#app .z-home-footer-kicker{color:#4d80b8;font-size:9px;font-weight:950;letter-spacing:1.7px}
+#app .z-home-trust-heading h2{margin:5px 0;color:var(--z-home-navy);font-size:21px;font-weight:950}
+#app .z-home-trust-heading p{margin:0;color:#71839a;font-size:11px}
+#app .z-home-benefit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#app .z-home-benefit-card{display:flex;align-items:flex-start;gap:10px;min-width:0;min-height:91px;padding:13px 11px;border:1px solid #e1eaf5;border-radius:16px;background:#fff;box-shadow:0 4px 13px rgba(20,43,74,.045)}
+#app .z-home-benefit-icon{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:12px;color:#fff;font-size:19px;font-weight:900;box-shadow:0 5px 12px rgba(52,120,199,.2)}
+#app .z-home-benefit-icon.z-benefit-0{background:linear-gradient(135deg,#15345b,#4f8ed2)}
+#app .z-home-benefit-icon.z-benefit-1{background:linear-gradient(135deg,#235c9c,#78b4ed)}
+#app .z-home-benefit-icon.z-benefit-2{background:linear-gradient(135deg,#214b78,#4b9bd9)}
+#app .z-home-benefit-icon.z-benefit-3{background:linear-gradient(135deg,#315d91,#8caff0)}
+#app .z-home-benefit-icon.z-benefit-4{background:linear-gradient(135deg,#1d4774,#5c9bd6)}
+#app .z-home-benefit-icon.z-benefit-5{background:linear-gradient(135deg,#254b7a,#7cabe4)}
+#app .z-home-benefit-card strong{display:block;color:var(--z-home-navy);font-size:11px;font-weight:900}
+#app .z-home-benefit-card p{margin:4px 0 0;color:#71839a;font-size:9px;line-height:1.45}
+#app .z-home-footer{margin:0;padding:22px clamp(15px,3vw,32px) 95px;background:#142b4a;color:#fff}
+#app .z-home-newsletter{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 0 20px;border-bottom:1px solid rgba(255,255,255,.16)}
+#app .z-home-newsletter h2{margin:5px 0;color:#fff;font-size:19px;font-weight:900}
+#app .z-home-newsletter p{margin:0;color:#c2d2e6;font-size:11px}
+#app .z-home-newsletter-form{display:grid;grid-template-columns:minmax(130px,1fr) auto;gap:7px;min-width:min(100%,390px)}
+#app .z-home-newsletter-form input{min-width:0;height:43px;padding:0 12px;border:1px solid rgba(255,255,255,.25);border-radius:11px;background:rgba(255,255,255,.1);color:#fff;font:600 11px "Nunito Sans",sans-serif}
+#app .z-home-newsletter-form input::placeholder{color:#b9cbe0}
+#app .z-home-newsletter-form button{height:43px;padding:0 14px;border:0;border-radius:11px;background:#fff;color:#17375c;font:900 11px "Nunito Sans",sans-serif;cursor:pointer}
+#app .z-home-newsletter-form small{grid-column:1/-1;min-height:14px;color:#cfe4ff;font-size:9px}
+#app .z-home-footer-links{display:flex;justify-content:space-between;gap:20px;padding:20px 0 14px}
+#app .z-home-footer-links>div strong{font-size:19px;letter-spacing:-1px}
+#app .z-home-footer-links p{max-width:240px;color:#c2d2e6;font-size:10px}
+#app .z-home-footer-links nav{display:flex;flex-wrap:wrap;gap:10px 17px;align-content:flex-start;max-width:560px}
+#app .z-home-footer-links nav a{color:#e0ebf8;font-size:10px;text-decoration:none}
+#app .z-home-footer-bottom{padding-top:12px;border-top:1px solid rgba(255,255,255,.16);color:#b6c9df;font-size:9px}
+#app .z-home-redesign-v3 .z-bottom-nav{background:rgba(255,255,255,.94)!important;border-color:#dbe7f5!important}
+#app .z-home-redesign-v3 .z-bottom-nav .z-nav-item.active,#app .z-home-redesign-v3 .z-bottom-nav .z-nav-item[aria-current="page"]{color:#1e5c9b!important;background:#eaf3ff!important}
+#app .z-home-redesign-v3 .z-bottom-nav .z-nav-item.active .z-nav-icon,#app .z-home-redesign-v3 .z-bottom-nav .z-nav-item[aria-current="page"] .z-nav-icon{color:#1e5c9b!important;background:#d8e9fb!important}
+#app .z-home-redesign-v3 .z-bottom-nav .z-nav-item{color:#71839a!important}
+#app .z-home-redesign-v3 .z-product-card{border-radius:16px!important;border-color:#e1e9f2!important;box-shadow:0 5px 16px rgba(20,43,74,.06)!important}
+#app .z-home-redesign-v3 .z-product-card img{border-radius:12px}
+#app .z-home-redesign-v3 .z-home-footer .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(min-width:700px){
+ #app .z-home-redesign-v3 .z-product-row,#app .z-home-redesign-v3 .z-home-skeleton-row{grid-auto-columns:minmax(0,24%)!important}
+ #app .z-home-redesign-v3 .z-home-category-card{flex-basis:132px!important;width:132px!important}
+}
+@media(max-width:560px){
+ #app .z-home-newsletter{display:block}
+ #app .z-home-newsletter-form{margin-top:14px;min-width:0}
+ #app .z-home-footer-links{display:block}
+ #app .z-home-footer-links nav{margin-top:15px}
+ #app .z-home-trust-benefits{padding:18px 12px}
+ #app .z-home-benefit-grid{gap:8px}
+ #app .z-home-benefit-card{gap:8px;min-height:100px;padding:10px 8px}
+ #app .z-home-benefit-icon{width:32px;height:32px;flex-basis:32px;font-size:16px}
+ #app .z-home-benefit-card strong{font-size:10px}
+ #app .z-home-benefit-card p{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){#app .z-home-redesign-v3 *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
