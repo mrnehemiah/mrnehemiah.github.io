@@ -7,6 +7,7 @@ const t = (sw, en) => lang === "sw" ? sw : en;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user = null;
 let profile = {};
+let sellerStoreReady = false;
 let avatarUrl = "";
 let profileExpanded = false;
 let activeCouponFilter = "all";
@@ -163,7 +164,9 @@ function renderAccount() {
     <section class="account-menu" aria-label="Account menu">
       <div class="account-menu-group">
         <h2>ZUNE Opportunities</h2>
-        ${menuRow("package",t("Become a Seller","Become a Seller"),t("Omba kufungua duka lako ZUNE","Apply to open your ZUNE store"),"./seller-application.html")}
+        ${sellerStoreReady
+          ? menuRow("store",t("Duka Langu","My Store"),t("Fungua Seller Dashboard moja kwa moja","Open your Seller Dashboard directly"),"https://mrnehemiah.github.io/zuneacts/dashboard.html")
+          : menuRow("package",t("Become a Seller","Become a Seller"),t("Omba kufungua duka lako ZUNE","Apply to open your ZUNE store"),"./seller-application.html")}
         ${menuRow("shield",profile.is_verified === true ? "Verified" : t("Omba Verified Badge","Request Verified Badge"),profile.is_verified === true ? t("Akaunti yako imethibitishwa","Your account is verified") : t("Omba beji ya uthibitisho wa akaunti","Apply for account verification"),"./verification.html")}
         ${menuRow("pin",t("Jiunge na ZUNE Delivery","Join ZUNE Delivery"),t("Maombi ya kuwa dereva wa ZUNE","Apply to become a ZUNE driver"),"https://mrnehemiah.github.io/Zune-delivery-/")}
       </div>
@@ -383,10 +386,21 @@ async function init() {
   }
   user = current;
   const { data, error } = await supabase.from("profiles")
-    .select("full_name,is_verified,zune_id,avatar_path,account_status")
+    .select("full_name,is_verified,zune_id,avatar_path,account_status,role,removed_at")
     .eq("id", user.id).maybeSingle();
   if (error) throw error;
   profile = data || {};
+  sellerStoreReady = false;
+  if (profile.role === "vendor" && (profile.account_status || "active") === "active" && !profile.removed_at) {
+    try {
+      const { data: sellerStore, error: sellerStoreError } = await supabase
+        .from("stores").select("id,is_active").eq("owner_id", user.id).eq("is_active", true).limit(1).maybeSingle();
+      if (sellerStoreError) throw sellerStoreError;
+      sellerStoreReady = !!sellerStore?.id && sellerStore.is_active === true;
+    } catch (sellerStoreError) {
+      console.warn("ZUNE seller store availability:", sellerStoreError?.message || sellerStoreError);
+    }
+  }
   try {
     const saved = await loadAccountPreferences(supabase, user.id);
     const appearance = saved.appearance && typeof saved.appearance === "object" ? saved.appearance : {};
