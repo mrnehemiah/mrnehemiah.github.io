@@ -397,6 +397,8 @@ async function saveNotificationPreferences() {
         ...topics,
         orders: next.orders !== false,
         wallet: next.orders !== false,
+        messages: next.messages !== false,
+        stores: next.stores !== false,
         marketing: next.promotions !== false,
         product_updates: next.stores !== false
       },
