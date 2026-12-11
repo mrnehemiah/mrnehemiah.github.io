@@ -109,7 +109,7 @@ function renderAccount() {
         <h2>My Account</h2>
         ${menuRow("user",t("Personal Information","Personal Information"),t("Taarifa zako binafsi","Your personal details"),"./profile.html")}
         ${menuRow("edit",t("Edit Profile","Edit Profile"),t("Badilisha taarifa za wasifu","Update your profile"),"./profile-edit.html")}
-        ${menuRow("pin",t("Address Book","Address Book"),t("Anwani zako za usafirishaji","Your delivery addresses"),"./profile.html#addresses")}
+        ${menuRow("pin",t("Address Book","Address Book"),t("Anwani zako za usafirishaji","Your delivery addresses"),"./addresses.html")}
       </div>
       <div class="account-menu-group">
         <h2>My Benefits</h2>
