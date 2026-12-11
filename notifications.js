@@ -484,7 +484,7 @@ function renderNotifications() {
     }
     if (searchText) {
       const dataText = notification.data && typeof notification.data === "object" ? JSON.stringify(notification.data) : "";
-      const haystack = [notification.title_sw, notification.title_en, notification.body_sw, notification.body_en, notification.type, dataText].join(" ").toLowerCase();
+      const haystack = [notification.title_sw, notification.title_en, notification.body_sw, notification.body_en, notification.type, notification.action_url, dataText].join(" ").toLowerCase();
       if (!haystack.includes(searchText)) return false;
     }
     if (currentCategory === "new" && notification.is_read) return false;
@@ -498,6 +498,19 @@ function renderNotifications() {
     }
 
     return true;
+  });
+
+  filtered.sort((a,b) => {
+    const rank = notification => {
+      const explicit = String(notification.data?.priority || "").toLowerCase();
+      if (explicit === "critical") return 0;
+      if (explicit === "high") return 1;
+      if (explicit === "low") return 3;
+      const type = String(notification.type || "").toLowerCase();
+      if (type.startsWith("security") || type.startsWith("order") || type.startsWith("payment") || type.startsWith("driver_delivery_") || ["refund","wallet"].includes(type)) return 1;
+      return notificationCategory(notification) === "promotions" ? 3 : 2;
+    };
+    return rank(a) - rank(b) || new Date(b.created_at) - new Date(a.created_at);
   });
 
   if (filtered.length === 0) {
