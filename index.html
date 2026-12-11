@@ -81,7 +81,8 @@
         window.__zuneSplashAppReady = true;
         window.dispatchEvent(new Event("zune:splash-app-ready"));
       }, { once: true });
-    })();    // Notifications are an enhancement, not part of the critical startup path.
+    })();
+    // Notifications are an enhancement, not part of the critical startup path.
     // Load their module only after the first screen is ready.
     window.addEventListener("zune:app-ready", function () {
       import("./notification-bell.js?v=account-preferences-v1-20261129")
