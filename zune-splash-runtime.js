@@ -2,6 +2,8 @@
   'use strict';
   const root = document.getElementById('zune-splash');
   if (!root) return;
+  // The splash is visual only: it must never intercept marketplace taps.
+  root.style.pointerEvents = 'none';
   const defaults = {
     enabled:true, duration_ms:6000, transition:'zoom', sound_enabled:true,
     sound_url:'', sound_volume:0.35, logo_url:'', logo_alt:'ZUNE',
@@ -58,11 +60,19 @@
     window.setTimeout(() => { durationDone = true; maybeFinish(); }, duration);
   };
   // Supabase public read only. The database policy exposes only the active config.
+  // Never let a stalled settings request keep the full-screen splash alive.
+  const settingsController = new AbortController();
+  const settingsTimeout = window.setTimeout(() => settingsController.abort(), 2500);
   fetch('https://rpkogiieegqgxqbzwxwo.supabase.co/rest/v1/zune_splash_settings?id=eq.1&select=config', {
-    headers:{apikey:'sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf'}
+    headers:{apikey:'sb_publishable_2TEqZv-NBM9n5knU46ngqA_wqO3V1uf'},
+    signal:settingsController.signal,
+    cache:'no-store'
   }).then(r => r.ok ? r.json() : []).then(rows => {
     if (rows && rows[0] && rows[0].config) apply(rows[0].config);
-  }).catch(() => {}).finally(reveal);
+  }).catch(() => {}).finally(() => {
+    window.clearTimeout(settingsTimeout);
+    reveal();
+  });
   // Browsers may block audible autoplay. Retry once on the first real user gesture.
   const trySound = () => {
     const audio = root.querySelector('audio');
