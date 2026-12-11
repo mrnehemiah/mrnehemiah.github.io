@@ -54,6 +54,13 @@
   const maybeFinish = () => { if (durationDone && appReady) finish(); };
   window.addEventListener('zune:splash-app-ready', () => { appReady = true; maybeFinish(); }, {once:true});
   window.addEventListener('zune:app-ready', () => { appReady = true; maybeFinish(); }, {once:true});
+  // Browsers may block audible autoplay. Retry on the first real user gesture.
+  const trySound = () => {
+    const audio = root.querySelector('audio');
+    if (!audio || !config.sound_enabled || !config.sound_url || audio.dataset.started) return;
+    audio.dataset.started = '1';
+    audio.play().catch(() => { audio.dataset.started = ''; });
+  };
   const reveal = () => {
     const duration = Math.max(2500, Math.min(12000, Number(config.duration_ms)||6000));
     trySound();
@@ -80,8 +87,8 @@
     audio.dataset.started = '1';
     audio.play().catch(() => { audio.dataset.started = ''; });
   };
-  root.addEventListener('pointerdown', trySound);
-  root.addEventListener('touchstart', trySound, {passive:true});
+  document.addEventListener('pointerdown', trySound);
+  document.addEventListener('touchstart', trySound, {passive:true});
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') trySound(); });
   apply(defaults);
 })();
