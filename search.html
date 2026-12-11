@@ -28,11 +28,15 @@
       <form id="zs-search-form" class="zs-search-box" role="search">
         <span class="zs-search-symbol" aria-hidden="true">⌕</span>
         <input id="zs-query" type="search" autocomplete="off" placeholder="Unatafuta nini leo?" aria-label="Tafuta bidhaa, maduka au chapa">
-        <button type="button" id="zs-visual" class="zs-tool" aria-label="Tafuta kwa picha" title="Tafuta kwa picha">▧</button>
-        <button type="button" id="zs-voice" class="zs-tool" aria-label="Tafuta kwa sauti" title="Tafuta kwa sauti">♩</button>
-        <button type="button" id="zs-barcode" class="zs-tool" aria-label="Barcode na QR scanner" title="Barcode na QR scanner">▦</button>
         <button type="submit" class="zs-submit">Tafuta</button>
       </form>
+      <div class="zs-search-tools" role="group" aria-label="Zana za utafutaji">
+        <button type="button" id="zs-visual" class="zs-tool"><span aria-hidden="true">▧</span><b>Tafuta kwa Picha</b></button>
+        <button type="button" id="zs-voice" class="zs-tool"><span aria-hidden="true">♩</span><b>Tafuta kwa Sauti</b></button>
+        <button type="button" id="zs-barcode" class="zs-tool"><span aria-hidden="true">▦</span><b>Barcode / QR</b></button>
+        <button type="button" id="zs-filter-open" class="zs-tool"><span aria-hidden="true">☷</span><b>Vichujio</b></button>
+        <button type="button" id="zs-ai-inline" class="zs-tool"><span aria-hidden="true">✦</span><b>ZUNE AI</b></button>
+      </div>
       <div id="zs-live-suggestions" class="zs-live-suggestions" hidden></div>
       <input id="zs-image-file" type="file" accept="image/*" hidden>
     </section>
@@ -53,7 +57,7 @@
       <div class="zs-results-heading">
         <div><span class="zs-section-kicker">MATOKEO YA UTAFUTAJI</span><h2 id="zs-results-title">Matokeo</h2><p id="zs-results-count" aria-live="polite"></p></div>
         <div class="zs-result-actions">
-          <button id="zs-filter-open" class="zs-outline-button" type="button">☷ Vichujio</button>
+          <button id="zs-filter-open-results" class="zs-outline-button" type="button">☷ Vichujio</button>
           <select id="zs-sort" aria-label="Panga matokeo">
             <option value="relevance">Most Relevant</option>
             <option value="newest">Newest Arrivals</option>
