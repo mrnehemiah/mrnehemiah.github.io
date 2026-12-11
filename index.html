@@ -26,43 +26,7 @@
   <link rel="stylesheet" href="./cart.css?v=20261128-smart-3d">
 
 
-<style>
-  #zune-splash {
-    position: fixed; inset: 0; z-index: 99999;
-    display: grid; place-items: center; overflow: hidden;
-    background: radial-gradient(circle at 50% 48%, #0b4937 0%, #06372b 48%, #03251d 100%);
-    opacity: 1; visibility: visible;
-    transition: opacity .65s ease, visibility .65s ease;
-  }
-  #zune-splash.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-  /* Keep the splash visible until the application renders or startup fails visibly. */
-  #zune-splash .splash-ripples {
-    position: absolute; width: min(72vw, 300px); aspect-ratio: 1;
-    display: grid; place-items: center; pointer-events: none;
-  }
-  #zune-splash .splash-ripples span {
-    position: absolute; inset: 0; border: 1.5px solid rgba(115,255,204,.72);
-    border-radius: 50%; box-shadow: 0 0 22px rgba(62,236,170,.22), inset 0 0 18px rgba(62,236,170,.08);
-    opacity: 0; transform: scale(.32); animation: zuneRipple 3.6s ease-out infinite;
-  }
-  #zune-splash .splash-ripples span:nth-child(2) { animation-delay: 1.2s; }
-  #zune-splash .splash-ripples span:nth-child(3) { animation-delay: 2.4s; }
-  #zune-splash .splash-logo {
-    position: relative; z-index: 1; display: flex; align-items: center; justify-content: center;
-    gap: 3px; color: #fff; font: 900 clamp(42px, 12vw, 68px)/1 Arial,sans-serif;
-    letter-spacing: -3px; text-shadow: 0 0 28px rgba(100,255,203,.25);
-  }
-  #zune-splash .splash-logo span { display: inline-block; animation: zuneSplashWave 1.25s ease-in-out infinite; }
-  #zune-splash .splash-logo span:nth-child(2) { animation-delay: .14s; }
-  #zune-splash .splash-logo span:nth-child(3) { animation-delay: .28s; }
-  #zune-splash .splash-logo span:nth-child(4) { animation-delay: .42s; }
-  @keyframes zuneSplashWave { 0%,65%,100% { transform:translateY(0) } 32% { transform:translateY(-13px) } }
-  @keyframes zuneRipple { 0% { opacity:0; transform:scale(.32) } 12% { opacity:.8 } 82% { opacity:.12 } 100% { opacity:0; transform:scale(1.12) } }
-  @media (prefers-reduced-motion: reduce) {
-    #zune-splash *, #zune-splash *::before { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
-    #zune-splash { transition-duration: .01ms; }
-  }
-</style>
+<link rel="stylesheet" href="./zune-opening.css?v=20261211-geometric-light-1">
   <script type="module" src="./zune-system-access-guard.js?v=20261130-access-guard-v2"></script>
   <link rel="stylesheet" href="./product-card-advanced.css?v=8">
   <link rel="stylesheet" href="./product-card-enhancements.css?v=20261207-product-card-admin-settings">
@@ -90,9 +54,24 @@
 </head>
 
 <body>
-  <div id="zune-splash" role="status" aria-label="ZUNE">
-    <div class="splash-ripples" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="splash-logo" aria-hidden="true"><span>Ⓩ</span><span>Ⓤ</span><span>Ⓝ</span><span>Ⓔ</span></div>
+  <div id="zune-splash" role="status" aria-label="ZUNE Marketplace">
+    <div class="zune-splash-bg" aria-hidden="true"></div>
+    <div class="zune-splash-stage">
+      <div class="zune-splash-art" aria-hidden="true">
+        <svg viewBox="0 0 260 260" role="presentation"><defs><linearGradient id="zuneSpectrum" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff4f9a"/><stop offset=".25" stop-color="#ffcf4a"/><stop offset=".5" stop-color="#4ce4ce"/><stop offset=".75" stop-color="#6c8dff"/><stop offset="1" stop-color="#d46bff"/></linearGradient></defs>
+          <path d="M130 12 L212 58 L248 130 L212 202 L130 248 L48 202 L12 130 L48 58 Z"/>
+          <path d="M130 25 L198 64 L235 130 L198 196 L130 235 L62 196 L25 130 L62 64 Z"/>
+          <path d="M130 42 L184 73 L218 130 L184 187 L130 218 L76 187 L42 130 L76 73 Z"/>
+          <path d="M130 12 L130 248 M12 130 L248 130 M48 58 L212 202 M212 58 L48 202"/>
+          <path d="M130 42 L218 130 L130 218 L42 130 Z"/>
+        </svg>
+        <div class="zune-splash-brand"><div class="zune-splash-wordmark"><span>Z</span><span>U</span><span>N</span><span>E</span></div></div>
+      </div>
+      <div class="zune-splash-name">ZUNE MARKETPLACE</div>
+      <div class="zune-splash-tagline">Everything You Need, One Marketplace.</div>
+      <div class="zune-splash-progress" aria-hidden="true"></div>
+    </div>
+    <audio preload="auto"></audio>
   </div>
   <main id="app"></main>
   <script>
@@ -165,6 +144,7 @@
       }, 35000);
     })();
   </script>
+  <script src="./zune-splash-runtime.js?v=20261211-geometric-light-1"></script>
   <script type="module" src="./main.js?v=20261211-navigation-login-entry"></script>
   <script type="module" src="./category-system.js?v=20261211-premium-categories-4"></script>
   <script type="module" src="./search-launcher.js?v=20261211-search-page-flow-3"></script>
