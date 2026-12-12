@@ -221,12 +221,27 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
       try{
         const amount=Number(form.amount.value);
         if(!Number.isSafeInteger(amount)||amount<1000) throw new Error(t("Kiasi cha chini ni TZS 1,000.","Minimum transfer is TZS 1,000."));
-        const result=await callRpc("wallet_transfer_funds",{p_identifier:form.identifier.value.trim(),p_amount:amount,p_pin:form.pin.value,p_idempotency_key:crypto.randomUUID()});
+        const keyStorageName="zune-wallet-transfer:"+user.id+":"+form.identifier.value.trim().toUpperCase()+":"+amount;
+        let idempotencyKey;
+        try {
+          if(form.dataset.idempotencyKeyName===keyStorageName && form.dataset.idempotencyKey) idempotencyKey=form.dataset.idempotencyKey;
+          else idempotencyKey=sessionStorage.getItem(keyStorageName)||crypto.randomUUID();
+          sessionStorage.setItem(keyStorageName,idempotencyKey);
+          form.dataset.idempotencyKeyName=keyStorageName;
+          form.dataset.idempotencyKey=idempotencyKey;
+        } catch (_) {
+          idempotencyKey=form.dataset.idempotencyKeyName===keyStorageName&&form.dataset.idempotencyKey
+            ? form.dataset.idempotencyKey : crypto.randomUUID();
+          form.dataset.idempotencyKeyName=keyStorageName;
+          form.dataset.idempotencyKey=idempotencyKey;
+        }
+        const result=await callRpc("wallet_transfer_funds",{p_identifier:form.identifier.value.trim(),p_amount:amount,p_pin:form.pin.value,p_idempotency_key:idempotencyKey});
         if(!result?.success){
-          const messages={INVALID_PIN:t("PIN si sahihi.","Incorrect PIN."),PIN_LOCKED:t("PIN imefungwa kwa muda. Jaribu baadaye.","PIN is temporarily locked. Try later."),PIN_NOT_CONFIGURED:t("Weka PIN ya Wallet kwanza.","Set your Wallet PIN first."),INSUFFICIENT_BALANCE:t("Salio linalopatikana halitoshi.","Insufficient available balance."),SELF_TRANSFER:t("Huwezi kujitumia fedha mwenyewe.","You cannot transfer money to yourself."),BIOMETRIC_REQUIRED:t("Uthibitishaji wa biometriki unahitajika. Washa njia ya uthibitishaji kisha jaribu tena.","Biometric verification is required. Complete biometric verification and try again.")};
+          const messages={IDEMPOTENCY_KEY_REUSED:t("Ombi hili la uhamisho limetumika kwa taarifa tofauti. Fungua ombi jipya.","This transfer key was already used with different details. Start a new transfer."),INVALID_PIN:t("PIN si sahihi.","Incorrect PIN."),PIN_LOCKED:t("PIN imefungwa kwa muda. Jaribu baadaye.","PIN is temporarily locked. Try later."),PIN_NOT_CONFIGURED:t("Weka PIN ya Wallet kwanza.","Set your Wallet PIN first."),INSUFFICIENT_BALANCE:t("Salio linalopatikana halitoshi.","Insufficient available balance."),SELF_TRANSFER:t("Huwezi kujitumia fedha mwenyewe.","You cannot transfer money to yourself."),BIOMETRIC_REQUIRED:t("Uthibitishaji wa biometriki unahitajika. Washa njia ya uthibitishaji kisha jaribu tena.","Biometric verification is required. Complete biometric verification and try again.")};
           throw new Error(messages[result.code]||t("Uhamisho haujakamilika.","Transfer could not be completed."));
         }
         form.innerHTML="<div class='zw-transfer-success'><span>✓</span><b>"+t("Uhamisho umekamilika","Transfer completed")+"</b><strong>"+money(result.amount)+"</strong><small>"+esc(result.recipient?.full_name||"ZUNE User")+" · "+esc(result.recipient?.zune_id||"")+"</small><small>"+t("Ada: TZS 0","Fee: TZS 0")+"</small><small>Ref: "+esc(result.transfer_id)+"</small></div>";
+        try{sessionStorage.removeItem(keyStorageName);}catch(_){}
         state.notice=t("Fedha zimetumwa kwa mafanikio.","Money sent successfully.");await load();
       }catch(error){setBusy(form,false,t("Thibitisha na tuma fedha","Confirm and send"));formMessage(form,error.message);}
     });
