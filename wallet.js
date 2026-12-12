@@ -24,7 +24,7 @@ const typeLabel = row => {
   if (["hold","withdrawal"].includes(type) || ref.includes("withdrawal")) return "Withdraw";
   if (type === "release") return "Withdraw iliyorejeshwa";
   if (type === "commission") return "Mapato";
-  if (type === "transfer") return Number(row.amount) < 0 ? "Umetuma fedha" : "Umepokea fedha";
+  if (ref.includes("wallet_transfer")) return Number(row.amount) < 0 ? "Umetuma fedha" : "Umepokea fedha";
   return Number(row.amount) > 0 ? "Fedha zimeingia" : "Malipo";
 };
 const rpcError = error => {
