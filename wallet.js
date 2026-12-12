@@ -24,6 +24,7 @@ const typeLabel = row => {
   if (["hold","withdrawal"].includes(type) || ref.includes("withdrawal")) return "Withdraw";
   if (type === "release") return "Withdraw iliyorejeshwa";
   if (type === "commission") return "Mapato";
+  if (type === "transfer") return Number(row.amount) < 0 ? "Umetuma fedha" : "Umepokea fedha";
   return Number(row.amount) > 0 ? "Fedha zimeingia" : "Malipo";
 };
 const rpcError = error => {
@@ -161,6 +162,8 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
     modalOpen(t("Tuma fedha kwa ZUNE user","Send money to a ZUNE user"),body);
     const form = root.querySelector("[data-zw-transfer-form]");
     const lookup = form?.querySelector("[data-zw-lookup]");
+    const identifierInput = form?.elements.namedItem("identifier");
+    identifierInput?.addEventListener("input",()=>{form.dataset.recipientVerified="false";form.querySelector("[data-zw-recipient]").hidden=true;form.querySelector("[data-zw-transfer-submit]").disabled=true;});
     lookup?.addEventListener("click",async()=>{
       const identifier=form.elements.namedItem("identifier").value.trim();
       const preview=form.querySelector("[data-zw-recipient]");
