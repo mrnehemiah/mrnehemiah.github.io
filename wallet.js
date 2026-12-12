@@ -1,7 +1,7 @@
 if (!document.querySelector("link[data-zune-wallet-css]")) {
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = "./wallet.css?v=20261207-wallet-actions-v1";
+  link.href = "./wallet.css?v=20261212-customer-wallet-v2";
   link.dataset.zuneWalletCss = "true";
   document.head.appendChild(link);
 }
@@ -71,13 +71,14 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
     let html = "<section class='zw-page'><header class='zw-header'><div><span class='zw-eyebrow'>ZUNE FINANCIAL</span><h1>Wallet</h1><p>" + t("Simamia fedha zako kwa usalama sehemu moja.","Manage your money securely in one place.") + "</p></div><button class='zw-refresh' type='button' data-zw-refresh aria-label='Refresh' title='Refresh'>↻</button></header>";
     if (state.error) html += "<div class='zw-alert' role='alert'>" + esc(state.error) + "</div>";
     if (state.notice) html += "<div class='zw-alert zw-success' role='status'>" + esc(state.notice) + "</div>";
-    html += "<section class='zw-balance-card'><div class='zw-balance-top'><span>" + t("SALIO LA WALLET","WALLET BALANCE") + "</span><span class='zw-live-dot'>" + t("Inatumika","Active") + "</span></div><div class='zw-balance-amount'>" + (state.loading ? "••••••" : money(state.balance)) + "</div><div class='zw-balance-foot'>" + t("Salio linalopatikana · Imesasishwa","Available balance · Updated") + " · " + esc(dateLabel(state.updatedAt)) + "</div><div class='zw-card-foot'><span>ZUNE WALLET</span><span>" + t("Ada ya kutoa: TSh 0","Withdrawal fee: TZS 0") + "</span></div></section>";
+    html += "<section class='zw-balance-card'><div class='zw-balance-top'><span>" + t("SALIO LINALOPATIKANA","AVAILABLE BALANCE") + "</span><span class='zw-live-dot'>" + t("Limehakikiwa","Verified") + "</span></div><div class='zw-balance-amount'>" + (state.loading ? "••••••" : money(state.balance)) + "</div><div class='zw-balance-foot'>" + t("Fedha unazoweza kutumia sasa","Funds ready to use now") + " · " + esc(dateLabel(state.updatedAt)) + "</div><div class='zw-balance-pending'><span>" + t("Fedha zinazosubiri","Pending funds") + "</span><strong>" + (state.loading ? "—" : money(reserved)) + "</strong></div><div class='zw-card-foot'><span>ⓏⓊⓃⒺ WALLET</span><span>" + t("TZS · Salama","TZS · Secure") + "</span></div></section>";
     html += "<section class='zw-section zw-quick-section'><div class='zw-section-heading'><div><span class='zw-eyebrow'>QUICK ACTIONS</span><h2>" + t("Huduma za Wallet","Wallet services") + "</h2></div></div><div class='zw-service-grid zw-quick-grid'>";
     html += "<button type='button' data-zw-add><span class='zw-service-icon'>＋</span><b>" + t("Weka fedha","Add money") + "</b></button>";
     html += "<button type='button' data-zw-withdraw><span class='zw-service-icon'>↗</span><b>" + t("Toa fedha","Withdraw") + "</b></button>";
+    html += "<button type='button' data-zw-transfer><span class='zw-service-icon'>⇄</span><b>" + t("Tuma fedha","Send money") + "</b></button>";
     html += "<button type='button' data-zw-accounts><span class='zw-service-icon'>▣</span><b>" + t("Akaunti za kupokea","Payout accounts") + "</b></button>";
     html += "<button type='button' data-zw-pin><span class='zw-service-icon'>⌑</span><b>" + t("PIN ya Wallet","Wallet PIN") + "</b></button></div></section>";
-    html += "<section class='zw-stat-grid'><article class='zw-stat'><span>" + t("Zilizoingia","Money in") + "</span><strong>" + (state.loading ? "—" : money(totalIn)) + "</strong><small>" + t("Jumla iliyoingia","Total received") + "</small></article><article class='zw-stat'><span>" + t("Zilizotoka","Money out") + "</span><strong>" + (state.loading ? "—" : money(totalOut)) + "</strong><small>" + t("Jumla iliyotoka","Total spent") + "</small></article><article class='zw-stat'><span>" + t("Zinazosubiri","Pending") + "</span><strong>" + (state.loading ? "—" : money(reserved)) + "</strong><small>" + t("Maombi yanayochakatwa","Requests in progress") + "</small></article></section>";
+    html += "<section class='zw-stat-grid'><article class='zw-stat'><span>" + t("Fedha zilizoingia","Money in") + "</span><strong>" + (state.loading ? "—" : money(totalIn)) + "</strong><small>" + t("Jumla iliyopokelewa","Total received") + "</small></article><article class='zw-stat'><span>" + t("Fedha zilizotoka","Money out") + "</span><strong>" + (state.loading ? "—" : money(totalOut)) + "</strong><small>" + t("Jumla iliyotumika","Total spent") + "</small></article><article class='zw-stat'><span>" + t("Zinazosubiri","On hold") + "</span><strong>" + (state.loading ? "—" : money(reserved)) + "</strong><small>" + t("Payout / withdrawal processing","Payouts and withdrawals processing") + "</small></article></section>";
     html += "<section class='zw-section zw-payment-section'><div class='zw-section-heading'><div><span class='zw-eyebrow'>PAYMENT OPTIONS</span><h2>" + t("Njia za kuweka fedha","Top-up methods") + "</h2></div></div><div class='zw-payment-grid'>";
     const methods = state.topupMethods.length ? state.topupMethods : [];
     if (!methods.length) html += "<div class='zw-empty-inline'><b>" + t("Inapakia njia za malipo","Loading payment methods") + "</b></div>";
@@ -154,6 +155,29 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
     modalOpen(t("Weka fedha","Add money"),body);
   };
 
+
+  const openTransfer = () => {
+    const body = "<form data-zw-transfer-form class='zw-form'><label>" + t("ZUNE ID au namba ya simu ya mpokeaji","Recipient ZUNE ID or phone number") + "<div class='zw-recipient-lookup'><input name='identifier' maxlength='120' autocomplete='off' required placeholder='ZUNE ID / 07...'><button type='button' data-zw-lookup>" + t("Thibitisha","Verify") + "</button></div></label><div class='zw-recipient-preview' data-zw-recipient hidden></div><label>" + t("Kiasi cha kutuma (TZS)","Amount to send (TZS)") + "<input name='amount' type='number' min='1000' step='1' inputmode='numeric' required placeholder='10000'></label><label>" + t("PIN ya Wallet (tarakimu 6)","Wallet PIN (6 digits)") + "<input name='pin' type='password' inputmode='numeric' pattern='[0-9]{6}' minlength='6' maxlength='6' autocomplete='current-password' required></label><p class='zw-form-hint'>" + t("Hakiki jina la mpokeaji kabla ya kutuma. Ada ya uhamisho kwa sasa ni TZS 0. Uhamisho ukikamilika utaonekana kwenye historia ya pande zote mbili.","Confirm the recipient name before sending. The current transfer fee is TZS 0. Completed transfers appear in both users’ histories.") + "</p><button type='submit' class='zw-form-submit' disabled data-zw-transfer-submit>" + t("Thibitisha na tuma fedha","Confirm and send") + "</button></form>";
+    modalOpen(t("Tuma fedha kwa ZUNE user","Send money to a ZUNE user"),body);
+    const form = root.querySelector("[data-zw-transfer-form]");
+    const lookup = form?.querySelector("[data-zw-lookup]");
+    lookup?.addEventListener("click",async()=>{
+      const identifier=form.elements.namedItem("identifier").value.trim();
+      const preview=form.querySelector("[data-zw-recipient]");
+      const submit=form.querySelector("[data-zw-transfer-submit]");
+      if(!identifier){formMessage(form,t("Weka ZUNE ID au namba ya simu.","Enter a ZUNE ID or phone number."));return;}
+      lookup.disabled=true;lookup.textContent=t("Inatafuta...","Checking...");
+      try{
+        const result=await callRpc("wallet_resolve_recipient",{p_identifier:identifier});
+        if(!result?.success) throw new Error(result?.code==="RECIPIENT_NOT_FOUND"?t("Mtumiaji hajapatikana.","User not found."):result?.code==="RECIPIENT_AMBIGUOUS"?t("Namba hii inahusishwa na akaunti zaidi ya moja. Tumia ZUNE ID.","This phone number matches multiple accounts. Use a ZUNE ID."):t("Taarifa za mpokeaji si sahihi.","Recipient details are invalid."));
+        const person=result.recipient||{};
+        preview.innerHTML="<b>"+esc(person.full_name||"ZUNE User")+"</b><span>"+esc(person.zune_id||"")+"</span><small>"+t("Mpokeaji amethibitishwa","Recipient verified")+"</small>";
+        preview.hidden=false;submit.disabled=false;form.dataset.recipientVerified="true";
+      }catch(error){preview.hidden=true;submit.disabled=true;form.dataset.recipientVerified="false";formMessage(form,error.message);}
+      finally{lookup.disabled=false;lookup.textContent=t("Thibitisha","Verify");}
+    });
+  };
+
   const openAccounts = () => {
     const rows = state.accounts.map(a => "<article class='zw-account-row'><div><b>" + esc(methodLabel(a.payout_method)) + " · •••• " + esc(a.account_last4) + "</b><small>" + esc(a.account_holder_name) + (a.bank_name ? " · " + esc(a.bank_name) : "") + "</small><small>" + esc(a.verification_status) + (a.is_default ? " · " + t("Default","Default") : "") + "</small></div>" + (a.verification_status === "approved" && !a.is_default ? "<button type='button' data-zw-default='" + esc(a.id) + "'>" + t("Weka Default","Set default") + "</button>" : "") + "</article>").join("");
     const body = (rows || "<div class='zw-empty-inline'><b>" + t("Bado hakuna akaunti","No payout accounts yet") + "</b><span>" + t("Ongeza akaunti ya simu au benki. Admin atathibitisha kabla ya kuitumia kutoa fedha.","Add a mobile money or bank account. Admin approval is required before withdrawals.") + "</span></div>") +
@@ -186,6 +210,24 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
   };
 
   const bindModalForms = () => {
+
+    root.querySelector("[data-zw-transfer-form]")?.addEventListener("submit",async event=>{
+      event.preventDefault();const form=event.currentTarget;
+      if(form.dataset.recipientVerified!=="true") {formMessage(form,t("Thibitisha kwanza jina la mpokeaji.","Verify the recipient first."));return;}
+      setBusy(form,true,t("Thibitisha na tuma fedha","Confirm and send"));
+      try{
+        const amount=Number(form.amount.value);
+        if(!Number.isSafeInteger(amount)||amount<1000) throw new Error(t("Kiasi cha chini ni TZS 1,000.","Minimum transfer is TZS 1,000."));
+        const result=await callRpc("wallet_transfer_funds",{p_identifier:form.identifier.value.trim(),p_amount:amount,p_pin:form.pin.value,p_idempotency_key:crypto.randomUUID()});
+        if(!result?.success){
+          const messages={INVALID_PIN:t("PIN si sahihi.","Incorrect PIN."),PIN_LOCKED:t("PIN imefungwa kwa muda. Jaribu baadaye.","PIN is temporarily locked. Try later."),PIN_NOT_CONFIGURED:t("Weka PIN ya Wallet kwanza.","Set your Wallet PIN first."),INSUFFICIENT_BALANCE:t("Salio linalopatikana halitoshi.","Insufficient available balance."),SELF_TRANSFER:t("Huwezi kujitumia fedha mwenyewe.","You cannot transfer money to yourself."),BIOMETRIC_REQUIRED:t("Uthibitishaji wa biometriki unahitajika. Washa njia ya uthibitishaji kisha jaribu tena.","Biometric verification is required. Complete biometric verification and try again.")};
+          throw new Error(messages[result.code]||t("Uhamisho haujakamilika.","Transfer could not be completed."));
+        }
+        form.innerHTML="<div class='zw-transfer-success'><span>✓</span><b>"+t("Uhamisho umekamilika","Transfer completed")+"</b><strong>"+money(result.amount)+"</strong><small>"+esc(result.recipient?.full_name||"ZUNE User")+" · "+esc(result.recipient?.zune_id||"")+"</small><small>"+t("Ada: TZS 0","Fee: TZS 0")+"</small><small>Ref: "+esc(result.transfer_id)+"</small></div>";
+        state.notice=t("Fedha zimetumwa kwa mafanikio.","Money sent successfully.");await load();
+      }catch(error){setBusy(form,false,t("Thibitisha na tuma fedha","Confirm and send"));formMessage(form,error.message);}
+    });
+
     root.querySelector("[data-zw-topup-form]")?.addEventListener("submit",async event => {
       event.preventDefault(); const form=event.currentTarget; setBusy(form,true,t("Endelea","Continue"));
       try {
@@ -231,6 +273,7 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
     root.querySelectorAll("[data-zw-close]").forEach(x => x.addEventListener("click",closeModal));
     root.querySelector("[data-zw-add]")?.addEventListener("click",openTopup);
     root.querySelector("[data-zw-withdraw]")?.addEventListener("click",openWithdraw);
+    root.querySelector("[data-zw-transfer]")?.addEventListener("click",openTransfer);
     root.querySelector("[data-zw-accounts]")?.addEventListener("click",openAccounts);
     root.querySelector("[data-zw-pin]")?.addEventListener("click",openPin);
     root.querySelectorAll("[data-zw-filter]").forEach(x => x.addEventListener("click",() => { state.filter = x.dataset.zwFilter; render(); }));
