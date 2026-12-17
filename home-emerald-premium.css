@@ -36,3 +36,59 @@
  #app .z-global-search-row .z-search-tool{flex-basis:30px!important;width:30px!important;height:30px!important}
  #app .z-home-redesign-v3 .z-global-section{padding:11px!important}
 }
+
+
+/* Wider product cards for the five primary discovery shelves */
+#app .z-home-redesign-v3 #z-new-arrivals-section .z-product-row,
+#app .z-home-redesign-v3 #z-best-sellers-section .z-product-row,
+#app .z-home-redesign-v3 #z-popular-products-section .z-product-row,
+#app .z-home-redesign-v3 #z-trending-products-section .z-product-row,
+#app .z-home-redesign-v3 #z-smart-recommended-products{
+  display:grid!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:minmax(245px,76vw)!important;
+  grid-template-columns:none!important;
+  gap:14px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  width:100%!important;
+  padding:4px 2px 14px!important;
+  scroll-snap-type:x mandatory!important;
+  overscroll-behavior-x:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  scrollbar-width:none!important;
+}
+#app .z-home-redesign-v3 #z-new-arrivals-section .z-product-row::-webkit-scrollbar,
+#app .z-home-redesign-v3 #z-best-sellers-section .z-product-row::-webkit-scrollbar,
+#app .z-home-redesign-v3 #z-popular-products-section .z-product-row::-webkit-scrollbar,
+#app .z-home-redesign-v3 #z-trending-products-section .z-product-row::-webkit-scrollbar,
+#app .z-home-redesign-v3 #z-smart-recommended-products::-webkit-scrollbar{display:none!important}
+#app .z-home-redesign-v3 #z-new-arrivals-section .z-product-row>.z-product-card,
+#app .z-home-redesign-v3 #z-best-sellers-section .z-product-row>.z-product-card,
+#app .z-home-redesign-v3 #z-popular-products-section .z-product-row>.z-product-card,
+#app .z-home-redesign-v3 #z-trending-products-section .z-product-row>.z-product-card,
+#app .z-home-redesign-v3 #z-smart-recommended-products>.z-product-card{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  scroll-snap-align:start!important;
+}
+@media(min-width:700px){
+ #app .z-home-redesign-v3 #z-new-arrivals-section .z-product-row,
+ #app .z-home-redesign-v3 #z-best-sellers-section .z-product-row,
+ #app .z-home-redesign-v3 #z-popular-products-section .z-product-row,
+ #app .z-home-redesign-v3 #z-trending-products-section .z-product-row,
+ #app .z-home-redesign-v3 #z-smart-recommended-products{
+   grid-auto-columns:minmax(240px,30vw)!important;
+   gap:16px!important;
+ }
+}
+@media(min-width:1100px){
+ #app .z-home-redesign-v3 #z-new-arrivals-section .z-product-row,
+ #app .z-home-redesign-v3 #z-best-sellers-section .z-product-row,
+ #app .z-home-redesign-v3 #z-popular-products-section .z-product-row,
+ #app .z-home-redesign-v3 #z-trending-products-section .z-product-row,
+ #app .z-home-redesign-v3 #z-smart-recommended-products{
+   grid-auto-columns:minmax(240px,22vw)!important;
+ }
+}
