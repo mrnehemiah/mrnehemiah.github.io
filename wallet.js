@@ -51,7 +51,7 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
   }
 
   const state = {
-    balance:0, updatedAt:null, ledger:[], withdrawals:[], accounts:[],
+    balance:0, balanceVisible:true, updatedAt:null, ledger:[], withdrawals:[], accounts:[],
     topupMethods:[], refunds:[], settings:{}, filter:"all", loading:true,
     busy:false, error:"", notice:""
   };
@@ -72,7 +72,7 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
     let html = "<section class='zw-page'><header class='zw-header'><div><span class='zw-eyebrow'>ZUNE FINANCIAL</span><h1>Wallet</h1><p>" + t("Simamia fedha zako kwa usalama sehemu moja.","Manage your money securely in one place.") + "</p></div><button class='zw-refresh' type='button' data-zw-refresh aria-label='Refresh' title='Refresh'>↻</button></header>";
     if (state.error) html += "<div class='zw-alert' role='alert'>" + esc(state.error) + "</div>";
     if (state.notice) html += "<div class='zw-alert zw-success' role='status'>" + esc(state.notice) + "</div>";
-    html += "<section class='zw-balance-card'><div class='zw-balance-top'><span>" + t("SALIO LINALOPATIKANA","AVAILABLE BALANCE") + "</span><span class='zw-live-dot'>" + t("Limehakikiwa","Verified") + "</span></div><div class='zw-balance-amount'>" + (state.loading ? "••••••" : money(state.balance)) + "</div><div class='zw-balance-foot'>" + t("Fedha unazoweza kutumia sasa","Funds ready to use now") + " · " + esc(dateLabel(state.updatedAt)) + "</div><div class='zw-balance-pending'><span>" + t("Fedha zilizohifadhiwa kwa withdrawal","Funds reserved for withdrawals") + "</span><strong>" + (state.loading ? "—" : money(reserved)) + "</strong></div><div class='zw-card-foot'><span>ⓏⓊⓃⒺ WALLET</span><span>" + t("TZS · Salama","TZS · Secure") + "</span></div></section>";
+    html += "<section class='zw-balance-card'><div class='zw-balance-top'><span>" + t("SALIO LINALOPATIKANA","AVAILABLE BALANCE") + "</span><span class='zw-live-dot'>" + t("Limehakikiwa","Verified") + "</span></div><div class='zw-balance-value-row'><div class='zw-balance-amount'>" + (state.loading || !state.balanceVisible ? "••••••" : money(state.balance)) + "</div><button type='button' class='zw-balance-visibility' data-zw-toggle-balance aria-label='" + (state.balanceVisible ? t("Ficha salio","Hide balance") : t("Onyesha salio","Show balance")) + "' title='" + (state.balanceVisible ? t("Ficha salio","Hide balance") : t("Onyesha salio","Show balance")) + "'>" + (state.balanceVisible ? "◉" : "◎") + "</button></div><div class='zw-balance-foot'>" + t("Fedha unazoweza kutumia sasa","Funds ready to use now") + " · " + esc(dateLabel(state.updatedAt)) + "</div><div class='zw-balance-pending'><span>" + t("Fedha zilizohifadhiwa kwa withdrawal","Funds reserved for withdrawals") + "</span><strong>" + (state.loading ? "—" : money(reserved)) + "</strong></div><div class='zw-card-foot'><span>ⓏⓊⓃⒺ WALLET</span><span>" + t("TZS · Salama","TZS · Secure") + "</span></div></section>";
     html += "<section class='zw-section zw-quick-section'><div class='zw-section-heading'><div><span class='zw-eyebrow'>QUICK ACTIONS</span><h2>" + t("Huduma za Wallet","Wallet services") + "</h2></div></div><div class='zw-service-grid zw-quick-grid'>";
     html += "<button type='button' data-zw-add><span class='zw-service-icon'>＋</span><b>" + t("Weka fedha","Add money") + "</b></button>";
     html += "<button type='button' data-zw-withdraw><span class='zw-service-icon'>↗</span><b>" + t("Toa fedha","Withdraw") + "</b></button>";
@@ -288,6 +288,7 @@ export async function mountWallet({root, supabase, user, language = "sw"}) {
 
   const bind = () => {
     root.querySelector("[data-zw-refresh]")?.addEventListener("click",load);
+    root.querySelector("[data-zw-toggle-balance]")?.addEventListener("click",() => { state.balanceVisible = !state.balanceVisible; render(); });
     root.querySelectorAll("[data-zw-close]").forEach(x => x.addEventListener("click",closeModal));
     root.querySelector("[data-zw-add]")?.addEventListener("click",openTopup);
     root.querySelector("[data-zw-withdraw]")?.addEventListener("click",openWithdraw);
