@@ -388,3 +388,9 @@
  [data-account-theme="dark"] .zw-filters button,[data-theme="dark"] .zw-filters button{background:#1b2a21;border-color:#34493b;color:#d5e7da}
 }
 @media(prefers-reduced-motion:reduce){.zw-service-grid button{transition:none}}
+
+/* Wallet balance privacy control */
+.zw-balance-value-row{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.zw-balance-value-row .zw-balance-amount{flex:0 1 auto;min-width:0}
+.zw-balance-visibility{width:36px;height:36px;flex:0 0 36px;border:1px solid #ffffff55;border-radius:13px;background:#ffffff18;color:#fff;font-size:17px;cursor:pointer;backdrop-filter:blur(8px)}
+.zw-balance-visibility:active{transform:scale(.94)}
