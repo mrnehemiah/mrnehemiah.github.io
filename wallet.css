@@ -394,3 +394,19 @@
 .zw-balance-value-row .zw-balance-amount{flex:0 1 auto;min-width:0}
 .zw-balance-visibility{width:36px;height:36px;flex:0 0 36px;border:1px solid #ffffff55;border-radius:13px;background:#ffffff18;color:#fff;font-size:17px;cursor:pointer;backdrop-filter:blur(8px)}
 .zw-balance-visibility:active{transform:scale(.94)}
+
+/* Manual dark-theme support (independent of OS preference) */
+[data-account-theme="dark"] .zw-page,[data-theme="dark"] .zw-page{color:#eef7f0;background:radial-gradient(ellipse at 90% 0%,#087a5530,transparent 38%),#101b16}
+[data-account-theme="dark"] .zw-header h1,[data-theme="dark"] .zw-header h1,
+[data-account-theme="dark"] .zw-section-heading h2,[data-theme="dark"] .zw-section-heading h2{color:#eff9f2}
+[data-account-theme="dark"] .zw-stat,[data-theme="dark"] .zw-stat,
+[data-account-theme="dark"] .zw-service-grid button,[data-theme="dark"] .zw-service-grid button,
+[data-account-theme="dark"] .zw-transaction-list,[data-theme="dark"] .zw-transaction-list,
+[data-account-theme="dark"] .zw-withdraw-list,[data-theme="dark"] .zw-withdraw-list,
+[data-account-theme="dark"] .zw-security,[data-theme="dark"] .zw-security{background:linear-gradient(145deg,#1d2b23,#152019);border-color:#31463a;color:#eff9f2}
+[data-account-theme="dark"] .zw-stat strong,[data-theme="dark"] .zw-stat strong,
+[data-account-theme="dark"] .zw-transaction-main b,[data-theme="dark"] .zw-transaction-main b,
+[data-account-theme="dark"] .zw-security b,[data-theme="dark"] .zw-security b{color:#eff9f2}
+[data-account-theme="dark"] .zw-transaction,[data-theme="dark"] .zw-transaction,
+[data-account-theme="dark"] .zw-withdraw-list article,[data-theme="dark"] .zw-withdraw-list article{border-color:#314238}
+[data-account-theme="dark"] .zw-filters button,[data-theme="dark"] .zw-filters button{background:#1b2a21;border-color:#34493b;color:#d5e7da}
