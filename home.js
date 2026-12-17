@@ -2436,16 +2436,11 @@ function bindProductCards(root){
   root.querySelectorAll("[data-open-store]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const id=button.dataset.openStore;const p=homeState.products.find(x=>String(x.vendor_id)===String(id))||homeState.rankingPool.find(x=>String(x.vendor_id)===String(id))||homeState.sponsoredProducts.find(x=>String(x.product.vendor_id)===String(id))?.product;openStoreDetails(id,p||null);}));
   root.querySelectorAll("[data-open-product]").forEach(card=>{
     const open=()=>{const product=findCardProduct(card.dataset.openProduct);if(product)openProductDetails(product);};
-    let lastTapAt=0;
+    // A single tap anywhere on the card opens that product. Nested controls
+    // keep their own actions and must never trigger product navigation.
     card.addEventListener("click",event=>{
       if(event.target.closest("[data-save-product],[data-open-store],[data-zpc-action],.zpc-reference-buy,.zpc-card-thumb,.zpc-more"))return;
-      const now=Date.now();
-      if(now-lastTapAt<=380){lastTapAt=0;card.classList.remove("is-tap-armed");open();}
-      else{
-        lastTapAt=now;
-        card.classList.add("is-tap-armed");
-        window.setTimeout(()=>{if(Date.now()-lastTapAt>=360)card.classList.remove("is-tap-armed");},400);
-      }
+      open();
     });
     card.addEventListener("keydown",event=>{if(event.target!==card)return;if(event.key==="Enter"||event.key===" "){event.preventDefault();open();}});
   });
