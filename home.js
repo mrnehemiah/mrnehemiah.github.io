@@ -5350,6 +5350,10 @@ async function renderMarketplacePage(page) {
       content = renderExplorePage();
       break;
 
+    case "collection":
+      content = renderHomeCollectionPage();
+      break;
+
     case "stores":
       content = renderStoresPage();
       break;
@@ -5431,6 +5435,10 @@ async function renderMarketplacePage(page) {
     case "explore":
       bindExploreEvents();
       observeInfiniteScroll();
+      break;
+
+    case "collection":
+      bindHomeCollectionEvents();
       break;
 
     case "stores":
