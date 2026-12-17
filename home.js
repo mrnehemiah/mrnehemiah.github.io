@@ -48,6 +48,7 @@ const homeState = {
   sponsoredAdsLoaded: false,
   maxSponsoredAdsPerPlacement: 3,
   selectedVendor: "",
+  homeCollection: "",
   searchSuggestionsOpen: false,
   searchFilters: { minPrice:"", maxPrice:"", inStock:false, verifiedOnly:false, sort:"newest", brand:"", condition:"", discountOnly:false, location:"", minRating:"" },
   selectedSearchImage: null,
@@ -1591,6 +1592,23 @@ async function loadProducts(reset = false) {
         visibleProducts.forEach(item=>{const rating=totals.get(String(item.id));item.__zuneRating=rating?.count?rating.sum/rating.count:0;});
         if(Number(homeState.searchFilters.minRating)>0)visibleProducts=visibleProducts.filter(item=>(item.__zuneRating||0)>=Number(homeState.searchFilters.minRating));
       }
+    }
+    const collection=homeState.homeCollection;
+    if(collection==="flash-deals") visibleProducts=visibleProducts.filter(p=>Number(p.price||0)>0&&(Number(p.discount_percent||0)>0||Number(p.compare_at_price||p.original_price||0)>Number(p.price||0)));
+    if(collection==="new-arrivals") visibleProducts.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+    if(collection==="best-sellers") visibleProducts.sort((a,b)=>Number(b.sold_count??b.sales_count??b.total_sold??b.orders_count??0)-Number(a.sold_count??a.sales_count??a.total_sold??a.orders_count??0));
+    if(collection==="popular-products"||collection==="trending-products") visibleProducts=rankHomeProducts(visibleProducts,"trending");
+    if(collection==="recommended") visibleProducts=rankHomeProducts(visibleProducts,"recommended");
+    if(collection==="top-rated"||homeState.searchFilters.sort==="highest_rated"){
+      if(collection==="top-rated"&&visibleProducts.length){
+        const ids=visibleProducts.map(item=>item.id);
+        const {data:reviews,error:reviewsError}=await supabase.from("product_reviews").select("product_id,rating").in("product_id",ids).eq("moderation_status","approved").eq("is_visible",true);
+        if(reviewsError)throw reviewsError;
+        const totals=new Map();
+        (reviews||[]).forEach(review=>{const key=String(review.product_id),entry=totals.get(key)||{sum:0,count:0};entry.sum+=Number(review.rating||0);entry.count++;totals.set(key,entry);});
+        visibleProducts.forEach(item=>{const rating=totals.get(String(item.id));item.__zuneRating=rating?.count?rating.sum/rating.count:0;});
+      }
+      visibleProducts=visibleProducts.filter(p=>Number(p.__zuneRating||p.average_rating||p.rating||0)>0).sort((a,b)=>Number(b.__zuneRating||b.average_rating||b.rating||0)-Number(a.__zuneRating||a.average_rating||a.rating||0));
     }
     if(homeState.searchFilters.sort==="highest_rated")visibleProducts.sort((a,b)=>(b.__zuneRating||0)-(a.__zuneRating||0));
     if(homeState.searchFilters.sort==="biggest_discount")visibleProducts.sort((a,b)=>Number(b.discount_percent||0)-Number(a.discount_percent||0));
@@ -3355,7 +3373,30 @@ function bindHomeEvents() {
   loadLiveStoreStatuses();
   document.querySelectorAll("[data-scroll-featured-stores]").forEach(button => button.addEventListener("click", () => document.getElementById("z-featured-stores-section")?.scrollIntoView({ behavior: "smooth", block: "start" })));
   document.querySelectorAll("[data-open-categories]").forEach(button => button.addEventListener("click", () => renderMarketplacePage("categories")));
-  document.querySelectorAll("[data-view-all-products]").forEach(button => button.addEventListener("click", () => renderMarketplacePage("explore")));
+  document.querySelectorAll("[data-view-all-products]").forEach(button => button.addEventListener("click", () => {
+    const section=button.closest("section");
+    const id=section?.id||"";
+    const map={
+      "z-new-arrivals-section":"new-arrivals",
+      "z-flash-deals-section":"flash-deals",
+      "z-smart-recommended-section":"recommended",
+      "z-best-sellers-section":"best-sellers",
+      "z-popular-products-section":"popular-products",
+      "z-trending-products-section":"trending-products",
+      "z-top-rated-products-section":"top-rated"
+    };
+    homeState.homeCollection=map[id]||"";
+    homeState.search="";
+    homeState.selectedCategory="";
+    homeState.selectedCategoryId="";
+    homeState.selectedBrand="";
+    homeState.selectedVendor="";
+    homeState.searchFilters={...homeState.searchFilters,discountOnly:false,minRating:""};
+    homeState.products=[];
+    homeState.page=0;
+    homeState.hasMore=true;
+    renderMarketplacePage("collection").then(()=>loadProducts(true));
+  }));
   const quickCategoryNav = document.querySelector(".z-global-category-nav");
   if (quickCategoryNav && !quickCategoryNav.dataset.bound) {
     quickCategoryNav.dataset.bound = "1";
@@ -4070,7 +4111,28 @@ function renderExplorePage() {
 }
 
 // --------------------------------------------
-// 26. EXPLORE EVENTS
+function renderHomeCollectionPage(){
+  const sw=language()==="sw";
+  const labels={
+    "featured-stores":sw?"Maduka maarufu":"Featured stores",
+    "new-arrivals":sw?"Bidhaa mpya":"New arrivals",
+    "flash-deals":sw?"Ofa za muda maalumu":"Flash deals",
+    "recommended":sw?"Imependekezwa kwako":"Recommended for you",
+    "best-sellers":sw?"Bidhaa zinazouzwa zaidi":"Best sellers",
+    "popular-products":sw?"Bidhaa maarufu":"Popular products",
+    "trending-products":sw?"Bidhaa zinazovuma":"Trending products",
+    "top-rated":sw?"Bidhaa zilizokadiriwa vizuri":"Top rated products"
+  };
+  const title=labels[homeState.homeCollection]|| (sw?"Bidhaa zote":"All products");
+  return '<section class="z-home z-explore-redesign"><header class="z-home-header"><div class="z-home-top"><button type="button" class="z-explore-see-all" data-collection-back>← '+(sw?"Nyumbani":"Home")+'</button><h1 class="z-page-title">'+title+'</h1></div></header><main class="z-home-content"><section class="z-explore-block z-explore-results"><div class="z-explore-block-head"><h2>'+title+'</h2><span>'+ (sw?"Bidhaa zinazohusiana":"Matching products") +'</span></div><div id="z-product-area">'+(homeState.products.length?renderProductCards(homeState.products):'<div class="z-empty-state">'+(sw?"Inapakia bidhaa...":"Loading products...")+'</div>')+'</div><div class="z-load-status" id="z-load-status"></div><div id="z-scroll-trigger"></div></section></main></section>';
+}
+function bindHomeCollectionEvents(){
+  document.querySelector("[data-collection-back]")?.addEventListener("click",()=>{homeState.homeCollection="";renderMarketplacePage("home");});
+  const host=document.getElementById("z-product-area");
+  if(host)bindProductCards(host);
+  observeInfiniteScroll();
+}
+\n// 26. EXPLORE EVENTS
 // --------------------------------------------
 
 function bindExploreEvents() {
