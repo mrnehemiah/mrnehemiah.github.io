@@ -1,0 +1,60 @@
+/* ZUNE Marketplace — shared Ultra Premium finish
+   Presentation-only layer: preserves page logic, routes, Supabase and commerce handlers. */
+:root{
+  --zune-emerald:#087a55;--zune-emerald-deep:#07583f;--zune-emerald-soft:#eaf5ee;
+  --zune-ink:#172820;--zune-muted:#718078;--zune-line:#e3ece6;
+  --zune-shadow-sm:0 5px 16px rgba(18,55,35,.055);
+  --zune-shadow-md:0 12px 30px rgba(18,55,35,.085);
+  --zune-radius:20px;
+  color-scheme:light;
+}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{ -webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale }
+:where(button,a,[role="button"],input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(button,[role="button"],a[class*="btn"],a[class*="button"]){
+  transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease
+}
+:where(button:not(:disabled),[role="button"],a[class*="btn"],a[class*="button"]):active{
+  transform:translateY(1px) scale(.985)
+}
+:where(button:disabled,[aria-disabled="true"]){cursor:not-allowed;opacity:.58}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid rgba(8,122,85,.28)!important;outline-offset:3px
+}
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  accent-color:var(--zune-emerald)
+}
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea):focus{
+  border-color:#15966b!important;box-shadow:0 0 0 4px rgba(8,122,85,.10)!important
+}
+:where(img,video,svg){max-width:100%}
+img{image-rendering:auto}
+:where(.zc-card,.zc-summary,.z3-store,.z3-summary,.z3-tool-card,.order-card,
+.account-identity-card,.account-list-card,.account-quick-grid a,.zw-action,.zw-stat,
+.z-notification-item,.store-panel,.store-product,.support-stat,.support-ticket,
+.support-welcome,.zs-discovery-card,.zc-featured-card,.zc-category-card){
+  border-color:var(--zune-line)
+}
+:where(.zc-primary,.z3-primary,.orders-primary,.support-create,.support-primary,
+.account-primary,.zw-primary,.zs-primary-button){
+  background-image:linear-gradient(135deg,#0b9468 0%,#087a55 52%,#07583f 100%)
+}
+:where(.zc-header,.orders-topbar,.zs-topbar,.zc-topbar,.personal-topbar){
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+}
+:where(.zc-icon-button,.orders-top-icon,.zs-cart-link,.personal-back){
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease
+}
+:where(.zc-icon-button,.orders-top-icon,.zs-cart-link):active{transform:scale(.94)}
+::selection{background:rgba(8,122,85,.18);color:var(--zune-ink)}
+@media(max-width:600px){
+  html{scroll-padding-top:72px}
+  :where(.zc-shell,.orders-shell,.zs-shell,.support-dashboard,.personal-shell){
+    padding-bottom:max(104px,calc(88px + env(safe-area-inset-bottom)))
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
