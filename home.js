@@ -4132,7 +4132,8 @@ function bindHomeCollectionEvents(){
   if(host)bindProductCards(host);
   observeInfiniteScroll();
 }
-\n// 26. EXPLORE EVENTS
+
+// 26. EXPLORE EVENTS
 // --------------------------------------------
 
 function bindExploreEvents() {
