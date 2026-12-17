@@ -3018,7 +3018,7 @@ function renderHomePage() {
     '<div class="z-home z-global-marketplace z-home-redesign-v3">',
       '<header class="z-home-header z-global-header">',
         '<div class="z-global-topbar">',
-          '',
+          '<div class="z-home-greeting"><span>' + (sw ? 'KARIBU TENA' : 'WELCOME BACK') + '</span><strong>' + (sw ? 'Habari yako 👋' : 'Hello there 👋') + '</strong></div>',
           '<div class="z-home-actions"><a class="z-icon-button z-home-notification-link" href="./notifications.html" data-open-notifications aria-label="' + (sw ? "Arifa" : "Notifications") + '" title="' + (sw ? "Arifa" : "Notifications") + '">' + zIcon("bellModern") + '<span class="zune-bell-count" data-notification-count hidden>0</span></a><a class="z-icon-button z-home-cart-link" href="./cart.html" aria-label="' + tx("cart") + '" title="' + tx("cart") + '">' + zIcon("cart") + '<span class="z-cart-badge" data-cart-count hidden>0</span></a><a class="z-icon-button z-home-account-link" href="./account.html" aria-label="' + (sw ? "Akaunti" : "Account") + '" title="' + (sw ? "Akaunti" : "Account") + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a></div>',
         '</div>',
         '<div class="z-global-search-row"><div class="z-search-premium" id="z-search-premium"><label class="z-search-box z-search-premium-box">' + zIcon("search") +
