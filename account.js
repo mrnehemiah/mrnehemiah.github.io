@@ -2,6 +2,13 @@ import { supabase } from "./supabase.js?v=jsdelivr-sdk-20261128";
 import { loadAccountPreferences, saveAccountPreferenceSection } from "./account-preferences.js?v=20261212-preferences-v2";
 
 const root = document.getElementById("account-root");
+function withTimeout(task, ms, label) {
+  let timer;
+  return Promise.race([
+    Promise.resolve().then(() => typeof task === "function" ? task() : task),
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label || "Ombi limechukua muda mrefu. Tafadhali jaribu tena.")), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
 const lang = localStorage.getItem("zune_language") === "en" ? "en" : "sw";
 const t = (sw, en) => lang === "sw" ? sw : en;
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -374,7 +381,7 @@ function notify(message) {
 }
 async function init() {
   applyTheme();
-  const { data: { user: current }, error: authError } = await supabase.auth.getUser();
+  const { data: { user: current }, error: authError } = await withTimeout(() => supabase.auth.getUser(), 12000, t("Muunganisho wa akaunti umechelewa. Angalia intaneti kisha ujaribu tena.","Account connection timed out. Check your internet and try again."));
   if (authError) throw authError;
   if (!current) {
     root.innerHTML = '<section class="account-guest"><h2>' + t("Karibu ZUNE","Welcome to ZUNE") + '</h2><p>' + t("Ingia ili kuona akaunti yako.","Sign in to view your account.") + '</p><a class="account-login-button" href="./index.html">' + t("Ingia","Sign in") + '</a></section>';
@@ -382,9 +389,9 @@ async function init() {
     return;
   }
   user = current;
-  const { data, error } = await supabase.from("profiles")
+  const { data, error } = await withTimeout(() => supabase.from("profiles")
     .select("full_name,is_verified,zune_id,avatar_path,account_status,role,removed_at")
-    .eq("id", user.id).maybeSingle();
+    .eq("id", user.id).maybeSingle(), 12000, t("Imeshindikana kupata taarifa za wasifu kwa wakati. Jaribu tena.","Profile request timed out. Please retry."));
   if (error) throw error;
   profile = data || {};
   sellerStoreReady = false;
@@ -399,7 +406,7 @@ async function init() {
     }
   }
   try {
-    const saved = await loadAccountPreferences(supabase, user.id);
+    const saved = await withTimeout(() => loadAccountPreferences(supabase, user.id), 4500, "Account preferences timed out");
     const appearance = saved.appearance && typeof saved.appearance === "object" ? saved.appearance : {};
     if (["sw","en"].includes(appearance.language) && appearance.language !== lang) { localStorage.setItem("zune_language", appearance.language); location.reload(); return; }
     if (["system","light","dark"].includes(appearance.theme)) localStorage.setItem("zune_theme", appearance.theme);
@@ -412,7 +419,7 @@ async function init() {
     console.warn("ZUNE account preferences load:", preferenceError?.message || preferenceError);
   }
   if (profile.avatar_path) {
-    const { data: blob, error: avatarError } = await supabase.storage.from("zune-avatars").download(profile.avatar_path);
+    const { data: blob, error: avatarError } = await withTimeout(() => supabase.storage.from("zune-avatars").download(profile.avatar_path), 4500, "Profile image timed out");
     if (!avatarError && blob) avatarUrl = URL.createObjectURL(blob);
   }
   const params = new URLSearchParams(location.search);
