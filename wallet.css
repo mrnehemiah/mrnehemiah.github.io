@@ -238,3 +238,153 @@
 .zw-transfer-success>b{font-size:15px}.zw-transfer-success>strong{font-size:27px;color:#aaf3df}.zw-transfer-success small{font-size:10px;color:#b6c3df;overflow-wrap:anywhere}
 .zw-form-submit:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:560px){.zw-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.zw-balance-pending{margin-top:14px}}
+
+
+/* ZUNE WALLET — HYBRID PREMIUM / 2026-12-17 */
+:root{
+  --zw-emerald:#087a55;--zw-emerald-deep:#064b38;--zw-mint:#dff5e9;
+  --zw-ink:#14251e;--zw-muted:#718078;--zw-line:#e4eee8;
+}
+.zw-page{
+  max-width:960px;padding:24px 17px 118px;color:var(--zw-ink);
+  background:radial-gradient(ellipse at 96% 0%,rgba(8,122,85,.09),transparent 34%),
+             radial-gradient(ellipse at 0% 44%,rgba(112,205,158,.09),transparent 38%),
+             var(--background,#f6faf7);
+}
+.zw-header{align-items:center;margin-bottom:20px}
+.zw-header h1{font-size:clamp(29px,6vw,37px);letter-spacing:-1.35px;color:var(--zw-ink);font-weight:950}
+.zw-header p{color:var(--zw-muted);font-size:12px}
+.zw-eyebrow{color:var(--zw-emerald);letter-spacing:1.8px}
+.zw-refresh{
+  width:44px;height:44px;border:1px solid #d8e9df;border-radius:16px;
+  background:linear-gradient(145deg,#fff,#edf7f0);color:var(--zw-emerald);
+  box-shadow:7px 8px 16px rgba(21,78,48,.10),inset 0 1px 0 #fff;
+}
+.zw-balance-card{
+  min-height:222px;padding:25px 24px 19px;border:1px solid rgba(255,255,255,.32);
+  border-radius:28px;color:#fff;
+  background:
+    radial-gradient(circle at 84% 13%,rgba(255,255,255,.25),transparent 24%),
+    radial-gradient(circle at 8% 100%,rgba(110,231,174,.22),transparent 34%),
+    linear-gradient(128deg,#063e2e 0%,#087a55 57%,#12a675 100%);
+  box-shadow:0 22px 44px rgba(4,83,55,.22),0 7px 16px rgba(4,83,55,.13),
+             inset 0 1px 0 rgba(255,255,255,.38),inset 0 -13px 28px rgba(0,39,26,.16);
+  isolation:isolate;
+}
+.zw-balance-card:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.55;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.10) 50%,transparent 66%);
+}
+.zw-balance-card:after{
+  width:235px;height:235px;border:1px solid rgba(255,255,255,.25);
+  right:-83px;bottom:-145px;box-shadow:0 0 0 22px rgba(255,255,255,.07),
+  0 0 0 46px rgba(255,255,255,.045),0 0 0 70px rgba(255,255,255,.025);
+}
+.zw-balance-top{color:#e2f7eb;font-size:11px;font-weight:800;letter-spacing:.65px}
+.zw-live-dot{padding:6px 10px;border:1px solid rgba(211,255,229,.28);background:rgba(255,255,255,.13);color:#eafff1}
+.zw-balance-amount{margin:17px 0 5px;font-size:clamp(32px,8vw,47px);letter-spacing:-1.55px;font-weight:950;text-shadow:0 5px 18px rgba(0,35,22,.22)}
+.zw-balance-foot{font-size:11px;color:#d2f1df}
+.zw-balance-pending{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin-top:18px;padding:11px 13px;border:1px solid rgba(255,255,255,.20);
+  border-radius:15px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);
+  color:#e4f8ec;font-size:10px
+}
+.zw-balance-pending strong{font-size:12px;color:#fff;white-space:nowrap}
+.zw-card-foot{display:flex;justify-content:space-between;gap:12px;margin-top:17px;color:#d6f4e2;font-size:9px;font-weight:900;letter-spacing:1.1px}
+.zw-section{margin-top:27px}
+.zw-section-heading{margin-bottom:14px}
+.zw-section-heading h2{font-size:18px;letter-spacing:-.55px;color:var(--zw-ink);font-weight:900}
+.zw-stat-grid{gap:10px;margin:15px 0 27px}
+.zw-stat{
+  padding:15px 13px;border:1px solid var(--zw-line);border-radius:19px;
+  background:linear-gradient(150deg,#fff,#f7fbf8);
+  box-shadow:0 8px 19px rgba(18,73,43,.055),inset 0 1px 0 #fff;
+}
+.zw-stat span,.zw-stat small{color:#74847a;font-size:10px}
+.zw-stat strong{color:#183b2a;font-size:clamp(13px,3.5vw,18px);letter-spacing:-.3px}
+.zw-service-grid{gap:10px}
+.zw-service-grid button{
+  min-height:95px;padding:14px 12px;border:1px solid #e2eee6;border-radius:19px;
+  background:linear-gradient(150deg,#fff,#f5faf6);color:#183b2a;
+  box-shadow:0 8px 19px rgba(18,73,43,.06),inset 0 1px 0 #fff;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.zw-service-grid button:active{transform:scale(.975)}
+.zw-service-icon{
+  width:38px;height:38px;border:1px solid rgba(255,255,255,.75);border-radius:14px;
+  background:linear-gradient(145deg,#19a875,#08734f);color:#fff;font-size:21px;
+  box-shadow:0 6px 13px rgba(8,122,85,.22),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.zw-service-grid b{font-size:11px;font-weight:850}
+.zw-service-grid small{color:#74847a}
+.zw-payment-grid article,.zw-transaction-list,.zw-withdraw-list{
+  border-color:var(--zw-line);background:#fff;box-shadow:0 7px 18px rgba(18,73,43,.045)
+}
+.zw-payment-grid article{border-radius:15px}
+.zw-payment-grid article>span{background:#e7f7ed;color:#087a55}
+.zw-method-note{color:#718078}
+.zw-filters button{
+  border:1px solid #e0ebe4;border-radius:99px;background:#fff;color:#63756b;
+  font-weight:800;padding:9px 13px
+}
+.zw-filters button.active{border-color:#087a55;background:linear-gradient(135deg,#087a55,#11a16e);box-shadow:0 5px 12px rgba(8,122,85,.18)}
+.zw-transaction{padding:14px 13px}
+.zw-transaction-icon.positive{background:#e6f7ed;color:#087a55}
+.zw-transaction-icon.negative{background:#fff1e9;color:#b45a2b}
+.zw-transaction-main b{color:#20372a;font-size:12px}
+.zw-transaction-main small{color:#7b8981}
+.zw-transaction>strong{font-size:11px}
+.zw-withdraw-list article{padding:14px}
+.zw-status{border-radius:99px}
+.zw-security{
+  padding:16px;border-color:#dcebe2;border-radius:20px;
+  background:linear-gradient(145deg,#fff,#f2faf5);box-shadow:0 8px 18px rgba(18,73,43,.05)
+}
+.zw-security-icon{background:linear-gradient(145deg,#dff5e9,#bde8ce);color:#087a55}
+.zw-security b{color:#193a29}
+.zw-security p{color:#708077}
+.zw-coming{background:#e5f6eb;color:#087a55}
+.zw-text-button{color:#087a55}
+.zw-modal-card{
+  border:1px solid #e2eee6;border-radius:25px;
+  box-shadow:0 25px 75px rgba(0,35,20,.25)
+}
+.zw-modal-card h2{color:#193a29}
+.zw-form label{color:#34483b}
+.zw-form input,.zw-form select{border:1px solid #dce9e0;border-radius:13px}
+.zw-form-submit{border-radius:14px;background:linear-gradient(135deg,#087a55,#11a16e);box-shadow:0 8px 18px rgba(8,122,85,.18)}
+.zw-alert{border:1px solid #f3d4cd;border-radius:14px}
+.zw-alert.zw-success{background:#e9f8ef;border-color:#cdebd8;color:#17633f}
+.zw-footnote{color:#829087}
+@media(min-width:700px){
+ .zw-page{padding-left:22px;padding-right:22px}
+ .zw-service-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .zw-service-grid button{min-height:108px;padding:16px}
+}
+@media(max-width:520px){
+ .zw-page{padding:18px 13px 112px}
+ .zw-balance-card{padding:20px 18px 17px;border-radius:24px;min-height:210px}
+ .zw-stat-grid{gap:7px}
+ .zw-stat{padding:12px 9px;border-radius:16px}
+ .zw-section{margin-top:24px}
+ .zw-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .zw-service-grid button{min-height:89px}
+}
+@media(prefers-color-scheme:dark){
+ [data-account-theme="dark"] .zw-page,[data-theme="dark"] .zw-page{color:#eef7f0;background:radial-gradient(ellipse at 90% 0%,#087a5530,transparent 38%),#101b16}
+ [data-account-theme="dark"] .zw-header h1,[data-theme="dark"] .zw-header h1,
+ [data-account-theme="dark"] .zw-section-heading h2,[data-theme="dark"] .zw-section-heading h2{color:#eff9f2}
+ [data-account-theme="dark"] .zw-stat,[data-theme="dark"] .zw-stat,
+ [data-account-theme="dark"] .zw-service-grid button,[data-theme="dark"] .zw-service-grid button,
+ [data-account-theme="dark"] .zw-transaction-list,[data-theme="dark"] .zw-transaction-list,
+ [data-account-theme="dark"] .zw-withdraw-list,[data-theme="dark"] .zw-withdraw-list,
+ [data-account-theme="dark"] .zw-security,[data-theme="dark"] .zw-security{background:linear-gradient(145deg,#1d2b23,#152019);border-color:#31463a;color:#eff9f2}
+ [data-account-theme="dark"] .zw-stat strong,[data-theme="dark"] .zw-stat strong,
+ [data-account-theme="dark"] .zw-transaction-main b,[data-theme="dark"] .zw-transaction-main b,
+ [data-account-theme="dark"] .zw-security b,[data-theme="dark"] .zw-security b{color:#eff9f2}
+ [data-account-theme="dark"] .zw-transaction,[data-theme="dark"] .zw-transaction,
+ [data-account-theme="dark"] .zw-withdraw-list article,[data-theme="dark"] .zw-withdraw-list article{border-color:#314238}
+ [data-account-theme="dark"] .zw-filters button,[data-theme="dark"] .zw-filters button{background:#1b2a21;border-color:#34493b;color:#d5e7da}
+}
+@media(prefers-reduced-motion:reduce){.zw-service-grid button{transition:none}}
