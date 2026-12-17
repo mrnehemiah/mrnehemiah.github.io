@@ -92,3 +92,50 @@
    grid-auto-columns:minmax(240px,22vw)!important;
  }
 }
+
+
+/* Compact premium Home header: greeting left, notification bell first at top-right. */
+#app .z-home-header.z-global-header{
+  position:sticky!important;top:0!important;z-index:50!important;
+  padding:8px 12px 9px!important;
+  background:rgba(255,255,255,.97)!important;
+  border-bottom:1px solid #e3eee7!important;
+  box-shadow:0 4px 15px rgba(17,64,40,.045)!important;
+  backdrop-filter:blur(14px)!important;
+}
+#app .z-home-header .z-global-topbar{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;min-height:38px!important;margin:0 0 8px!important;
+}
+#app .z-home-greeting{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-direction:column!important;gap:1px!important}
+#app .z-home-greeting span{font-size:8px!important;line-height:1.15!important;letter-spacing:1.25px!important;font-weight:900!important;color:#168052!important}
+#app .z-home-greeting strong{font-size:15px!important;line-height:1.2!important;letter-spacing:-.35px!important;font-weight:900!important;color:#173d2c!important;white-space:nowrap!important}
+#app .z-home-actions{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:7px!important;margin-left:auto!important}
+#app .z-home-actions .z-icon-button{
+  position:relative!important;width:37px!important;height:37px!important;min-width:37px!important;
+  border-radius:13px!important;border:1px solid #dcebe2!important;
+  background:linear-gradient(145deg,#fff,#f0f7f2)!important;color:#087a55!important;
+  box-shadow:0 3px 9px rgba(22,66,43,.06)!important;
+}
+#app .z-home-actions .z-icon-button svg{width:19px!important;height:19px!important}
+#app .z-home-actions .z-home-notification-link{order:0!important;background:#eaf5ee!important;border-color:#cfe5d7!important}
+#app .z-home-actions .z-home-cart-link{order:1!important}
+#app .z-home-actions .z-home-account-link{order:2!important}
+#app .z-home-actions .z-home-notification-link .zune-bell-count{top:-3px!important;right:-3px!important}
+#app .z-global-search-row{width:100%!important;max-width:none!important;margin:0!important}
+#app .z-global-search-row .z-search-premium-box{
+  min-height:43px!important;padding:0 8px 0 12px!important;gap:6px!important;
+  border-radius:15px!important;background:#f5f8f6!important;border:1px solid #dce9e1!important;
+  box-shadow:none!important;
+}
+#app .z-global-search-row .z-search-premium-box input{font-size:13px!important;min-width:0!important}
+#app .z-global-search-row .z-search-tool{width:29px!important;height:29px!important;flex:0 0 29px!important;border-radius:9px!important}
+#app .z-global-search-row .z-search-tool svg{width:16px!important;height:16px!important}
+#app .z-search-hint{display:none!important}
+@media(max-width:360px){
+  #app .z-home-header.z-global-header{padding:7px 9px 8px!important}
+  #app .z-home-greeting strong{font-size:14px!important}
+  #app .z-home-actions{gap:5px!important}
+  #app .z-home-actions .z-icon-button{width:34px!important;height:34px!important;min-width:34px!important;border-radius:11px!important}
+  #app .z-global-search-row .z-search-premium-box{min-height:41px!important;padding-left:10px!important}
+}
