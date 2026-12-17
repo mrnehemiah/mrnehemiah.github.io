@@ -1,7 +1,7 @@
 if (!document.querySelector("link[data-zune-wallet-css]")) {
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = "./wallet.css?v=20261212-customer-wallet-v2";
+  link.href = "./wallet.css?v=20261217-hybrid-premium";
   link.dataset.zuneWalletCss = "true";
   document.head.appendChild(link);
 }
