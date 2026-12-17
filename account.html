@@ -20,7 +20,17 @@
     </section>
     <footer class="account-footer">ZUNE MARKETPLACE</footer>
   </main>
-  <script type="module" src="./account.js?v=20261212-benefits-wallet-v7"></script>
+  <script>
+    // Prevent a failed module download/import from leaving the account page on an endless loader.
+    window.setTimeout(() => {
+      const root = document.getElementById("account-root");
+      if (root && root.getAttribute("aria-busy") === "true" && root.querySelector(".account-loading")) {
+        root.innerHTML = '<section class="account-error"><h2>Imeshindikana kuanzisha akaunti</h2><p>Angalia intaneti kisha jaribu tena. Ikiendelea, fungua ukurasa upya.</p><button type="button" onclick="location.reload()">Jaribu tena</button></section>';
+        root.setAttribute("aria-busy", "false");
+      }
+    }, 16000);
+  </script>
+  <script type="module" src="./account.js?v=20261217-account-timeout-fix-1"></script>
   <script type="module" src="./marketplace-navigation.js?v=20261211-ultra3d-bottom-nav"></script>
 </body>
 </html>
