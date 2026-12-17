@@ -5308,6 +5308,7 @@ function ensureZuneProductFlagMotion(){
 }
 
 async function renderMarketplacePage(page) {
+  if (page !== "collection") homeState.homeCollection = "";
   if (homeState.activeTab === "live" && page !== "live" && homeState.liveAutoNextTimer) {
     window.clearInterval(homeState.liveAutoNextTimer);
     homeState.liveAutoNextTimer = null;
