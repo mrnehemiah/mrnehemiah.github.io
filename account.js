@@ -381,8 +381,9 @@ function notify(message) {
 }
 async function init() {
   applyTheme();
-  const { data: { user: current }, error: authError } = await withTimeout(() => supabase.auth.getUser(), 12000, t("Muunganisho wa akaunti umechelewa. Angalia intaneti kisha ujaribu tena.","Account connection timed out. Check your internet and try again."));
+  const { data: { session }, error: authError } = await withTimeout(() => supabase.auth.getSession(), 5000, t("Imeshindikana kusoma session ya akaunti. Jaribu tena.","Could not read the account session. Please retry."));
   if (authError) throw authError;
+  const current = session?.user || null;
   if (!current) {
     root.innerHTML = '<section class="account-guest"><h2>' + t("Karibu ZUNE","Welcome to ZUNE") + '</h2><p>' + t("Ingia ili kuona akaunti yako.","Sign in to view your account.") + '</p><a class="account-login-button" href="./index.html">' + t("Ingia","Sign in") + '</a></section>';
     root.setAttribute("aria-busy","false");
