@@ -4024,7 +4024,7 @@ function renderExplorePage() {
           <div class="z-home-brand"><div class="zune-logo">ⓏⓊⓃⒺ</div></div>
           <div class="z-home-actions">
             <a class="z-icon-button z-home-notification-link" href="./notifications.html" aria-label="${language()==="sw"?"Arifa":"Notifications"}" title="${language()==="sw"?"Arifa":"Notifications"}">${zIcon("bellModern")}<span class="zune-bell-count" data-notification-count hidden>0</span></a>
-            <button type="button" class="z-icon-button z-global-account" data-nav="me" aria-label="${language()==="sw"?"Akaunti":"Account"}" title="${language()==="sw"?"Akaunti":"Account"}">${zIcon("account")}</button>
+            <a href="./account.html" class="z-icon-button z-global-account" data-nav="me" aria-label="${language()==="sw"?"Akaunti":"Account"}" title="${language()==="sw"?"Akaunti":"Account"}">${zIcon("account")}</a>
           </div>
         </div>
         <label class="z-search-box z-explore-search-box">
