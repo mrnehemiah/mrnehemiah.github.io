@@ -41,7 +41,9 @@ begin
   end if;
 
   v_source := case
-    when lower(coalesce(new.type,'')) like 'admin%' then 'admin'
+    when lower(coalesce(new.type,'')) like 'admin%' or lower(coalesce(new.type,'')) = 'broadcast'
+      or lower(coalesce(new.type,'')) like 'product_question_%'
+      or lower(coalesce(new.type,'')) like 'product_moderation%' then 'admin'
     when lower(coalesce(new.type,'')) like 'seller%' or lower(coalesce(new.type,'')) like 'store%' then 'seller'
     when lower(coalesce(new.type,'')) like 'driver_delivery%' or lower(coalesce(new.type,'')) like 'delivery%' then 'delivery'
     when lower(coalesce(new.type,'')) like 'account%' or lower(coalesce(new.type,'')) like 'security%' then 'account'
@@ -57,13 +59,19 @@ begin
     when lower(coalesce(new.type,'')) like 'seller%' or lower(coalesce(new.type,'')) like 'store%' then 'seller'
     when lower(coalesce(new.type,'')) like 'music%' then 'music'
     when lower(coalesce(new.type,'')) like 'promotion%' or lower(coalesce(new.type,'')) like 'coupon%' or lower(coalesce(new.type,'')) like 'offer%' then 'promotions'
-    when lower(coalesce(new.type,'')) like 'support%' then 'support'
-    when lower(coalesce(new.type,'')) like 'admin%' then 'admin'
+    when lower(coalesce(new.type,'')) like 'support%' or lower(coalesce(new.type,'')) like 'message%' then 'support'
+    when lower(coalesce(new.type,'')) like 'admin%' or lower(coalesce(new.type,'')) = 'broadcast'
+      or lower(coalesce(new.type,'')) like 'product_question_%'
+      or lower(coalesce(new.type,'')) like 'product_moderation%' then 'admin'
     when lower(coalesce(new.type,'')) like 'account%' then 'account'
     else 'system'
   end;
 
-  v_priority := case when lower(coalesce(new.type,'')) like 'security%' then 'security' else 'normal' end;
+  v_priority := case
+    when lower(coalesce(new.type,'')) like 'security%' then 'security'
+    when lower(coalesce(new.data->>'priority','')) in ('important','security') then lower(new.data->>'priority')
+    else 'normal'
+  end;
   v_action_path := case
     when coalesce(new.action_url,'') like '/%' and coalesce(new.action_url,'') not like '//%' then left(new.action_url,500)
     else '/home.html'
