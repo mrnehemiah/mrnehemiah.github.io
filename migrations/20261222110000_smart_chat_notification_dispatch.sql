@@ -74,6 +74,8 @@ begin
   end;
   v_action_path := case
     when coalesce(new.action_url,'') like '/%' and coalesce(new.action_url,'') not like '//%' then left(new.action_url,500)
+    when coalesce(new.action_url,'') like 'https://mrnehemiah.github.io/%'
+      then left(split_part(new.action_url, 'https://mrnehemiah.github.io', 2), 500)
     else '/smart-chat/home.html'
   end;
 
