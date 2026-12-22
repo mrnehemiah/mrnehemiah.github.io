@@ -74,7 +74,7 @@ begin
   end;
   v_action_path := case
     when coalesce(new.action_url,'') like '/%' and coalesce(new.action_url,'') not like '//%' then left(new.action_url,500)
-    else '/home.html'
+    else '/smart-chat/home.html'
   end;
 
   v_event := jsonb_build_object(
